@@ -42153,3 +42153,18 @@ ${ln?`<span class="tbL"><i>ล่าสุด</i><span>${E(ln)}</span></span>`:'
   worlds(T)}catch(e){}}
  setInterval(tick,700);setTimeout(tick,300);
 })()}catch(e){}
+
+// หน้าแรกมือถือ C: ปุ่ม "เกิด" ในกล่องเลือกโลกสำหรับทุกหมวด (ปุ่มเกิดที่ติดล่างจอถูกซ่อนเมื่อมีชีวิตค้าง — เดิมมีแค่แฟนตาซี)
+try{(function(){
+ const st=document.createElement('style');st.textContent=`#tbcGo{display:none}
+html:root body.tbC.tbC.tbC.tbC.tbC.tbC #title.on #wPick #tbcGo{display:block;width:100%;margin:12px 0 4px;font:inherit;font-weight:900;font-size:22px;color:#1a0f2a;background:linear-gradient(135deg,#ff8a4a,#ffc35a);border:3px solid #8a3a14;border-radius:18px;padding:12px 10px 10px;box-shadow:0 4px 0 #5a2008;cursor:pointer}
+html:root body.tbC.tbC.tbC.tbC.tbC.tbC #title.on #wPick #tbcGo small{display:block;font-size:13px;font-weight:700;opacity:.85;margin-top:3px}
+html:root body.tbC.tbC.tbC.tbC.tbC.tbC #title.on #wPick #tbcGo.hid{display:none}`;document.head.appendChild(st);
+ setInterval(()=>{try{if(!document.body.classList.contains('tbC'))return;const P=document.getElementById('wPick'),go=document.getElementById('tGo');if(!P||!go)return;
+  let b=document.getElementById('tbcGo');const anchor=P.querySelector('.wpC')||P.querySelector('.wpS');
+  if(!b){b=document.createElement('button');b.type='button';b.id='tbcGo';b.onclick=()=>{try{document.getElementById('tGo').click()}catch(e){}};}
+  if(anchor&&b.previousElementSibling!==anchor)anchor.after(b);
+  const fan=!!(P.querySelector('.fanGo')&&P.querySelector('.fanGo').offsetParent);b.classList.toggle('hid',fan);
+  const t=(go.innerText||'').replace(/\s+/g,' ').trim(),m=t.replace(/^.*?เกิด\s*/,'');const h='🐣 เกิด<small>'+m.replace(/[<>&]/g,'')+'</small>';if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}
+ }catch(e){}},700);
+})()}catch(e){}
