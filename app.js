@@ -25550,7 +25550,7 @@ window.rrBuy=function(k){const v=RR.pk[k];if(!v)return;
  <button class="pbtn" style="width:100%;margin-top:8px" onclick="rrPaid(this,'${k}')">📨 ส่งสลิป</button>
  <p class="tag2">โอนผิดยอดหรือไม่แนบสลิป อาจตรวจไม่ได้ · ไม่มีการตัดเงินอัตโนมัติ</p>`);try{supEv('view')}catch(e){}}
 window.rrPaid=async function(btn,k){const v=RR.pk[k],pn=(($('supPn')||{}).value||'').trim(),f=$('supImg')&&$('supImg').files&&$('supImg').files[0];
- if(!f&&!pn)return toast('แนบสลิป หรือใส่ชื่อบัญชีอย่างน้อยหนึ่งอย่างนะ');btn.disabled=true;btn.textContent='⏳ กำลังส่ง…';
+ if(!f)return toast('แนบสลิปก่อนนะ ระบบตรวจให้อัตโนมัติ ของเข้าทันที');btn.disabled=true;btn.textContent='⏳ กำลังส่ง…';
  try{const img=await supShrink(f);const d=new Date();await api('sup',{e:'paid',pk:k,n:pname(),src:'reroll',amt:v[0],pn,tm:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),msg:'',img});
   btn.textContent='✅ ส่งแล้ว — รอตรวจสลิป';toast('🙏 ส่งแล้ว ผู้พัฒนาตรวจแล้วสิทธิ์จะเข้าเอง');try{sfx('good')}catch(e){}}
  catch(e){btn.disabled=false;btn.textContent='📨 ส่งสลิป';toast(e.message==='rate'?'เพิ่งส่งไป รอสักครู่แล้วลองใหม่':'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง')}}
@@ -25675,7 +25675,7 @@ window.vipBuy=function(k){const v=PK[k];if(!v)return;
  <button class="pbtn" style="width:100%;margin-top:8px" onclick="vipPaid(this,'${k}')">📨 ส่งสลิป</button>
  <p class="tag2">โอนผิดยอดหรือไม่แนบสลิป อาจตรวจไม่ได้ · ไม่มีการตัดเงินอัตโนมัติ</p>`);try{supEv('view')}catch(e){}};
 window.vipPaid=async function(btn,k){const v=PK[k],pn=(($('supPn')||{}).value||'').trim(),f=$('supImg')&&$('supImg').files&&$('supImg').files[0];
- if(!f&&!pn)return toast('แนบสลิป หรือใส่ชื่อบัญชีอย่างน้อยหนึ่งอย่างนะ');btn.disabled=true;btn.textContent='⏳ กำลังส่ง…';
+ if(!f)return toast('แนบสลิปก่อนนะ ระบบตรวจให้อัตโนมัติ ของเข้าทันที');btn.disabled=true;btn.textContent='⏳ กำลังส่ง…';
  try{const img=await supShrink(f);const d=new Date();await api('sup',{e:'paid',vp:k,n:pname(),src:'vip',amt:v[0],pn,tm:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),msg:'',img});
   btn.textContent='✅ ส่งแล้ว — รอตรวจสลิป';toast('🙏 ส่งแล้ว ผู้พัฒนาตรวจแล้วสิทธิ์จะเข้าเอง');try{sfx('good')}catch(e){}}
  catch(e){btn.disabled=false;btn.textContent='📨 ส่งสลิป';toast(e.message==='rate'?'เพิ่งส่งไป รอสักครู่แล้วลองใหม่':'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง')}};
@@ -28517,7 +28517,7 @@ window.cosBuy=function(pk){if(pk==='prest'&&!(Date.now()-(window._pdOk||0)<4000)
  <button class="pbtn" style="width:100%;margin-top:8px" onclick="cosPaid(this,'${pk}')">📨 ส่งสลิป</button>
  <p class="tag2">ซื้อครั้งเดียวถาวร ผูกกับบัญชี · ของแต่งล้วน ไม่มีผลต่อพลังหรืออันดับ · ถ้าตรวจอัตโนมัติไม่ได้ แจ้งบั๊กพร้อมสลิป</p>`,'cosbuy')};
 const bigShrink=f=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);let q=.88,d=cv.toDataURL('image/jpeg',q);while(d.length>2.8e6&&q>.4){q-=.1;d=cv.toDataURL('image/jpeg',q)}res(d)};im.onerror=()=>res('');im.src=fr.result};fr.onerror=()=>res('');fr.readAsDataURL(f)});
-const MSG={noslip:'อ่านสลิปไม่ได้ ลองแคปให้เห็นทั้งใบ (ต้องเห็น QR) แล้วลองใหม่',dup:'สลิปนี้เคยถูกใช้แล้ว',acct:'สลิปนี้ไม่ได้โอนเข้าบัญชีของเกม',amount:'ยอดในสลิปไม่ตรงกับราคาที่เลือก',old:'สลิปเก่าเกินไป (รับเฉพาะที่โอนภายใน 3 ชั่วโมง)',pending:'ธนาคารยังอัปเดตสลิปไม่เสร็จ รอ 2-3 นาทีแล้วกดส่งใหม่',rate:'ลองบ่อยเกินไป รอสักครู่',img:'ไฟล์รูปไม่ถูกต้อง'};
+const MSG={short_ok:'โอนยังไม่ครบ ดูยอดที่ต้องโอนเพิ่มในกล่องด้านล่าง',noslip:'อ่านสลิปไม่ได้ ลองแคปให้เห็นทั้งใบ (ต้องเห็น QR) แล้วลองใหม่',dup:'สลิปนี้เคยถูกใช้แล้ว',acct:'สลิปนี้ไม่ได้โอนเข้าบัญชีของเกม',amount:'ยอดในสลิปไม่ตรงกับราคาที่เลือก',old:'สลิปเก่าเกินไป (รับเฉพาะที่โอนภายใน 3 ชั่วโมง)',pending:'ธนาคารยังอัปเดตสลิปไม่เสร็จ รอ 2-3 นาทีแล้วกดส่งใหม่',rate:'ลองบ่อยเกินไป รอสักครู่',img:'ไฟล์รูปไม่ถูกต้อง'};
 window.cosPaid=async function(btn,pk){const f=$('supImg')&&$('supImg').files&&$('supImg').files[0];if(!f)return toast('แนบสลิปก่อนนะ');
  btn.disabled=true;btn.textContent='⏳ กำลังตรวจสลิป…';let j=null;
  try{const img=await bigShrink(f);if(!img)throw 0;const r=await fetch('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:pid,pk,n:pname(),img})});j=await r.json().catch(()=>null)}catch(e){j=null}
@@ -28860,7 +28860,7 @@ const evIO=typeof IntersectionObserver==='function'?new IntersectionObserver(es=
 document.addEventListener('click',ev=>{try{const el=ev.target.closest&&ev.target.closest('#chatBox .evt[data-cs]');if(!el)return;ev.stopPropagation();evMenu()}catch(e){}},true);
 // ---------- หน้าร้าน ----------
 const bigShrink=f=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);let q=.88,d=cv.toDataURL('image/jpeg',q);while(d.length>2.8e6&&q>.4){q-=.1;d=cv.toDataURL('image/jpeg',q)}res(d)};im.onerror=()=>res('');im.src=fr.result};fr.onerror=()=>res('');fr.readAsDataURL(f)});
-const MSG={noslip:'อ่านสลิปไม่ได้ ลองแคปให้เห็นทั้งใบ (ต้องเห็น QR) แล้วลองใหม่',dup:'สลิปนี้เคยถูกใช้แล้ว',acct:'สลิปนี้ไม่ได้โอนเข้าบัญชีของเกม',amount:'ยอดในสลิปไม่ตรงกับราคาที่เลือก',old:'สลิปเก่าเกินไป (รับเฉพาะที่โอนภายใน 3 ชั่วโมง)',pending:'ธนาคารยังอัปเดตสลิปไม่เสร็จ รอ 2-3 นาทีแล้วกดส่งใหม่',rate:'ลองบ่อยเกินไป รอสักครู่',img:'ไฟล์รูปไม่ถูกต้อง',bad:'อีเวนต์นี้ปิดขายแล้ว'};
+const MSG={short_ok:'โอนยังไม่ครบ ดูยอดที่ต้องโอนเพิ่มในกล่องด้านล่าง',noslip:'อ่านสลิปไม่ได้ ลองแคปให้เห็นทั้งใบ (ต้องเห็น QR) แล้วลองใหม่',dup:'สลิปนี้เคยถูกใช้แล้ว',acct:'สลิปนี้ไม่ได้โอนเข้าบัญชีของเกม',amount:'ยอดในสลิปไม่ตรงกับราคาที่เลือก',old:'สลิปเก่าเกินไป (รับเฉพาะที่โอนภายใน 3 ชั่วโมง)',pending:'ธนาคารยังอัปเดตสลิปไม่เสร็จ รอ 2-3 นาทีแล้วกดส่งใหม่',rate:'ลองบ่อยเกินไป รอสักครู่',img:'ไฟล์รูปไม่ถูกต้อง',bad:'อีเวนต์นี้ปิดขายแล้ว'};
 const av=()=>{const d=frGet();return d.av?`<img loading="lazy" src="${d.av}">`:'🙂'};
 const left=pk=>EV.ev&&EV.ev.left&&EV.ev.left[pk]!=null?EV.ev.left[pk]:null;
 const tl=()=>{const ms=Math.max(0,END-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return ms<=0?'ปิดขายแล้ว':`เหลือ ${d} วัน ${h} ชม.`};
@@ -32877,11 +32877,11 @@ window.lkBuy=function(k){const v=LK.pk[k];if(!v)return;
  <button class="pbtn" style="width:100%;margin-top:8px" onclick="lkPaid(this,'${k}')">📨 ส่งสลิป</button>
  <p class="tag2">โอนผิดยอดหรือไม่แนบสลิป อาจตรวจไม่ได้ · ไม่มีการตัดเงินอัตโนมัติ</p>`);try{supEv('view')}catch(e){}};
 const shrink=f=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const z=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*z);cv.height=Math.round(im.height*z);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);let q=.88,d=cv.toDataURL('image/jpeg',q);while(d.length>2.8e6&&q>.4){q-=.1;d=cv.toDataURL('image/jpeg',q)}res(d)};im.onerror=()=>res('');im.src=fr.result};fr.onerror=()=>res('');fr.readAsDataURL(f)});
-window.lkPaid=async function(btn,k){const v=LK.pk[k],pn=(($('supPn')||{}).value||'').trim(),f=$('supImg')&&$('supImg').files&&$('supImg').files[0];if(!f&&!pn)return toast('แนบสลิป หรือใส่ชื่อบัญชีอย่างน้อยหนึ่งอย่างนะ');
+window.lkPaid=async function(btn,k){const v=LK.pk[k],pn=(($('supPn')||{}).value||'').trim(),f=$('supImg')&&$('supImg').files&&$('supImg').files[0];if(!f)return toast('แนบสลิปก่อนนะ ระบบตรวจให้อัตโนมัติ ของเข้าทันที');
  btn.disabled=true;btn.textContent='⏳ กำลังตรวจสลิป…';
  if(f){let j=null;try{const img=await shrink(f);if(img){const r=await fetch('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:pid,pk:'lk'+k,n:pname(),img})});j=await r.json().catch(()=>null)}}catch(e){}
   if(j&&j.ok){btn.textContent='✅ ตรวจผ่านแล้ว ตั๋วเข้าแล้ว!';toast(`✅ ได้ตั๋วล็อก ${v[1]} ใบ ขอบคุณที่สนับสนุนครับ 💛`);try{window.dispatchEvent(new Event('shop:paid'))}catch(e){}try{sfx('good')}catch(e){}await load();return}
-  if(j&&j.st&&j.st!=='bad'&&j.st!=='grant'&&j.st!=='err'&&j.st!=='down'){btn.disabled=false;btn.textContent='📨 ส่งสลิป';toast(j.st==='amount'&&j.need?'ยอดในสลิปไม่ตรง ต้องโอน '+j.need+' บาทพอดี แล้วส่งสลิปใบใหม่':j.st==='dup'?'สลิปนี้เคยถูกใช้แล้ว':j.st==='acct'?'สลิปนี้ไม่ได้โอนเข้าบัญชีของเกม':j.st==='old'?'สลิปเก่าเกินไป (รับภายใน 3 ชั่วโมง)':'อ่านสลิปไม่ได้ ลองแคปให้เห็นทั้งใบแล้วลองใหม่');return}}
+  if(j&&j.st&&j.st!=='bad'&&j.st!=='grant'&&j.st!=='err'&&j.st!=='down'){btn.disabled=false;btn.textContent='📨 ส่งสลิป';toast(j.st==='short_ok'?'โอนยังไม่ครบ ดูยอดที่ต้องโอนเพิ่มในกล่องด้านล่าง':j.st==='amount'&&j.need?'ยอดในสลิปไม่ตรง ต้องโอน '+j.need+' บาทพอดี แล้วส่งสลิปใบใหม่':j.st==='dup'?'สลิปนี้เคยถูกใช้แล้ว':j.st==='acct'?'สลิปนี้ไม่ได้โอนเข้าบัญชีของเกม':j.st==='old'?'สลิปเก่าเกินไป (รับภายใน 3 ชั่วโมง)':'อ่านสลิปไม่ได้ ลองแคปให้เห็นทั้งใบแล้วลองใหม่');return}}
  // ตรวจอัตโนมัติไม่ได้ → ส่งให้ผู้พัฒนาตรวจเอง
  try{const img=f?await supShrink(f):'';const d=new Date();await api('sup',{e:'paid',lk:k,n:pname(),src:'lock',amt:v[0],pn,tm:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),msg:'',img});btn.textContent='✅ ส่งแล้ว — รอตรวจสลิป';toast('🙏 ส่งแล้ว ผู้พัฒนาตรวจแล้วตั๋วจะเข้าเอง')}
  catch(e){btn.disabled=false;btn.textContent='📨 ส่งสลิป';toast(e.message==='rate'?'เพิ่งส่งไป รอสักครู่แล้วลองใหม่':'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง')}};
@@ -34313,7 +34313,7 @@ async function spPt(o,x){if(!on()||!seaOpen())return;try{const j=await api('sp',
 
 // ---------- 💳 ซื้อ (สแกน QR + แนบสลิป · ตรวจอัตโนมัติ) ----------
 const shrink=f=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);let q=.88,d=cv.toDataURL('image/jpeg',q);while(d.length>2.8e6&&q>.4){q-=.1;d=cv.toDataURL('image/jpeg',q)}res(d)};im.onerror=()=>res(null);im.src=fr.result};fr.onerror=()=>res(null);fr.readAsDataURL(f)});
-const PMSG={noslip:'อ่านสลิปไม่ได้ ลองแคปให้เห็นทั้งใบ (ต้องเห็น QR) แล้วลองใหม่',dup:'สลิปนี้เคยถูกใช้แล้ว',acct:'สลิปนี้ไม่ได้โอนเข้าบัญชีของเกม',img:'รูปสลิปใหญ่เกินหรือไม่ใช่รูป'};
+const PMSG={short_ok:'โอนยังไม่ครบ ดูยอดที่ต้องโอนเพิ่มในกล่องด้านล่าง',noslip:'อ่านสลิปไม่ได้ ลองแคปให้เห็นทั้งใบ (ต้องเห็น QR) แล้วลองใหม่',dup:'สลิปนี้เคยถูกใช้แล้ว',acct:'สลิปนี้ไม่ได้โอนเข้าบัญชีของเกม',img:'รูปสลิปใหญ่เกินหรือไม่ใช่รูป'};
 const PK={sp1:['❄ คัมภีร์ทอง · ฤดูหิมะเหนือ',59,'ปลดเส้นคัมภีร์ทองครบ 60 ขั้น · ตำนานหมาป่าเงินฉบับเต็ม · กรอบ ฉายา ธีมแชทหมาป่าเงิน · ชาติกำเนิดฤดู'],sp2:['👑 ฉบับจารึก · ฤดูหิมะเหนือ',129,'ทุกอย่างของคัมภีร์ทอง + ข้ามทันที 10 ขั้น + ชุดจักรพรรดิเหมันต์ (กรอบ ฉายา ธีมแชท) + ชื่อจารึกในคัมภีร์ถาวร'],sp21:['👑 อัปเกรดเป็นฉบับจารึก',70,'จ่ายส่วนต่าง: ข้ามทันที 10 ขั้น + ชุดจักรพรรดิเหมันต์ + ชื่อจารึกในคัมภีร์'],nv1:['📕 นิยายปกแข็ง 1 เล่ม',19,'เปลี่ยนชีวิตที่จบแล้ว 1 ชีวิตให้เป็นนิยายปกแข็ง เก็บถาวรและแชร์ลิงก์ให้คนอื่นอ่านได้']};
 window.spBuy=function(pk,back){const P=PK[pk];if(!P)return;window._spBack=back||'sp';
  modal(`<button class="xbtn" onclick="${back==='nv'?'openNovels()':'openSP()'}">✕</button><h3>${P[0]}</h3><p class="tag2" style="text-align:center;margin:0 0 6px">${P[2]}</p>
@@ -35050,7 +35050,7 @@ window.akSet=function(i,v){const e=AK.l[i];if(!e)return;e.o=nz(v);e.ot=plain(v).
 window.akDel=function(i){AK.l.splice(i,1);save();akMenu(1)};
 // --- ซื้อ (ตรวจสลิปอัตโนมัติผ่าน /api/pay) ---
 const shrink=f=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);let q=.88,d=cv.toDataURL('image/jpeg',q);while(d.length>2.8e6&&q>.4){q-=.1;d=cv.toDataURL('image/jpeg',q)}res(d)};im.onerror=()=>res('');im.src=fr.result};fr.onerror=()=>res('');fr.readAsDataURL(f)});
-const MSG={noslip:'อ่านสลิปไม่ได้ ลองแคปให้เห็นทั้งใบ (ต้องเห็น QR) แล้วลองใหม่',dup:'สลิปนี้เคยถูกใช้แล้ว',acct:'สลิปนี้ไม่ได้โอนเข้าบัญชีของเกม',amount:'ยอดในสลิปไม่ตรงกับราคา',old:'สลิปเก่าเกินไป (รับเฉพาะที่โอนภายใน 3 ชั่วโมง)',pending:'ธนาคารยังไม่ยืนยันรายการ รอสักครู่แล้วลองใหม่',rate:'ส่งถี่เกินไป รอสักครู่',bad:'ซื้อแพ็กนี้ไม่ได้แล้ว (ช่องเต็ม / ไม่มี VIP / เคยซื้อแล้ว)',grant:'ตรวจสลิปผ่านแต่ให้ของไม่สำเร็จ แจ้งผู้พัฒนาพร้อมสลิป'};
+const MSG={short_ok:'โอนยังไม่ครบ ดูยอดที่ต้องโอนเพิ่มในกล่องด้านล่าง',noslip:'อ่านสลิปไม่ได้ ลองแคปให้เห็นทั้งใบ (ต้องเห็น QR) แล้วลองใหม่',dup:'สลิปนี้เคยถูกใช้แล้ว',acct:'สลิปนี้ไม่ได้โอนเข้าบัญชีของเกม',amount:'ยอดในสลิปไม่ตรงกับราคา',old:'สลิปเก่าเกินไป (รับเฉพาะที่โอนภายใน 3 ชั่วโมง)',pending:'ธนาคารยังไม่ยืนยันรายการ รอสักครู่แล้วลองใหม่',rate:'ส่งถี่เกินไป รอสักครู่',bad:'ซื้อแพ็กนี้ไม่ได้แล้ว (ช่องเต็ม / ไม่มี VIP / เคยซื้อแล้ว)',grant:'ตรวจสลิปผ่านแต่ให้ของไม่สำเร็จ แจ้งผู้พัฒนาพร้อมสลิป'};
 window.akBuy=async function(pk){await load(1);const tr=pk==='akt',p=tr?AK.tp:AK.nx;if(tr?AK.t:(!AK.v||!AK.nx)){toast(MSG.bad);return akMenu(1)}
  modal(`<button class="xbtn" onclick="akMenu()">✕</button><h3>${tr?'🎟️ ล็อกคำตอบ · ทดลอง 3 ช่อง':'🔐 ล็อกคำตอบ · +5 ช่อง'}</h3>
  <div style="text-align:center"><div style="font-size:26px;font-weight:900;color:#c98d22">${p} บาท</div>
@@ -42173,3 +42173,20 @@ html:root body.tbC.tbC.tbC.tbC.tbC.tbC #title.on #wPick #tbcGo.hid{display:none}
 
 // 🏆 ความสำเร็จ + ฉายาของโลกอื่น (/w/ach2.js) · โหลดเบื้องหลัง
 try{setTimeout(()=>{try{wLoad('ach2').catch(()=>setTimeout(()=>{try{wLoad('ach2').catch(()=>{})}catch(e){}},8000))}catch(e){}},5200)}catch(e){console.error('ach2 load',e)}
+
+// 💳 ตรวจสลิป: ธนาคารยังไม่ยืนยัน → ตรวจใหม่ให้เองอัตโนมัติ (60/90/120 วิ) · โอนขาด → บอกยอดที่ต้องโอนเพิ่ม (ระบบรวมยอดให้) · โอนเกิน → รับเลย
+try{(function(){if(window._payRt)return;window._payRt=1;
+ const bar=(t,ms)=>{try{let b=document.getElementById('payRtB');if(!b){b=document.createElement('div');b.id='payRtB';b.style.cssText='position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99995;width:min(92vw,400px);padding:12px 14px;border-radius:14px;background:#17132a;border:1.5px solid #f2c46b;color:#f6ead0;font-size:14px;line-height:1.5;box-shadow:0 10px 30px #000a;text-align:center';document.body.appendChild(b)}b.innerHTML=t;b.style.display='';clearTimeout(b._t);if(ms)b._t=setTimeout(()=>{b.style.display='none'},ms)}catch(e){}};
+ const _f=window.fetch.bind(window);
+ window.fetch=async function(u,o){const isPay=typeof u==='string'&&/^\/api\/pay(\?|$)/.test(u)&&!/[?&]a=/.test(u)&&o&&String(o.method||'').toUpperCase()==='POST';
+  if(!isPay)return _f(u,o);
+  const W=[60,90,120];let r=await _f(u,o);
+  for(let i=0;i<=W.length;i++){let j=null;try{j=await r.clone().json()}catch(e){}
+   if(j&&j.st==='short'){const left=j.left,paid=j.paid;setTimeout(()=>bar(`🧾 ได้รับแล้ว <b>${paid}</b> บาท จาก ${j.need} บาท<br>โอนเพิ่มอีก <b style="color:#ffd27a">${left} บาท</b> แล้วส่งสลิปใบใหม่ในแพ็กเดิม<br><small style="opacity:.75">ระบบรวมยอดให้อัตโนมัติภายใน 48 ชั่วโมง</small>`,12000),80);
+    return new Response(JSON.stringify(Object.assign({},j,{st:'short_ok'})),{status:200,headers:{'content-type':'application/json'}})}
+   if(j&&j.ok&&j.over>0)setTimeout(()=>bar(`✅ รับสลิปแล้ว (โอนเกิน ${j.over} บาท ขอบคุณที่สนับสนุนเพิ่มครับ 💛)`,6000),80);
+   if(!(j&&j.st==='pending')||i===W.length){try{const b=document.getElementById('payRtB');if(b&&/ธนาคารยังไม่ยืนยัน/.test(b.textContent))b.style.display='none'}catch(e){}return r}
+   for(let s=W[i];s>0;s--){bar(`⏳ ธนาคารยังไม่ยืนยันรายการ<br>ระบบจะตรวจสลิปใหม่ให้อัตโนมัติใน <b>${s}</b> วินาที (ครั้งที่ ${i+1}/${W.length})<br><small style="opacity:.75">ไม่ต้องกดส่งซ้ำ เปิดหน้านี้ค้างไว้ได้เลย</small>`);await new Promise(z=>setTimeout(z,1000))}
+   bar('🔎 กำลังตรวจสลิปอีกครั้ง…');r=await _f(u,o)}
+  return r};
+})()}catch(e){console.error('payRt',e)}

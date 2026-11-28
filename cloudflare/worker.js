@@ -242,7 +242,7 @@ async function pay(request, env) {
     let sz = 0, mt = '';
     const callOK = async extras => {
       const bin = Uint8Array.from(atob(img.split(',')[1]), c => c.charCodeAt(0)); sz = bin.length; mt = (img.match(/^data:([^;]+)/) || [])[1] || 'image/jpeg';
-      const rr = await slipokCall(env, bin, mt, extras && !DON ? P.amt : null, !!extras); hs = rr.hs; return rr.j;
+      const rr = await slipokCall(env, bin, mt, null, !!extras); // ไม่ให้ SlipOK เทียบยอด: เราเทียบเอง (โอนเกินรับ · โอนขาดเก็บยอดไว้รวมกับสลิปถัดไป) hs = rr.hs; return rr.j;
     };
     try {
       j = await callOK(true);
@@ -282,16 +282,29 @@ async function pay(request, env) {
     if (d.isDuplicate) return fail('dup', 'easyslip-dup');
     if (!d.matchedAccount) return fail('acct', 'not-our-account');
     amt = Math.round(((raw.amount && raw.amount.amount) || 0) * 100);
-    if (d.isAmountMatched === false) return fail('amount', 'slip=' + amt);
     sd = Date.parse(raw.date || '');
     sender = String(((raw.sender || {}).account || {}).name && raw.sender.account.name.th || '').slice(0, 60); receiver = String(((raw.receiver || {}).account || {}).name && raw.receiver.account.name.th || '').slice(0, 60);
   }
   if (!ref) return fail('noslip', 'noref');
-  if (!DON && amt !== P.amt * 100) return fail('amount', 'slip=' + amt);
   if (!sd || sd < now - 3 * 3600e3 || sd > now + 600e3) return fail('old', 'date=' + (raw.date || raw.transDate || ''));
+  if (!(amt > 0)) return fail('noslip', 'amt0');
   // จองสลิปนี้ (คีย์หลักซ้ำ = เคยใช้แล้ว)
   try { await db.prepare("INSERT INTO slips(channel,trans_ref,order_id,amount_satang,sender_name,receiver_name,slip_date,verified_at) VALUES(?,?,?,?,?,?,?,?)").bind('promptpay', ref, oid, amt, sender, receiver, String(raw.date || raw.transDate || ''), now).run() }
   catch (e) { return fail('dup', 'slip-used') }
+  // ยอด: โอนเกิน = รับเลย · โอนขาด = เก็บเป็นยอดค้าง (48 ชม.) แล้วรวมกับสลิปใบถัดไปของแพ็กเดียวกัน
+  let over = 0;
+  if (!DON) {
+    const need = P.amt * 100;
+    let prev = 0; try { const q = await db.prepare("SELECT COALESCE(SUM(amount_satang),0) s FROM orders WHERE uid=? AND pack=? AND status='partial' AND created_at>?").bind(uid, pk, now - 48 * 3600e3).first(); prev = +(q && q.s) || 0 } catch (e) {}
+    const tot = amt + prev;
+    if (tot < need) {
+      await db.prepare("UPDATE orders SET status='partial',trans_ref=?,amount_satang=?,note=? WHERE id=?").bind(ref, amt, 'ขาด ' + ((need - tot) / 100) + ' · ' + sender, oid).run().catch(() => {});
+      return jr({ ok: 0, st: 'short', need: P.amt, paid: tot / 100, left: (need - tot) / 100 });
+    }
+    over = tot - need;
+    if (prev) await db.prepare("UPDATE orders SET status='merged',note=? WHERE uid=? AND pack=? AND status='partial' AND created_at>?").bind('รวมกับ ' + oid, uid, pk, now - 48 * 3600e3).run().catch(() => {});
+    if (over || prev) await db.prepare("UPDATE orders SET note=? WHERE id=?").bind((prev ? 'รวมยอดค้าง ' + prev / 100 + ' · ' : '') + (over ? 'โอนเกิน ' + over / 100 : ''), oid).run().catch(() => {});
+  }
   if (DON) { await db.prepare("UPDATE orders SET status='donation',paid_at=?,trans_ref=?,amount_satang=?,note=? WHERE id=?").bind(now, ref, amt, 'สนับสนุน ' + sender, oid).run(); return jr({ ok: 1, order: oid, don: 1, amt: amt / 100, ref }) }
   await db.prepare("UPDATE orders SET status='paid',paid_at=?,trans_ref=? WHERE id=?").bind(now, ref, oid).run();
   try {
@@ -300,7 +313,7 @@ async function pay(request, env) {
   } catch (e) { console.error('PAY_GRANT', String(e && e.message || e)); await db.prepare("UPDATE orders SET status='paid_nogrant',note=? WHERE id=?").bind(String(e && e.message || e).slice(0, 150), oid).run().catch(() => {}); return jr({ ok: 0, st: 'grant', order: oid }) }
   try { await db.prepare("INSERT INTO entitlements(uid,kind,starts_at,ends_at,order_id,source,created_at,world_id) VALUES(?,?,?,?,?,?,?,?)").bind(uid, P.kind === 'vip' ? 'vip' + P.tier : P.kind === 'sp' ? 'sp' + P.tier + ':' + (P.sea || '') : P.kind === 'nv' ? 'nv' : P.kind === 'cos' ? 'cos:' + (P.key || '') : P.kind === 'lk' ? 'lk' + P.n : P.kind === 'ak' || P.kind === 'akt' ? P.kind + P.n : 'rr' + P.n, now, P.days ? now + P.days * 86400e3 : null, oid, 'order', now, worldId).run() } catch (e) {}
   await db.prepare("UPDATE orders SET status='done' WHERE id=?").bind(oid).run().catch(() => {});
-  return jr({ ok: 1, order: oid });
+  return jr({ ok: 1, order: oid, over: over / 100 });
 }
 
 // 💬 แชทเรียลไทม์: ห้องเดียวทั้งโลก (Durable Object แบบ SQLite ใช้ได้ในแพ็กฟรี) — แค่กระจายข้อความ ไม่เก็บข้อมูล
