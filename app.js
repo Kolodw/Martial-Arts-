@@ -42110,6 +42110,7 @@ ${R} #tbcW .tbG button small{font-size:11px;font-weight:400;color:#b8acd8}
 ${R} #tbcW .tbG button.on{border:2px solid #b08a4a;background:#f3e6c8;color:#2a1f14}
 ${R} #tbcW .tbG button.on small{color:#7a5a2a}
 ${R} #tbcW .tbG button .tbN{position:absolute;top:-7px;right:-4px;font-size:10px;padding:1px 6px;border-radius:6px;background:#f2c46b;color:#2a1a06;font-weight:600}
+${R} #wPick>.wpH,${R} #wPick>.wcT{display:none!important}
 ${R} #tTop .tav{border:2px solid #6b4f2a!important;background:rgba(13,11,26,.82)!important;border-radius:12px!important}
 html:root body.tbC.tbC.tbC.tbC.tbC.tbC #tDock .nav{border:2px solid #6b4f2a!important}
 `;
