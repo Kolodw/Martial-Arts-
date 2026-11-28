@@ -223,6 +223,6 @@ const st=document.createElement('style');st.textContent=`
 #mwHud.ani .anH{display:flex;gap:8px;align-items:center;margin-bottom:4px}#mwHud.ani .anH .ic{font-size:26px}
 #mwHud.ani .anB{display:flex;align-items:center;gap:6px;font-size:12px;margin:2px 0}#mwHud.ani .anB .bar{flex:1;height:7px;border-radius:4px;background:#ffffff14;overflow:hidden}#mwHud.ani .anB .bar i{display:block;height:100%;border-radius:4px;transition:width .5s}#mwHud.ani .anB b{width:26px;text-align:right;font-size:11px}
 body.aniW #game .box.top .realm,body.aniW #gPow{opacity:.0}`;document.head.appendChild(st);
-window._ani={AN,EV,newK,aniYear,score,hallAdd,test:{begin:(sp)=>{AB={left:3,fix:sp||''};abRoll(true);const A=AB;AB=null;closeM();aniBegin(A)}}};
+window._ani={AN,EV,newK,aniYear,score,hallAdd,BREED,START,NAT,MRK,MEM,test:{begin:(sp)=>{AB={left:3,fix:sp||''};abRoll(true);const A=AB;AB=null;closeM();aniBegin(A)}}};
 })()}catch(e){console.error('mod-ani',e)}
 try{wReady('ani')}catch(e){}

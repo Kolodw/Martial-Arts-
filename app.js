@@ -42169,3 +42169,6 @@ html:root body.tbC.tbC.tbC.tbC.tbC.tbC #title.on #wPick #tbcGo.hid{display:none}
   const t=(go.innerText||'').replace(/\s+/g,' ').trim(),m=t.replace(/^.*?เกิด\s*/,'');const h='🐣 เกิด<small>'+m.replace(/[<>&]/g,'')+'</small>';if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}
  }catch(e){}},700);
 })()}catch(e){}
+
+// 🏆 ความสำเร็จ + ฉายาของโลกอื่น (/w/ach2.js) · โหลดเบื้องหลัง
+try{setTimeout(()=>{try{wLoad('ach2').catch(()=>setTimeout(()=>{try{wLoad('ach2').catch(()=>{})}catch(e){}},8000))}catch(e){}},5200)}catch(e){console.error('ach2 load',e)}
