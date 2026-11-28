@@ -242,7 +242,7 @@ async function pay(request, env) {
     let sz = 0, mt = '';
     const callOK = async extras => {
       const bin = Uint8Array.from(atob(img.split(',')[1]), c => c.charCodeAt(0)); sz = bin.length; mt = (img.match(/^data:([^;]+)/) || [])[1] || 'image/jpeg';
-      const rr = await slipokCall(env, bin, mt, null, !!extras); // ไม่ให้ SlipOK เทียบยอด: เราเทียบเอง (โอนเกินรับ · โอนขาดเก็บยอดไว้รวมกับสลิปถัดไป) hs = rr.hs; return rr.j;
+      /* ไม่ให้ SlipOK เทียบยอด: เราเทียบเอง (โอนเกินรับ · โอนขาดเก็บยอดไว้รวมกับสลิปถัดไป) */ const rr = await slipokCall(env, bin, mt, null, !!extras); hs = rr.hs; return rr.j;
     };
     try {
       j = await callOK(true);
