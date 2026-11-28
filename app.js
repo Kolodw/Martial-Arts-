@@ -38060,7 +38060,7 @@ const css=document.createElement('style');css.id='uxCss';css.textContent=`
 #wPick .wpC button.on{font-weight:900;border-width:2px}
 #wPick .wpC button.on::before{content:'✓ '}
 #uxModeN{font-size:11.5px;color:#c9bfa8;margin:6px 2px 0;display:none}#uxModeN.on{display:block}
-#uxGo{margin:12px 0 2px;display:flex;flex-direction:column;align-items:stretch;gap:6px}#uxGo>.uxBorn{order:1}#uxGo>.uxSpd{order:2}
+#uxGo{margin:12px 0 2px;display:flex;flex-direction:column;align-items:stretch;gap:6px}#uxGo>#tbcGo{order:0;margin:0!important}#uxGo>.uxBorn{order:1}#uxGo>.uxSpd{order:2}
 #uxGo .uxBorn{font:inherit;font-weight:900;font-size:22px;color:#1d1405;background:linear-gradient(180deg,#ffe29a,#e8b54a 55%,#c98d22);border:3px solid #7a5410;border-radius:18px;padding:12px 10px 10px;box-shadow:0 4px 0 #7a5410,0 8px 18px #0006;cursor:pointer;line-height:1.15}
 #uxGo .uxBorn small{display:block;font-size:12.5px;font-weight:700;opacity:.85;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #uxGo .uxBorn:active{transform:translateY(3px);box-shadow:0 1px 0 #7a5410}
@@ -42163,7 +42163,8 @@ html:root body.tbC.tbC.tbC.tbC.tbC.tbC #title.on #wPick #tbcGo.hid{display:none}
  setInterval(()=>{try{if(!document.body.classList.contains('tbC'))return;const P=document.getElementById('wPick'),go=document.getElementById('tGo');if(!P||!go)return;
   let b=document.getElementById('tbcGo');const anchor=P.querySelector('.wpC')||P.querySelector('.wpS');
   if(!b){b=document.createElement('button');b.type='button';b.id='tbcGo';b.onclick=()=>{try{document.getElementById('tGo').click()}catch(e){}};}
-  if(anchor&&b.previousElementSibling!==anchor)anchor.after(b);
+  /* อยู่ในกล่องปุ่ม #uxGo (บนสุด) — เดิมแทรกต่อจากการ์ดโลก แย่งที่กับตัวจัดปุ่มของหน้าเลือกโลกจนสลับไปมาทุกวินาที */
+  const ug=document.getElementById('uxGo');if(ug){if(ug.firstElementChild!==b)ug.prepend(b)}else if(anchor&&b.previousElementSibling!==anchor)anchor.after(b);
   const fan=!!(P.querySelector('.fanGo')&&P.querySelector('.fanGo').offsetParent);b.classList.toggle('hid',fan);
   const t=(go.innerText||'').replace(/\s+/g,' ').trim(),m=t.replace(/^.*?เกิด\s*/,'');const h='🐣 เกิด<small>'+m.replace(/[<>&]/g,'')+'</small>';if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}
  }catch(e){}},700);
