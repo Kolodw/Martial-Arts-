@@ -2625,9 +2625,23 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
         const CL = ((await cmd('LRANGE', 'hq:c:' + H.r, 0, 19)) || []).map(jp).filter(Boolean);
         // ตรวจอัตโนมัติ: แอดมินไม่ได้ตัดสินใน 24 ชม. → ผ่าน (ตามลำดับเวลาที่ส่ง)
         const rw = (await cmd('LRANGE', 'hq:rw', 0, 1)) || [];
-        for (const c of CL) { if (c.st !== 'p' || now - c.t <= HQ_AUTO) continue; if (H.ph !== 'cd' && rw.includes(c.u)) continue; await hqJudge(H, c.u, 1); H = jp(await cmd('GET', 'hq:s')) }
+        for (const c of CL) { if (c.st !== 'p') continue; const soft = !c.why || c.why === 'nov' || c.why === 'err'; /* ผ่านตรวจอัตโนมัติ = ทันที · ไม่มีข้อมูลตรวจ (เวอร์ชันเก่า) = ผ่านเองใน 2 ชม. · ผิดเงื่อนไข/น่าสงสัย = แอดมินดูได้ 24 ชม. ไม่งั้นไม่ผ่านเอง */ if (!c.ac && now - c.t <= (soft ? 2 * 3600e3 : HQ_AUTO)) continue; if (!c.ac && !soft) { await hqJudge(H, c.u, 0); H = jp(await cmd('GET', 'hq:s')); continue } if (H.ph !== 'cd' && rw.includes(c.u)) continue; await hqJudge(H, c.u, 1); H = jp(await cmd('GET', 'hq:s')) }
         if (H.ph === 'on' && !CL.some(c => c.st === 'p') && now > H.t0 + HQ_EXP) return await hqNew(H);
         return H };
+      // 🤖 ตรวจผลอัตโนมัติ: เงื่อนไขของโจทย์จากค่าที่ส่งมา + เวลาจริงขั้นต่ำที่ต้องใช้ + ประวัติโกง → ผ่านทันที / ไม่งั้นรอแอดมิน (24 ชม. แล้วผ่านเองเหมือนเดิม)
+      const HQR = [
+        [v => v.n >= 8, v => 8 * 4], [v => v.bm && v.tot >= 5500, () => 60], [v => v.mw && v.mr >= 4, () => 90], [v => v.rv >= 5, () => 60], [v => v.seed >= 5, () => 60],
+        [v => v.mgp >= 25 && v.a >= 60, v => 25 * 4], [v => v.dws >= 15, v => 15 * 5], [v => v.a >= 100 && v.mer >= 15 && !v.cru, v => 15 * 2], [v => v.cru >= 30 && v.a >= 50, v => 30 * 2],
+        [v => v.kids >= 6, () => 60], [v => v.mu && v.rl >= 7 && v.a < 60, () => 90], [v => !!v.xt, () => 120], [v => v.mws && v.mwy >= 30, () => 60], [v => v.hw >= 10, v => 10 * 3], [v => v.arts >= 12 && v.a <= 70, () => 60]];
+      const hqAuto = async (H, pf) => { try {
+        const v = pf && typeof pf.v === 'object' && pf.v ? pf.v : null; if (!v) return 'nov'; const R = HQR[H.q]; if (!R) return 'q';
+        for (const k of Object.keys(v)) if (typeof v[k] !== 'number' || !isFinite(v[k]) || v[k] < 0 || v[k] > 1e7) return 'val';
+        if (+pf.q !== H.q) return 'q'; if (v.a !== (+pf.a | 0)) return 'age'; if (v.a > 3000) return 'age';
+        if (!R[0](v)) return 'cond';
+        const st = Math.max(+pf.ls || 0, H.t0); if ((now - st) / 1000 < R[1](v) + 60) return 'fast';
+        if (+(await cmd('SISMEMBER', 'cheaters', id))) return 'ban'; try { if (await cmd('GET', 'ban:' + ip)) return 'ban' } catch {}
+        const sus = ((await cmd('LRANGE', 'acsus', 0, 199)) || []).map(jp).filter(x => x && x.fid === id && now - (+x.t || 0) < 7 * 86400e3 && !x.info); if (sus.length) return 'sus';
+        return '' } catch { return 'err' } };
       async function hqJudge(H, u, ok) {
         const k = 'hq:c:' + H.r, L = (await cmd('LRANGE', k, 0, 19)) || []; const i = L.findIndex(x => (jp(x) || {}).u === u); if (i < 0) return 'none';
         const c = jp(L[i]); if (c.st !== 'p') return 'done'; c.st = ok ? 'ok' : 'no'; await cmd('LSET', k, i, JSON.stringify(c));
@@ -2689,7 +2703,7 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
           const CL = (cl || []).map(jp).filter(Boolean), mine = okId(id) ? CL.find(c => c.u === id) : null;
           return res.json({ ok: 1, r: H.r, q: H.q, g: H.g, t0: H.t0, ph: H.ph, wn: H.wn || '', wt: H.wt || 0, nx: H.ph === 'cd' ? H.wt + HQ_CD : H.t0 + HQ_EXP, now, stg: Math.min(2, Math.floor((now - H.t0) / (12 * 3600e3))),
             cl: CL.filter(c => c.st !== 'no').map(c => ({ n: c.n, st: c.st, t: c.t })).reverse(), my: mine ? mine.st : '', cool: okId(id) && rw.includes(id) ? 1 : 0, hof: (hof || []).map(jp).filter(Boolean),
-            ...(adm ? { adm: CL.map(c => ({ u: c.u, n: c.n, st: c.st, t: c.t, pf: c.pf })) } : {}) }) }
+            ...(adm ? { adm: CL.map(c => ({ u: c.u, n: c.n, st: c.st, t: c.t, pf: c.pf, why: c.why || '', ac: c.ac ? 1 : 0 })) } : {}) }) }
         if (o === 'claim') {
           if (req.method !== 'POST' || !okId(id)) return res.json({ err: 'id' });
           if (!(await rl('hqr:' + id, 6, 3600))) return res.status(429).json({ err: 'rate' });
@@ -2700,10 +2714,11 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
           const L = ((await cmd('LRANGE', 'hq:c:' + H.r, 0, 19)) || []).map(jp).filter(Boolean);
           if (L.some(c => c.u === id)) return res.json({ ok: 0, dup: 1 });
           if (L.filter(c => c.st !== 'no').length >= 8) return res.json({ ok: 0, full: 1 });
-          const c = { u: id, n: nm, t: now, st: 'p', pf: JSON.stringify(pf).slice(0, 400) };
+          const why = await hqAuto(H, pf), c = { u: id, n: nm, t: now, st: 'p', pf: JSON.stringify(pf).slice(0, 600), ...(why ? { why } : { ac: 1 }) };
           await pipe([['RPUSH', 'hq:c:' + H.r, JSON.stringify(c)], ['EXPIRE', 'hq:c:' + H.r, 86400 * 30]]);
           if (H.ph === 'on' && !((await cmd('LRANGE', 'hq:rw', 0, 1)) || []).includes(id)) { H.ph = 'chk'; H.wn = nm; await cmd('SET', 'hq:s', JSON.stringify(H)); await pub() }
-          return res.json({ ok: 1, ph: H.ph }) }
+          let jr = ''; if (!why) { const H2 = await hqTick(); jr = ((await cmd('LRANGE', 'hq:c:' + H2.r, 0, 19)) || []).map(jp).filter(Boolean).find(x => x.u === id)?.st || '' }
+          return res.json({ ok: 1, ph: H.ph, auto: why ? 0 : 1, st: jr }) }
         if (o === 'judge') { if (!adm) return res.status(403).json({ err: 'admin' }); const r = await hqJudge(H, String(b.u || ''), +b.ok ? 1 : 0); return res.json({ ok: 1, r }) }
         if (o === 'skip') { if (!adm) return res.status(403).json({ err: 'admin' }); const N = await hqNew(H); return res.json({ ok: 1, r: N.r }) }
         return res.json({ err: 'op' });
