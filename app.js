@@ -38060,7 +38060,7 @@ const css=document.createElement('style');css.id='uxCss';css.textContent=`
 #wPick .wpC button.on{font-weight:900;border-width:2px}
 #wPick .wpC button.on::before{content:'✓ '}
 #uxModeN{font-size:11.5px;color:#c9bfa8;margin:6px 2px 0;display:none}#uxModeN.on{display:block}
-#uxGo{margin:12px 0 2px;display:flex;flex-direction:column;align-items:stretch;gap:6px}
+#uxGo{margin:12px 0 2px;display:flex;flex-direction:column;align-items:stretch;gap:6px}#uxGo>.uxBorn{order:1}#uxGo>.uxSpd{order:2}
 #uxGo .uxBorn{font:inherit;font-weight:900;font-size:22px;color:#1d1405;background:linear-gradient(180deg,#ffe29a,#e8b54a 55%,#c98d22);border:3px solid #7a5410;border-radius:18px;padding:12px 10px 10px;box-shadow:0 4px 0 #7a5410,0 8px 18px #0006;cursor:pointer;line-height:1.15}
 #uxGo .uxBorn small{display:block;font-size:12.5px;font-weight:700;opacity:.85;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #uxGo .uxBorn:active{transform:translateY(3px);box-shadow:0 1px 0 #7a5410}
@@ -38108,7 +38108,7 @@ function title(){try{const T=$$('title');if(!T||!T.classList.contains('on'))retu
  const h=P.querySelector('.wpH b');if(h&&!h.dataset.ux){h.dataset.ux=1;h.innerHTML='① เลือกโลกที่จะไปเกิด<small>ปัดการ์ดเพื่อดูโลกอื่น · แตะเพื่อเลือก</small>'}
  const c0=P.querySelector('.wpC>span:first-child');if(c0&&!c0.dataset.ux){c0.dataset.ux=1;c0.textContent='② เลือกโหมด'}
  P.querySelectorAll('.wc').forEach(c=>{if(!c.querySelector(':scope>.uxTick'))c.insertAdjacentHTML('beforeend','<span class="uxTick">✓ เลือกแล้ว</span>')});
- const wc=P.querySelector('.wpC');let g=$$('uxGo'),mn0=$$('uxModeN');if(wc&&(!g||!mn0||wc.nextElementSibling!==mn0||mn0.nextElementSibling!==g)){if(g)g.remove();if(mn0)mn0.remove();wc.insertAdjacentHTML('afterend','<div id="uxModeN">โลกนี้มีความท้าทายในตัวอยู่แล้ว ไม่ต้องเลือกโหมด</div><div id="uxGo"><button type="button" class="uxBorn" onclick="uxBorn()">🐣 เกิด<small id="uxGoS"></small></button><button type="button" class="uxSpd" onclick="wpSpd()">⏱️ ความเร็วชีวิต: <b id="uxSpdT"></b> ▾</button></div>');g=$$('uxGo')}
+ const wc=P.querySelector('.wpC');let g=$$('uxGo'),mn0=$$('uxModeN');if(wc&&g&&mn0&&g.querySelector('.uxBorn')&&g.querySelector('.uxSpd')&&(wc.nextElementSibling!==mn0||mn0.nextElementSibling!==g)){/* มีอยู่แล้ว: ย้ายกลับที่เดิมเฉยๆ ไม่สร้างใหม่ (สร้างใหม่ทุกรอบ = ปุ่มกระพริบ/สลับที่) */wc.after(mn0);mn0.after(g)}if(wc&&(!g||!mn0||wc.nextElementSibling!==mn0||mn0.nextElementSibling!==g)){if(g)g.remove();if(mn0)mn0.remove();wc.insertAdjacentHTML('afterend','<div id="uxModeN">โลกนี้มีความท้าทายในตัวอยู่แล้ว ไม่ต้องเลือกโหมด</div><div id="uxGo"><button type="button" class="uxBorn" onclick="uxBorn()">🐣 เกิด<small id="uxGoS"></small></button><button type="button" class="uxSpd" onclick="wpSpd()">⏱️ ความเร็วชีวิต: <b id="uxSpdT"></b> ▾</button></div>');g=$$('uxGo')}
  const s=sub(),gs=$$('uxGoS');if(gs&&gs.textContent!==s)gs.textContent=s;
  const sp=(SPD.find(x=>x[0]===CFG.len)||SPD[1])[1],st=$$('uxSpdT');if(st&&st.textContent!==sp)st.textContent=sp;
  const mn=$$('uxModeN');if(mn)mn.classList.toggle('on',mode()===0);
