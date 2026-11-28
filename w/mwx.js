@@ -488,7 +488,7 @@ MW_R.push({id:'id1',w:5,cd:0,c:M=>!M.native&&(M.id||0)===0&&!M.idP&&M.y>=1,go(M)
 
 // ---- ท่อน mwx61 (เดิมอยู่ app.js บรรทัด 16312) · ห่อ: mwAs ----
 (function(){const SL=globalThis.__wSlots['mwx61'];let mwAs=SL.base.mwAs;
-{const _asB=mwAs;mwAs=function(k){const M=S.mw,id=M.id||0;if(k==='mort'&&id<2&&!M.sky&&!M.fog)return toast('กู้ซื้อบ้านต้องมีบัตรประชาชนถูกกฎหมาย');if(['cash','car','ins'].includes(k)&&id<1&&!M.sky&&!M.fog)return toast('ต้องมีเอกสารตัวตนก่อน');return _asB.apply(this,arguments)}}
+{const _asB=mwAs;mwAs=function(k){const M=S.mw,id=M.id||0;if(k==='mort'&&id<2&&!M.sky&&!M.fog&&!M.fan)return toast('กู้ซื้อบ้านต้องมีบัตรประชาชนถูกกฎหมาย');if(['cash','car','ins'].includes(k)&&id<1&&!M.sky&&!M.fog&&!M.fan)return toast('ต้องมีเอกสารตัวตนก่อน');return _asB.apply(this,arguments)}}
 SL.impl.mwAs=mwAs;mwAs=function(){return globalThis.mwAs.apply(this,arguments)};})();
 
 // ---- ท่อน mwx62 (เดิมอยู่ app.js บรรทัด 16313) · ห่อ: mwMove ----
@@ -679,17 +679,17 @@ SL.impl.mwInfo=mwInfo;mwInfo=function(){return globalThis.mwInfo.apply(this,argu
 
 // ---- ท่อน mwx82 (เดิมอยู่ app.js บรรทัด 16562) · ห่อ: mwYear ----
 (function(){const SL=globalThis.__wSlots['mwx82'];let mwYear=SL.base.mwYear;
-{const _myQ=mwYear;mwYear=function(){const r=_myQ.apply(this,arguments);try{const M=S&&S.alive&&S.mw;if(M&&(M.sky||M.fog)&&M.qs&&M.qs.length)M.qs=[];if(M&&!M.sky&&!M.fog&&S.age>=12){mwQCheck(M);if(M.y>=2)mwQGen(M)}}catch(e){console.error(e)}return r}}
+{const _myQ=mwYear;mwYear=function(){const r=_myQ.apply(this,arguments);try{const M=S&&S.alive&&S.mw;if(M&&(M.sky||M.fog||M.fan)&&M.qs&&M.qs.length)M.qs=[];if(M&&!M.sky&&!M.fog&&!M.fan&&S.age>=12){mwQCheck(M);if(M.y>=2)mwQGen(M)}}catch(e){console.error(e)}return r}}
 SL.impl.mwYear=mwYear;mwYear=function(){return globalThis.mwYear.apply(this,arguments)};})();
 
 // ---- ท่อน mwx83 (เดิมอยู่ app.js บรรทัด 16566) · ห่อ: render ----
 (function(){const SL=globalThis.__wSlots['mwx83'];let render=SL.base.render;
-{const _rnQB=render;render=function(){const r=_rnQB.apply(this,arguments);try{if(mwOn()&&!S.mw.sky&&!S.mw.fog){const b=document.querySelector('#game button[data-mwo="openQuests()"]');if(b){b.setAttribute('onclick','openMwQuests()');b.innerHTML='📋'}}}catch(e){}return r}}
+{const _rnQB=render;render=function(){const r=_rnQB.apply(this,arguments);try{if(mwOn()&&!S.mw.sky&&!S.mw.fog&&!S.mw.fan){const b=document.querySelector('#game button[data-mwo="openQuests()"]');if(b){b.setAttribute('onclick','openMwQuests()');b.innerHTML='📋'}}}catch(e){}return r}}
 SL.impl.render=render;render=function(){return globalThis.render.apply(this,arguments)};})();
 
 // ---- ท่อน mwx84 (เดิมอยู่ app.js บรรทัด 16567) · ห่อ: openMenu ----
 (function(){const SL=globalThis.__wSlots['mwx84'];let openMenu=SL.base.openMenu;
-{const _omQ=openMenu;openMenu=function(){const r=_omQ.apply(this,arguments);try{if(mwOn()&&!S.mw.sky&&!S.mw.fog){const gd=$('modal').querySelector('.mgrid');if(gd&&!gd.querySelector('.mwQB')){const M=S.mw,a=gd.querySelector('.mwMB');const h=`<button class="opt mwMB mwQB" onclick="openMwQuests()">📋 เควส<small>${(M.qs||[]).length} เควสที่ทำอยู่</small></button>`;if(a)a.insertAdjacentHTML('beforebegin',h);else gd.insertAdjacentHTML('afterbegin',h)}}}catch(e){}return r}}
+{const _omQ=openMenu;openMenu=function(){const r=_omQ.apply(this,arguments);try{if(mwOn()&&!S.mw.sky&&!S.mw.fog&&!S.mw.fan){const gd=$('modal').querySelector('.mgrid');if(gd&&!gd.querySelector('.mwQB')){const M=S.mw,a=gd.querySelector('.mwMB');const h=`<button class="opt mwMB mwQB" onclick="openMwQuests()">📋 เควส<small>${(M.qs||[]).length} เควสที่ทำอยู่</small></button>`;if(a)a.insertAdjacentHTML('beforebegin',h);else gd.insertAdjacentHTML('afterbegin',h)}}}catch(e){}return r}}
 SL.impl.openMenu=openMenu;openMenu=function(){return globalThis.openMenu.apply(this,arguments)};})();
 
 // ---- ท่อน mwx85 (เดิมอยู่ app.js บรรทัด 16577) · ห่อ: mwEnter ----
@@ -1287,7 +1287,7 @@ try{SYS_GUIDE.push(
 
 // ---- ท่อน mwx141 (เดิมอยู่ app.js บรรทัด 37144) · ห่อ: openQuests ----
 (function(){const SL=globalThis.__wSlots['mwx141'];let openQuests=SL.base.openQuests;
-try{(()=>{const _oq=openQuests;openQuests=function(){try{if(S&&S.alive&&S.mw&&typeof openMwQuests==='function'&&!(S.beastMode&&!S.beastMode.human)){openMwQuests();try{const M=S.mw,g=typeof goalNow==='function'?goalNow(M):null,m=$('modal'),h=m&&m.querySelector('h3');
+try{(()=>{const _oq=openQuests;openQuests=function(){try{if(S&&S.alive&&S.mw&&!S.mw.fan&&typeof openMwQuests==='function'&&!(S.beastMode&&!S.beastMode.human)){openMwQuests();try{const M=S.mw,g=typeof goalNow==='function'?goalNow(M):null,m=$('modal'),h=m&&m.querySelector('h3');
  if(h&&g&&!m.querySelector('.mwGoalQ'))h.insertAdjacentHTML('afterend',`<div class="item mwGoalQ" style="border-left:4px solid #e8b83a"><b>🎯 เป้าหมายตอนนี้</b><br>${g[1]}</div>`);
  if(m&&!(M.qs||[]).length&&!m.querySelector('.mwQEmpty'))m.querySelector('h3').insertAdjacentHTML('afterend',`<p class="tag2 mwQEmpty">ยังไม่มีเควส เควสยุคนี้เริ่มเกิดตั้งแต่อายุ 12 ปีและอยู่ในยุคนี้ครบ 2 ปี เกิดใหม่ทุกปีตามสถานการณ์คุณ (สูงสุด 3 เควสพร้อมกัน)</p>`)}catch(e){}return}}catch(e){}return _oq.apply(this,arguments)}})()}catch(e){console.error('mwQ',e)}
 SL.impl.openQuests=openQuests;openQuests=function(){return globalThis.openQuests.apply(this,arguments)};})();
@@ -1454,11 +1454,11 @@ SL.impl.lkBody=lkBody;lkBody=function(){return globalThis.lkBody.apply(this,argu
 // ---- ท่อน mwx145 (เดิมอยู่ app.js บรรทัด 43228) · ห่อ: mwYear, mwAs, mwJobReq, wpWait ----
 (function(){const SL=globalThis.__wSlots['mwx145'];let mwYear=SL.base.mwYear;let mwAs=SL.base.mwAs;let mwJobReq=SL.base.mwJobReq;let wpWait=SL.base.wpWait;
 try{(()=>{
-const fixId=()=>{try{const M=S&&S.mw;if(M&&!M.sky&&!M.fog&&(M.native||M.par||(S.rift&&S.rift.how==='soul'))&&(M.id||0)<2){M.id=2;M.idP=0}}catch(e){}};
+const fixId=()=>{try{const M=S&&S.mw;if(M&&!M.sky&&!M.fog&&!M.fan&&(M.native||M.par||(S.rift&&S.rift.how==='soul'))&&(M.id||0)<2){M.id=2;M.idP=0}}catch(e){}};
 {const _y=mwYear;mwYear=function(){fixId();return _y.apply(this,arguments)}}
 setInterval(fixId,3000);
 const idAsk=()=>{try{const M=S&&S.mw;if(!M||(M.id||0)>0||M.idP||choice._cur)return false;const e=MW_R.find(x=>x.id==='id1');if(e){closeM();setTimeout(()=>e.go(M),120);return true}}catch(e){}return false};
-{const _a=mwAs;mwAs=function(k){fixId();const M=S&&S.mw;if(M&&!M.sky&&!M.fog&&(M.id||0)<1&&['cash','car','ins','mort'].includes(k)&&!M.idP){if(idAsk())return}if(M&&!M.sky&&!M.fog&&M.idP&&(M.id||0)<1&&['cash','car','ins','mort'].includes(k))return toast(`🪪 กำลังรอบัตรประชาชน อีกราว ${Math.max(1,M.idP-M.y)} ปี`);return _a.apply(this,arguments)}}
+{const _a=mwAs;mwAs=function(k){fixId();const M=S&&S.mw;if(M&&!M.sky&&!M.fog&&!M.fan&&(M.id||0)<1&&['cash','car','ins','mort'].includes(k)&&!M.idP){if(idAsk())return}if(M&&!M.sky&&!M.fog&&!M.fan&&M.idP&&(M.id||0)<1&&['cash','car','ins','mort'].includes(k))return toast(`🪪 กำลังรอบัตรประชาชน อีกราว ${Math.max(1,M.idP-M.y)} ปี`);return _a.apply(this,arguments)}}
 {const _j=mwJobReq;mwJobReq=function(J,M){fixId();const w=_j.apply(this,arguments);if(w&&/บัตรประชาชน|เอกสาร/.test(w)&&M&&!M.idP)return w+' · ยื่นเรื่องได้ที่ 💰 ทรัพย์สิน';return w}}
 {const _w=wpWait;wpWait=function(fn){if(S&&(S.mw||S.ch==='soul')){try{if(S.wp)S.wp.busy=0}catch(e){}return}return _w.apply(this,arguments)}}
 })()}catch(e){console.error('block142',e)}
@@ -1593,7 +1593,7 @@ SL.impl.lifeDetail=lifeDetail;lifeDetail=function(){return globalThis.lifeDetail
 // ---- ท่อน mwx149 (เดิมอยู่ app.js บรรทัด 45302) · ห่อ: passYear ----
 (function(){const SL=globalThis.__wSlots['mwx149'];let passYear=SL.base.passYear;
 try{(function(){
-const ecW=()=>{try{if(!S||!S.alive)return'';if(S.beastMode&&!S.beastMode.human)return'';const M=S.mw;if(M){if(M.sky||M.fog||M.kid)return'';if(M.wx&&M.wx.on&&M.wx.id==='zombie')return'z';return'mw'}if(S.ch==='short')return'';return ECO_W()}catch(e){return''}};
+const ecW=()=>{try{if(!S||!S.alive)return'';if(S.beastMode&&!S.beastMode.human)return'';const M=S.mw;if(M){if(M.sky||M.fog||M.fan||M.kid)return'';if(M.wx&&M.wx.on&&M.wx.id==='zombie')return'z';return'mw'}if(S.ch==='short')return'';return ECO_W()}catch(e){return''}};
 const ri=()=>{try{return Math.max(0,realmIdx())}catch(e){return 0}};
 // หน่วยเงิน "ปีปกติ" ของโลกนั้น (ขั้นสูงขึ้น ชีวิตก็แพงขึ้น)
 function ecU(w){try{if(w==='mw'||w==='z'){const M=S.mw;let y=60000;try{y=mwToB(mwYearCost(M).yr,M)}catch(e){}return Math.max(30000,y||0)}return ({m:600,x:1500,g:1e5})[w]*(1+ri()*(w==='g'?.5:1))}catch(e){return 600}}

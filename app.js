@@ -15724,7 +15724,7 @@ const MWQ_T=[
  ['guild',M=>hwOn(M)&&M.H&&M.H.r>=1&&!M.H.gu,M=>({t:'เข้าร่วมกิลด์ฮันเตอร์',v:'gu',tgt:1,dl:3,rw:{joy:5}})],
  ['def',M=>hwOn(M),M=>({t:'ปกป้องผู้คนจากเกตแตกให้ได้ 1 ครั้ง',v:'def',tgt:(M.H?M.H.def:0)+1,dl:4,rw:{joy:10,fame:30000}})],
  ['reg',M=>hwOn(M)&&M.H&&M.H.r<0&&!M.H.no&&M.H.aw&&M.H.aw!=='none',M=>({t:'ลงทะเบียนกับสมาคมฮันเตอร์',v:'hr',tgt:0,dl:2,rw:{joy:4}})]];
-function mwQGen(M){if(M&&(M.sky||M.fog)){M.qs=[];return}M.qs=M.qs||[];const have=new Set(M.qs.map(q=>q.k)),L=MWQ_T.filter(t=>!have.has(t[0])&&!(M.qDone&&M.qDone[t[0]]>=M.y-2)&&(()=>{try{return t[1](M)}catch(e){return false}})());
+function mwQGen(M){if(M&&(M.sky||M.fog||M.fan)){M.qs=[];return}M.qs=M.qs||[];const have=new Set(M.qs.map(q=>q.k)),L=MWQ_T.filter(t=>!have.has(t[0])&&!(M.qDone&&M.qDone[t[0]]>=M.y-2)&&(()=>{try{return t[1](M)}catch(e){return false}})());
  const hwFirst=L.filter(t=>['gate','rank','guild','def','reg'].includes(t[0]));let n=0;
  while(M.qs.length<3&&L.length&&n++<6){const pool=hwOn(M)&&hwFirst.length&&Math.random()<.6?hwFirst:L,t=pool[Math.floor(Math.random()*pool.length)];[L,hwFirst].forEach(a=>{const i=a.indexOf(t);if(i>=0)a.splice(i,1)});
   try{const q=t[2](M);q.k=t[0];q.dl=M.y+q.dl;M.qs.push(q);addFeed('ev',`📋 เควสใหม่: <b>${esc(q.t)}</b> <span class="tag2">(ภายใน ${q.dl-M.y} ปี)</span>`,'sum')}catch(e){}}}
@@ -36967,7 +36967,7 @@ const L2W={},W2L={},INFO={};MW.forEach(x=>{L2W[x[0]]=x[1];W2L[x[1]]=x[0];INFO[x[
 const PAL={v:['#e8b54a','#fff2c8','#8a5cff','#0e0818'],n:['#3a8bff','#d6ebff','#9a5bff','#060c1e'],u:['#ff3fa4','#ffd6ef','#30e0ff','#12061a'],o:['#ffb340','#fff0c8','#e0304a','#140a06'],p:['#3fd8c8','#e0fffb','#ffcf4a','#04141a'],z:['#7bd34a','#e8ffd8','#ffd23a','#0a1406'],t:['#ffc23a','#fff4d0','#7a6cff','#120e04'],e:['#a66bff','#f0e4ff','#3affb0','#0c0618'],q:['#ff5a4a','#ffe2da','#b8c0d0','#160606'],y:['#ff7a1a','#ffe8cc','#ff2a5a','#180a04']};
 const RK=[null,['#ffd76a','#fff6cc','#c8901a'],['#e6eef8','#ffffff','#8a9ab0'],['#ffb27a','#ffe2cc','#a8582a']];
 // โลกที่กำลังเล่น (ยกเว้นทะลุฟ้าดารา) → ตัวอักษรทำเนียบ
-const mwLet=()=>{try{const M=S&&S.mw;if(!M||M.sky||M.fog)return'';let w=M.hw>0?'hunter':(M.wx&&M.wx.id?M.wx.id:'normal');if(w==='hunterhi')w='hunter';return W2L[w]||''}catch(e){return''}};
+const mwLet=()=>{try{const M=S&&S.mw;if(!M||M.sky||M.fog||M.fan)return'';let w=M.hw>0?'hunter':(M.wx&&M.wx.id?M.wx.id:'normal');if(w==='hunterhi')w='hunter';return W2L[w]||''}catch(e){return''}};
 window._mwBid=mwLet;
 // ---------- ฉายาประจำ (สำรอง · ชุดจริงสุ่มจาก RKG) ----------
 const FIX={v:{d:['','ผู้เปิดประตูแห่งวัน','นักเดินทางสองภพ','ผู้หลงทางที่ไม่หลง'],w:['','จ้าวแห่งประตูสุดโลก','ผู้ข้ามเจ็ดภพ','นักสะสมเศษพลัง'],m:['','ผู้เขียนตอนจบของทุกโลก','จักรพรรดิเหนือหน้ากระดาษ','ตำนานผู้ไม่มีบ้านเกิด']},n:{d:['','ฮันเตอร์ดาวรุ่งแห่งวัน','ผู้ปิดเกตไวที่สุด','นักล่าลูทแรร์'],w:['','ราชาแห่งเกตมิติ','ฮันเตอร์แรงก์เอสแห่งสัปดาห์','ผู้คุมดันเจี้ยน'],m:['','จักรพรรดิฮันเตอร์','ผู้ตื่นพลังเหนือแรงก์','ตำนานสมาคมฮันเตอร์']},
@@ -39558,7 +39558,7 @@ function chal(){const ri=Math.max(0,realmIdx()),d=1+Math.random()*.35,ep=total()
   if(okW()&&!pend&&(realmIdx()>=4||S.age>=90)&&S.age-(S._chY||-9)>=4&&Math.random()<.06){S._chY=S.age;pend=chal}
   mwFame()}}catch(e){console.error('block185',e)}return r}}
 // 8) ชื่อเสียงยุคปัจจุบัน: เกิน 30,000 ค่อยๆ ลดลง · ยิ่งดังยิ่งเสี่ยงดราม่า
-function mwFame(){const M=S.mw;if(!M||M.sky||M.fog||M.kid||!(M.fame>30000))return;const net=S.focus==='mwnet',dc=Math.round((M.fame-30000)*(net?.02:.06));M.fame-=dc;
+function mwFame(){const M=S.mw;if(!M||M.sky||M.fog||M.fan||M.kid||!(M.fame>30000))return;const net=S.focus==='mwnet',dc=Math.round((M.fame-30000)*(net?.02:.06));M.fame-=dc;
  if(Math.random()<Math.min(.08,.015*Math.log10(M.fame/30000+1)*4)){const l=Math.round(M.fame*(.12+Math.random()*.2));M.fame-=l;try{joy(-6)}catch(e){}log(`📉 ${ch(['คลิปเก่าถูกขุดขึ้นมาวิจารณ์','ดราม่าในโซเชียลลุกลาม','มีคนปล่อยข่าวลือเสียหาย','คนดูเบื่อคอนเทนต์ซ้ำๆ'])} — ผู้ติดตามหายไป ${fmt(l)}`,'bad')}}
 // 7) กระดานเมือง: งานส่งของ/ชนะศึก เพิ่มจำนวนตามขั้นพลัง รางวัลเพิ่มตาม
 {const _tm=tqMake;tqMake=function(kind,g,extra){const q=_tm.apply(this,arguments);try{const ri=Math.max(0,realmIdx());if(ri>0&&q&&q.v2){
@@ -42050,3 +42050,13 @@ body.mUI #title .tdTile{position:relative}body.mUI #title .tdTile .tdBadge{posit
     if(!cb.classList.contains('tdTile')){cb.classList.add('tdTile');cb.onclick=e=>{e.preventDefault();e.stopPropagation();try{td.click()}catch(x){}};cb.addEventListener('click',cb.onclick,true)}
     const h=`<i class="frPx">📅</i><b>วันนี้</b><small>${(sub||'').replace(/·.*$/,'').trim().slice(0,14)||'ทำอะไรดี'}</small>${m2?`<span class="tdBadge">${m2[1]}</span>`:''}`;if(cb.dataset.h!==h){cb.dataset.h=h;cb.innerHTML=h}}}
  }catch(e){}};setInterval(fix,800);setTimeout(fix,300)})()}catch(e){console.error('mobile title',e)}
+// ===================== BLOCK 9H: 🔮 โลกแฟนตาซีไม่โชว์ระบบของยุคปัจจุบัน (ใช้โครง S.mw ร่วมกัน) — เมนู · ปุ่มเควส =====================
+try{(()=>{const fanOn=()=>{try{return !!(S&&S.alive&&S.mw&&S.mw.fan)}catch(e){return false}};
+ // ระบบยุคปัจจุบันที่ไม่มีความหมายในโลกแฟนตาซี: เควสยุคนี้ งานประจำ ชุดยุคใหม่ ปราณยุคใหม่ บัตรประชาชน ซ่อนพลัง สถานะยุคปัจจุบัน บ้าน/ทรัพย์สิน ห้าง เป้าหมายยุคใหม่ ความถี่เหตุการณ์ยุคใหม่
+ const MW_ONLY=/openMwQuests|openJobs\(|mwOutfitMenu|owOpen|owSync|openQiMW|openIdMW|mwLowToggle|mwInfo\(|openAssets|openMwShop|openGoals\(|mwEvGapSet/;
+ window._m2skip=(oc,lab,b)=>{if(!fanOn())return false;const k=String(oc||'')+' '+String((b&&b.getAttribute&&b.getAttribute('data-mwo'))||'');return MW_ONLY.test(k)};
+ // ลบปุ่มเหล่านี้ออกจากเมนูเดิมด้วย (กรณีใช้เมนูแบบเก่า/ค้นหา)
+ {const _om=openMenu;openMenu=function(){const r=_om.apply(this,arguments);try{if(fanOn())$('modal').querySelectorAll('button').forEach(b=>{if(MW_ONLY.test((b.getAttribute('onclick')||'')+' '+(b.getAttribute('data-mwo')||'')))b.remove()})}catch(e){}return r}}
+ // ปุ่ม 📋 เควส ในแฟนตาซี → กระดานเควสกิลด์ (ถ้ามีบัตร) ไม่งั้นเปิดสถานะโลก
+ {const _oq=openQuests;openQuests=function(){if(fanOn()){try{if(typeof fanGuildCard==='function'){fanGuildCard();if(modalOpen)return}}catch(e){}try{if(typeof fanStat==='function')return fanStat()}catch(e){}}return _oq.apply(this,arguments)}}
+})()}catch(e){console.error('block9h',e)}

@@ -16,7 +16,7 @@ const T_=f=>{try{return f()}catch(e){return null}};
 const wk=()=>{if(typeof S==='undefined'||!S)return null;const M=S.mw;if(M&&M.sky)return'sky';if(M&&M.fan)return'fan';if(M&&M.fog)return'fog';if(S.beastMode&&!S.beastMode.human)return'beast';if(S.ch==='soul')return'soul';if(S.rg)return'loop';if(M)return'mw';return null};
 // ยุคปัจจุบัน: คนธรรมดาไม่มีพลังให้ปล่อย — ต้องตื่นพลัง (ฮันเตอร์) / ข้ามมิติมาพร้อมลมปราณ / มีวิชาติดตัว
 // ระดับพลัง: human = มนุษย์ที่ฝึกมา (นักสู้ใต้ดิน/นักมวย/ร่างกายแกร่ง) · super = เหนือมนุษย์ (ต่อยกำแพงทะลุ) · city = ถล่มเมืองได้ (ระบบ/ตื่นพลังขั้นสูง/ข้ามมิติ/วิชาขั้นสูง)
-const mwPow=()=>{try{const M=S.mw;if(!M||M.sky||M.fog)return{ok:1,cls:'city'};const H=M.H,aw=H&&H.aw&&H.aw!=='none'?H.aw:'',qi=+M.qi||0,A=(S.arts||[]).filter(a=>a&&a.n),arts=A.length,ar=Math.max(-1,...A.map(a=>a.r|0)),pw=+S.power||0,
+const mwPow=()=>{try{const M=S.mw;if(!M||M.sky||M.fog||M.fan)return{ok:1,cls:'city'};const H=M.H,aw=H&&H.aw&&H.aw!=='none'?H.aw:'',qi=+M.qi||0,A=(S.arts||[]).filter(a=>a&&a.n),arts=A.length,ar=Math.max(-1,...A.map(a=>a.r|0)),pw=+S.power||0,
   under=T_(()=>M.wx&&M.wx.on&&M.wx.id==='under')||0,rk=T_(()=>M.U&&M.U.rk)|0,trav=M.native===false;
  let cls='';if((aw&&pw>=300)||qi>=5||ar>=3||trav&&qi>=1)cls='city';else if(aw||qi>=1||arts||(under&&(pw>=120||rk>=4))||pw>=220)cls='super';else if(under||pw>=15||rk>=1)cls='human';
  return{ok:!!cls,cls,aw,qi,arts,trav,under,pw}}catch(e){return{ok:1,cls:'city'}}};

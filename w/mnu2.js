@@ -27,6 +27,7 @@ function harvest(m){const out=[],dup={};
   const px=c.querySelector('.pxi');let ic='';if(px){ic=px.outerHTML;px.remove()}
   let lab=c.textContent.replace(/\s+/g,' ').trim();if(!ic){const mm=lab.match(/^(\p{Extended_Pictographic}[️‍\p{Extended_Pictographic}]*)\s*/u);if(mm){ic=mm[1];lab=lab.slice(mm[0].length)}}
   if(!lab||SKIP.test(lab)||SKIP.test((b.textContent||'').trim()))return;
+  try{if(window._m2skip&&window._m2skip(oc,lab,b))return}catch(e){}
   const cls=[...b.classList].filter(x=>/^[a-z]{2,4}B$/.test(x)).join(' ');const key=oc||cls||lab;if(dup[key+lab])return;dup[key+lab]=1;
   const hay=oc+' '+b.className+' '+lab+' '+sub;const dot=/mnDot|has/.test(b.className)||/●/.test(b.textContent)||!!b.querySelector('.ondot,.dot');
   let cat=null;if(/saveGame\(\);closeM\(\);toTitle|endLifeAsk/.test(oc))cat='foot';else if(SET.test(hay))cat='set';else{for(const C of CATS)if(C[4].test(oc+' '+b.className)){cat=C[0];break}if(!cat)for(const C of CATS)if(C[4].test(lab)){cat=C[0];break}if(!cat)cat='world'}

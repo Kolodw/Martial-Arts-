@@ -53,7 +53,7 @@ const aff=(K,id,d)=>{const p=K.npc[id];if(!p)return'';p.aff=cl(p.aff+d,0,100);re
 const mem=(K,id,t)=>{const p=K.npc[id];if(p){p.mem.push([age(),t]);if(p.mem.length>8)p.mem.shift()}};
 const later=(K,dy,id,d)=>{K.later.push({at:age()+dy,id,d:d||{}})};
 const capOf=K=>Math.round(20+Math.pow(age()-WD[K.w].a0+1,1.35)*6+K.skL*40+(K.grad?120:0));
-function sync(){const K=FN();if(!K)return;S.power=Math.round(K.pw);const mh=Math.round(60+K.pw*.25);if(S.maxHp<mh)S.maxHp=mh;S.mw.end=(K.endY||70)+(S.mw.wsL|0);S.money=Math.max(0,Math.round(S.money||0));K.mp=cl(K.mp,0,K.mpM)}
+function sync(){const K=FN();if(!K)return;if(!isFinite(+K.pw))K.pw=isFinite(+S.power)&&S.power>0?+S.power:8;S.power=Math.round(K.pw);const mh=Math.round(60+K.pw*.25);if(S.maxHp<mh)S.maxHp=mh;S.mw.end=(K.endY||70)+(S.mw.wsL|0);S.money=Math.max(0,Math.round(S.money||0));K.mp=cl(K.mp,0,K.mpM)}
 const pw=d=>{const K=FN();const g=Math.max(1,Math.round(d));K.pw+=g;return ` · พลัง +${fmt(g)}`};
 const money=d=>{S.money=Math.max(0,(S.money||0)+Math.round(d));return d?` · ${d>0?'+':''}${gold(d)}`:''};
 const hurt=f=>{S.hp=Math.max(0,S.hp-Math.round(S.maxHp*f));return ` · บาดเจ็บ −${Math.round(f*100)}%`};
@@ -1146,7 +1146,7 @@ const FCOL={lost:'#7ae0a0',hero:'#6ad8ff',trash:'#9ad86a',magic:'#c39bff',noble:
 function hud(K){const d=WD[K.w],m=Math.round(K.mp),mm=Math.round(K.mpM),B=K.bt||{};
  const sk=K.sk?(K.w==='lost'?(()=>{const x=SK.lost.find(y=>y[0]===K.sk)||SK.lost[0];return `${x[1]} ${x[2]} Lv${K.skL}`})():K.w==='trash'?`🗑️ ${TRUE_SK[K.sk][K.skL-1]} Lv${K.skL}`:`${SK.hero.find(x=>x[0]===K.sk)[1]} ${SK.hero.find(x=>x[0]===K.sk)[2]}`):'';
  const st=d.g==='aca'?(K.f.expelled?'ถูกไล่ออก':K.grad?'จบการศึกษา':`ปี ${Math.max(1,age()-d.a0)} · อันดับ ${K.rank}/60`):(K.w==='hero'?`อันดับผู้กล้า ${K.rank}/30`:K.f.guild?'นักผจญภัยกิลด์':'คนในสลัม');
- const lv=Math.max(1,Math.round(Math.pow(Math.max(1,K.pw)/6,.62))),hp=Math.max(0,Math.round(S.hp)),hm=Math.max(1,Math.round(S.maxHp)),bar=(c,ic,v,M,t)=>`<div class="fhB ${c}"><span>${ic}</span><div class="bar"><i style="width:${cl(v/M*100,0,100)}%"></i></div><span>${t}</span></div>`;
+ const lv=Math.max(1,Math.round(Math.pow(Math.max(1,+K.pw||+S.power||1)/6,.62))),hp=Math.max(0,Math.round(S.hp)),hm=Math.max(1,Math.round(S.maxHp)),bar=(c,ic,v,M,t)=>`<div class="fhB ${c}"><span>${ic}</span><div class="bar"><i style="width:${cl(v/M*100,0,100)}%"></i></div><span>${t}</span></div>`;
  const ch=[];if(B.race)ch.push(`<span>${B.race.ic} ${E(B.race.n)}</span>`);ch.push(`<span>${K.rare?RARE[K.rare][0]+' '+RARE[K.rare][1]:EL[K.el][0]+' '+EL[K.el][1]}</span>`);if(sk)ch.push(`<span>${sk}</span>`);
  (B.tal||[]).forEach(x=>ch.push(`<span class="${x.t>=5?'t5':x.t>=3?'t4':''}">${x.ic} ${E(x.n)}</span>`));if(B.curse)ch.push(`<span class="c">${B.curse.ic} ${E(B.curse.n)}</span>`);if(B.fam)ch.push(`<span>${B.fam.ic} ${E(B.fam.n)}</span>`);
  if(B.wsk&&B.wsk.length)ch.push(`<span class="t4">⬜ สกิลจากเทพ ×${B.wsk.length}</span>`);if(K.clue)ch.push(`<span class="k">🗝️ ${K.clue}/3</span>`);if(K.save>0)ch.push(`<span class="k">🪽 รอดตาย ×${K.save}</span>`);if(K.con.some(c=>!c.paid))ch.push('<span class="c">📜 สัญญาค้าง</span>');if(K.f.dragon)ch.push('<span class="t4">🐉 มังกรเงิน</span>');
