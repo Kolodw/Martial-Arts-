@@ -42062,3 +42062,93 @@ try{(()=>{const fanOn=()=>{try{return !!(S&&S.alive&&S.mw&&S.mw.fan)}catch(e){re
  // ปุ่ม 📋 เควส ในแฟนตาซี → กระดานเควสกิลด์ (ถ้ามีบัตร) ไม่งั้นเปิดสถานะโลก
  {const _oq=openQuests;openQuests=function(){if(fanOn()){try{if(typeof fanGuildCard==='function'){fanGuildCard();if(modalOpen)return}}catch(e){}try{if(typeof fanStat==='function')return fanStat()}catch(e){}}return _oq.apply(this,arguments)}}
 })()}catch(e){console.error('block9h',e)}
+
+// ===== หน้าแรกมือถือ แบบ C (ฉาก RPG + การ์ดตัวละครโทนกระดาษ) — เฉพาะมือถือที่มีชีวิตค้าง =====
+try{(function(){
+ const R='html:root body.tbC.tbC.tbC.tbC.tbC.tbC #title.on';
+ const css=`
+${R}>.big{order:1!important;margin:0!important}
+${R}>.big .gold{font-size:30px!important;line-height:1.1!important}
+${R}>.big small,${R} #titleSub{display:none!important}
+${R}>#tbcYr{order:2;align-self:center;font-size:11px;padding:2px 10px;border-radius:999px;background:rgba(13,11,26,.82);border:1px solid #b08a4a;color:#f6d488;margin:2px 0 -6px;position:relative;z-index:2}
+${R}>#tHero{order:3!important;width:66px!important;height:73px!important;margin:0 auto -34px!important;z-index:3!important}
+${R}>#frCont{order:5!important;display:block!important;position:relative!important;padding:14px 14px 10px!important;margin:0 4px!important;width:auto!important;border-radius:16px!important;border:0!important;background:#f3e6c8!important;color:#2a1f14!important;box-shadow:0 0 0 3px #b08a4a,0 0 0 5px #141127,0 0 0 6px #6b4f2a,0 10px 24px rgba(0,0,0,.5)!important;text-align:left!important;font:inherit;overflow:visible!important;animation:none!important}
+${R}>#frCont::before,${R}>#frCont::after{display:none!important}
+${R}>#frCont>.ic,${R}>#frCont>.tx,${R}>#frCont>.ch{display:none!important}
+${R} .tbc{display:block}
+${R} .tbc .tbh{display:flex;align-items:center;gap:8px}
+${R} .tbc .tbh .tbl{flex:1;min-width:0;display:block}
+${R} .tbc .tbe{display:block;font-size:11px;color:#7a5a2a;line-height:1.3}
+${R} .tbc .tbn{display:flex;align-items:baseline;gap:8px;line-height:1.25}
+${R} .tbc .tbn b{font-family:Mitr,'IBM Plex Sans Thai',sans-serif;font-size:21px;font-weight:600;color:#2a1f14;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${R} .tbc .tbn i{font-style:normal;font-size:13px;color:#7a5a2a;flex:none}
+${R} .tbc .tbR{flex:none;font-size:11px;padding:3px 9px;border-radius:999px;background:#2a1f14;color:#f6d488;max-width:44%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${R} .tbc .tbS{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;margin-top:9px;font-size:12px;color:#4a3418}
+${R} .tbc .tbS>span{display:block}
+${R} .tbc .tbS .tbT{display:flex;justify-content:space-between}
+${R} .tbc .tbS .tbT b{font-weight:700}
+${R} .tbc .tbB{display:block;height:7px;border-radius:4px;background:#e0cfa6;margin-top:3px;overflow:hidden}
+${R} .tbc .tbB>span{display:block;height:100%;border-radius:4px}
+${R} .tbc .tbL{display:flex;gap:8px;margin-top:9px;padding-top:7px;border-top:1px dashed #c9b080;font-size:12px;color:#4a3418}
+${R} .tbc .tbL i{font-style:normal;flex:none;color:#7a4a1a;font-weight:700}
+${R} .tbc .tbL span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+${R}>.frAct{order:6!important;display:flex!important;gap:10px!important;margin:4px 0 0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+${R}>.frAct button{height:60px!important;border-radius:14px!important;margin:0!important}
+${R}>.frAct .go{flex:1!important;border:2px solid #ffd28a!important;background:#d4552b!important;color:#fff!important;box-shadow:0 5px 0 #7a2a12!important;font-size:18px!important;font-weight:600!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;line-height:1.15!important}
+${R}>.frAct .go::after{content:attr(data-nx);font-size:11px;font-weight:400;opacity:.9}
+${R}>.frAct .nw{flex:0 0 108px!important;width:108px!important;border:2px solid #6b4f2a!important;background:#231c38!important;color:#efe7d6!important;box-shadow:0 5px 0 #0c0a16!important;font-size:15px!important}
+${R}>#frToday{order:7!important;margin:2px 0 0!important}
+${R}>#frToday button{min-height:0!important;height:60px!important;padding:4px 2px!important}
+${R}>#frToday button small{display:none!important}
+${R}>#tbcW{order:7;display:block;margin-top:2px}
+${R} #tbcW .tbH{display:flex;align-items:center;margin-bottom:6px}
+${R} #tbcW .tbH b{flex:1;text-align:left;font-family:Mitr,'IBM Plex Sans Thai',sans-serif;font-size:15px;font-weight:500;color:#f6d488}
+${R} #tbcW .tbH button{height:32px;padding:0 12px;border-radius:999px;border:1px solid #6b4f2a;background:rgba(13,11,26,.6);color:#efe7d6;font:inherit;font-size:12px}
+${R} #tbcW .tbG{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+${R} #tbcW .tbG button{position:relative;height:58px;border-radius:12px;border:1px solid #3a2f55;background:#1c1733;color:#efe7d6;font:inherit;font-size:12.5px;font-weight:600;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0 2px}
+${R} #tbcW .tbG button small{font-size:11px;font-weight:400;color:#b8acd8}
+${R} #tbcW .tbG button.on{border:2px solid #b08a4a;background:#f3e6c8;color:#2a1f14}
+${R} #tbcW .tbG button.on small{color:#7a5a2a}
+${R} #tbcW .tbG button .tbN{position:absolute;top:-7px;right:-4px;font-size:10px;padding:1px 6px;border-radius:6px;background:#f2c46b;color:#2a1a06;font-weight:600}
+${R} #tTop .tav{border:2px solid #6b4f2a!important;background:rgba(13,11,26,.82)!important;border-radius:12px!important}
+html:root body.tbC.tbC.tbC.tbC.tbC.tbC #tDock .nav{border:2px solid #6b4f2a!important}
+`;
+ const st=document.createElement('style');st.id='tbcCss';st.textContent=css;document.head.appendChild(st);
+ const E=s=>String(s==null?'':s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+ const F=n=>{try{return fmt(Math.round(n))}catch(e){return String(Math.round(n))}};
+ const bar=(p,c)=>`<span class="tbB"><span style="width:${Math.max(3,Math.min(100,p|0))}%;background:${c}"></span></span>`;
+ let key='';
+ function last(){let best=null;try{for(const n of SLOTS){const d=readSave(n);if(d&&d.S&&(d.S.age|0)>=1&&(!best||(d.t||0)>(best.t||0)))best=d}}catch(e){}return best}
+ function lastLine(d){try{const x=document.createElement('div');x.innerHTML=String(d.feed||'').slice(-6000);const b=x.querySelectorAll('.bub');for(let i=b.length-1;i>=0;i--){const t=(b[i].textContent||'').replace(/\s+/g,' ').trim();if(t.length>3)return t}}catch(e){}return ''}
+ function card(d){const s=d.S;let I={};try{I=svInfo(d)||{}}catch(e){}
+  const hp=s.maxHp>0?s.hp/s.maxHp*100:null,hap=typeof s.happy==='number'?s.happy:null,fame=+s.fame||0,mon=+s.money||0;
+  const L=[];
+  if(hp!=null)L.push(['พลังชีวิต',Math.round(hp)+'%',hp,'#c8384e','#a3243a']);
+  if(hap!=null)L.push(['ความสุข',Math.round(hap),hap,'#d99a2a','#a86a10']);
+  L.push(['ชื่อเสียง',F(fame),fame>0?Math.log10(fame+1)*25:0,'#2f7fb4','#1f5f8a']);
+  L.push(['เงินทอง',F(mon),mon>0?Math.log10(mon+1)*12:0,'#4a9a3a','#2f6a2a']);
+  const ln=lastLine(d);
+  return `<span class="tbc"><span class="tbh"><span class="tbl"><span class="tbe">${E(I.w||'')}${s.era&&!/ปกติ/.test(s.era)?' · '+E(s.era):''}</span><span class="tbn"><b>${E(s.name)}</b><i>อายุ ${F(s.age)}</i></span></span>${I.rl?`<span class="tbR">${E(I.rl)}</span>`:''}</span>
+<span class="tbS">${L.slice(0,4).map(x=>`<span><span class="tbT"><span>${x[0]}</span><b style="color:${x[4]}">${E(x[1])}</b></span>${bar(x[2],x[3])}</span>`).join('')}</span>
+${ln?`<span class="tbL"><i>ล่าสุด</i><span>${E(ln)}</span></span>`:''}</span>`}
+ function worlds(T){let w=document.getElementById('tbcW');const tabs=document.querySelectorAll('#wPick .wcT>button');if(!tabs.length)return;
+  if(!w){w=document.createElement('div');w.id='tbcW';w.innerHTML='<div class="tbH"><b>ชีวิตหน้าจะเกิดที่ไหน</b><button type="button">🎲 สุ่มโลก</button></div><div class="tbG"></div>';T.appendChild(w);
+   w.querySelector('.tbH button').onclick=()=>{try{wpRand()}catch(e){}const p=document.getElementById('wPick');p&&p.scrollIntoView({behavior:'smooth',block:'start'})}}
+  const g=w.querySelector('.tbG'),k=[...tabs].map(b=>b.dataset.c+(b.classList.contains('on')?'*':'')+(b.textContent||'').length).join();
+  if(g.dataset.k===k)return;g.dataset.k=k;
+  g.innerHTML=[...tabs].map(b=>{const sm=b.querySelector('small'),t=(b.textContent||'').replace(sm?sm.textContent:'','').replace(/อนาคต\s*&\s*ลึกลับ/,'อนาคต').replace('ยุคปัจจุบัน','ปัจจุบัน').replace(/NEW|ใหม่/gi,'').trim(),sm2=(sm?sm.textContent:'').replace(/\s*·\s*ใหม่/,'');return `<button type="button" data-c="${E(b.dataset.c)}" class="${b.classList.contains('on')?'on':''}">${/ใหม่|NEW/i.test(b.innerHTML)||b.dataset.c==='fan'?'<span class="tbN">ใหม่</span>':''}${E(t)}<small>${E(sm2)}</small></button>`}).join('');
+  g.querySelectorAll('button').forEach(b=>b.onclick=()=>{try{wcCat(b.dataset.c)}catch(e){}setTimeout(()=>{const p=document.getElementById('wPick');p&&p.scrollIntoView({behavior:'smooth',block:'start'})},60)})}
+ function tick(){try{const B=document.body,T=document.getElementById('title');
+  const on=!!(T&&T.classList.contains('on')&&B.classList.contains('ink')&&B.classList.contains('mUI')&&B.classList.contains('frHasC')&&innerWidth<=820);
+  B.classList.toggle('tbC',on);if(!on)return;
+  const d=last(),fc=document.getElementById('frCont');if(!d||!fc)return;
+  const k=(d.t||0)+'|'+d.S.name+'|'+d.S.age;
+  let c=fc.querySelector('.tbcIn');if(!c){c=document.createElement('span');c.className='tbcIn';fc.appendChild(c);key=''}
+  if(k!==key){key=k;c.innerHTML=card(d);
+   let y=document.getElementById('tbcYr');if(!y){y=document.createElement('div');y.id='tbcYr';T.appendChild(y)}
+   y.textContent='ชีวิตล่าสุด · อายุ '+F(d.S.age)+' ปี';
+   const go=document.querySelector('#title>.frAct .go');if(go)go.dataset.nx='ไปอายุ '+F((d.S.age|0)+1)}
+  else{const go=document.querySelector('#title>.frAct .go');if(go&&!go.dataset.nx)go.dataset.nx='ไปอายุ '+F((d.S.age|0)+1)}
+  worlds(T)}catch(e){}}
+ setInterval(tick,700);setTimeout(tick,300);
+})()}catch(e){}
