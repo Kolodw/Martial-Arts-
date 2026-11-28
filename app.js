@@ -42025,3 +42025,28 @@ try{(()=>{const st=document.createElement('style');st.textContent=`
 #modal .item>button[style*="float:right"],#modal .item>button[style*="float: right"]{min-height:0!important;height:auto!important;line-height:1.3!important;margin:2px 0 2px 10px!important;max-width:45%;white-space:nowrap}
 #modal .item:has(>button[style*="float:right"]),#modal .item:has(>button[style*="float: right"]){display:flow-root}`;document.head.appendChild(st)})()}catch(e){console.error('block9g',e)}
 try{const st=document.createElement('style');st.textContent='#modal[data-k="sp"]{padding-top:44px!important}';document.head.appendChild(st)}catch(e){}
+// 📱 หน้าแรกมือถือ (จัดวางใหม่): การ์ดเล่นต่อ + ปุ่มรวมเป็นก้อนเดียว · ตัดชื่อซ้ำมุมซ้ายบน · "วันนี้ทำอะไรดี" ย้ายเป็นไทล์ที่ 4 (ชุมชนอยู่แถบล่างแล้ว)
+//  · ภารกิจครบแล้วขึ้น "ครบแล้ว ✓" แทน 5/3 · ตัดกรอบซ้อนส่วนเลือกโลก · เว้นที่ล่างไม่ให้แถบล่างบัง · ช่องไฟเท่ากัน
+try{(()=>{const st=document.createElement('style');st.textContent=`
+body.mUI #title #frCont{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;border-bottom:0!important;margin-bottom:0!important;box-shadow:none!important}
+body.mUI #title #frCont .ic{display:none!important}
+body.mUI.frHasC #title #frCont::before{bottom:-71px!important;border-radius:18px!important;pointer-events:none!important;z-index:0}body.mUI #title>.frAct{position:relative;z-index:1}
+body.mUI #title>.frAct{margin-top:-10px!important;margin-bottom:2px!important;border-top:0!important;border-top-left-radius:0!important;border-top-right-radius:0!important;padding-top:4px!important}
+body.mUI.frHasC #title #tdTitle{display:none!important}
+body.mUI #title #frToday{margin-top:0!important;margin-bottom:12px!important}
+body.mUI #title #tdTitle{margin-bottom:12px!important}
+body.mUI #title .box.opts.wpOn{background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important;margin-top:0!important}
+body.mUI #title{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 118px)!important}
+body.mUI #title .tdTile{position:relative}body.mUI #title .tdTile .tdBadge{position:absolute;top:8px;right:8px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e8503a;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center}
+`;document.head.appendChild(st);
+ const fix=()=>{try{const B=document.body;if(!B.classList.contains('mUI'))return;const T=document.getElementById('title');if(!T||!T.classList.contains('on'))return;
+  // ชื่อซ้ำมุมซ้ายบน (มีการ์ดเล่นต่ออยู่แล้ว)
+  const tp=document.querySelector('#tTop .tav span');if(tp){[...tp.querySelectorAll('small,span,i,em')].forEach(x=>{if(/ล่าสุด/.test(x.textContent||''))x.style.display=B.classList.contains('frHasC')?'none':''})}
+  // ภารกิจครบ
+  const row=document.getElementById('frToday');if(row){[...row.querySelectorAll('button')].forEach(b=>{const sm=b.querySelector('small');if(!sm)return;const m=/วันนี้\s*(\d+)\s*\/\s*(\d+)/.exec(sm.textContent||'');if(m&&+m[1]>=+m[2]&&!sm.dataset.done){sm.dataset.done=1;sm.textContent='ครบแล้ว ✓';sm.style.color='#7fe0a0'}});
+   // ไทล์ชุมชน → วันนี้ทำอะไรดี
+   const td=document.getElementById('tdTitle');const cb=[...row.querySelectorAll('button')].find(b=>/ชุมชน/.test(b.textContent||'')||b.classList.contains('tdTile'));
+   if(td&&cb){const sub=(td.querySelector('small')||{}).textContent||'';const badge=(td.querySelector('.tdB,.badge,em,sup,[class*="cnt"]')||{}).textContent||'';const m2=/(\d+)\s*อย่างรอรับ/.exec(td.textContent||'');
+    if(!cb.classList.contains('tdTile')){cb.classList.add('tdTile');cb.onclick=e=>{e.preventDefault();e.stopPropagation();try{td.click()}catch(x){}};cb.addEventListener('click',cb.onclick,true)}
+    const h=`<i class="frPx">📅</i><b>วันนี้</b><small>${(sub||'').replace(/·.*$/,'').trim().slice(0,14)||'ทำอะไรดี'}</small>${m2?`<span class="tdBadge">${m2[1]}</span>`:''}`;if(cb.dataset.h!==h){cb.dataset.h=h;cb.innerHTML=h}}}
+ }catch(e){}};setInterval(fix,800);setTimeout(fix,300)})()}catch(e){console.error('mobile title',e)}
