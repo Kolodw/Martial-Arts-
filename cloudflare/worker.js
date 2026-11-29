@@ -248,6 +248,9 @@ async function pay(request, env) {
       j = await callOK(true);
       // 1000 = พารามิเตอร์ไม่ถูกต้อง → ลองใหม่แบบส่งแค่รูป (ยอดเทียบเองฝั่งเรา)
       if (j && Number(j.code || (j.data && j.data.code) || 0) === 1000) j = await callOK(false);
+      // 1012 = SlipOK เคยเห็นสลิปนี้แล้ว — อาจเป็นครั้งที่ SlipOK บันทึกไว้แต่เว็บเราไม่ได้ให้ของ (เช่นเว็บล่ม/ตอบผิดพลาด)
+      // → ขอผลตรวจอีกครั้งแบบไม่บันทึก แล้วให้ตาราง slips ของเราเป็นตัวตัดสินว่าซ้ำจริงไหม
+      if (j && Number(j.code || (j.data && j.data.code) || 0) === 1012) { const j2 = await callOK(false); if (j2 && j2.success === true && j2.data) j = j2 }
     } catch (e) { return fail('unavailable', 'fetch') }
     if (!j) return fail('unavailable', 'nojson' + hs);
     const code = Number(j.code || (j.data && j.data.code) || 0);
