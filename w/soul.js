@@ -77,6 +77,7 @@ function awaken(){const G=svInit();if(G.aw)return;G.aw=1;if(window._svFail&&wind
  const t=G.sp.map(s=>{const p=spNow(s);return`${p.ic} <b style="color:${RAR[p.r][1]}">${p.n}</b> <span class="tag2">(${TY[p.t][0]} ${TY[p.t][1]} · ${RAR[p.r][0]})</span>`}).join(' และ ');
  const hidden=G.sp.some(s=>spOf(s.id)[6]&&!s.rev);
  const cls=ids.length>1||best>=3||G.lv>=10?'myth':best>=2?'epic':'';
+ try{log(`⭕ <b>ปลุกดวงจิตสำเร็จ</b> — ดวงจิตของคุณคือ ${t} · พลังจิตแต่กำเนิดระดับ ${G.lv}${ids.length>1?' · 👯 ดวงจิตคู่!':''} <span class="tag2">(ดูได้ที่ปุ่ม ⭕ ด้านบน หรือ ☰ → ⭕ ดวงจิตและวงแหวน)</span>`,cls||'epic',true)}catch(e){}
  choice('⭕ พิธีปลุกดวงจิต',`อายุหกขวบ ผู้ปลุกจิตประจำหมู่บ้านวางลูกแก้วหกลูกรอบตัวคุณ แสงพุ่งขึ้นจากฝ่ามือ —<br><br>${t}<br><br>พลังจิตแต่กำเนิด <b>ระดับ ${G.lv}</b>${G.lv>=10?' — <b>เต็มแต่กำเนิด!</b>':''}${ids.length>1?'<br><b>👯 ดวงจิตคู่!</b> ราวหนึ่งในยี่สิบคนเท่านั้นที่ได้ดวงจิตสองดวง':''}${hidden&&best===0?'<br><span class="tag2">เด็กคนอื่นหัวเราะ… แต่ดวงจิตคุณสั่นเบาๆ เหมือนมีอะไรซ่อนอยู่ข้างใน</span>':''}`,[
   {t:'✊ ตั้งใจจะเป็นผู้ฝึกจิต',s:'เริ่มฝึกทันที',f(){G.lv=Math.min(capOf(G),G.lv+1);log(`⭕ คุณกำดวงจิตไว้ในมือ ทางของผู้ฝึกจิตเริ่มต้นที่นี่ (ระดับ ${G.lv})`,cls,true)}},
   {t:'🏡 ใช้ชีวิตธรรมดาไปก่อน',s:'ฝึกช้าลงช่วงแรก',f(){G.slow=S.age+4;S.cha+=3;log('🏡 คุณเลือกเล่นกับเพื่อนในหมู่บ้านอีกสักพัก ดวงจิตยังรอคุณอยู่','',true)}}])}
@@ -89,7 +90,7 @@ function svYear(){const G=svInit();if(!G.aw){if(S.age>=6)G.wa=1;return}if(G.aw==
  if(G.lv>=30&&!(window._svTFq&&window._svTFq(G)))G.sp.forEach(s=>{const p=spOf(s.id);if(p[6]&&!s.rev){s.rev=1;S.power+=pctPow(.08);S.fame+=40;log(`🌋 ดวงจิต <b>${p[2]}</b> ที่ทุกคนเคยหัวเราะเยาะ แตกเปลือกออก <b>${p[6][0]} ${p[6][1]}</b>! ${p[6][3]}`,'myth',true)}});
  // ถึงคอขวด → เสนอออกล่า
  if(G.lv>=cap&&cap<100&&S.age>=8&&S.age-G.hy>=1&&!G.retired)G.wh=1}
-setInterval(()=>{try{if(!on()||!free()||(typeof DU!=='undefined'&&DU))return;const G=svInit();if(G.wa&&!G.aw){G.wa=0;awaken();return}if(G.wh){G.wh=0;G.hy=S.age;hunt()}}catch(e){}},700);
+setInterval(()=>{try{if(!on()||!free()||(typeof DU!=='undefined'&&DU))return;const G=svInit();if((G.wa||S.age>=6)&&!G.aw){G.wa=0;awaken();return}if(G.wh){G.wh=0;G.hy=S.age;hunt()}}catch(e){}},700);
 // ---------- ล่าวงแหวน ----------
 function hunt(){const G=V(),i=G.rings.length,safe=SAFE[i],maxT=Math.min(3,safe+1);
  const opts=[];for(let t=0;t<=maxT;t++){const over=t-safe,b=ch(BEAST[t]);const risk=over<=0?'ปลอดภัย':over===1?'⚠️ เกินขีดร่างกาย เสี่ยงบาดเจ็บหนัก':'☠️ เสี่ยงตาย';
@@ -126,7 +127,7 @@ window.openSoulBook=function(){const B=LS.get('murim_svbook',{})||{},RB=LS.get('
 // ---------- ผูกเข้าเกม ----------
 {const _py=passYear;passYear=function(){const r=_py.apply(this,arguments);try{if(on())svYear()}catch(e){console.error('sv year',e)}return r}}
 // ข้อมูลใต้ชื่อ + ปุ่มลัด
-setInterval(()=>{try{let b=$('svPill');if(!on()){if(b)b.style.display='none';return}const a=$('brkPill')||$('ascPill');if(!b&&a){a.insertAdjacentHTML('afterend','<button id="svPill" class="ascpill" style="margin-right:6px;border-color:#b47bff;background:linear-gradient(180deg,#2a1a4a,#4a2a7a)" onclick="openSoul()"></button>');b=$('svPill')}if(!b)return;const G=svInit();b.style.display='';const t=G.aw===2?'🌑 ไร้ดวงจิต':G.aw?`⭕ ${G.lv} · ${'●'.repeat(G.rings.length)||'○'}`:'⭕ รอปลุก';if(b.textContent!==t)b.textContent=t}catch(e){}},1200);
+setInterval(()=>{try{let b=$('svPill');if(!on()){if(b)b.style.display='none';return}const a=$('brkPill')||$('ascPill');if(!b&&a){a.insertAdjacentHTML('afterend','<button id="svPill" class="ascpill" style="margin-right:6px;border-color:#b47bff;background:linear-gradient(180deg,#2a1a4a,#4a2a7a)" onclick="openSoul()"></button>');b=$('svPill')}if(!b)return;const G=svInit();b.style.display='';let t;if(G.aw===2)t='🌑 ไร้ดวงจิต';else if(G.aw&&G.sp&&G.sp.length){const p=spNow(G.sp[0]);t=`${p.ic} ${p.n}${G.sp.length>1?' +1':''} · ${G.lv} · ${'●'.repeat(G.rings.length)||'○'}`}else t=G.aw?`⭕ ${G.lv} · ${'●'.repeat(G.rings.length)||'○'}`:'⭕ รอปลุก';if(b.textContent!==t)b.textContent=t}catch(e){}},1200);
 {const _om=openMenu;openMenu=function(){const r=_om.apply(this,arguments);try{if(on()){const g=$('modal').querySelector('.mgrid');if(g&&!g.querySelector('.svM'))g.insertAdjacentHTML('afterbegin',`<button class="opt svM" onclick="closeM();openSoul()">⭕ ดวงจิตและวงแหวน<small>ระดับจิต · วงแหวน · สมุดดวงจิต</small></button>`)}}catch(e){}return r}}
 {const _ld=lifeDetail;lifeDetail=function(){const d=_ld.apply(this,arguments);try{if(d&&S&&S.sv&&S.ch==='soul'){d.sv={lv:S.sv.lv,sp:S.sv.sp.map(s=>spNow(s).n),rg:S.sv.rings.map(g=>g.t)}}}catch(e){}return d}}
 // ---------- ลงทะเบียนโหมด ----------
@@ -3184,5 +3185,19 @@ window.svyPanel=function(){if(!on())return;const g=G(),y=Y();
 try{SYS_GUIDE.push({s:'world',ic:'💍',t:'วงแหวนมีชีวิต · ฤดู · ศิษย์ (จิตวิญญาณยุทธ์)',d:'วงแหวนมีนิสัยตามวิธีที่ได้มา (แค้น/ภักดี/เศร้า/ว่างเปล่า) · ฤดูการล่า 4 ฤดู + ปีพิเศษ · ชะตาพลิกชีวิตละ 0–2 เรื่อง · รับศิษย์ได้ 3 คน แต่ละคนมีความลับ · ราชาสัตว์ประจำสัปดาห์ที่ผู้เล่นทั้งเว็บช่วยกันฟาด · กระดานข่าวลือรอยสัตว์ · ชีวิตละ 1 เรื่องหลัก'})}catch(e){}
 window._sx2={Y,ringEv,stuOffer,stuEv,webEv,boneEv,twPlan,twStep,TW,seaYear,sea,svyPanel,webHot};
 })()}catch(e){console.error('soulx2',e)}
+
+
+/* ดวงจิตเด่นบนสุด: ปุ่มด้านบนบอกชื่อดวงจิต + การ์ดใหญ่บนสุดของหน้าดวงจิต */
+try{(()=>{const B=window._blk34;if(!B)return;
+const RC=['#c9ccd4','#4aa3ff','#b47bff','#ffcf3a'],RN=['ธรรมดา','หายาก','ล้ำค่า','ตำนาน'];
+const TYN={atk:'⚔️ สายโจมตี',def:'🛡️ สายป้องกัน',sup:'🌿 สายสนับสนุน',ctrl:'🌀 สายควบคุม',agi:'💨 สายว่องไว'};
+const sv=()=>S&&S.alive&&S.ch==='soul'&&S.sv;
+
+const _os=window.openSoul;if(typeof _os==='function'){window.openSoul=function(){const r=_os.apply(this,arguments);try{const G=sv();const m=document.getElementById('modal');const h=m&&m.querySelector('h3');if(G&&h&&!m.querySelector('.svTop')){let html;
+ if(G.aw===1&&G.sp&&G.sp.length){html=G.sp.map((s,i)=>{const p=B.spNow(s),c=RC[p.r]||'#ccc';return `<div style="display:flex;gap:12px;align-items:center;${i?'margin-top:10px;padding-top:10px;border-top:1px dashed #fff3':''}"><div style="font-size:40px;line-height:1;filter:drop-shadow(0 0 10px ${c})">${p.ic}</div><div style="flex:1;min-width:0"><div style="font-size:11px;opacity:.75">${G.sp.length>1?'ดวงจิตที่ '+(i+1):'ดวงจิตของคุณ'}</div><div style="font-size:20px;font-weight:800;color:${c}">${esc(p.n)}</div><div style="font-size:12px;margin-top:2px"><span style="border:1px solid ${c};color:${c};border-radius:99px;padding:1px 8px">${RN[p.r]||''}</span> ${TYN[p.t]||''}</div>${p.d?`<div class="tag2" style="margin-top:4px">${p.d}</div>`:''}</div></div>`}).join('')+`<div style="margin-top:10px;font-size:13px">${B.RANK?'':''}ระดับจิต <b>${G.lv}</b>/100 · วงแหวน <b>${G.rings.length}</b>/9</div>`}
+ else if(G.aw===2)html='<div style="font-size:18px;font-weight:800">🌑 ไร้ดวงจิต</div><div class="tag2">ลูกแก้วทั้งหกไม่เรืองแสง แต่ยังมีทางอื่นให้เดิน</div>';
+ else html=`<div style="font-size:18px;font-weight:800">⭕ ยังไม่ได้ปลุกดวงจิต</div><div class="tag2">พิธีปลุกจัดตอนอายุ 6 ขวบ${S.age>=6?' · จะเริ่มทันทีที่ปิดหน้าต่างนี้':''}</div>`;
+ h.insertAdjacentHTML('afterend',`<div class="svTop" style="margin:8px 0 10px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#2a1a4a,#16102a);border:1.5px solid #b47bff;color:#fff;box-shadow:0 0 18px #b47bff44">${html}</div>`)}}catch(e){console.error('svTop',e)}return r}}
+})()}catch(e){console.error('svTop',e)}
 
 wReady('soul');
