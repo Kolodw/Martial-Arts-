@@ -32,7 +32,7 @@ setInterval(()=>{try{seeC(choice._cur)}catch(e){}},200);
 window._a2see=()=>{try{seeC(choice._cur)}catch(e){}};
 {const _l=log;log=function(t){try{if(S&&BYW[WK()])hit('L',t)}catch(e){}return _l.apply(this,arguments)}}
 // ---------- ตรวจ + ฉายา ----------
-function title(a){try{ttlCol(a.n)}catch(e){}try{const b=S._a2t;if(!b||a.r>=b.r){S._a2t={n:a.n,r:a.r};S.ttl=a.n}}catch(e){}}
+function title(a){try{ttlCol(a.n)}catch(e){}try{S.ttlHist=S.ttlHist||[];if(!S.ttlHist.includes(a.n)){S.ttlHist.push(a.n);if(S.ttlHist.length>60)S.ttlHist.shift()}}catch(e){}try{const b=S._a2t;if(!b||a.r>=b.r){S._a2t={n:a.n,r:a.r};if(!S.ttlLock)S.ttl=a.n}}catch(e){}}
 function chk(atEnd){if(!S)return[];const w=WK(),L=BYW[w];if(!L)return[];const got=[];
  for(const a of L){if(achGot[a.id]||(a.end&&!atEnd))continue;let ok=false;try{ok=a.c()}catch(e){}
   if(ok){achGot[a.id]={t:Date.now(),n:S.name};got.push(a);title(a);
@@ -67,6 +67,21 @@ const nk=o=>o?Object.keys(o).length:0;
 const Y=id=>{try{const v=(S._a2y||{})[id];return v==null?null:v}catch(e){return null}};
 const after=(id,n)=>{const y=Y(id);return y!=null&&S.age>=y+(n||1)};
 window._ach2={add,ALL,BYW,WK,chk,hit,KK,H,FQ,has,nk,WN,Y,after};
+/* ปุ่มฉายาในเมนู สำหรับโลกที่เมนูเดิมไม่มี */
+{const _omA=window.openMenu;if(typeof _omA==='function'){openMenu=window.openMenu=function(){const r=_omA.apply(this,arguments);try{if(S&&BYW[WK()]){const m=document.getElementById('modal');const g=m&&m.querySelector('.mgrid');if(g&&!m.querySelector('[onclick^="openTtlMine"]'))g.insertAdjacentHTML('afterbegin',`<button class="opt keepOpt" onclick="openTtlMine()">🏷️ ฉายาของฉัน<small>${S.ttl?'「'+esc(S.ttl)+'」':'ยังไม่มี'}</small></button>`)}}catch(e){}return r}}}
+/* เลือกฉายาจากสมุดตำนานของโลกนี้ */
+{const TN=['ทั่วไป','หายาก','ล้ำค่า','ตำนาน','เทพ'];
+window.a2TtlSet=function(i){try{const L=BYW[WK()]||[];const a=L[i];if(!a||!achGot[a.id])return;S._a2t={n:a.n,r:a.r};ttlLockSet(a.n)}catch(e){console.error(e)}};
+const _om=window.openTtlMine;if(typeof _om==='function'){openTtlMine=window.openTtlMine=function(){if(!S)return;const w=WK(),L=BYW[w];if(!L)return _om.apply(this,arguments);
+ const got=L.map((a,i)=>[a,i]).filter(x=>achGot[x[0].id]).sort((x,y)=>(y[0].r||0)-(x[0].r||0));
+ const btn=x=>{const a=x[0],on=S.ttlLock===a.n||S.ttl===a.n;return `<button class="opt" onclick="a2TtlSet(${x[1]})"><b class="t${a.r||0}">「${esc(a.n)}」</b><small>${TN[a.r||0]||''} · ${esc(a.d||'')}${on?(S.ttlLock===a.n?' · 🔒 ใช้อยู่':' · ใช้อยู่'):''}</small></button>`};
+ modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>🏷️ ฉายาของฉัน</h3><p class="tag2">ฉายาทุกอันที่ปลดล็อกจากสมุดตำนานของโลกนี้ (เก็บข้ามชาติ) แตะเพื่อใช้และ<b>ล็อก</b>ไว้ ถ้าไม่ล็อก ระบบจะเปลี่ยนเป็นฉายาระดับสูงสุดที่เพิ่งได้ให้เอง</p>
+ ${S.ttl?`<div class="sysq">ตอนนี้: <b>「${esc(S.ttl)}」</b>${S.ttlLock?' 🔒 ล็อกไว้':''}</div>`:''}
+ <p class="tag2">ปลดล็อกแล้ว ${got.length}/${L.length}</p>
+ <div class="mgrid">${got.map(btn).join('')||'<p class="tag2">ยังไม่มีฉายา ลองใช้ชีวิตแล้วทำสิ่งพิเศษดู</p>'}</div>
+ ${S.ttlLock?'<button class="gbtn" style="width:100%;margin-top:6px" onclick="ttlLockSet(null)">🔓 ปลดล็อก</button>':''}`,'ttlmine')}}
+}
+
 })()}catch(e){console.error('mod-ach2',e)}
 try{wReady('ach2')}catch(e){}
 
