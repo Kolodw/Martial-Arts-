@@ -1302,15 +1302,20 @@ function checkDeath(){
  if(S.sys&&S.sys.revive>0&&!S.rvU&&!(S.flags.ascended&&(!S.flags.ascStay||S.flags.ascLeft))&&!(S.flags.eternal&&(S.flags.kEnd||/กัลป์|กาลเวลา|จักรวาล|สามภพ/.test(cause)))&&!(S.ch==='short'&&S.age>=30)&&!(/วัยชรา|อย่างสงบ|หลับไปตลอดกาล/.test(cause)||S.age>=lifeMax())){S.sys.revive--;S.rvU=1;S.hp=Math.max(1,Math.round(S.maxHp*.5));S.deathCause=null;S.flags.revived=1;sysLog(`การ์ดคืนชีพถูกใช้งาน! (${cause}) ฟื้นขึ้นมาด้วยพลังชีวิตครึ่งหนึ่ง`,'up');setScene('system');return false}
  try{if(typeof regTry==='function'&&regTry(cause))return false}catch(e){console.error(e)}
  flushReveal();S.alive=false;S.cause=cause;saveLegacy();clearSave();const _asc=!!S.flags.ascended;setScene(_asc?'aura':'death');setTimeout(()=>sfx(_asc?'good':'death'),300);log(`${_asc?'🌟':'🪦'} ${cause}`,_asc?'myth':'bad');
- const _dn=S;setTimeout(()=>{if(!S||S!==_dn)return;modal(`<h3>${S.flags.ascended?'🌟 ตำนานบรรลุ — '+esc(S.name):'ลาก่อน '+esc(S.name)}</h3><p>${cause} ในวัย ${S.age} ปี${S.flags.ascended&&(!S.flags.ascStay||S.flags.ascLeft)?'<br><span class="tag2">ไม่ใช่ความตาย คุณก้าวพ้นสามภพไปแล้ว ใบชุบจึงไม่ถูกใช้</span>':''}<br>อยากบอกอะไรกับคนคนนี้เป็นครั้งสุดท้าย?</p><input class="ta" id="byeIn" maxlength="80" placeholder="คำอำลาสุดท้าย"><button class="pbtn" style="width:100%" onclick="endGame()">อำลา</button>`,'bye')},900);
+ const _dn=S;setTimeout(()=>{if(!S||S!==_dn)return;modal(`<h3>${S.flags.ascended?'🌟 ตำนานบรรลุ — '+esc(S.name):'ลาก่อน '+esc(S.name)}</h3><p>${cause} ในวัย ${S.age} ปี${S.regFrom?`<br><span class="tag2">⏳ ก่อนหน้านี้ร่างเดิมเคยมีชีวิตถึงอายุ ${S.regFrom.age} ปี แล้วหวนคืนมาเริ่มใหม่</span>`:''}${S.flags.ascended&&(!S.flags.ascStay||S.flags.ascLeft)?'<br><span class="tag2">ไม่ใช่ความตาย คุณก้าวพ้นสามภพไปแล้ว ใบชุบจึงไม่ถูกใช้</span>':''}<br>อยากบอกอะไรกับคนคนนี้เป็นครั้งสุดท้าย?</p><input class="ta" id="byeIn" maxlength="80" placeholder="คำอำลาสุดท้าย"><button class="pbtn" style="width:100%" onclick="endGame()">อำลา</button>`,'bye')},900);
  return true;
 }
-const STAGES=[['👶 วัยเด็ก',0,12],['🧑 วัยหนุ่มสาว',13,30],['🧔 วัยกลางคน',31,60],['👴 วัยชรา',61,999]];
+const STAGES=[['👶 วัยเด็ก',0,12],['🧑 วัยหนุ่มสาว',13,30],['🧔 วัยกลางคน',31,60],['👴 วัยชรา',61,999],['☁️ ยุคพันปี',1000,9999],['🌌 ยุคหมื่นปีขึ้นไป',10000,Infinity]];
+// ไทม์ไลน์: เก็บทุกเหตุการณ์ (รวมอายุเกิน 999 ปี) · ชีวิตก่อนหวนคืน/ฝากร่าง/ย้อนเวลา (อายุลดลงกลางทาง) แยกเป็นช่วงของตัวเอง ไม่หาย
 function timelineHTML(){
  const ev=(S.key||[]).map(k=>{const m=/^(\d+) ปี — ([\s\S]*)$/.exec(k);return m?{a:+m[1],t:m[2]}:null}).filter(Boolean);
- ev.push({a:S.age,t:`🪦 ${S.cause}`,end:1});
- return STAGES.filter(([,a,b])=>S.age>=a).map(([n,a,b])=>{const L=ev.filter(e=>e.a>=a&&e.a<=b);
-  return`<details class="tl" ${L.length<=6||n.includes('ชรา')||S.age<=b?'open':''}><summary>${n} <span class="tag2">${a}–${Math.min(b,S.age)} ปี · ${L.length} เหตุการณ์</span></summary><ul>${L.length?L.map(e=>`<li${e.end?' class="tlend"':''}><b class="px">${e.a}</b> ${e.t}</li>`).join(''):'<li class="tag2">ไม่มีเหตุการณ์สำคัญ ชีวิตเรียบง่าย</li>'}</ul></details>`}).join('');
+ const seg=[[]];let mx=-1;ev.forEach(e=>{if(mx>=0&&e.a<mx-1&&seg[seg.length-1].length){seg.push([]);mx=-1}seg[seg.length-1].push(e);mx=Math.max(mx,e.a)});
+ const cur=seg.pop();cur.push({a:S.age,t:`🪦 ${S.cause}`,end:1});
+ const li=L=>L.map(e=>`<li${e.end?' class="tlend"':''}><b class="px">${e.a}</b> ${e.t}</li>`).join('');
+ const past=seg.map((L,i)=>{const a0=L[0].a,a1=L[L.length-1].a;return`<details class="tl"><summary>⏳ ${seg.length>1?'ชีวิตก่อนหวนคืน ครั้งที่ '+(i+1):'ชีวิตก่อนหวนคืน'} <span class="tag2">${a0}–${a1} ปี · ${L.length} เหตุการณ์</span></summary><ul>${li(L)}</ul></details>`}).join('');
+ const top=Math.max(S.age,...cur.map(e=>e.a));
+ return past+STAGES.filter(([,a])=>top>=a).map(([n,a,b])=>{const L=cur.filter(e=>e.a>=a&&e.a<=b);if(!L.length&&a>=1000)return'';
+  return`<details class="tl" ${L.length<=6||n.includes('ชรา')||top<=b?'open':''}><summary>${n} <span class="tag2">${a}–${Math.min(b,top)} ปี · ${L.length} เหตุการณ์</span></summary><ul>${L.length?li(L):'<li class="tag2">ไม่มีเหตุการณ์สำคัญ ชีวิตเรียบง่าย</li>'}</ul></details>`}).join('');
 }
 function sparkSVG(id,col,title,idx,unit){
  const H=S.hist||[];if(H.length<2)return'';const W=320,Ht=74,pl=4,pr=4,pt=14,pb=14;
@@ -1363,7 +1368,7 @@ function endGame(){
   <div class="scene" style="margin:0 0 12px"><canvas id="endScene" width="960" height="336"></canvas><div class="scap">🪦 ${esc(S.name)} · ${S.age} ปี</div></div>
   <div style="text-align:center"><canvas class="avatar" id="ava2" width="16" height="16"></canvas></div>
   <div class="ep">「${ep}」</div><div class="nm">${esc(S.name)}${S.gen>1?` <span class="tag2">รุ่นที่ ${S.gen}</span>`:''}</div>
-  <div class="yrs">${S.ow&&S.soul?`🌌 วิญญาณของ ${S.soul.n} จาก${S.world.n}<br>`:''}${S.era?`${S.era} · `:''}อายุ ${S.age} ปี · ${S.cause}<br>${oddsLine()}</div>
+  <div class="yrs">${S.ow&&S.soul?`🌌 วิญญาณของ ${S.soul.n} จาก${S.world.n}<br>`:''}${S.era?`${S.era} · `:''}อายุ ${S.age} ปี · ${S.cause}${S.regFrom?`<br>⏳ ร่างเดิมเคยมีชีวิตถึง ${S.regFrom.age} ปี ก่อนหวนคืน`:''}<br>${oddsLine()}</div>
   <h5>ชีวิตโดยย่อ</h5><ul>
    <li>ระดับ <b>${REALMS[ri].n}</b> (พลังรวม ${fmt(total())})</li>
    ${S.traits&&S.traits.length?`<li>พรสวรรค์พิเศษ: ${S.traits.map(trOf).map(t=>t.n+(t.id==='crippled'&&S.cured?' (ระบบซ่อมแล้ว)':'')).join(' · ')}</li>`:''}
@@ -41695,7 +41700,7 @@ window.fanLedger=function(){const L=(S&&S._ld)||[];modal(`<button class="xbtn" o
 const WIF={fight:['คุณอาจได้ชัยชนะที่ไม่มีใครคาด… หรือไม่ได้อยู่ถึงอายุ {a2}','แผลที่คุณมีวันนี้อาจอยู่บนตัวคนอื่นแทน','ชื่อคุณอาจถูกเล่าในโรงเตี๊ยมด้วยน้ำเสียงอีกแบบ'],flee:['คุณอาจมีชีวิตยืนยาวกว่านี้สิบปี แต่ทุกคืนจะฝันถึงวันนั้น','คนที่คุณทิ้งไว้ข้างหลังอาจไม่มีวันให้อภัย'],love:['ข้างตัวคุณตอนแก่อาจเป็นใบหน้าอีกใบหนึ่ง','บ้านหลังนั้นอาจมีเสียงหัวเราะของเด็กที่ไม่เคยเกิด'],money:['คุณอาจรวยกว่านี้สามเท่า และเหงากว่านี้สามเท่า','เงินก้อนนั้นอาจซื้อชีวิตใครบางคนได้'],help:['ใครบางคนอาจไม่ได้อยู่ถึงวันนี้','โลกอาจโหดร้ายขึ้นอีกนิดเพราะขาดคุณไปหนึ่งครั้ง'],refuse:['ประตูบานนั้นอาจพาคุณไปอีกโลกหนึ่งเลย','คุณอาจกลายเป็นคนที่คุณเกลียดที่สุดในวันนี้'],other:['ทุกอย่างหลังจากนั้นอาจเรียงตัวใหม่หมด','ชีวิตนี้อาจเป็นนิยายอีกเล่มหนึ่ง']};
 const kwOf=t=>/สู้|ดวล|ต่อสู้|โจมตี|ฆ่า|บุก|⚔️|ชิง|ปะทะ/.test(t)?'fight':/หนี|ถอย|ซ่อน|เลี่ยง|🏃/.test(t)?'flee':/รัก|แต่ง|จูบ|หมั้น|สารภาพ|💞|💍/.test(t)?'love':/เงิน|ขาย|ซื้อ|รับส่วนแบ่ง|💰|ทอง/.test(t)?'money':/ช่วย|ให้อภัย|ปกป้อง|รักษา|🤝/.test(t)?'help':/ปฏิเสธ|ไม่เอา|🙅|ไม่รับ/.test(t)?'refuse':'other';
 function whatIf(){const L=(S._tl||[]).filter(x=>x.c>=0&&x.o.length>=2&&x.t);if(!L.length)return [];const K=S._tk||[];const big=x=>K.some(k=>k.a===x.a)?2:1;
- const by=[[0,15],[16,35],[36,999]].map(([a,b])=>L.filter(x=>x.a>=a&&x.a<=b)).map(G=>G.sort((p,q)=>big(q)-big(p)+(rnd()-.5)*.8)[0]).filter(Boolean);
+ const by=[[0,15],[16,35],[36,Infinity]].map(([a,b])=>L.filter(x=>x.a>=a&&x.a<=b)).map(G=>G.sort((p,q)=>big(q)-big(p)+(rnd()-.5)*.8)[0]).filter(Boolean);
  while(by.length<3&&L.length>by.length){const x=pk(L);if(!by.includes(x))by.push(x)}
  return by.slice(0,3).map(x=>{const alts=x.o.filter((_,i)=>i!==x.c);const alt=pk(alts)||'อีกทาง';const later=K.filter(k=>k.a>x.a);const lt=later.length?pk(later):null;const kw=kwOf(alt);
   return {a:x.a,t:x.t,ch:x.o[x.c],alt,l1:pk(WIF[kw]).replace('{a2}',Math.min(S.age,x.a+3+Math.floor(rnd()*10))),l2:lt?`และเรื่อง「${lt.s.slice(0,48)}」ตอนอายุ ${lt.a} อาจไม่มีวันเกิดขึ้น`:'และวันที่คุณจากไปอาจมาเร็วหรือช้ากว่านี้'}})}
@@ -42203,3 +42208,8 @@ try{(function(){if(window._payRt)return;window._payRt=1;
 
 // 🌑 ราตรีนิรันดร์ (/w/ngt.js) — โลกย่อยดินแดนผีของยุคปัจจุบัน · โหลดเบื้องหลัง
 try{setTimeout(()=>{try{wLoad('ngt').catch(()=>setTimeout(()=>{try{wLoad('ngt').catch(()=>{})}catch(e){}},8000))}catch(e){}},4800)}catch(e){console.error('ngt load',e)}
+
+// ⏳ หวนคืน/ฝากร่าง/ย้อนเวลา: เดิมแจ้งแค่บรรทัดเดียวในบันทึก ผู้เล่นที่เล่นเร็วหรือเปิดออโต้ไม่ทันเห็น แล้วงงว่าทำไมตายตอนอายุน้อย → เด้งหน้าต่างบอกชัดๆ
+try{(()=>{if(typeof regTry!=='function')return;const _rt=regTry;regTry=function(cause){const a0=S&&S.age,n0=S&&S.name,rf=S&&S.regFrom;const r=_rt.apply(this,arguments);
+ try{if(r&&S&&S.alive&&(S.age<a0-1||S.regFrom!==rf)){const a1=S.age,poss=S.name!==n0;const tm=()=>{if(!S||!S.alive)return;if((typeof modalOpen!=='undefined'&&modalOpen)||choice._cur)return setTimeout(tm,900);
+  modal(`<h3>${poss?'👁️ ฝากร่างใหม่':'⏳ หวนคืนจากความตาย'}</h3><p>คุณ${poss?`(${esc(n0)})`:''}สิ้นใจตอนอายุ <b>${a0} ปี</b> — ${esc(cause||'')}</p><p>${poss?`แต่วิญญาณไม่ดับ ลืมตาขึ้นอีกครั้งในร่างของ <b>${esc(S.name)}</b> อายุ <b>${a1} ปี</b>`:`แต่ชะตาดึงคุณย้อนกลับมาตอนอายุ <b>${a1} ปี</b>`} ความทรงจำยังอยู่ครบ แต่พลังส่วนใหญ่หายไป</p><p class="tag2">อายุที่แสดงต่อจากนี้คืออายุของ${poss?'ร่างใหม่':'ชีวิตรอบนี้'} · ประวัติชีวิตก่อนหน้ายังเก็บไว้ในไทม์ไลน์ตอนจบ</p><button class="pb" onclick="closeM()">เข้าใจแล้ว</button>`,'reg')};setTimeout(tm,700)}}catch(e){}return r}})()}catch(e){console.error('regPop',e)}
