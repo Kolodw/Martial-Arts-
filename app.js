@@ -3911,7 +3911,7 @@ const BL_EV=[
 function blAdvance(){const m=S.beastMode;const need=[[3,0,0],[12,6,0],[0,20,450],[0,45,1500]];if(m.st>=4)return;const [age,qi,pow]=need[m.st];
  if(S.age>=age&&S.qi>=qi&&total()>=pow){m.st++;log(`🌟 ${S.name} ก้าวสู่ขั้น <b>${BL_ST[m.st]}</b>!${m.st===2?' เริ่มเข้าใจภาษามนุษย์ และมีความคิดเป็นของตัวเอง':m.st===4?' ทัณฑ์ฟ้าผ่านพ้น พลังเทียบเท่ายอดฝีมือมนุษย์':''}`,'myth',true);S.maxHp+=20;S.hp=S.maxHp;
   if(m.st===4){const tryC=()=>{if(choice._cur||modalOpen)return setTimeout(tryC,600);choice('🌙 ทางแยกของอสูรพันปี',`พลังของ${esc(S.name)}มาถึงขีดที่แปลงกายได้แล้ว<br>จะทิ้งร่างสัตว์ไปใช้ชีวิตเป็นมนุษย์ หรือครองป่าเป็นราชาอสูร?`,[
-   {t:'🧑 แปลงกายเป็นมนุษย์',s:'เล่นต่อในร่างคน พลังเดิมติดตัว · ⚠️ ต้องเลือกเอง ชะตาจะไม่เลือกให้ · ตอนสืบทอดยังเลือกให้ลูกเป็นร่างสัตว์ได้',noFate:1,f(){m.bName=S.name;m.human=1;const g0=S.gender;S.name=anyName(g0);S.family=Object.assign({},S.family,{n:'อสูรแปลงกาย'});S.focus='train';S.flags.transformed=1;log(`✨ ร่างสัตว์สลายเป็นแสง กลายเป็นมนุษย์รูปงามชื่อ <b>${S.name}</b> ก้าวเข้าสู่โลกมนุษย์`,'myth',true);setScene('aura');render()}},
+   {t:'🧑 แปลงกายเป็นมนุษย์',s:'เล่นต่อในร่างคน พลังเดิมติดตัว · ⚠️ ต้องเลือกเอง ชะตาจะไม่เลือกให้ · ตอนสืบทอดยังเลือกให้ลูกเป็นร่างสัตว์ได้',noFate:1,f(){m.bName=S.name;m.human=1;const g0=S.gender;S.name=m.hName||(m.hName=anyName(g0));S.family=Object.assign({},S.family,{n:'อสูรแปลงกาย'});S.focus='train';S.flags.transformed=1;log(`✨ ร่างสัตว์สลายเป็นแสง กลายเป็นมนุษย์รูปงามชื่อ <b>${S.name}</b> ก้าวเข้าสู่โลกมนุษย์`,'myth',true);setScene('aura');render()}},
    {t:'👑 ครองป่าเป็นราชาอสูร',s:'อยู่ในร่างสัตว์ต่อ ขยายอาณาเขต · แปลงกายทีหลังได้ที่ ☰',f(){m.king=1;S.fame+=200;log(`👑 ${S.name} ประกาศตนเป็นราชาอสูรแห่ง${ch(BHAB[S.xian?1:0])} สัตว์ทั้งป่าก้มหัวให้`,'myth',true)}}])};setTimeout(tryC,400)}}}
 function beastYear(){yearSum();yearSnap();const m=S.beastMode,f=S.focus;const mul=S.talent.m*(S.xian?1.4:1);
  if(f==='hunt'){S.power+=Math.round(R(8,18)*mul*(1+m.st*.6));if(Math.random()<.25)S.hp-=R(4,12);joy(2)}else if(f==='moon'){S.qi+=+(R(6,14)/10*mul*(m.st>=1?1.5:.6)).toFixed(1)}else if(f==='roam'){S.int+=R(1,3);if(Math.random()<.35){const b=beastPick(true);bdexAdd(b,'see');addFeed('ev',`🐾 พบ${b.n}ระหว่างท่องป่า แอบมองแล้วจากมา`,'sum')}}else if(f==='hide'){S.hp=Math.min(S.maxHp,S.hp+25);joy(3)}else if(f==='human'){S.int+=R(2,5);S.cha+=1;if(Math.random()<.2){S.hp-=R(10,20);log('🏘️ ชาวบ้านเห็นเข้า ไล่ตีด้วยไม้และคบไฟ','bad')}}
@@ -10831,7 +10831,7 @@ function bRevert(){const m=S&&S.beastMode;if(!m||!m.human)return;if(S.flags&&S.f
   {t:'🧑 อยู่ในร่างคนต่อ',f(){}}])}
 function bTransform(){const m=S&&S.beastMode;if(!m||m.human||(m.st|0)<4)return toast('ต้องเป็นอสูรพันปีขึ้นไปก่อน');if(m.trY!=null&&m.trY+10>S.age)return toast(`ร่างเพิ่งเปลี่ยน ต้องรออีก ${m.trY+10-S.age} ปี`);
  choice('🧑 แปลงกายเป็นมนุษย์?','ร่างสัตว์จะสลายเป็นแสง แล้วคุณจะใช้ชีวิตในโลกมนุษย์<br><span class="tag2">ลูกที่เกิดหลังจากนี้จะเป็นคน · ตอนสืบทอดยังเลือกให้ลูกเกิดในร่างสัตว์ได้</span>',[
-  {t:'✨ แปลงกาย',noFate:1,f(){m.bName=S.name;m.trY=S.age;m.human=1;S.name=anyName(S.gender);S.family=Object.assign({},S.family,{n:'อสูรแปลงกาย'});S.focus='train';S.flags.transformed=1;log(`✨ ร่างสัตว์สลายเป็นแสง กลายเป็นมนุษย์รูปงามชื่อ <b>${esc(S.name)}</b> ก้าวเข้าสู่โลกมนุษย์`,'myth',true);setScene('aura');render()}},
+  {t:'✨ แปลงกาย',noFate:1,f(){m.bName=S.name;m.trY=S.age;m.human=1;S.name=m.hName||(m.hName=anyName(S.gender));S.family=Object.assign({},S.family,{n:'อสูรแปลงกาย'});S.focus='train';S.flags.transformed=1;log(`✨ ร่างสัตว์สลายเป็นแสง กลายเป็นมนุษย์รูปงามชื่อ <b>${esc(S.name)}</b> ก้าวเข้าสู่โลกมนุษย์`,'myth',true);setScene('aura');render()}},
   {t:'🌲 ยังไม่ใช่ตอนนี้',f(){log('คุณมองไปทางหมู่บ้านมนุษย์อยู่นาน แล้วหันกลับเข้าป่า')}}])}
 {const _omB=openMenu;openMenu=function(){const r=_omB.apply(this,arguments);try{const m=S&&S.alive&&S.beastMode;if(m&&!m.human&&(m.st|0)>=4){const g=$('modal').querySelector('.mcat15 .mgrid')||$('modal').querySelector('.mgrid');if(g&&!g.querySelector('[data-btr]'))g.insertAdjacentHTML('beforeend','<button class="opt" data-btr="1" onclick="closeM();bTransform()">🧑 แปลงกาย<small>ทิ้งร่างสัตว์ไปเป็นคน</small></button>')}else if(m&&m.human&&!(S.flags&&S.flags.halfBeast)){const g=$('modal').querySelector('.mcat15 .mgrid')||$('modal').querySelector('.mgrid');if(g&&!g.querySelector('[data-btr]'))g.insertAdjacentHTML('beforeend','<button class="opt" data-btr="1" onclick="closeM();bRevert()">🐾 คืนร่างอสูร<small>กลับไปเป็น'+esc(m.sp||'สัตว์')+'</small></button>')}}catch(e){}return r}}
 // สายเลือดต่อเนื่อง: สืบทอดในร่างสัตว์ติดกันหลายรุ่น
@@ -42254,3 +42254,34 @@ const _m=window.modal;window.modal=modal=function(html,k){const isG=KEYS.has(k);
 new MutationObserver(()=>{try{const k=$('modal').dataset.k;if(sess&&(!modalOpen||!KEYS.has(k)))endSess()}catch(e){}}).observe($('modal'),{attributes:true,attributeFilter:['data-k'],childList:true});
 {const _c=window.closeM;if(typeof _c==='function')window.closeM=closeM=function(){const r=_c.apply(this,arguments);try{if(sess&&!modalOpen)endSess()}catch(e){}return r}}
 })()}catch(e){console.error('mgRdy',e)}
+
+
+/* 🐢 ขอบกัลป์: ตอนรั้งอยู่ที่ขอบ อายุหยุดนิ่ง แต่ปียังผ่าน → นับปีที่รั้งไว้ ให้คูลดาวน์แปลงกาย/คืนร่างเดินต่อได้ และบอกผู้เล่นชัดๆ ว่าทำไมอายุไม่ขยับ */
+try{(()=>{
+const wt=()=>{try{const K=S&&S.kalpa;return !!(S&&S.alive&&K&&K.wait&&!K.pend&&S.age>=kcap()&&!(S.flags&&S.flags.kEnd))}catch(e){return false}};
+const hint=n=>{try{log(`⏸ <b>อายุหยุดอยู่ที่ขอบ${(typeof KAL_N!=='undefined'&&KAL_N[S.kalpa.n])||'กัลป์'}</b> — ปีเวลายังผ่านไปตามปกติ (รั้งมาแล้ว ${fmt(n)} ปี) ฝึก แปลงกาย คืนร่าง ทำได้ตามเดิม · อยากให้อายุเดินต่อไปที่ ☰ เมนู → ♾️ ก้าวข้ามกัลป์`,'sum',true)}catch(e){}};
+{const _py=passYear;passYear=function(){const w0=wt(),a0=S&&S.age;const r=_py.apply(this,arguments);
+ try{if(w0&&S&&S.alive&&S.age===a0&&S.kalpa){const K=S.kalpa;K.wN=(K.wN||0)+1;const m=S.beastMode;if(m){if(m.trY!=null)m.trY--;if(m.pstCd!=null)m.pstCd--;if(m.xrCd)m.xrCd--}if(S.est&&S.est.trY!=null)S.est.trY--;
+  if(K.wN===1||K.wN%100===0)hint(K.wN)}}catch(e){console.error('kWait',e)}return r}}
+for(const n of ['bTransform','bRevert']){try{const o=window[n]||eval(n);if(typeof o!=='function')continue;const w=function(){try{if(wt())setTimeout(()=>{try{if(wt())hint(S.kalpa.wN||0)}catch(e){}},600)}catch(e){}return o.apply(this,arguments)};window[n]=w;eval(n+'=w')}catch(e){}}
+})()}catch(e){console.error('kWait',e)}
+
+/* 🧯 กันเวลาค้าง: ถ้าหน้าจอว่าง (ไม่มีหน้าต่าง/ตัวเลือก/มินิเกม) ผู้เล่นไม่ได้กดหยุดเอง แต่อายุไม่ขยับนานผิดปกติ → หาสาเหตุแล้วปลดให้
+   (หยุดเวลาค้างจากหน้าต่างที่ถูกปิดกลางคัน · ดวลที่ค้างครึ่งทาง · ประตูนรกที่เปิดไม่ขึ้น) */
+try{(()=>{let idle=0,lastA=null,still=0,tries=0;
+const busy=()=>{try{return modalOpen||choice._cur||document.querySelector('.kfx')||document.getElementById('mgRdy')||(typeof window._mgBusy==='function'&&window._mgBusy())||(window._ngt&&window._ngt.locked&&window._ngt.locked())}catch(e){return true}};
+const note=w=>{try{_pzNote('🧯 ปลดค้าง',w)}catch(e){}};
+setInterval(()=>{try{
+ if(!S||!S.alive||document.hidden||window._uLock||(S._xa&&S._xa.run)){idle=0;still=0;return}
+ if(S.age!==lastA){lastA=S.age;still=0;tries=0}else still++;
+ idle=busy()?0:idle+1;if(idle<5)return;
+ /* 1) หยุดเวลาค้างจากระบบ ทั้งที่ไม่มีอะไรเปิดอยู่ */
+ if(paused){paused=false;note('ระบบหยุดเวลาค้างไว้หลังปิดหน้าต่าง');try{render()}catch(e){}idle=0;return}
+ /* 2) ดวลค้างครึ่งทาง (หน้าต่างดวลหายไปแล้ว) */
+ try{if(typeof DU!=='undefined'&&DU&&!(modalOpen&&$('modal').dataset.k==='duel')){DU=null;note("ดวลค้างครึ่งทาง");idle=0;return}}catch(e){}
+ if(still<8)return;
+ /* 3) ประตูนรกถึงเวลาแต่เปิดไม่ขึ้น */
+ try{if(typeof hellDue==='function'&&hellDue()){const h=hellInfo();tries++;if(tries<=3){if(h)h._gT=0;note('เปิดประตูนรกใหม่ ครั้งที่ '+tries);hellOpen()}else{h.next=S.age+1;tries=0;note('ประตูนรกเปิดไม่ขึ้น เลื่อนไปปีหน้า');log('🔥 ประตูนรกสั่นไหวแต่ไม่ยอมเปิด เปลวไฟสงบลงชั่วคราว · จะเปิดอีกครั้งปีหน้า','sum',true)}idle=0;return}}catch(e){}
+ /* 4) ขอบกัลป์ที่หน้าเลือกหายไป */
+ try{if(S.kalpa&&S.kalpa.pend&&typeof kalpaGate==='function'){note('เปิดหน้าขอบกัลป์ใหม่');kalpaGate();idle=0;return}}catch(e){}
+}catch(e){}},2000)})()}catch(e){console.error('unstick',e)}
