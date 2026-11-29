@@ -42017,7 +42017,7 @@ try{(()=>{const FL=()=>{try{const w=S&&S.mw&&S.mw.fan&&S.mw.fan.w;if(!w)return''
  {const _api=api;api=async function(a,body){try{if(a==='life'&&body){const l=FL();if(l){body.ch='mw_'+FB[l][3];body.cu=S.ccOwn?1:0}}}catch(e){}return _api.apply(this,arguments)}}
  // ภาพย่อทำเนียบ = ภาพพิกเซลของโลกนั้น
  {const _wt=window.wimTh;if(typeof _wt==='function')window.wimTh=function(id,cls){return _wt.call(this,({i:'fi',w:'fm',d:'fa'})[id]||id,cls)}}
- try{setTimeout(()=>{try{wLoad('fanb').catch(()=>{})}catch(e){}},2700)}catch(e){}
+ try{setTimeout(()=>{try{wLoad('play').catch(()=>{})}catch(e){}},3200)}catch(e){}try{setTimeout(()=>{try{wLoad('fanb').catch(()=>{})}catch(e){}},2700)}catch(e){}
 })()}catch(e){console.error('block9f',e)}
 
 // 🐾 เกิดเป็นหมา/แมวยุคปัจจุบัน (/w/ani.js) · โหลดเบื้องหลัง + โหลดก่อนเปิดเซฟที่เป็นหมาแมว
