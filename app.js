@@ -42285,3 +42285,23 @@ setInterval(()=>{try{
  /* 4) ขอบกัลป์ที่หน้าเลือกหายไป */
  try{if(S.kalpa&&S.kalpa.pend&&typeof kalpaGate==='function'){note('เปิดหน้าขอบกัลป์ใหม่');kalpaGate();idle=0;return}}catch(e){}
 }catch(e){}},2000)})()}catch(e){console.error('unstick',e)}
+// ============================================================
+// BLOCK 308 🧭 หน้าแนะนำ (โค้ช) ห้ามทำเกมค้าง: อยู่บนสุดเสมอ · ปิดเองถ้าเป้าหมายถูกบัง/หาไม่เจอ หรือค้างนานเกิน · แตะนอกกรอบ 3 ครั้ง = ข้าม
+// (เดิม: ขึ้นภพเทพแล้วป้ายอื่นเด้งทับปุ่ม "ข้าม" ผู้เล่นกดไม่ได้ เวลาหยุดตลอด)
+// ============================================================
+try{(()=>{
+const st=document.createElement('style');st.textContent='#coach{z-index:2147483000!important}#coach .cbox{z-index:2!important}';document.head.appendChild(st);
+let t0=0,lastId=null,lastI=-1,bad=0,outs=0;
+const inCoach=e=>!!(e&&e.closest&&e.closest('#coach'));
+setInterval(()=>{try{const C=window._CO;if(!C||!C.id){t0=0;lastId=null;bad=0;outs=0;return}
+ if(C.id!==lastId||C.i!==lastI){lastId=C.id;lastI=C.i;t0=Date.now();bad=0}
+ const o=document.getElementById('coach');if(!o){C.id=null;return}
+ // กล่องข้อความของโค้ชต้องมองเห็นและกดได้
+ const bx=o.querySelector('.cbox');let ok=true;if(bx){const r=bx.getBoundingClientRect();if(r.width<10||r.height<10)ok=false;else{const e=document.elementFromPoint(r.left+r.width/2,r.top+Math.min(r.height-4,r.height*.75));if(!inCoach(e))ok=false}}
+ // ขั้นที่ต้องแตะเป้าหมาย: เป้าหมายต้องไม่ถูกบัง
+ const h=o.querySelector('.chole');if(ok&&h&&h.classList.contains('pulse')){const r=h.getBoundingClientRect();if(r.width>4){const e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(!e||(!inCoach(e)&&e.closest&&e.closest('#isl,.isl,#toast,.toast,#modal')&&!e.closest('#coach')))ok=false}}
+ bad=ok?0:bad+1;
+ if(bad>=3||Date.now()-t0>45000){try{_pzNote&&_pzNote('🧯 ปลดค้าง','ปิดหน้าแนะนำที่ค้าง/ถูกบัง ('+C.id+')')}catch(x){}try{coEnd(true)}catch(x){try{o.remove();C.id=null;paused=false}catch(y){}}}
+}catch(e){}},1000);
+document.addEventListener('pointerdown',e=>{try{const C=window._CO;if(!C||!C.id)return;if(e.target.closest&&e.target.closest('.cbox,.chole'))return;if(++outs>=3){outs=0;coEnd(true)}}catch(x){}},true);
+})()}catch(e){console.error('block308',e)}
