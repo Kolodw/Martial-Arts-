@@ -42213,3 +42213,44 @@ try{setTimeout(()=>{try{wLoad('ngt').catch(()=>setTimeout(()=>{try{wLoad('ngt').
 try{(()=>{if(typeof regTry!=='function')return;const _rt=regTry;regTry=function(cause){const a0=S&&S.age,n0=S&&S.name,rf=S&&S.regFrom;const r=_rt.apply(this,arguments);
  try{if(r&&S&&S.alive&&(S.age<a0-1||S.regFrom!==rf)){const a1=S.age,poss=S.name!==n0;const tm=()=>{if(!S||!S.alive)return;if((typeof modalOpen!=='undefined'&&modalOpen)||choice._cur)return setTimeout(tm,900);
   modal(`<h3>${poss?'👁️ ฝากร่างใหม่':'⏳ หวนคืนจากความตาย'}</h3><p>คุณ${poss?`(${esc(n0)})`:''}สิ้นใจตอนอายุ <b>${a0} ปี</b> — ${esc(cause||'')}</p><p>${poss?`แต่วิญญาณไม่ดับ ลืมตาขึ้นอีกครั้งในร่างของ <b>${esc(S.name)}</b> อายุ <b>${a1} ปี</b>`:`แต่ชะตาดึงคุณย้อนกลับมาตอนอายุ <b>${a1} ปี</b>`} ความทรงจำยังอยู่ครบ แต่พลังส่วนใหญ่หายไป</p><p class="tag2">อายุที่แสดงต่อจากนี้คืออายุของ${poss?'ร่างใหม่':'ชีวิตรอบนี้'} · ประวัติชีวิตก่อนหน้ายังเก็บไว้ในไทม์ไลน์ตอนจบ</p><button class="pb" onclick="closeM()">เข้าใจแล้ว</button>`,'reg')};setTimeout(tm,700)}}catch(e){}return r}})()}catch(e){console.error('regPop',e)}
+
+/* ⏸️ ด่านพร้อมก่อนเริ่มมินิเกม: มินิเกมแบบจับเวลาที่เดิมเริ่มทันทีเมื่อเปิด จะหยุดเวลาไว้จนกว่าผู้เล่นกด "พร้อม" (มินิเกม mg2 มีด่านเริ่มของตัวเองอยู่แล้ว) */
+try{(()=>{
+const KEYS=new Set(['qigame','fanmg','mhmg','skymg','mg','fogmg','chmg','c2mg']);
+const RT={pn:performance.now.bind(performance),dn:Date.now,raf:window.requestAnimationFrame.bind(window),caf:window.cancelAnimationFrame.bind(window),st:window.setTimeout.bind(window),ct:window.clearTimeout.bind(window)};
+let frz=0,fAt=0,offP=0,offD=0,fAtD=0,sess=0,safety=null;
+performance.now=function(){return frz?fAt-offP:RT.pn()-offP};
+Date.now=function(){return frz?fAtD-offD:RT.dn()-offD};
+/* rAF: ระหว่างหยุดเวลา เลื่อนเฟรมไปก่อน */
+let rid=0;const rmap=new Map();
+window.requestAnimationFrame=function(cb){const id=++rid;const run=ts=>{if(!rmap.has(id))return;if(frz){rmap.set(id,RT.raf(run));return}rmap.delete(id);cb(ts-offP)};rmap.set(id,RT.raf(run));return id};
+window.cancelAnimationFrame=function(id){const r=rmap.get(id);if(r!=null){RT.caf(r);rmap.delete(id)}else RT.caf(id)};
+/* setTimeout: ระหว่างหยุดเวลา เลื่อนออกไปก่อน (setInterval ข้ามรอบ) */
+let tid=1e7;const tmap=new Map();
+window.setTimeout=function(cb,ms,...a){if(typeof cb!=='function')return RT.st(cb,ms,...a);const id=++tid;const run=()=>{if(!tmap.has(id))return;if(frz){tmap.set(id,RT.st(run,120));return}tmap.delete(id);cb(...a)};tmap.set(id,RT.st(run,ms));return id};
+window.clearTimeout=function(id){const r=tmap.get(id);if(r!=null){RT.ct(r);tmap.delete(id)}else RT.ct(id)};
+const _si=window.setInterval.bind(window);window.setInterval=function(cb,ms,...a){if(typeof cb!=='function')return _si(cb,ms,...a);return _si(function(){if(frz)return;return cb.apply(this,a)},ms)};
+const freeze=()=>{if(frz)return;frz=1;fAt=RT.pn();fAtD=RT.dn()};
+const thaw=()=>{if(!frz)return;offP+=RT.pn()-fAt;offD+=RT.dn()-fAtD;frz=0;try{$('modal').classList.remove('mgFrz')}catch(e){}if(safety){RT.ct(safety);safety=null}const g=document.getElementById('mgRdy');if(g)g.remove()};
+const endSess=()=>{thaw();sess=0;offP=0;offD=0};
+const st=document.createElement('style');st.textContent=`#modal.mgFrz *{animation-play-state:paused!important}
+#mgRdy{position:fixed;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(8,6,16,.72);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);border-radius:18px;padding:14px}
+#mgRdy .c{background:linear-gradient(160deg,#2a2140,#15111f);border:1.5px solid #f0c860;border-radius:16px;padding:16px 16px 12px;max-width:340px;width:100%;text-align:center;color:#fff;box-shadow:0 8px 30px #0008,0 0 20px #f0c86033}
+#mgRdy h4{margin:0 0 6px;font-size:18px}#mgRdy p{margin:0 0 12px;font-size:13px;line-height:1.5;opacity:.88}
+#mgRdy button{width:100%;font-size:18px;font-weight:800;padding:12px;border-radius:12px;border:0;background:linear-gradient(180deg,#ffd76a,#e8a92c);color:#3a2400;box-shadow:0 3px 0 #a8701a;animation:mgRp 1.2s ease-in-out infinite}
+#mgRdy small{display:block;margin-top:8px;font-size:11px;opacity:.6}
+@keyframes mgRp{50%{transform:scale(1.04)}}`;document.head.appendChild(st);
+const gate=()=>{const m=$('modal');if(!m||document.getElementById('mgRdy'))return;if(m.querySelector('.m2Go'))return;
+ freeze();m.classList.add('mgFrz');
+ const h=m.querySelector('h3,h4'),d=m.querySelector('p.tag2,.tg,.sub,p');const ti=h?h.textContent.trim():'มินิเกม';const how=d&&d!==h?d.textContent.trim().slice(0,160):'';
+ const g=document.createElement('div');g.id='mgRdy';Object.assign(g.style,{left:'0',top:'0',right:'0',bottom:'0',borderRadius:'0'});
+ g.innerHTML=`<div class="c"><h4>🎮 ${esc(ti)}</h4>${how?`<p>${esc(how)}</p>`:''}<button type="button">▶ พร้อม! เริ่มเลย</button><small>เวลาจะเริ่มนับเมื่อกดปุ่มนี้ · กด Space ก็ได้</small></div>`;
+ const go=e=>{if(e){e.preventDefault();e.stopPropagation()}thaw()};
+ g.querySelector('button').addEventListener('click',go);g.addEventListener('pointerdown',e=>e.stopPropagation());
+ document.body.appendChild(g);safety=RT.st(()=>{safety=null;thaw()},120000)};
+document.addEventListener('keydown',e=>{if(!document.getElementById('mgRdy'))return;if(e.code==='Space'||e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();thaw()}else if(e.key!=='Escape'){e.stopImmediatePropagation()}},true);
+/* จับตอนเปิดหน้าต่าง: หยุดเวลาทันทีก่อนโค้ดเกมเริ่มนับ */
+const _m=window.modal;window.modal=modal=function(html,k){const isG=KEYS.has(k);if(isG&&!sess){sess=1;freeze()}const r=_m.apply(this,arguments);if(isG)try{if(frz&&!document.getElementById('mgRdy'))gate()}catch(e){thaw()}return r};
+new MutationObserver(()=>{try{const k=$('modal').dataset.k;if(sess&&(!modalOpen||!KEYS.has(k)))endSess()}catch(e){}}).observe($('modal'),{attributes:true,attributeFilter:['data-k'],childList:true});
+{const _c=window.closeM;if(typeof _c==='function')window.closeM=closeM=function(){const r=_c.apply(this,arguments);try{if(sess&&!modalOpen)endSess()}catch(e){}return r}}
+})()}catch(e){console.error('mgRdy',e)}
