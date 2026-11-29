@@ -42200,3 +42200,6 @@ try{(function(){if(window._payRt)return;window._payRt=1;
    bar('🔎 กำลังตรวจสลิปอีกครั้ง…');r=await _f(u,o)}
   return r};
 })()}catch(e){console.error('payRt',e)}
+
+// 🌑 ราตรีนิรันดร์ (/w/ngt.js) — โลกย่อยดินแดนผีของยุคปัจจุบัน · โหลดเบื้องหลัง
+try{setTimeout(()=>{try{wLoad('ngt').catch(()=>setTimeout(()=>{try{wLoad('ngt').catch(()=>{})}catch(e){}},8000))}catch(e){}},4800)}catch(e){console.error('ngt load',e)}
