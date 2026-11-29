@@ -2669,7 +2669,7 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
           const bt = (await cmd('SMEMBERS', 'aqbt:' + id + ':' + MON)) || [];
           return res.json({ ok: 1, d: DAY, w: W, m: MON, bp: +bp || 0, dn: +dn || 0, wn: +wn || 0, da: da ? 1 : 0, wa: wa ? 1 : 0, bt, lg: lg || [], sc: sc || [], fr: fr || [] }) }
         if (req.method !== 'POST') return res.status(400).json({ err: 'post' });
-        if (!(await rl('aqr:' + id, 40, 600))) return res.status(429).json({ err: 'rate' });
+        if (!(await (o === 'bk' ? rl('aqk:' + id, 90, 600) : rl('aqr:' + id, 80, 600)))) return res.status(429).json({ err: 'rate' }); // สมุดภารกิจนับโควตาแยก ไม่ให้การส่งแต้มอัตโนมัติกินโควตาจนกดรับไม่ได้
         if (o === 'pt') { // ทำภารกิจ 1 ข้อสำเร็จ → แต้มสมุด (รายวันสูงสุด 3 ข้อ/วัน · รายสัปดาห์ 3 ข้อ/สัปดาห์)
           const k = b.k === 'w' ? 'w' : 'd', p = k === 'w' ? W : DAY, q = String(b.q || '').replace(/[^a-z0-9_]/gi, '').slice(0, 16);
           if (!pOk(b.p, p, k) || !q) return res.json({ err: 'period' });

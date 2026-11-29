@@ -33207,9 +33207,9 @@ window.openAQ=async function(tab){if(tab)TAB=tab;const d=roll(st());sv(d);let h=
 window.aqReroll=function(k,i){const d=roll(st()),P=d[k];if((P.rr|0)>=rrMax(k)||!P.q[i]||P.q[i].ok)return;const di=DIX(),wi=Math.floor((di-((TH(Date.now()).getUTCDay()+6)%7))/7),prev=(k==='d'?dayQ(di-1):wkQ(wi-1)).map(q=>q.id),hasW=P.q.some((q,j)=>j!==i&&(defOf(k,q.id)||{}).g);
  const nw=pick((k==='d'?DQ:WQ).filter(q=>!(hasW&&q.g)),1,'r'+P.p+Date.now(),P.q.map(q=>q.id).concat(prev,P.q.map(q=>(defOf(k,q.id)||{}).x).filter(Boolean)))[0];if(!nw)return;P.q[i]=Object.assign({id:nw.id,v:0},P.q[i].x4?{x4:1}:{});P.rr=(P.rr|0)+1;sv(d);openAQ()};
 window.aqResend=async function(k){if(!on())return toast('ต้องออนไลน์ก่อนนะ');const d=st(),P=d[k]||d.d;P.rs=0;P.q.forEach(q=>{if(q.ok)q.sy=0});sv(d);toast('🔄 กำลังส่งรับรางวัล…');await sync();setTimeout(()=>{try{if($('modal').dataset.k==='aq')openAQ(k)}catch(e){}},600)};
-window.aqClaimAll=async function(){if(!on())return 0;let n=0;try{const d=roll(st());if(['d','w'].some(k=>d[k].q.some(q=>q.ok&&!q.sy))){['d','w'].forEach(k=>{d[k].q.forEach(q=>{if(q.ok)q.sy=0})});sv(d);await sync();n++}const bp=(d.bp&&d.bp.m===MO())?d.bp.v:0,got=(d.bk[MO()]||[]);for(let t=1;t<=30;t++)if(bp>=t*4&&!got.includes(t)){try{const j=await api('aq',{o:'bk',t});if(j&&(j.ok||j.dup)){const d2=st(),m=MO();d2.bk[m]=d2.bk[m]||[];if(!d2.bk[m].includes(t))d2.bk[m].push(t);sv(d2);n++}}catch(e){break}}dot()}catch(e){}return n};
+window.aqClaimAll=async function(){if(!on())return 0;let n=0;try{const d=roll(st());if(['d','w'].some(k=>d[k].q.some(q=>q.ok&&!q.sy))){['d','w'].forEach(k=>{d[k].q.forEach(q=>{if(q.ok)q.sy=0})});sv(d);await sync();n++}const bp=(d.bp&&d.bp.m===MO())?d.bp.v:0,got=(d.bk[MO()]||[]);for(let t=1;t<=30;t++)if(bp>=t*4&&!got.includes(t)){try{const j=await api('aq',{o:'bk',t});if(j&&(j.ok||j.dup)){const d2=st(),m=MO();d2.bk[m]=d2.bk[m]||[];if(!d2.bk[m].includes(t))d2.bk[m].push(t);sv(d2);n++}else if(j&&j.err==='notyet'){if(j.bp!=null){const d2=st();d2.bp={m:MO(),v:+j.bp||0};sv(d2)}break}}catch(e){if(e&&e.message==='rate')try{toast('⏳ กดรับถี่เกินไป รอสัก 2–3 นาทีแล้วกดใหม่ (แต้มไม่หาย)')}catch(x){}break}await new Promise(r=>setTimeout(r,250))}dot()}catch(e){}return n};
 window.aqBk=async function(t){if(!on())return toast('ต้องออนไลน์');try{const j=await api('aq',{o:'bk',t});const d=st(),m=MO();if(j&&(j.ok||j.dup)){d.bk[m]=d.bk[m]||[];if(!d.bk[m].includes(t))d.bk[m].push(t);sv(d)}
- if(j&&j.ok){const r=[];if(t===30){if(frGive('f_aqb_'+m.replace('-','')))r.push('🖼️ กรอบประจำเดือน')}if(t%5===0&&t%10)kAdd(25),r.push('☯️ กรรม 25');else if(t%10)kAdd(10),r.push('☯️ กรรม 10');if(j.f||j.g)r.push(tkTx(j.f,j.g));toast('📖 ขั้น '+t+': '+r.join(' + '))}else if(j&&j.err==='notyet')toast('แต้มยังไม่ถึง')}catch(e){toast('รับไม่สำเร็จ')}openAQ('b');dot()};
+ if(j&&j.ok){const r=[];if(t===30){if(frGive('f_aqb_'+m.replace('-','')))r.push('🖼️ กรอบประจำเดือน')}if(t%5===0&&t%10)kAdd(25),r.push('☯️ กรรม 25');else if(t%10)kAdd(10),r.push('☯️ กรรม 10');if(j.f||j.g)r.push(tkTx(j.f,j.g));toast('📖 ขั้น '+t+': '+r.join(' + '))}else if(j&&j.err==='notyet'){if(j.bp!=null){d.bp={m:MO(),v:+j.bp||0};sv(d)}toast('แต้มบนเซิร์ฟเวอร์ยังไม่ถึงขั้นนี้'+(j.bp!=null?` (มี ${j.bp} ต้องการ ${t*4})`:''))}else if(j&&!j.ok&&!j.dup)toast('รับไม่สำเร็จ ('+String(j.err||'?').slice(0,16)+')')}catch(e){const m=String(e&&e.message||'');toast(m==='rate'?'⏳ กดรับถี่เกินไป รอสัก 2–3 นาทีแล้วกดใหม่ (แต้มไม่หาย)':m==='timeout'||m==='offline'?'📶 เซิร์ฟเวอร์ตอบช้า ลองกดใหม่อีกครั้ง':m==='auth'?'🔐 ยืนยันบัญชีไม่ผ่าน ลองเข้าสู่ระบบ Google ใหม่':m==='quota'?'⏳ เซิร์ฟเวอร์ยุ่งชั่วคราว ลองใหม่ใน 2 นาที':'รับไม่สำเร็จ ('+m.slice(0,20)+')')}openAQ('b');dot()};
 function hqHtml(){const H=HQS;if(!H||!H.ok)return'<p class="tag2">โหลดประกาศิตฟ้าไม่ได้ (ต้องออนไลน์)</p>';const Q=HQ[H.q]||HQ[0],now=Date.now(),off=(H.now||now)-now;
  const hints=Q.h.map((x,i)=>i<=H.stg||H.ph==='cd'?`<div class="hh">${i===2?'📜 <b>เงื่อนไขเต็ม:</b> ':'🔍 '}${x}</div>`:`<div class="hh lk">🔒 คำใบ้ถัดไปเปิดใน ${cd(H.t0+(i)*12*3600e3-(now+off))}</div>`).join('');
  const S0=hqS();let me='';if(H.my==='p')me='⏳ คุณส่งผลแล้ว รอฟ้าตรวจสอบ';else if(H.my==='ok')me='✅ ผ่านแล้ว รางวัลเข้าแล้ว';else if(H.my==='no')me='❌ ฟ้าไม่รับผลนี้';
@@ -41202,7 +41202,7 @@ const touchF=e=>{try{const f=$$('feed');if(f&&f.contains(e.target))lastT=Date.no
 let upS=false,upF=null,upR=0;const upBind=()=>{const f=$$('feed');if(!f||f===upF)return;upF=f;f.addEventListener('scroll',()=>{if(upR)return;upR=requestAnimationFrame(()=>{upR=0;upS=f.scrollHeight-f.clientHeight-f.scrollTop>90})},{passive:true})};
 const upRead=()=>{upBind();if(!upF||!upF.isConnected||!$$('game')||!$$('game').classList.contains('on')||(modalOpen&&!choice._cur))return false;return upS};
 const reading=()=>!!(typeof S!=='undefined'&&S&&S.alive)&&(Date.now()-lastT<READ_MS||upRead());
-window._pzReading=reading;
+window._pzReading=reading;window._rdReset=()=>{lastT=0;upS=false;window._rdU=0;try{rdChip(false)}catch(e){}};
 setInterval(()=>{try{const r=reading();if(r)window._rdU=Math.max(window._rdU||0,Date.now()+400);rdChip(r)}catch(e){}},250);
 function rdChip(on){let c=$$('rdChip');if(!on||paused||(modalOpen&&!choice._cur)){if(c)c.remove();return}
  if(!c){c=document.createElement('button');c.id='rdChip';c.type='button';c.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 104px);z-index:60;background:#211910ee;border:1px solid #e7b04a99;color:#f3e9d8;border-radius:16px;padding:6px 14px;font:600 12.5px inherit;font-family:inherit;box-shadow:0 4px 14px #0008';
@@ -42305,3 +42305,52 @@ setInterval(()=>{try{const C=window._CO;if(!C||!C.id){t0=0;lastId=null;bad=0;out
 }catch(e){}},1000);
 document.addEventListener('pointerdown',e=>{try{const C=window._CO;if(!C||!C.id)return;if(e.target.closest&&e.target.closest('.cbox,.chole'))return;if(++outs>=3){outs=0;coEnd(true)}}catch(x){}},true);
 })()}catch(e){console.error('block308',e)}
+
+// ============================================================
+// BLOCK 314 🧯 ปีไม่เดิน (ตัวเฝ้ารุ่น 2) — ตัวเดิมข้ามกรณี "หน้าต่าง/ตัวเลือกค้างในตัวแปรแต่ไม่มีบนจอ" เพราะนับว่าไม่ว่าง
+//   ตรวจทุก 2 วิ: ผู้เล่นไม่ได้กดหยุด · ไม่มีหน้าต่าง/ตัวเลือกให้เห็นจริง · อายุไม่ขยับเกิน ~20 วิ → หาสาเหตุทีละข้อแล้วปลด
+//   ปีที่พังด้วยข้อผิดพลาดซ้ำๆ → ส่งรายงานให้ทีม + ดันอายุไปต่อ 1 ปี ไม่ให้ค้างตลอด · ปุ่ม 🧯 ในบันทึกการหยุดใช้ปลดเองได้ทันที
+// ============================================================
+try{(()=>{
+const vis=el=>{try{if(!el||!el.isConnected)return false;const r=el.getBoundingClientRect();if(r.width<4||r.height<4)return false;const cs=getComputedStyle(el);return cs.display!=='none'&&cs.visibility!=='hidden'&&+cs.opacity>.05}catch(e){return true}};
+const mdVis=()=>{const m=document.getElementById('modal'),mk=document.getElementById('mask');return !!(m&&vis(m)&&(!mk||mk.classList.contains('on')||vis(mk)))};
+const otherBusy=()=>{try{return !!(document.querySelector('.kfx')||document.getElementById('mgRdy')||document.getElementById('coach')||(typeof window._mgBusy==='function'&&window._mgBusy())||(window._ngt&&window._ngt.locked&&window._ngt.locked())||(S&&S._xa&&S._xa.run))}catch(e){return true}};
+let pyN=0,pyErr=0,pyErrM='',pySame=0;
+{const _py=passYear;passYear=function(){const a0=S&&S.age;pyN++;try{const r=_py.apply(this,arguments);pyErr=0;try{if(S&&S.alive&&S.age===a0&&!choice._cur&&!modalOpen)pySame++;else pySame=0}catch(e){}return r}
+ catch(e){pyErr++;pyErrM=String(e&&e.message||e).slice(0,120);try{console.error('passYear',e)}catch(x){}try{if(pyErr===2&&typeof jsErrSend==='function')jsErrSend('ปีค้าง: '+pyErrM,e&&e.stack,0,0)}catch(x){}throw e}}}
+const note=w=>{try{_pzNote('🧯 ปลดค้าง',w)}catch(e){}};
+// คืนค่าทีละสาเหตุ · force=ผู้เล่นกดเอง (ปลดทุกอย่างที่เจอทันที)
+function fix(force){const L=[];
+ try{if(modalOpen&&!mdVis()){modalOpen=false;try{document.getElementById('mask').classList.remove('on')}catch(e){}L.push('หน้าต่างที่มองไม่เห็นค้างอยู่')}}catch(e){}
+ try{if(choice._cur&&!(modalOpen&&mdVis())){const c=choice._cur;choice._cur=null;try{clearTimeout(choice._t)}catch(e){}L.push('ตัวเลือกค้างแต่ไม่ขึ้นจอ ('+String(c.title||'').replace(/<[^>]+>/g,'').slice(0,24)+')')}}catch(e){}
+ try{if(speed>=32&&(force||!document.querySelector('.tsk,.turboOn'))){speed=1;L.push('ความเร็วข้ามเวลาค้าง')}}catch(e){}
+ try{if(Date.now()<(window._rdU||0)&&(force||Date.now()-(window._act||0)>15000)){window._rdReset?window._rdReset():(window._rdU=0);L.push('โหมดกำลังอ่านค้าง')}}catch(e){}
+ try{if(paused&&!window._uLock){paused=false;L.push('ระบบหยุดเวลาค้าง')}}catch(e){}
+ try{if(typeof DU!=='undefined'&&DU&&!(modalOpen&&document.getElementById('modal').dataset.k==='duel')){DU=null;L.push('ดวลค้างครึ่งทาง')}}catch(e){}
+ try{const K=S.kalpa;if(K&&K.pend&&!choice._cur&&!modalOpen){if(S.beastMode&&!S.beastMode.human&&typeof keWait==='function'){keWait();L.push('ขอบกัลป์ของร่างสัตว์')}else if(typeof kalpaGate==='function'){kalpaGate();L.push('เปิดหน้าขอบกัลป์ใหม่')}}}catch(e){}
+ try{if(typeof CK!=='undefined'&&CK.hold&&Date.now()-CK.hold>5000){CK.hold=Date.now();L.push('แถบเวลาค้างเต็ม')}}catch(e){}
+ return L}
+// ปีถูกเรียกแต่อายุไม่ขยับซ้ำๆ (พังกลางทาง / ถูกตัดกลับ) → ดันไปต่อ 1 ปี
+function bump(why){try{if(!S||!S.alive)return;S.age=(S.age|0)+1;try{const K=S.kalpa;if(K&&K.wait&&typeof kcap==='function'&&S.age>=kcap()-1)K.off=(K.off|0)+1}catch(e){}log('⏳ เวลาเดินต่อแล้ว (ระบบแก้ปีค้างให้'+(why?': '+why:'')+')','sum');pyErr=0;pySame=0;note('ดันอายุไปต่อ · '+why);try{render()}catch(e){}}catch(e){}}
+let lastA=null,still=0,pyN0=0;
+setInterval(()=>{try{
+ if(typeof S==='undefined'||!S||!S.alive||document.hidden||!document.querySelector('#game.on')){lastA=null;still=0;return}
+ if(window._uLock||otherBusy()){still=0;return}
+ if(S.age!==lastA){lastA=S.age;still=0;pyN0=pyN;return}
+ if(mdVis()&&(modalOpen||choice._cur)){still=0;return} // มีหน้าต่าง/ตัวเลือกให้ผู้เล่นเห็นจริง = รอผู้เล่น ไม่ใช่ค้าง
+ still++;
+ if(pyErr>=3){bump('ปีนี้เกิดข้อผิดพลาด '+pyErrM.slice(0,40));lastA=S.age;still=0;return}
+ if(pySame>=4&&!S.mw&&!S.sv&&!(S.kalpa&&S.kalpa.pend)){bump('ปีผ่านแต่อายุไม่ขยับ');lastA=S.age;still=0;return}
+ if(still<10)return; // ~20 วิ
+ const L=fix(false);if(L.length){note(L.join(' · '));try{render()}catch(e){}still=4;return}
+ // ไม่มีสาเหตุที่รู้จักและนาฬิกาไม่เรียกปีเลย → เริ่มนาฬิกาใหม่
+ if(pyN===pyN0&&still>=15){try{startTimer()}catch(e){}note('เริ่มนาฬิกาเวลาใหม่');still=5}
+}catch(e){}},2000);
+// ปุ่มให้ผู้เล่นกดเอง (บันทึกการหยุด / เมนู)
+window.unstickNow=function(){try{if(!S||!S.alive)return;const a0=S.age;if(window._uLock){try{_pzRes('ผู้เล่นกดปลดค้าง',1)}catch(e){window._uLock=0;paused=false}}const L=fix(true);try{startTimer()}catch(e){}try{closeM()}catch(e){}try{render()}catch(e){}
+ setTimeout(()=>{try{if(S&&S.alive&&S.age===a0&&!choice._cur&&!modalOpen){passYear();if(S.age===a0)bump('กดปลดค้างเอง')}}catch(e){bump('กดปลดค้างเอง')}},1800);
+ toast('🧯 '+(L.length?'แก้แล้ว: '+L.join(' · '):'รีเซ็ตนาฬิกาเวลาแล้ว'))}catch(e){}};
+{const _op=window.openPzLog;if(typeof _op==='function')window.openPzLog=function(){const r=_op.apply(this,arguments);try{const m=document.getElementById('modal');if(m&&!m.querySelector('.unstB'))m.insertAdjacentHTML('beforeend','<button class="opt unstB" onclick="unstickNow()">🧯 ปีไม่เดิน? กดปลดค้าง<small>ล้างหน้าต่าง/ตัวเลือกที่ค้าง เริ่มนาฬิกาใหม่ และดันเวลาไปต่อ</small></button>')}catch(e){}return r}}
+{const _om=openMenu;openMenu=function(){const r=_om.apply(this,arguments);try{const g=document.getElementById('modal').querySelector('.mgrid');if(g&&S&&S.alive&&!g.querySelector('.unstM'))g.insertAdjacentHTML('beforeend','<button class="opt unstM" onclick="unstickNow()">🧯 ปีไม่เดิน<small>กดเพื่อปลดเวลาค้าง</small></button>')}catch(e){}return r}}
+})()}catch(e){console.error('block314',e)}
+
