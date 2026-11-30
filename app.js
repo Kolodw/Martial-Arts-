@@ -42354,3 +42354,182 @@ window.unstickNow=function(){try{if(!S||!S.alive)return;const a0=S.age;if(window
 {const _om=openMenu;openMenu=function(){const r=_om.apply(this,arguments);try{const g=document.getElementById('modal').querySelector('.mgrid');if(g&&S&&S.alive&&!g.querySelector('.unstM'))g.insertAdjacentHTML('beforeend','<button class="opt unstM" onclick="unstickNow()">🧯 ปีไม่เดิน<small>กดเพื่อปลดเวลาค้าง</small></button>')}catch(e){}return r}}
 })()}catch(e){console.error('block314',e)}
 
+
+// ============================================================
+// BLOCK 315 🔮 ลางบอกเหตุทุกโลก + 🎮 มินิเกมทุกโลก + 📜 พงศาวดารชีวิตแชร์ได้ + ปิดภาคเรื่องคนธรรมดาในภพเทพ
+//   ลาง: เห็นล่วงหน้า 3–6 ปี · กำกวม (อาจเป็นได้ 2 อย่าง / อาจเป็นลางหลอก) · เตรียมพร้อมปีละ 1 อย่าง · ถึงเวลาเจอภัยจริงพร้อมมินิเกม
+//   ภพเทพแห่งทวีปมีระบบลางของตัวเองอยู่แล้ว (w/soul.js) จึงข้าม
+// ============================================================
+try{(()=>{
+const rnd=Math.random,pick=a=>a[Math.floor(rnd()*a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v)),Ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),shuf=a=>a.slice().sort(()=>rnd()-.5);
+const wk=()=>{try{if(!S)return null;if(S.beastMode&&!S.beastMode.human)return'beast';if(S.mw&&S.mw.sky)return'sky';if(S.mw&&S.mw.fog)return'fog';if(S.mw)return'mw';if(S.ch==='soul'&&S.sv)return S.sv.gd&&S.sv.gd.on?'sg':'soul';if(S.xt)return'god';if(S.xian)return'xian'}catch(e){}return'murim'};
+const free=()=>!(choice._cur||modalOpen||(typeof DU!=='undefined'&&DU));
+// ---------- 🎮 มินิเกมกลาง ----------
+let MGo=null;
+const hd=(o,d)=>`<button class="xbtn" id="mgxX">✕</button><h3>${o.t}</h3><p class="tag2">${o.d||d}</p>`;
+const LIES=[['คืนนั้นฝนตกหนักทั้งคืน',['ข้าเห็นหน้าเขาชัดใต้แสงจันทร์เต็มดวง','ข้าได้ยินเสียงฝีเท้าบนหลังคาเปียก','ข้าลื่นล้มตอนวิ่งตามไป']],['ร้านปิดตั้งแต่ตะวันตกดิน',['ข้าเข้าไปซื้อของตอนเที่ยงคืน','ข้ารออยู่หน้าร้านจนเช้า','ข้าเห็นแสงลอดหน้าต่าง']],['ผู้ต้องหาเป็นใบ้มาแต่กำเนิด',['เขาตะโกนด่าข้ากลางตลาด','เขาเขียนจดหมายทิ้งไว้','เขาโบกมือไล่ข้า']],['บ่อน้ำกลางหมู่บ้านแห้งมาสามปี',['ข้าตักน้ำจากบ่อให้ม้ากินทุกเช้า','ข้าเดินไปตักน้ำที่แม่น้ำ','เด็กๆ เล่นซ่อนหากันในบ่อ']],['สะพานข้ามหุบเขาพังตั้งแต่ต้นปี',['กองคาราวานข้ามสะพานมาเมื่อวาน','พ่อค้าอ้อมไปทางใต้','ข้าได้ยินว่าจะสร้างสะพานใหม่']],['หอระฆังไม่มีระฆังมาสิบปี',['ข้าตื่นเพราะเสียงระฆังจากหอ','ข้าตื่นเพราะไก่ขัน','นกพิราบทำรังบนหอ']],['คืนนั้นเป็นคืนเดือนดับ',['เงาของเขาทอดยาวใต้แสงจันทร์','ข้าถือคบไฟเดินตามไป','ข้ามองไม่เห็นหน้าเขา']],['ผู้ต้องหาตาบอดสองข้าง',['เขาอ่านป้ายประกาศออกเสียงให้ทุกคนฟัง','เขาจำเสียงข้าได้','เขาเดินคลำกำแพง']],['เกิดเหตุกลางฤดูหนาวที่หิมะตกหนัก',['เขาเปลือยท่อนบนนอนอาบแดดริมลำธาร','รอยเท้าบนหิมะพาไปที่บ้านเขา','ข้าเห็นควันจากปล่องไฟ']],['ไฟดับทั้งตึกตั้งแต่สองทุ่ม',['ข้าเห็นเขาดูโทรทัศน์อยู่ในห้องตอนสี่ทุ่ม','ข้าได้ยินเสียงเขาเดินในความมืด','ข้าใช้ไฟฉายส่องทาง']],['บัญชีนี้ถูกปิดไปตั้งแต่เดือนก่อน',['เมื่อวานข้าโอนเงินเข้าบัญชีนี้สำเร็จ','ข้าโทรไปธนาคารแล้วไม่มีใครรับ','ข้าเห็นจดหมายแจ้งปิดบัญชี']],['ยานลำนั้นไม่มีหน้าต่างเลย',['ข้ามองเห็นนักบินผ่านหน้าต่างยาน','ข้าได้ยินเสียงเครื่องยนต์','ข้าเห็นยานลงจอดที่ท่าสาม']]];
+const TAGS=['หยิ่ง','ตรง','ขำ','ลึกลับ','อ่อนโยน','ทะเยอทะยาน'];
+const TAGL={หยิ่ง:['ยกย่องผลงานของท่านต่อหน้าทุกคน','ขอคำชี้แนะจากผู้ยิ่งใหญ่อย่างท่าน'],ตรง:['บอกสิ่งที่ต้องการตรงๆ ไม่อ้อม','ยอมรับความผิดพลาดของตัวเองก่อน'],ขำ:['เล่าเรื่องตลกที่เพิ่งเจอมา','แซวบรรยากาศที่ตึงเครียด'],ลึกลับ:['พูดถึงลางที่ไม่มีใครสังเกต','พูดเป็นปริศนาแล้วรอให้อีกฝ่ายเดา'],อ่อนโยน:['ถามทุกข์สุขของคนรอบตัวเขา','ชวนนั่งเงียบๆ ด้วยกันสักพัก'],ทะเยอทะยาน:['ชวนคุยเรื่องอำนาจและโอกาส','เสนอแผนที่ทำให้เขาได้มากขึ้น']};
+const MGK={
+ tap(o,fin){let r=0,h=0,p=0,d=1,zw=o.w||18,z0=Ri(8,92-zw);const sp=o.sp||1.7;
+  modal(hd(o,'กดตอนเข็มวิ่งเข้าช่องทอง · 3 ครั้ง · ช่องแคบลงทุกครั้ง')+`<div class="mgxBar" id="mgxBar"><i class="z"></i><i class="m"></i></div><p class="fgVc" id="mgxR">ครั้งที่ 1/3</p><button class="pbtn" style="width:100%" id="mgxGo">⚡ กด!</button>`,'mgx');
+  const zd=()=>{const z=document.querySelector('#mgxBar .z');if(z){z.style.left=z0+'%';z.style.width=zw+'%'}};zd();$('mgxX').onclick=()=>fin(h/3);
+  MGo={t:setInterval(()=>{if(!document.getElementById('mgxBar'))return fin(h/3);p+=d*sp;if(p>=100){p=100;d=-1}if(p<=0){p=0;d=1}document.querySelector('#mgxBar .m').style.left=p+'%'},16)};
+  $('mgxGo').onclick=()=>{r++;const ok=p>=z0-1.5&&p<=z0+zw+1.5;if(ok)h++;try{sfx(ok?'good':'hit')}catch(e){}$('mgxR').textContent=(ok?'✨ เข้าเป้า!':'💨 พลาด')+` · สำเร็จ ${h}/${r}`;if(r>=3)return setTimeout(()=>fin(h/3),450);zw=Math.max(8,zw-4);z0=Ri(5,95-zw);zd()}},
+ seq(o,fin){const SY=o.sy||['☀️','🌙','⭐','💧','🔥','🍃'],R=o.r||2;let rd=0,ok=0,q=[],k=0,lock=1;
+  modal(hd(o,'จำลำดับสัญลักษณ์ที่สว่างขึ้น แล้วกดตามให้ถูก')+`<div class="mgxShow" id="mgxS">·</div><div class="mgxPad">${SY.map((s,i)=>`<button data-i="${i}">${s}</button>`).join('')}</div><p class="fgVc" id="mgxR"></p>`,'mgx');
+  $('mgxX').onclick=()=>fin(ok/R);
+  const play=()=>{q=Array.from({length:(o.n||3)+rd},()=>Ri(0,SY.length-1));k=0;lock=1;let i=0;if(!$('mgxS'))return;$('mgxR').textContent=`รอบ ${rd+1}/${R} · ดูให้ดี…`;
+   const st=()=>{const el=document.getElementById('mgxS');if(!el)return;if(i>=q.length){el.textContent='👉 ถึงตาคุณ';lock=0;return}el.textContent=SY[q[i++]];el.classList.remove('fl');void el.offsetWidth;el.classList.add('fl');setTimeout(()=>{const e2=document.getElementById('mgxS');if(e2){e2.textContent='·';setTimeout(st,170)}},Math.max(380,600-rd*60))};setTimeout(st,550)};
+  document.querySelectorAll('.mgxPad button').forEach(b=>b.onclick=()=>{if(lock)return;const v=+b.dataset.i;if(v===q[k]){k++;$('mgxS').textContent=SY[v];if(k>=q.length){ok++;rd++;try{sfx('good')}catch(e){}if(rd>=R)return setTimeout(()=>fin(ok/R),350);lock=1;setTimeout(play,600)}}else{try{sfx('hit')}catch(e){}rd++;lock=1;$('mgxS').textContent='💥 ผิดลำดับ';if(rd>=R)return setTimeout(()=>fin(ok/R),600);setTimeout(play,900)}});play()},
+ pair(o,fin){const IC=shuf(o.ic||['🌟','🌙','🔥','💧','🍃','⚡','🪷','🗝️']).slice(0,4),D=shuf(IC.concat(IC)),fd=new Set(),M=o.m||7;let a=null,tr=0,lock=0;
+  modal(hd(o,'เปิดการ์ดหาคู่ให้ครบ 4 คู่ ภายในจำนวนครั้งที่กำหนด')+`<div class="mgxPair">${D.map((c,i)=>`<button data-i="${i}">❔</button>`).join('')}</div><p class="fgVc" id="mgxR">เปิดได้ ${M} คู่</p>`,'mgx');
+  $('mgxX').onclick=()=>fin(fd.size/8);const bs=[...document.querySelectorAll('.mgxPair button')];
+  bs.forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(lock||fd.has(i)||i===a)return;b.textContent=D[i];b.classList.add('on');if(a==null){a=i;return}tr++;const j=a;a=null;
+   if(D[i]===D[j]){fd.add(i);fd.add(j);try{sfx('good')}catch(e){}}else{lock=1;setTimeout(()=>{bs[i].textContent='❔';bs[j].textContent='❔';bs[i].classList.remove('on');bs[j].classList.remove('on');lock=0},650)}
+   $('mgxR').textContent=`เจอ ${fd.size/2}/4 คู่ · เหลือ ${M-tr} ครั้ง`;if(fd.size>=8||tr>=M){lock=1;setTimeout(()=>fin(fd.size/8),700)}})},
+ lie(o,fin){const cs=shuf(LIES).slice(0,o.r||3);let i=0,ok=0;
+  const nx=()=>{if(i>=cs.length)return fin(ok/cs.length);const c=cs[i],ord=shuf([0,1,2]);
+   modal(hd(o,'ข้อเท็จจริงข้อหนึ่งถูกยืนยันแล้ว หาคำให้การที่ขัดกับมัน')+`<div class="item">📌 <b>ข้อเท็จจริง:</b> ${c[0]}</div>${ord.map(k=>`<button class="opt mgxL" data-k="${k}">🗣️ “${c[1][k]}”</button>`).join('')}<p class="fgVc">ข้อที่ ${i+1}/${cs.length} · ถูกแล้ว ${ok}</p>`,'mgx');
+   $('mgxX').onclick=()=>fin(ok/cs.length);document.querySelectorAll('.mgxL').forEach(b=>b.onclick=()=>{const g=+b.dataset.k===0;if(g)ok++;try{sfx(g?'good':'hit')}catch(e){}i++;b.textContent=(g?'✅ ':'❌ ')+b.textContent;setTimeout(nx,550)})};nx()},
+ alloc(o,fin){const RG=o.reg,n=o.s||2,D=RG.map(()=>Ri(1,5)),sel=new Set(),ex=o.exact;const est=D.map(d=>ex?d:cl(d+Ri(-1,1),1,5));
+  const best=D.slice().sort((a,b)=>b-a).slice(0,n).reduce((a,b)=>a+b,0);
+  const dr=()=>{const el=$('mgxA');if(!el)return;el.innerHTML=RG.map((r,i)=>`<button class="opt${sel.has(i)?' on':''}" data-i="${i}">${r[0]} ${r[1]} <small>ความรุนแรงที่คาด: ${'🔴'.repeat(est[i])}${ex?'':' (อาจคลาด ±1)'}</small></button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(sel.has(i))sel.delete(i);else if(sel.size<n)sel.add(i);else return toast(`เลือกได้ ${n} แห่ง`);dr()});$('mgxN').textContent=`เลือกแล้ว ${sel.size}/${n}`};
+  modal(hd(o,`ช่วยได้แค่ ${n} แห่ง เลือกที่ที่จะเสียหายหนักที่สุด`)+`<div id="mgxA"></div><p class="fgVc" id="mgxN"></p><button class="pbtn" style="width:100%" id="mgxGo">🛡️ ยืนยัน</button>`,'mgx');
+  dr();const go=()=>{const got=[...sel].reduce((a,i)=>a+D[i],0);fin(best?got/best:0)};$('mgxX').onclick=go;$('mgxGo').onclick=go},
+ talk(o,fin){const g=o.g,tr=o.tr||shuf(TAGS).slice(0,2),kn=o.kn;let i=0,sc=0;
+  const nx=()=>{if(i>=3)return fin((sc+3)/6);const tg=shuf(TAGS).slice(0,3);if(!tg.includes(tr[0])&&rnd()<.75)tg[Ri(0,2)]=tr[0];
+   modal(hd(o,'เลือกสิ่งที่จะพูดให้ถูกใจอีกฝ่าย · 3 ประโยค · สังเกตปฏิกิริยา')+`<p class="fgVc">${g.ic} ${g.n} ${kn?`· คุณรู้มาว่าเขาชอบ “${tr[0]}” และเกลียด “${tr[1]}”`:i?`· ${sc>0?'ดูเขาจะชอบคุยแบบนี้':sc<0?'เขาเริ่มหงุดหงิด':'เขายังอ่านไม่ออก'}`:''}</p>${tg.map(t=>`<button class="opt mgxT" data-t="${t}">💬 ${pick(TAGL[t])}</button>`).join('')}<p class="fgVc">ประโยคที่ ${i+1}/3 · บรรยากาศ ${sc>0?'😊'.repeat(sc):sc<0?'😠'.repeat(-sc):'😐'}</p>`,'mgx');
+   $('mgxX').onclick=()=>fin((sc+3)/6);document.querySelectorAll('.mgxT').forEach(b=>b.onclick=()=>{const t=b.dataset.t,v=t===tr[0]?1:t===tr[1]?-1:0;sc+=v;try{sfx(v>0?'good':v<0?'hit':'click')}catch(e){}i++;setTimeout(nx,350)})};nx()}};
+function MGX(kind,o,cb){let done=0;const fin=s=>{if(done)return;done=1;try{clearInterval(MGo&&MGo.t)}catch(e){}MGo=null;s=cl(+s||0,0,1);try{if(modalOpen&&$('modal').dataset.k==='mgx')closeM()}catch(e){}setTimeout(()=>{try{cb(s)}catch(e){console.error('mgx cb',e)}try{render()}catch(e){}},260)};
+ if(auto)return fin(cl(.3+rnd()*.45,0,1));try{MGK[kind](o||{},fin)}catch(e){console.error('mgx',e);fin(.4)}}
+window.MGX=MGX;
+// ---------- รางวัล/โทษกลาง ----------
+const gainM=()=>Math.max(50,Math.round(Math.max(0,S.money||0)*.08));
+function reward(big){const t=[];try{const p=pctPow(big?.05:.025);if(p>0){S.power=(S.power||0)+p;t.push(`⚔️ พลัง +${fmt(p)}`)}}catch(e){}
+ const f=Math.max(big?80:30,Math.round((S.fame||0)*(big?.04:.015)));S.fame=(S.fame||0)+f;t.push(`⭐ +${fmt(f)}`);
+ if(wk()!=='beast'){const m=Math.round(gainM()*(big?1:.4));S.money=(S.money||0)+m;t.push(`💰 +${fmtM(m)} ${curW()}`)}if(big)S.karma=(S.karma||0)+3;return' · '+t.join(' · ')}
+function hurt(big){const t=[];const h=Math.round(S.maxHp*(big?.25:.08));S.hp=Math.max(1,S.hp-h);t.push(`❤️ −${fmt(h)}`);
+ if(wk()!=='beast'&&(S.money||0)>0&&big){const m=Math.round(S.money*.1);S.money-=m;t.push(`💰 −${fmtM(m)} ${curW()}`)}if(big){const f=Math.round((S.fame||0)*.03);S.fame=Math.max(0,(S.fame||0)-f);if(f)t.push(`⭐ −${fmt(f)}`)}return' · '+t.join(' · ')}
+// ---------- 🔮 ลางบอกเหตุของแต่ละโลก ----------
+// ภัย: [ชื่อ, มินิเกม, คำบรรยาย, ข้อความชนะ, ข้อความแพ้, ตัวเลือกมินิเกม]
+const W={
+ murim:{rg:[['🏯','สำนักของคุณ'],['🏘️','หมู่บ้านริมน้ำ'],['🏮','ตลาดเมืองหลวง'],['⛰️','ด่านภูเขา'],['🌾','นาข้าวตะวันออก'],['🛶','ท่าเรือ']],
+  T:{siege:['⚔️ พรรคมารบุกเมือง','tap','ทัพพรรคมารนับพันประชิดกำแพงเมือง','คุณยืนบนกำแพงจนรุ่งสาง พรรคมารถอยทัพ','กำแพงแตก เมืองถูกปล้นสามวันสามคืน'],poison:['☠️ พิษระบาดทั่วเมือง','seq','บ่อน้ำทั้งเมืองถูกวางยา ต้องจำสูตรถอนพิษให้ถูกลำดับ','ยาถอนพิษของคุณช่วยคนทั้งเมือง','คุณผสมยาผิด คนตายเป็นเบือ'],frame:['📜 ถูกใส่ร้ายกลางยุทธภพ','lie','มีคนอ้างว่าเห็นคุณฆ่าเจ้าสำนักใหญ่ ต้องจับพิรุธพยานให้ได้','พยานเท็จถูกจับได้ คนที่อยู่เบื้องหลังหนีหัวซุกหัวซุน','ไม่มีใครเชื่อคุณ ยุทธภพตั้งค่าหัวคุณ'],flood:['🌊 แม่น้ำล้นตลิ่ง','alloc','น้ำมาเร็วกว่าที่ทุกคนคิด คุณช่วยได้ไม่กี่แห่ง','คนที่คุณช่วยไว้สร้างศาลให้คุณริมฝั่ง','หลายหมู่บ้านหายไปกับสายน้ำ']},
+  O:[['☄️','ดาวหางสีเลือดพาดผ่านฟ้ายุทธภพ',['siege','frame']],['🐦‍⬛','อีกาหมื่นตัวบินวนเหนือหอประลอง',['poison','siege']],['🌧️','ฝนตกไม่หยุดสี่สิบวัน',['flood','poison']],['📜','ประกาศจับไร้ชื่อติดทั่วเมือง',['frame','flood']]]},
+ xian:{rg:[['🏔️','ยอดเขาสำนัก'],['🌿','สวนยาวิเศษ'],['🏞️','หุบผาเซียน'],['🏙️','เมืองมนุษย์เชิงเขา'],['🌊','ทะเลเมฆ'],['🕳️','ถ้ำบำเพ็ญ']],
+  T:{trib:['⚡ ทัณฑ์สวรรค์ผิดฤดู','tap','เมฆทัณฑ์รวมตัวเหนือหัวคุณทั้งที่ยังไม่ถึงคราวทะลวงขั้น','คุณรับสายฟ้าทั้งเก้าสายไว้ได้ ร่างกายแกร่งขึ้นอีกขั้น','สายฟ้าสายสุดท้ายทะลุผ่านแนวป้องกัน'],demon:['😈 มารสวรรค์แทรกจิต','seq','มารใจพยายามบิดเส้นลมปราณ ต้องเดินลมปราณตามลำดับที่ถูก','จิตของคุณใสเหมือนกระจก มารสลายไป','มารใจฝังรากลึก คุณเสียการฝึกไปหลายปี'],realm:['🌀 ดินแดนลับเปิดชั่วคราว','pair','ประตูดินแดนลับเปิดหนึ่งวัน ข้างในมีสมบัติคู่กันซ่อนอยู่','คุณขนสมบัติออกมาได้ก่อนประตูปิด','ประตูปิดลงต่อหน้า คุณเหลือแค่รอยแผล'],sect:['📜 สำนักใหญ่กล่าวหาคุณ','lie','สำนักใหญ่อ้างว่าคุณขโมยคัมภีร์ ต้องหักล้างพยาน','ผู้อาวุโสยอมขอโทษต่อหน้าทุกสำนัก','คุณถูกขับออกจากการประชุมเซียน']},
+  O:[['🌩️','ฟ้าร้องโดยไม่มีเมฆสามคืนติด',['trib','demon']],['🌫️','หมอกสีม่วงลอยขึ้นจากหุบเขา',['realm','demon']],['🪶','นกกระเรียนเซียนบินหนีจากเขาทั้งฝูง',['sect','trib']],['🌕','จันทร์มีวงแหวนสองชั้น',['realm','sect']]]},
+ god:{rg:[['🏛️','วังเทวสภา'],['🌉','สะพานดวงดาว'],['🌸','สวนท้อเซียน'],['⚔️','ลานรบสวรรค์'],['🌌','ขอบแดนเทพ'],['💠','คลังหยก']],
+  T:{war:['⚔️ สงครามเทพ','tap','ทัพสวรรค์ฝ่ายตรงข้ามบุกข้ามสะพานดวงดาว','ทัพของคุณยึดสะพานไว้ได้ ชื่อคุณขึ้นทำเนียบ','ทัพแตก คุณถอยมาพร้อมแผลศักดิ์สิทธิ์'],fall:['🌠 ดาวเทพร่วง','alloc','ดวงดาวที่ค้ำแดนเทพร่วงลงมาหลายจุด ช่วยค้ำได้ไม่กี่ที่','จุดที่สำคัญที่สุดรอดทั้งหมด','ส่วนหนึ่งของแดนเทพพังทลาย'],council:['⚖️ เทวสภาไต่สวน','lie','เทวสภาเรียกคุณไปไต่สวนข้อหาละเมิดฟ้า','ข้อกล่าวหาถูกยกฟ้อง เทวสภาเกรงใจคุณ','คุณถูกลงโทษริบหยกส่วนหนึ่ง'],void:['🕳️ ความว่างกลืนแดน','seq','รอยแยกแห่งความว่างเปิดออก ต้องจำลำดับผนึกโบราณให้ถูก','รอยแยกปิดสนิท','ความว่างกลืนพลังของคุณไปบางส่วน']},
+  O:[['🌑','ดวงตะวันสวรรค์มืดไปครึ่งดวง',['war','void']],['💫','ดาวค้ำฟ้าสั่นไหวทุกคืน',['fall','void']],['🔔','ระฆังเทวสภาดังเองตอนเที่ยงคืน',['council','war']],['🪞','เงาของเทพไม่ตรงกับร่าง',['council','fall']]]},
+ soul:{rg:[['🏫','สถาบันวิญญาณ'],['🌲','ป่าสัตว์วิญญาณ'],['🏙️','นครหลวง'],['🏘️','หมู่บ้านบ้านเกิด'],['⛰️','เทือกเขาวงแหวน'],['🌊','ชายฝั่งตะวันออก']],
+  T:{wave:['🐺 คลื่นสัตว์วิญญาณ','tap','สัตว์วิญญาณนับหมื่นวิ่งออกจากป่า','คุณยืนขวางหัวคลื่นจนมันแตกพ่าย','คลื่นสัตว์ทะลวงแนว เมืองชายป่าเสียหายหนัก'],ring:['💍 วงแหวนคลั่ง','seq','วงแหวนวิญญาณของคุณเริ่มหมุนผิดจังหวะ ต้องเรียงลำดับการไหลของพลังใหม่','วงแหวนสงบลงและสว่างกว่าเดิม','วงแหวนร้าว ต้องพักฟื้นนาน'],spy:['🕵️ สายลับในสถาบัน','lie','มีคนขายข้อมูลสถาบันให้ศัตรู ต้องหาว่าใครโกหก','สายลับถูกจับได้ อาจารย์ใหญ่ขอบคุณคุณ','สายลับหนีไปได้พร้อมความลับของคุณ'],cave:['🕳️ ถ้ำวงแหวนพันปีเปิด','pair','ถ้ำโบราณเปิดให้เข้าได้ครั้งเดียว ต้องจับคู่ผนึกให้ถูก','คุณได้กระดูกวิญญาณพันปีออกมา','ถ้ำถล่มลงก่อนคุณจะหาเจอ']},
+  O:[['🌕','จันทร์สีน้ำเงินขึ้นเหนือป่าวิญญาณ',['wave','cave']],['💫','วงแหวนของทุกคนสั่นพร้อมกันหนึ่งครั้ง',['ring','spy']],['🦉','นกฮูกวิญญาณบินเข้าสถาบันกลางวัน',['spy','wave']],['⛰️','ภูเขาวงแหวนส่งเสียงครางใต้ดิน',['cave','ring']]]},
+ beast:{rg:[['🌳','ต้นไม้ใหญ่กลางป่า'],['💧','ลำธารใส'],['🪨','ถ้ำหินของคุณ'],['🍄','ทุ่งเห็ด'],['🌾','ทุ่งหญ้า'],['🏔️','หน้าผาสูง']],
+  T:{hunt:['🏹 กองล่ามนุษย์','tap','มนุษย์ถือธนูและตาข่ายเข้าป่ามาเป็นร้อย','คุณไล่กองล่าออกจากป่าได้ พวกมันไม่กล้ากลับมาอีก','คุณหนีรอดมาพร้อมลูกธนูปักหลัง'],drought:['☀️ ภัยแล้งในป่า','alloc','ลำธารแห้ง คุณนำน้ำไปได้ไม่กี่ที่','สัตว์ในป่ารอดเพราะคุณ ทั้งป่ายอมรับคุณ','ป่าครึ่งหนึ่งแห้งตาย'],king:['👑 ราชาสัตว์ท้าชิง','tap','ราชาสัตว์ประจำป่ามาท้าชิงอาณาเขต','คุณกัดราชาสัตว์ล้มลง ป่าเปลี่ยนเจ้าของ','คุณต้องถอยออกจากอาณาเขตเดิม'],molt:['🐍 ลอกคราบผิดฤดู','seq','ร่างกายเริ่มลอกคราบก่อนเวลา ต้องคุมการไหลของพลังให้ถูกลำดับ','คราบใหม่แข็งแรงกว่าเดิม','การลอกคราบติดขัด เจ็บปวดไปหลายปี']},
+  O:[['🌕','จันทร์สีแดงขึ้นเหนือป่า',['hunt','king']],['🍂','ใบไม้ร่วงกลางฤดูฝน',['drought','molt']],['🐾','รอยเท้ายักษ์ปรากฏริมลำธาร',['king','hunt']],['🔥','กลิ่นควันลอยมาจากชายป่า',['hunt','drought']]]},
+ mw:{rg:[['🏢','บริษัทของคุณ'],['🏠','บ้าน'],['🏦','เงินฝากธนาคาร'],['📈','พอร์ตหุ้น'],['🏬','ร้านค้า'],['🏗️','โครงการก่อสร้าง']],
+  T:{crash:['📉 ตลาดหุ้นล่ม','alloc','ตลาดดิ่งเหว ย้ายเงินออกได้ทันแค่ไม่กี่ทาง','คุณถอนตัวทันเวลา คนอื่นมาขอคำปรึกษา','สินทรัพย์หายไปก้อนใหญ่'],scandal:['📰 ข่าวฉาวถูกปล่อย','lie','มีคนปล่อยคลิปตัดต่อใส่ร้าย ต้องจับพิรุธให้ได้','คุณพิสูจน์ได้ว่าคลิปปลอม ผู้ติดตามเพิ่มขึ้น','ข่าวฉาวติดเทรนด์หนึ่งสัปดาห์'],quake:['🌋 แผ่นดินไหว','tap','ตึกสั่นไหว ต้องพาคนหนีให้ทันจังหวะ','คุณพาทุกคนออกจากตึกได้ทัน','คุณบาดเจ็บระหว่างหนี'],hack:['💻 ระบบถูกแฮก','seq','แฮกเกอร์เจาะระบบ ต้องป้อนรหัสกู้คืนให้ถูกลำดับ','คุณกู้ระบบได้และย้อนจับแฮกเกอร์','ข้อมูลรั่ว ต้องจ่ายค่าเสียหาย']},
+  O:[['📊','กราฟตลาดนิ่งผิดปกติสามวัน',['crash','hack']],['📱','มีเบอร์แปลกโทรมาแล้ววางทุกคืน',['scandal','hack']],['🐕','สุนัขทั้งเมืองเห่าพร้อมกันตอนตีสาม',['quake','crash']],['🕶️','มีคนแปลกหน้ายืนมองบ้านคุณทุกเช้า',['scandal','quake']]]},
+ sky:{rg:[['🚀','ยานหลัก'],['🛰️','สถานีอวกาศ'],['🪐','อาณานิคมดาวแดง'],['🌍','ดาวบ้านเกิด'],['⛽','คลังเชื้อเพลิง'],['🧪','ห้องวิจัย']],
+  T:{meteor:['☄️ ฝนอุกกาบาต','tap','ดงอุกกาบาตพุ่งเข้าหาเส้นทางยาน ต้องหลบให้ทันจังหวะ','ยานผ่านดงอุกกาบาตโดยไม่มีรอยขีด','ตัวยานทะลุสองจุด'],mutiny:['🧑‍🚀 ลูกเรือกบฏ','talk','หัวหน้าช่างนำลูกเรือครึ่งลำยึดห้องเครื่อง','ลูกเรือกลับมาอยู่ข้างคุณ ภักดีกว่าเดิม','กบฏขโมยยานลำเล็กหนีไป'],alien:['👽 เผ่าต่างดาวเรียกเจรจา','talk','ยานรูปร่างแปลกลอยมาขวางทาง ส่งสัญญาณขอคุย','เผ่าต่างดาวยอมเป็นพันธมิตรการค้า','การเจรจาล้ม พวกมันยิงเตือนใส่ยาน'],warp:['🌀 ประตูมิติผิดพิกัด','seq','ประตูมิติกำลังพาไปที่ไหนไม่รู้ ต้องป้อนพิกัดใหม่ให้ถูก','ยานโผล่ออกตรงพิกัดพอดี','ยานหลงในมิติไปหลายเดือน']},
+  O:[['📡','สัญญาณวิทยุจากดาวที่ไม่มีใครอยู่',['alien','warp']],['🔧','เครื่องมือในห้องเครื่องหายทีละชิ้น',['mutiny','meteor']],['🌠','ดาวฤกษ์ใกล้เคียงกะพริบผิดจังหวะ',['meteor','warp']],['🫥','ลูกเรือหลายคนฝันเห็นสิ่งเดียวกัน',['alien','mutiny']]]},
+ fog:{rg:[['🏮','ย่านโคมแดง'],['⚓','ท่าเรือหมอก'],['🏚️','ตรอกเก่า'],['🕍','หอคอยนาฬิกา'],['🌉','สะพานหลัก'],['🏛️','ศาลาว่าการ']],
+  T:{murder:['🔪 ฆาตกรรมต่อเนื่อง','lie','ศพที่สามในเดือนนี้ พยานทุกคนเล่าไม่ตรงกัน','คุณชี้ตัวฆาตกรถูกคน เมืองสงบลง','จับผิดคน ฆาตกรตัวจริงยังลอยนวล'],mist:['🌫️ หมอกกลืนย่าน','alloc','หมอกหนาผิดปกติกลืนเมืองทีละย่าน จุดตะเกียงกันได้ไม่กี่ที่','ย่านที่สำคัญที่สุดรอดจากหมอก','หลายย่านหายไปในหมอกทั้งคืน'],cult:['🕯️ ลัทธิใต้ดิน','pair','ลัทธิทิ้งสัญลักษณ์เป็นคู่ไว้ทั่วเมือง ต้องจับคู่หาที่ซ่อน','คุณบุกรังลัทธิได้ทันพิธี','ลัทธิทำพิธีสำเร็จ เมืองมืดลงอีกระดับ'],ghost:['👻 เสียงเรียกจากหมอก','seq','เสียงเรียกชื่อคุณดังจากหมอก ต้องตามทางกลับให้ถูกลำดับ','คุณหาทางกลับได้ และพบเบาะแสสำคัญ','คุณหลงในหมอกทั้งคืน']},
+  O:[['🕰️','นาฬิกาหอคอยเดินถอยหลัง',['ghost','murder']],['🌫️','หมอกมีกลิ่นเหล็ก',['mist','murder']],['🕯️','เทียนในโบสถ์ดับพร้อมกัน',['cult','ghost']],['🐀','หนูทั้งเมืองหนีลงทะเล',['mist','cult']]]}};
+W.hell=W.murim;
+const PW={tap:{def:.1,ward:.1,ally:.06},seq:{intel:.1,def:.08},lie:{intel:.14,ally:.08},alloc:{ward:.12,intel:.06},pair:{intel:.1,def:.06},talk:{ally:.12,intel:.08}};
+const PN={intel:['🔍','สืบข่าว','รู้แน่ว่าภัยจริงคืออะไร'],ward:['🏯','เสริมการป้องกัน','ใช้เงิน/พลังชีวิต'],ally:['🤝','หาพันธมิตร','อาจถูกปฏิเสธ'],def:['💪','ฝึกรับมือ','พร้อมขึ้นทุกด้านเล็กน้อย']};
+const WD=()=>{const w=wk();return W[w==='murim'&&S.ch==='hell'?'hell':w]||null};
+const st=()=>{if(!S.wo)S.wo={om:null,last:S.age,n:0,ev:{}};return S.wo};
+const pB=om=>{const T=WD()&&WD().T[om.k];const w=T?PW[T[1]]:{};let b=0;for(const k in om.p)b+=(om.p[k]|0)*((w&&w[k])||.02);return Math.min(.45,b)};
+function omNew(){const D=WD();if(!D)return;const o=pick(D.O),k=rnd()<.1?'none':pick(o[2]);const s=st();s.om={w:wk(),o:D.O.indexOf(o),k,y:S.age+Ri(3,6),p:{intel:0,ward:0,ally:0,def:0},pY:-1};
+ log(`${o[0]} <b>ลางบอกเหตุ: ${o[1]}</b><br>เรื่องใหญ่จะมาในอีกราว ${s.om.y-S.age-1}–${s.om.y-S.age+1} ปี อาจเป็น <b>${o[2].map(z=>D.T[z][0]).join('</b> หรือ <b>')}</b> — หรืออาจไม่มีอะไรเลย<br><span class="tag2">🔮 แตะป้ายลางบนจอเพื่อเตรียมพร้อม · ปีละ 1 อย่าง · เตรียมให้ตรงกับภัยจริงได้ผลมากสุด</span>`,'myth',true);
+ try{island({big:1,ic:o[0],h:'ลางบอกเหตุ',t:o[1],kind:'bad',ms:4000})}catch(e){}}
+window.woOpen=function(){if(!S||!S.alive)return;const s=st(),om=s.om,D=WD();if(!om||!D||om.w!==wk())return toast('ตอนนี้ไม่มีลางบอกเหตุ');const o=D.O[om.o],left=om.y-S.age,used=om.pY===S.age,P=om.p,rv=(P.intel|0)>=2;
+ const cost=Math.max(100,Math.round((S.money||0)*.05)),beast=wk()==='beast';
+ const B=k=>`<button onclick="woPrep('${k}')" ${used?'disabled':''}>${PN[k][0]} ${PN[k][1]}<small style="display:block;opacity:.75;font-size:10.5px">${k==='ward'?(beast||(S.money||0)<cost?'พลังชีวิต −10%':`${fmtM(cost)} ${curW()}`):PN[k][2]}</small></button>`;
+ modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>🔮 ลางบอกเหตุ</h3><div class="item">${o[0]} <b>${o[1]}</b><br>จะมาถึงในราว ${Math.max(0,left-1)}–${left+1} ปี<br>${rv?(om.k==='none'?'🔍 สืบแล้ว: <b>อาจเป็นลางหลอก</b>':`🔍 สืบแล้ว: <b>${D.T[om.k][0]}</b> · ${D.T[om.k][2]}`):`❔ อาจเป็น ${o[2].map(z=>D.T[z][0]).join(' หรือ ')} (สืบอีก ${Math.max(0,2-(P.intel|0))} ครั้งเพื่อรู้แน่)`}</div>
+ <div class="item">🛡️ <b>การเตรียมพร้อม</b> · 🔍 ${P.intel|0} · 🏯 ${P.ward|0} · 🤝 ${P.ally|0} · 💪 ${P.def|0}<br><span class="tag2">ภัยแต่ละแบบต้องเตรียมคนละแบบ · ทำได้ปีละ 1 อย่าง${used?' (ปีนี้ทำแล้ว)':''}</span></div>
+ <div class="woG">${['intel','ward','ally','def'].map(B).join('')}</div>`,'woom')};
+window.woPrep=function(k){const t=prepDo(k);if(t===null)return;closeM();render()};
+function prepDo(k){const s=st(),om=s.om,D=WD();if(!om||om.pY===S.age||!D)return null;const P=om.p;let t='';
+ if(k==='ward'){const cost=Math.max(100,Math.round((S.money||0)*.05));if(wk()!=='beast'&&(S.money||0)>=cost){S.money-=cost;t=`🏯 เสริมการป้องกัน (−${fmtM(cost)} ${curW()})`}else{S.hp=Math.max(1,S.hp-Math.round(S.maxHp*.1));t='🏯 เสริมการป้องกันด้วยแรงตัวเอง (พลังชีวิต −10%)'}}
+ else if(k==='ally'){if(rnd()<.25){om.pY=S.age;log('🤝 คนที่คุณไปขอแรง ปฏิเสธอย่างสุภาพ','bad');return ''}t='🤝 มีคนรับปากจะมาช่วยตอนภัยมาถึง'}
+ else if(k==='intel'){t='🔍 คุณออกสืบข่าวเรื่องลาง'}else t='💪 คุณฝึกรับมือทั้งปี';
+ P[k]=(P[k]|0)+1;om.pY=S.age;if(k==='intel'&&(P.intel|0)>=2)t+=om.k==='none'?' · ผลสืบ: <b>อาจไม่มีอะไรเลย</b>':` · ผลสืบ: <b>${D.T[om.k][0]}</b>`;
+ log(t,'epic');try{saveGame()}catch(e){}return t}
+let arrP=0;
+function woArrive(){const s=st(),om=s.om,D=WD();s.om=null;s.last=S.age;if(!om||!D||om.w!==wk())return;const pb=pB(om);
+ if(om.k==='none'){log(`🍃 <b>ลางหลอก</b> — วันที่ลางทำนายผ่านไปอย่างสงบ ความพร้อมของคุณไม่สูญเปล่า${reward(false)}`,'epic',true);return}
+ const T=D.T[om.k];s.n++;
+ const res=sc=>{const ok=sc+pb>=.6;log(`${T[0].split(' ')[0]} <b>${ok?T[3]:T[4]}</b>${ok?reward(true):hurt(true)}${pb?` <span class="tag2">(การเตรียมพร้อมช่วย +${Math.round(pb*100)}%)</span>`:''}`,ok?'myth':'bad',true);try{keyAdd(`${T[0]}: ${ok?'ผ่านไปได้':'เสียหายหนัก'}`)}catch(e){}try{render();checkDeath();saveGame()}catch(e){}};
+ const mo={t:T[0],d:T[2],reg:D.rg,s:2+(om.p.ward|0),exact:(om.p.intel|0)>=1,w:16+Math.round(pb*24),g:{ic:'🗣️',n:T[0].replace(/^\S+\s/,'')}};
+ const opts=[{t:'🔥 เผชิญหน้า',s:'มินิเกม · เตรียมพร้อมช่วย +'+Math.round(pb*100)+'%',f(){MGX(T[1],mo,res)},ai:.6},
+  {t:'🏃 หลบไปตั้งหลัก',s:'เสียหายแน่นอนแต่ไม่หนัก',f(){log(`🏃 คุณเลือกหลบ ภัยผ่านไปโดยคุณไม่ได้ช่วยอะไร${hurt(false)}`,'bad')},ai:.15}];
+ if((om.p.ally|0)>0)opts.splice(1,0,{t:'🤝 เรียกพันธมิตรที่รับปากไว้',s:'โอกาสสำเร็จสูงโดยไม่ต้องเล่น',f(){res(rnd()<.45+pb?.8:.3)},ai:.3});
+ choice(`${T[0]}`,`${D.O[om.o][0]} ลางที่เห็นเมื่อหลายปีก่อนกลายเป็นจริง<br>${T[2]}`,opts)}
+// ---------- 🎮 เหตุการณ์มินิเกมรายโลก ----------
+const MEV={murim:[['🎯 ประลองยิงธนูในงานวัด','tap','เจ้าภาพตั้งรางวัลให้คนที่ยิงเข้าเป้าสามดอก'],['🀄 เซียนหมากท้าทาย','seq','ชายชราขอให้จำลำดับหมากที่เขาวาง'],['🕵️ จับขโมยในโรงเตี๊ยม','lie','ถุงเงินของแขกหาย ทุกคนอ้างว่าไม่ได้ทำ']],
+ xian:[['⚗️ หลอมโอสถเตาเดียว','seq','ใส่สมุนไพรตามลำดับที่ตำราบอก'],['🌀 ค่ายกลวงกต','pair','ค่ายกลเก่าเปิดทางให้คนที่จับคู่ผนึกถูก'],['⚡ จับจังหวะชี่','tap','ลมปราณพุ่งขึ้นลง ต้องดูดซับให้ตรงจังหวะ']],
+ god:[['🏛️ งานเลี้ยงเทวสภา','talk','ได้นั่งข้างเทพผู้มีอิทธิพล'],['✨ เรียงดาวบนเพดานสวรรค์','seq','เทพชราขอให้ช่วยเรียงดาวกลับที่เดิม'],['⚖️ ตัดสินคดีเทวดาน้อย','lie','เทวดาน้อยสองตนกล่าวโทษกัน']],
+ soul:[['🎯 สอบยิงพลังวิญญาณ','tap','สอบกลางภาคของสถาบัน ยิงพลังเข้าเป้าเคลื่อนที่'],['🃏 จับคู่วงแหวน','pair','อาจารย์ให้จับคู่วงแหวนกับสัตว์ต้นกำเนิด'],['🗣️ ประลองวาทะในสถาบัน','talk','ต้องโน้มน้าวกรรมการให้เห็นด้วย']],
+ beast:[['🐟 จับปลาในลำธาร','tap','ปลาตัวใหญ่ว่ายผ่านเป็นจังหวะ'],['🌰 จำที่ซ่อนอาหาร','pair','ฤดูหนาวมาแล้ว ต้องหาอาหารที่ฝังไว้ให้เจอ'],['🌕 หอนตามจันทร์','seq','ฝูงหอนเป็นทำนอง ต้องหอนตามให้ถูก']],
+ mw:[['💼 สัมภาษณ์งานใหญ่','talk','กรรมการสัมภาษณ์ดูอ่านยาก'],['📈 จับจังหวะขายหุ้น','tap','ราคาขึ้นลงเร็ว ต้องขายให้ตรงจังหวะ'],['🧾 ตรวจบัญชีหาคนโกง','lie','ตัวเลขไม่ตรงกัน มีคนโกหก']],
+ sky:[['🛸 นำยานผ่านดงอุกกาบาต','tap','เส้นทางลัดผ่านดงอุกกาบาต'],['📡 ถอดรหัสสัญญาณ','seq','สัญญาณจากอวกาศซ้ำเป็นลำดับ'],['🤝 ต่อรองกับพ่อค้าต่างดาว','talk','พ่อค้าต่างดาวขายของหายาก']],
+ fog:[['🔍 สอบปากคำพยาน','lie','พยานสามคนเห็นเหตุการณ์เดียวกัน'],['🗝️ จับคู่กุญแจโบราณ','pair','ประตูใต้ดินมีรูกุญแจคู่กันหลายรู'],['🕯️ จำทางในหมอก','seq','ตะเกียงจุดเป็นลำดับนำทาง']]};
+MEV.hell=MEV.murim;
+function mevGo(){const w=wk(),L=MEV[w==='murim'&&S.ch==='hell'?'hell':w];if(!L)return;const s=st(),e=pick(L);s.ev.last=S.age;
+ choice(e[0],e[2],[{t:'🎮 ลองดู',s:'มินิเกม · ทำได้ดีได้รางวัล',f(){MGX(e[1],{t:e[0],d:e[2],reg:(WD()||W.murim).rg,g:{ic:'🧑',n:'คู่สนทนา'}},sc=>{if(sc>=.66)log(`${e[0].split(' ')[0]} <b>${sc>=.99?'ยอดเยี่ยม!':'ทำได้ดี'}</b>${reward(false)}`,'epic');else if(sc>=.34)log(`${e[0].split(' ')[0]} เกือบไปแล้ว · ได้ประสบการณ์${(()=>{const p=pctPow(.01);S.power=(S.power||0)+p;return' · ⚔️ +'+fmt(p)})()}`,'');else log(`${e[0].split(' ')[0]} ไม่สำเร็จ · เสียหน้านิดหน่อย`,'bad')})},ai:.7},{t:'🚶 ผ่านไป',s:'',f(){log('🚶 คุณเดินผ่านไปเฉยๆ','')},ai:.3}])}
+// ---------- ผูกเข้ากับปี ----------
+{const _py=passYear;passYear=function(){const r=_py.apply(this,arguments);try{if(!S||!S.alive)return r;const w=wk();if(!w||w==='sg'||S.age<14)return r;const s=st();
+ if(s.om&&s.om.w!==w)s.om=null;
+ if(s.om&&auto&&s.om.pY!==S.age&&rnd()<.7){try{prepDo(pick(['intel','intel','ward','ally','def']))}catch(e){}}
+ if(s.om&&S.age>=s.om.y){if(!arrP){arrP=1;const S0=S,go=()=>{if(!S||S!==S0||!S.alive||!st().om){arrP=0;return}if(!free())return setTimeout(go,900);arrP=0;woArrive()};setTimeout(go,700)}}
+ else if(!s.om&&S.age-(s.last|0)>=10&&rnd()<.09)omNew();
+ else if(S.age-(s.ev.last|0)>=4&&rnd()<.07){const go=()=>{if(!S||!S.alive)return;if(!free())return setTimeout(go,1200);mevGo()};setTimeout(go,900)}
+}catch(e){console.error('b315',e)}return r}}
+// ป้ายลางบนจอ
+{const _rn=render;render=function(){const r=_rn.apply(this,arguments);try{let c=$('woChip');const s=S&&S.alive&&S.wo,om=s&&s.om;if(!om||om.w!==wk()||wk()==='sg'){if(c)c.remove();return r}
+ if(!c){const top=document.querySelector('#game .box.top');if(!top)return r;top.insertAdjacentHTML('afterend','<button id="woChip" onclick="woOpen()"></button>');c=$('woChip')}
+ const D=WD(),o=D&&D.O[om.o],t=`🔮 ลาง: ${o?o[1]:''} · อีก ~${Math.max(0,om.y-S.age)} ปี${om.pY===S.age?' · ✅ ปีนี้เตรียมแล้ว':' · แตะเพื่อเตรียมพร้อม'}`;if(c.textContent!==t)c.textContent=t}catch(e){}return r}}
+// ---------- ปิดภาคเรื่องคนธรรมดาระหว่างเป็นเทพในภพเทพแห่งทวีป ----------
+{const _sa=saStartArc;saStartArc=function(D,manual){try{if(!manual&&S&&S.ch==='soul'&&S.sv&&S.sv.gd&&S.sv.gd.on)return}catch(e){}return _sa.apply(this,arguments)}}
+// ---------- 📜 พงศาวดารชีวิต (รูปแนวตั้ง แชร์ลงเฟซบุ๊ก/ไอจีได้) ----------
+const WTH={murim:['#2a0f0f','#7a2a1a','#ffcf6a','⚔️ ยุทธภพ'],xian:['#1a1240','#5a3aa0','#d8c0ff','☁️ โลกเซียน'],god:['#2a1e05','#8a6a18','#ffe08a','🌟 แดนเทพ'],soul:['#0a1a2a','#1a5a7a','#9ae0ff','⭕ ทวีปจิตวิญญาณยุทธ์'],sg:['#1a1430','#4a3a8a','#ffe08a','🌌 ภพเทพแห่งทวีป'],beast:['#0f2010','#2a5a2a','#c0ff9a','🐾 ชีวิตสัตว์อสูร'],mw:['#101820','#2a4a6a','#9ad0ff','🏙️ ยุคปัจจุบัน'],sky:['#05051a','#1a1a5a','#9a9aff','🚀 ทะลุฟ้าดารา'],fog:['#141418','#3a3a4a','#d0d0e0','🌉 นครม่านหมอก']};
+const strip=t=>{const d=document.createElement('div');d.innerHTML=xT(String(t||''));return d.textContent.replace(/\s+/g,' ').trim()};
+function wrapT(c,t,x,y,mw,lh,max){const ws=[...t];let line='',n=0;for(let i=0;i<ws.length;i++){const tt=line+ws[i];if(c.measureText(tt).width>mw&&line){c.fillText(line,x,y);y+=lh;n++;line=ws[i].trim()?ws[i]:'';if(max&&n>=max)return y}else line=tt}if(line){c.fillText(line,x,y);y+=lh}return y}
+window.chronicle=function(){try{if(!S)return;const w=wk()||'murim',th=WTH[w]||WTH.murim,Wd=1080,Hd=1350,cv=document.createElement('canvas');cv.width=Wd;cv.height=Hd;const c=cv.getContext('2d');
+ const g=c.createLinearGradient(0,0,0,Hd);g.addColorStop(0,th[0]);g.addColorStop(1,th[1]);c.fillStyle=g;c.fillRect(0,0,Wd,Hd);
+ for(let i=0;i<90;i++){c.fillStyle=`rgba(255,255,255,${.05+Math.random()*.25})`;c.fillRect(Math.random()*Wd,Math.random()*Hd*.5,2,2)}
+ c.strokeStyle=th[2];c.lineWidth=6;c.strokeRect(28,28,Wd-56,Hd-56);c.lineWidth=2;c.strokeRect(44,44,Wd-88,Hd-88);
+ const F='Itim, "Noto Sans Thai", sans-serif';c.textAlign='center';c.fillStyle=th[2];c.font=`bold 40px ${F}`;c.fillText('📜 พงศาวดารชีวิต',Wd/2,120);
+ c.font=`28px ${F}`;c.fillStyle='#ffffffcc';c.fillText(th[3],Wd/2,165);
+ try{const av=document.createElement('canvas');av.width=16;av.height=16;drawAvatar(av,S.seed,S.gender,S.family&&S.family.demon||S.talent&&S.talent.m>=4);c.imageSmoothingEnabled=false;c.fillStyle='#ffffff18';c.fillRect(Wd/2-110,200,220,220);c.drawImage(av,Wd/2-100,210,200,200)}catch(e){}
+ c.fillStyle=th[2];c.font=`bold 40px ${F}`;c.fillText(strip(`「${S.epithet||(typeof epithet==='function'?epithet():'')}」`).slice(0,30),Wd/2,480);
+ c.fillStyle='#fff';c.font=`bold 58px ${F}`;c.fillText(strip(S.name).slice(0,20),Wd/2,550);
+ c.font=`30px ${F}`;c.fillStyle='#ffffffdd';let y=600;y=wrapT(c,strip(`อายุ ${fmt(S.age)} ปี · ${S.cause||S.deathCause||''}`),Wd/2,y,Wd-200,40,2);
+ c.textAlign='left';c.fillStyle=th[2];c.font=`bold 32px ${F}`;y+=24;c.fillText('✦ เหตุการณ์สำคัญ',110,y);y+=48;c.font=`27px ${F}`;c.fillStyle='#fff';
+ let K=(S.key||[]).map(strip).filter(Boolean);{const L2=K.filter(k=>!/^0 ปี/.test(k));K=(L2.length>=4?L2:K).slice(-8)}(K.length?K:['ใช้ชีวิตอย่างเงียบสงบ']).forEach(k=>{if(y>Hd-260)return;c.fillStyle=th[2];c.fillText('•',110,y);c.fillStyle='#fff';y=wrapT(c,k,140,y,Wd-260,36,2)+6});
+ const ttl=[];try{const x=S.sv&&S.sv.gd&&S.sv.gd.x;if(x&&x.ttl)ttl.push(...x.ttl)}catch(e){}try{(S.achLife||[]).slice(0,3).forEach(id=>{const a=ACH_ALL.find(z=>z.id===id);if(a)ttl.push(a.n)})}catch(e){}
+ if(ttl.length&&y<Hd-200){c.fillStyle=th[2];c.font=`bold 28px ${F}`;y+=10;c.fillText('🏆 '+strip(ttl.slice(0,4).join(' · ')).slice(0,48),110,y);y+=44}
+ c.textAlign='center';c.font=`bold 30px ${F}`;c.fillStyle=th[2];try{c.fillText(`คะแนนตำนาน ${fmt(lifeScore())}`,Wd/2,Hd-150)}catch(e){}
+ c.font=`26px ${F}`;c.fillStyle='#ffffffcc';c.fillText('เล่นฟรีที่ 1inanovel.com · #1ในนวนิยาย',Wd/2,Hd-90);
+ cv.toBlob(async b=>{if(!b)return toast('สร้างรูปไม่ได้');const f=new File([b],`พงศาวดาร-${strip(S.name).slice(0,12)}.png`,{type:'image/png'});const txt=strip(`📜 พงศาวดารชีวิตของ ${S.name} 「${S.epithet||''}」 อายุ ${S.age} ปี — ${S.cause||''}\nเล่นที่ https://1inanovel.com #1ในนวนิยาย`);
+  modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>📜 พงศาวดารชีวิต</h3><img src="${URL.createObjectURL(b)}" style="width:100%;border-radius:12px;display:block"><div class="woG" style="margin-top:10px"><button id="chrSh">📤 แชร์รูป</button><button id="chrDl">💾 บันทึกรูป</button><button id="chrFb">📘 แชร์ลงเฟซบุ๊ก</button><button id="chrCp">📋 คัดลอกข้อความ</button></div><p class="tag2">มือถือ: กด “แชร์รูป” แล้วเลือกเฟซบุ๊ก/ไอจี/ไลน์ได้เลย · คอม: บันทึกรูปแล้วแนบตอนโพสต์</p>`,'chron');
+  const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();a.remove()};
+  $('chrDl').onclick=dl;$('chrCp').onclick=()=>{try{navigator.clipboard.writeText(txt).then(()=>toast('คัดลอกแล้ว'))}catch(e){}};
+  $('chrFb').onclick=()=>{try{navigator.clipboard&&navigator.clipboard.writeText(txt)}catch(e){}dl();window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent('https://1inanovel.com'),'_blank');toast('บันทึกรูปแล้ว แนบรูปตอนโพสต์ได้เลย')};
+  $('chrSh').onclick=async()=>{try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt,title:'พงศาวดารชีวิต'});return}}catch(e){if(e&&e.name==='AbortError')return}dl();toast('เครื่องนี้แชร์รูปตรงไม่ได้ บันทึกรูปให้แล้ว')}},'image/png')}catch(e){console.error('chronicle',e);toast('สร้างพงศาวดารไม่ได้')}};
+{const _eg=endGame;endGame=function(){const r=_eg.apply(this,arguments);try{const E=$('end');if(E&&!E.querySelector('.chrB')){const b=document.createElement('button');b.className='pbtn chrB';b.style.cssText='width:100%;margin-top:12px';b.textContent='📜 พงศาวดารชีวิต · แชร์ลงเฟซบุ๊ก/ไอจี';b.onclick=()=>chronicle();const box=E.querySelector('.box.rec');if(box)box.insertAdjacentElement('afterend',b);else E.prepend(b)}}catch(e){}return r}}
+{const cs=document.createElement('style');cs.textContent=`
+.mgxBar{position:relative;height:34px;border-radius:12px;background:#120e26;border:1px solid #6a5a9a;margin:12px 0;overflow:hidden}.mgxBar .z{position:absolute;top:0;bottom:0;background:linear-gradient(180deg,#ffe08a,#e0a53a);opacity:.85;border-radius:6px}.mgxBar .m{position:absolute;top:-3px;bottom:-3px;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 10px #fff}
+.mgxShow{font-size:46px;text-align:center;height:70px;line-height:70px;margin:8px 0;background:#120e26;color:#fff;border-radius:14px;border:1px solid #6a5a9a}.mgxShow.fl{animation:mgxF .5s}@keyframes mgxF{0%{transform:scale(.6);opacity:.2}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+.mgxPad,.mgxPair{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0}.mgxPair{grid-template-columns:repeat(4,1fr)}.mgxPad button,.mgxPair button{font-size:26px;padding:12px 0;border-radius:12px;border:1px solid #6a5a9a;background:#1a1430;color:#fff;cursor:pointer}.mgxPair button.on{background:#3a2a6a;border-color:#ffe08a}
+#modal .opt.on{outline:2px solid #ffe08a}
+.woG{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}.woG button{padding:9px 8px;border-radius:11px;border:1px solid #7a5aaa;background:#241a40;color:#f3ecff;font:inherit;font-size:13px;cursor:pointer}.woG button:disabled{opacity:.45}
+#woChip{display:block;width:100%;margin:8px 0;padding:8px 10px;border-radius:12px;border:1px solid #ff8a6a;background:linear-gradient(90deg,#3a1414,#2a1030);color:#ffd8c8;font:inherit;font-size:13px;text-align:left;cursor:pointer;animation:woP 2.2s infinite}@keyframes woP{50%{box-shadow:0 0 12px #ff8a6a77}}
+body.mdl #woChip{animation:none}`;document.head.appendChild(cs)}
+window._b315={omNew,woArrive,mevGo,st,wk};
+})()}catch(e){console.error('block315',e)}
