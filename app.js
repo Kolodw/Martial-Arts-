@@ -24541,19 +24541,19 @@ window.injure=injure;
 {const _f=fight;fight=function(n,e){let m=1;try{if(S&&!S.beastMode&&S.ch!=='hell'){const w=WD();m*=w==='x'?1.2:w==='g'?1.15:w==='k'?1.15:(S.age>=50?1.1:1);
   if(S.inj&&S.inj.y>0)m*=S.inj.k==='meridian'?1.15:S.inj.k==='bone'?1.08:1;
   if(w==='g'&&S.fa!=null)m*=S.fa<15?1.15:S.fa>70?.92:1;
-  if((S.hd||0)>=60)m*=1.1}}catch(x){}
+  if((+S.hd||0)>=60)m*=1.1}}catch(x){}
  const r=_f.call(this,n,e*m);
  try{if(!r&&S&&S.alive&&!S.beastMode&&S.ch!=='hell'&&!window._duW){const w=WD();S.hp-=Math.round(S.maxHp*(w==='w'?.04:.08));if(Math.random()<(w==='w'?.18:.28))injure(n);if(w==='g'&&S.fa!=null)S.fa=Math.max(0,S.fa-2)}}catch(x){}
  return r}}
 // ---------- ใจมาร + พิษยา ทำให้ทัณฑ์ยากขึ้น ----------
-if(typeof xTribP==='function'){const _x=xTribP;xTribP=function(n){const p=_x.apply(this,arguments);try{return clamp(p-(S.hd||0)/250-Math.max(0,(S.tox||0)-30)/250,.08,.94)}catch(e){return p}}}
+if(typeof xTribP==='function'){const _x=xTribP;xTribP=function(n){const p=_x.apply(this,arguments);try{return clamp(p-(+S.hd||0)/250-Math.max(0,(S.tox||0)-30)/250,.08,.94)}catch(e){return p}}}
 {const _bu=bagUseManual;bagUseManual=function(id){const had=S&&S.bag&&S.bag.it&&S.bag.it[id];const r=_bu.apply(this,arguments);try{if(had&&S&&S.xian&&(/^(qi|core|herb|sage|pill)/.test(id)||/ยา|โอสถ|เม็ด/.test((BAGIT[id]||{}).n||''))){S.tox=Math.min(100,(S.tox||0)+(id==='herb'?3:8));if(S.tox>=50&&!S._toxW){S._toxW=1;log('🧪 พิษยาสะสมเกินครึ่ง ทัณฑ์สวรรค์จะยากขึ้น ร่างกายเริ่มต่อต้านยา','bad')}}}catch(e){}return r}}
 // ---------- ยุทธภพ: ทางแยกสาย ----------
 const PATH={good:['☯️ สายธรรมะ','#8fd0ff'],evil:['🗡️ สายอธรรม','#d0a050'],demon:['😈 สายมาร','#ff4a6a'],free:['🍃 ผู้ไร้สังกัด','#9fdf9f']};
 function pathFork(){if(S.algn)return;try{if((choice._cur&&/ทางแยกแห่งชีวิต/.test(choice._cur.title))||(choice._q||[]).some(q=>/ทางแยกแห่งชีวิต/.test(q[0])))return}catch(e){}Ev('🛤️ เลือกเส้นทาง ทางแยกแห่งชีวิต',`อายุ ${S.age} ยุทธภพไม่ปล่อยให้ใครยืนตรงกลางได้นาน ทางที่เลือกวันนี้จะ<b>ปิดอีกทางไปตลอดชีวิต</b> และอีกฝ่ายจะกลายเป็นศัตรู`,[
  {t:'☯️ สายธรรมะ',s:'กรรมดี ชื่อเสียงขึ้นง่าย · ต้องช่วยคนแม้ขาดทุน · สายมารตามล่า',noFate:1,f(){if(S.algn)return;S.algn='good';S.karma+=10;log('☯️ คุณสาบานตนในนามธรรมะ นับจากนี้จะเมินคนเดือดร้อนไม่ได้อีก','good')}},
  {t:'🗡️ สายอธรรม',s:'เงินง่าย รับงานสกปรกได้ · ฝ่ายธรรมะตั้งค่าหัว',noFate:1,f(){if(S.algn)return;S.algn='evil';S.money+=Math.round(S.money*.2)+200;S.karma-=8;log('🗡️ คุณเลือกเดินในเงามืด เงินมาง่าย แต่ชื่อคุณเริ่มอยู่ในบัญชีค่าหัว','bad')}},
- {t:'😈 สายมาร',s:'พลังโตเร็วที่สุด · ใจมารสะสม · ทั้งยุทธภพตามล่า',noFate:1,f(){if(S.algn)return;S.algn='demon';S.power+=pw(.06);S.karma-=20;S.hd=(S.hd||0)+15;log('😈 คุณกลืนคัมภีร์มารลงไป พลังพุ่งพรวด แต่เสียงกระซิบในหัวไม่เคยเงียบอีกเลย','bad')}},
+ {t:'😈 สายมาร',s:'พลังโตเร็วที่สุด · ใจมารสะสม · ทั้งยุทธภพตามล่า',noFate:1,f(){if(S.algn)return;S.algn='demon';S.power+=pw(.06);S.karma-=20;S.hd=(+S.hd||0)+15;log('😈 คุณกลืนคัมภีร์มารลงไป พลังพุ่งพรวด แต่เสียงกระซิบในหัวไม่เคยเงียบอีกเลย','bad')}},
  {t:'🍃 ไม่สังกัดใคร',s:'อิสระ ไม่มีใครหนุนหลัง · ทั้งสองฝ่ายระแวง',noFate:1,f(){if(S.algn)return;S.algn='free';S.int+=10;log('🍃 คุณไม่ก้มหัวให้ฝ่ายไหน ไม่มีใครหนุนหลัง และไม่มีใครไว้ใจ','')}}])}
 const PE={
  good:[()=>Ev('🔥 โจรเผาหมู่บ้าน','ชาวบ้านวิ่งหนีมาหาคุณ โจรกลุ่มนี้มีหัวหน้าเก่งกว่าคุณเล็กน้อย',[
@@ -24567,8 +24567,8 @@ const PE={
    {t:'🗡️ รับงาน',s:'ได้เงินมาก · ศัตรูแข็ง · ค่าหัวเพิ่ม',f(){if(fight('เจ้าสำนักเป้าหมาย',ep(1.15))){const g=Math.round(S.money*.4)+500;S.money+=g;S.karma-=12;S.bounty=(S.bounty||0)+1;log(`🗡️ งานสำเร็จ ได้ค่าจ้าง ${fmtM(g)} ค่าหัวคุณสูงขึ้นอีก`,'')}else{S.bounty=(S.bounty||0)+1;log('🗡️ ลอบสังหารล้มเหลว ทั้งเป้าหมายและผู้จ้างอยากให้คุณตาย','bad')}}},
    {t:'✋ ปฏิเสธ',s:'สายอธรรมไม่พอใจ',skip:1,f(){lose(.1);log('✋ คุณปฏิเสธ พวกเดียวกันมองคุณอย่างไม่ไว้ใจ และรีดค่าคุ้มครองไปส่วนหนึ่ง','')}}])],
  demon:[()=>Ev('🩸 ศัตรูที่พ่ายหมอบอยู่ตรงหน้า','ร่างเขายังอุ่น พลังชีวิตไหลเวียนอยู่ คัมภีร์มารในหัวกระซิบให้ดูดมัน',[
-   {t:'🩸 ดูดพลัง',s:'พลัง +4% · ใจมาร +12 · กรรมชั่ว',f(){S.power+=pw(.04);S.hd=(S.hd||0)+12;S.karma-=15;log('🩸 คุณดูดพลังจนร่างนั้นแห้งกรัง แข็งแกร่งขึ้น และเสียงในหัวดังขึ้น','bad')}},
-   {t:'🚶 ปล่อยไว้',s:'ใจมารลด · คัมภีร์โกรธ',skip:1,f(){S.hd=Math.max(0,(S.hd||0)-5);S.hp-=Math.round(S.maxHp*.1);log('🚶 คุณฝืนเดินจากไป ลมปราณมารตีกลับจนกระอักเลือด','')}}])],
+   {t:'🩸 ดูดพลัง',s:'พลัง +4% · ใจมาร +12 · กรรมชั่ว',f(){S.power+=pw(.04);S.hd=(+S.hd||0)+12;S.karma-=15;log('🩸 คุณดูดพลังจนร่างนั้นแห้งกรัง แข็งแกร่งขึ้น และเสียงในหัวดังขึ้น','bad')}},
+   {t:'🚶 ปล่อยไว้',s:'ใจมารลด · คัมภีร์โกรธ',skip:1,f(){S.hd=Math.max(0,(+S.hd||0)-5);S.hp-=Math.round(S.maxHp*.1);log('🚶 คุณฝืนเดินจากไป ลมปราณมารตีกลับจนกระอักเลือด','')}}])],
  free:[()=>Ev('🤝 สองฝ่ายต่างชวน','ทั้งฝ่ายธรรมะและอธรรมส่งคนมาชวนพร้อมกัน ใครปฏิเสธมักถูกมองเป็นศัตรู',[
    {t:'☯️ เข้าฝ่ายธรรมะ',s:'เปลี่ยนสาย',f(){S.algn='good';S.karma+=5;log('☯️ คุณเลือกยืนข้างธรรมะในที่สุด','good')}},
    {t:'🗡️ เข้าฝ่ายอธรรม',s:'เปลี่ยนสาย',f(){S.algn='evil';S.money+=300;log('🗡️ คุณรับถุงเงินจากฝ่ายอธรรม','')}},
@@ -24586,14 +24586,14 @@ function greatWar(){S.gwar=1;Ev('⚔️ มหาสงครามธรรม�
 // ---------- โลกเซียน ----------
 const XE=[
  ()=>Ev('💎 ถ้ำเซียนที่เพิ่งเปิด','คุณกับผู้ฝึกตนอีกสามคนเจอสมบัติพร้อมกัน มีของชิ้นเดียว',[
-  {t:'🗡️ ฆ่าชิง',s:'พลัง +5% · ใจมาร +15 · ศัตรูแข็ง',f(){if(fight('ผู้ฝึกตนคู่แย่ง',ep(1.1))){S.power+=pw(.05);S.hd=(S.hd||0)+15;S.karma-=10;log('💎 คุณได้สมบัติเปื้อนเลือด ใจมารสะสมเพิ่ม','bad')}}},
+  {t:'🗡️ ฆ่าชิง',s:'พลัง +5% · ใจมาร +15 · ศัตรูแข็ง',f(){if(fight('ผู้ฝึกตนคู่แย่ง',ep(1.1))){S.power+=pw(.05);S.hd=(+S.hd||0)+15;S.karma-=10;log('💎 คุณได้สมบัติเปื้อนเลือด ใจมารสะสมเพิ่ม','bad')}}},
   {t:'🤝 แบ่งกัน',s:'พลัง +1.5% · ได้สหาย',f(){S.power+=pw(.015);try{allyAdd(anyName(ch(['ชาย','หญิง'])),'ถ้ำเซียน')}catch(e){}log('🤝 คุณแบ่งสมบัติ ได้มิตรที่จำบุญคุณ','good')}},
-  {t:'🚶 ถอย',s:'ไม่เสียอะไร ไม่ได้อะไร',skip:1,f(){S.hd=Math.max(0,(S.hd||0)-3);log('🚶 คุณถอยออกมา ใจสงบลง','')}}]),
+  {t:'🚶 ถอย',s:'ไม่เสียอะไร ไม่ได้อะไร',skip:1,f(){S.hd=Math.max(0,(+S.hd||0)-3);log('🚶 คุณถอยออกมา ใจสงบลง','')}}]),
  ()=>Ev('🔥 เตาหลอมสั่น','ยาที่คุณหลอมมาสามปีกำลังจะสำเร็จ แต่ไฟเริ่มคุมไม่อยู่',[
   {t:'🔥 ฝืนอัดลมปราณ',s:'50%: ยาระดับสูง / 50%: เตาระเบิด บาดเจ็บ',f(){if(Math.random()<.5){S.power+=pw(.04);S.tox=Math.min(100,(S.tox||0)+10);log('🔥 ยาระดับสูงสำเร็จ! แต่พิษยาสะสมเพิ่ม','epic')}else{injure('เตาหลอมระเบิด',4);S.hp-=Math.round(S.maxHp*.2);log('💥 เตาระเบิดใส่หน้า','bad')}}},
   {t:'🧯 ดับไฟ ยอมเสียยา',s:'เสียเวลา 3 ปีเปล่า',skip:1,f(){S.qi=Math.max(0,S.qi-1);log('🧯 ยาสามปีกลายเป็นเถ้า','')}}]),
  ()=>Ev('🌑 ผู้ฝึกมารเสนอทางลัด','"วิชาของข้าให้เจ้าข้ามขั้นได้ในสิบปี แลกกับนิดเดียวเท่านั้น"',[
-  {t:'🌑 รับวิชา',s:'พลัง +8% · ใจมาร +25',f(){S.power+=pw(.08);S.hd=(S.hd||0)+25;log('🌑 พลังมืดไหลเข้าเส้นลมปราณ คุณรู้สึกว่ามีอะไรบางอย่างจ้องมองจากข้างใน','bad')}},
+  {t:'🌑 รับวิชา',s:'พลัง +8% · ใจมาร +25',f(){S.power+=pw(.08);S.hd=(+S.hd||0)+25;log('🌑 พลังมืดไหลเข้าเส้นลมปราณ คุณรู้สึกว่ามีอะไรบางอย่างจ้องมองจากข้างใน','bad')}},
   {t:'⚔️ จับส่งสำนัก',s:'ศัตรูแรงกว่า · ชนะได้ชื่อเสียงมาก',f(){if(fight('ผู้ฝึกมาร',ep(1.2))){S.fame+=60;S.karma+=8;log('⚔️ คุณจับผู้ฝึกมารส่งสำนัก','good')}}},
   {t:'🚶 ปฏิเสธ',skip:1,f(){log('🚶 คุณปฏิเสธ เขาหัวเราะแล้วหายไปในหมอก','')}}]),
  ()=>Ev('🏔️ ศึกแย่งเส้นปราณ','สำนักคู่แข่งมาแย่งเส้นปราณที่สำนักคุณใช้ฝึก ถ้าเสียไป การฝึกจะช้าลงหลายปี',[
@@ -24603,9 +24603,9 @@ const XE=[
  ()=>Ev('🧪 ร่างกายต่อต้านยา',`พิษยาสะสม ${Math.round(S.tox||0)}/100 ผิวเริ่มมีลายสีม่วง`,[
   {t:'🧘 ปิดด่านขับพิษ',s:'พิษ -30 · ลมปราณ -2 ปี',f(){S.tox=Math.max(0,(S.tox||0)-30);S.qi=Math.max(0,S.qi-2);log('🧘 คุณขับพิษออกจนเหงื่อเป็นสีดำ','')}},
   {t:'💊 ใช้ยาข่มยา',s:'พลัง +2% · พิษ +10',f(){S.power+=pw(.02);S.tox=Math.min(100,(S.tox||0)+10);log('💊 คุณกินยาทับยา พลังขึ้น แต่ร่างยิ่งเปราะ','bad')}}],()=>(S.tox||0)>=40),
- ()=>Ev('👹 มารในใจกำเริบ',`ใจมาร ${Math.round(S.hd||0)}/100 คืนนี้คุณเห็นตัวเองอีกคนยืนยิ้มอยู่ปลายเตียง`,[
-  {t:'🧘 สู้กับมารในใจ',s:'ชนะ: ใจมาร -30 · แพ้: บาดเจ็บค้าง',f(){if(Math.random()<.55+(S.int||0)/3000){S.hd=Math.max(0,(S.hd||0)-30);log('🧘 คุณบดขยี้มารในใจได้ จิตกระจ่างขึ้น','good')}else{injure('มารในใจ',5);log('👹 มารในใจชนะ จิตคุณร้าว','bad')}}},
-  {t:'🌑 ปล่อยให้มันนำทาง',s:'พลัง +5% · ใจมาร +10',f(){S.power+=pw(.05);S.hd=Math.min(100,(S.hd||0)+10);S.karma-=10;log('🌑 คุณปล่อยให้อีกคนในใจออกมาเดินแทน','bad')}}])];
+ ()=>Ev('👹 มารในใจกำเริบ',`ใจมาร ${Math.round(+S.hd||0)}/100 คืนนี้คุณเห็นตัวเองอีกคนยืนยิ้มอยู่ปลายเตียง`,[
+  {t:'🧘 สู้กับมารในใจ',s:'ชนะ: ใจมาร -30 · แพ้: บาดเจ็บค้าง',f(){if(Math.random()<.55+(S.int||0)/3000){S.hd=Math.max(0,(+S.hd||0)-30);log('🧘 คุณบดขยี้มารในใจได้ จิตกระจ่างขึ้น','good')}else{injure('มารในใจ',5);log('👹 มารในใจชนะ จิตคุณร้าว','bad')}}},
+  {t:'🌑 ปล่อยให้มันนำทาง',s:'พลัง +5% · ใจมาร +10',f(){S.power+=pw(.05);S.hd=Math.min(100,(+S.hd||0)+10);S.karma-=10;log('🌑 คุณปล่อยให้อีกคนในใจออกมาเดินแทน','bad')}}])];
 // ---------- แดนเทพ ----------
 const GE=[
  ()=>Ev('🕯️ ผู้ศรัทธาขอปาฏิหาริย์','เมืองที่บูชาคุณกำลังเจอโรคระบาด พวกเขาสวดเรียกชื่อคุณทั้งวันทั้งคืน',[
@@ -24664,12 +24664,12 @@ const KE={
   {t:'🌑 ซ่อนในความมืด 20 ปี',s:'ความสุขลดหนัก',f(){joy(-25);log('🌑 คุณหายไปในหลุมดำ ทั้งจักรวาลลืมว่าคุณมีตัวตนชั่วคราว','')}}])]};
 // ---------- ป้ายสถานะ ----------
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{const t=$('gTags');if(t&&S){t.querySelectorAll('.nlt').forEach(x=>x.remove());const B=[];
- if(S.algn&&PATH[S.algn])B.push(PATH[S.algn][0]);if(S.inj&&S.inj.y>0)B.push(INJ[S.inj.k][0]+' '+S.inj.y+'ปี');if((S.hd||0)>=10)B.push('👹 ใจมาร '+Math.round(S.hd));if((S.tox||0)>=10)B.push('🧪 พิษยา '+Math.round(S.tox));if(S.xt&&S.fa!=null)B.push('🕯️ ศรัทธา '+Math.round(S.fa));const k=S.flags&&S.flags.eternal&&kr();if(k)B.push(k[0]);
+ if(S.algn&&PATH[S.algn])B.push(PATH[S.algn][0]);if(S.inj&&S.inj.y>0)B.push(INJ[S.inj.k][0]+' '+S.inj.y+'ปี');if((+S.hd||0)>=10)B.push('👹 ใจมาร '+Math.round(S.hd));if((S.tox||0)>=10)B.push('🧪 พิษยา '+Math.round(S.tox));if(S.xt&&S.fa!=null)B.push('🕯️ ศรัทธา '+Math.round(S.fa));const k=S.flags&&S.flags.eternal&&kr();if(k)B.push(k[0]);
  t.insertAdjacentHTML('beforeend',B.map(x=>`<span class="tag nlt">${x}</span>`).join(''))}}catch(e){}return r}}
 // ---------- รายปี ----------
 {const _py=passYear;passYear=function(){const a0=S?S.age:0;const r=_py.apply(this,arguments);try{if(!S||!S.alive)return r;const st=Math.min(5,Math.max(0,S.age-a0));if(!st)return r;const w=WD();
  if(S.inj&&S.inj.y>0){S.inj.y-=st;if(S.inj.k==='poison')S.hp-=Math.round(S.maxHp*.03*st);if(S.inj.k==='bone')joy(-2*st);if(S.inj.y<=0){log(`🩹 ${INJ[S.inj.k][0]}หายดีแล้ว`,'good');S.inj=null}}
- if(S.tox)S.tox=Math.max(0,S.tox-1.5*st);if(S.hd&&w!=='w')S.hd=Math.max(0,S.hd-.5*st);
+ if(S.tox)S.tox=Math.max(0,S.tox-1.5*st);if(S.hd&&w!=='w')S.hd=Math.max(0,(+S.hd||0)-.5*st);
  if(w==='g'){if(S.fa==null)S.fa=50;S.fa=Math.max(0,S.fa-.3)}
  if(S.nem&&S.nem.alive&&!S.nem.peace&&S.age-(S.nemG||0)>=10){S.nemG=S.age;S.nem.r=Math.min(1.5,(S.nem.r||1)+.06)}
  if(S.nem&&!S.nem.alive&&!S.nem.av&&!S.nem.peace&&Math.random()<.04*st){const o=S.nem.n;S.nem={n:anyName(ch(['ชาย','หญิง'])),r:1.1,w:0,l:0,c:0,last:S.age,gap:3,alive:1,av:1,why:`ศิษย์ของ${o}ที่คุณฆ่า มาล้างแค้นแทนอาจารย์`};log(`🩸 ${S.nem.n} — ${S.nem.why}`,'epic',true)}
@@ -24679,7 +24679,7 @@ const KE={
   if(S.algn&&S.age>=22&&S.age>=(S.huntNext||0)&&S.age-(S.huntA||0)>=R(6,10)&&Math.random()<.5){S.huntA=S.age;hunter();return r}
   if(S.algn&&Math.random()<.1){ch(PE[S.algn])();return r}
   if(S.inj&&S.inj.y>1&&Math.random()<.2){Ev(`${INJ[S.inj.k][0]} ยังไม่หาย`,`เหลืออีก ${S.inj.y} ปี`,[{t:'💰 จ้างหมอเทวดา',s:'เงิน -15% · หายทันที',f(){lose(.15);S.inj=null;log('💰 หมอเทวดารักษาจนหาย','good')}},{t:'🏋️ ฝืนฝึกต่อ',s:'พลัง +2% · บาดแผลยาวขึ้น 2 ปี',f(){S.power+=pw(.02);S.inj.y+=2;log('🏋️ คุณฝืนฝึกทั้งที่แผลยังไม่หาย','bad')}},{t:'🛏️ พักรักษาตามปกติ',skip:1,f(){}}]);return r}}
- else if(w==='x'){if(Math.random()<.16){const L=XE.filter((e,i)=>i<4||(i===4?(S.tox||0)>=40:(S.hd||0)>=40));ch(L)();return r}}
+ else if(w==='x'){if(Math.random()<.16){const L=XE.filter((e,i)=>i<4||(i===4?(S.tox||0)>=40:(+S.hd||0)>=40));ch(L)();return r}}
  else if(w==='g'){if(Math.random()<.28){const L=GE.filter((e,i)=>i===3?(S.gHeat||0)>=2:i===5?!!(S.flags&&S.flags.lawHold):true);ch(L)();return r}}
  else if(w==='k'&&S.kalpa){if(kRule())return r;const K=S.kalpa;if(K.role&&KE[K.role]&&Math.random()<.08){ch(KE[K.role])();return r}}
  }catch(e){console.error(e)}return r}}
@@ -25425,8 +25425,8 @@ try{TTL_SP.unshift(['kseen',()=>!!(S.flags&&S.flags.kOut_all3),'ผู้เห�
 try{(()=>{
 const HD_GAP=[0,25,40,40,30];
 const hdOn=()=>!!(S&&S.alive&&(S.xian||S.xt)&&!(S.beastMode&&!S.beastMode.human));
-const hdF=()=>S.hd||(S.hd={});
-const hdNames=()=>{const L=[];try{if(S.hd&&S.hd.lv==='with'&&S.spouse)L.push(S.spouse);(S.children||[]).concat(S.lineage||[]).forEach(c=>{if(c&&c.n&&c.alive!==false)L.push(c.n)});if(S.nemesis&&S.nemesis.n)L.push(S.nemesis.n)}catch(e){}
+const hdF=()=>{if(S.hd&&typeof S.hd==='object'){S.hdx=S.hd;S.hd=0}return S.hdx&&typeof S.hdx==='object'?S.hdx:(S.hdx={})};
+const hdNames=()=>{const L=[];try{if(S.hdx&&S.hdx.lv==='with'&&S.spouse)L.push(S.spouse);(S.children||[]).concat(S.lineage||[]).forEach(c=>{if(c&&c.n&&c.alive!==false)L.push(c.n)});if(S.nemesis&&S.nemesis.n)L.push(S.nemesis.n)}catch(e){}
  ['เยว่หลานผู้ไร้หัวใจ','ราชันกระดูกดำ','นางพญาเงาจันทร์','เสวียนหมิงผู้ต้องสาป','ปีศาจพันหน้า','เทพตกสวรรค์ไร้นาม'].forEach(n=>L.push(n));return [...new Set(L.map(x=>String(x).slice(0,20)))]};
 const later=(f,ms)=>{clearTimeout(later.t);later.t=setTimeout(f,ms)};
 function hdNext(){const H=hdF();H.t=S.age}
@@ -25523,12 +25523,12 @@ function hdHunt(){const H=hdF();H.hu=S.age;const m=.8+.1*(H.ch|0);
  if(due&&Math.random()<.25){if(H.ch===1)return hd1(),r;if(H.ch===2)return hd2(),r;if(H.ch===3)return hd3(1,0),r;if(H.ch===4)return hd4(),r;if(H.ch===5)return hd5(),r}
  if(H.ch<=4&&!(H.way==='spy'&&!H.exp)&&S.age-(H.hu|0)>=35&&Math.random()<.04)hdHunt()}catch(e){console.error(e)}return r}}
 // ถ้าปฏิเสธไปแล้วแต่บารมีมารขึ้นอีกมาก (2000+) เสียงนั้นกลับมาอีกครั้ง
-{const _py2=passYear;passYear=function(){const r=_py2.apply(this,arguments);try{const H=S&&S.hd;if(H&&H.no&&!H.ask2&&hdOn()&&dmIs(2000)&&!choice._cur&&!modalOpen&&Math.random()<.03){H.ask2=1;H.no=0;hd0()}}catch(e){}return r}}
+{const _py2=passYear;passYear=function(){const r=_py2.apply(this,arguments);try{const H=S&&S.hdx;if(H&&H.no&&!H.ask2&&hdOn()&&dmIs(2000)&&!choice._cur&&!modalOpen&&Math.random()<.03){H.ask2=1;H.no=0;hd0()}}catch(e){}return r}}
 // กัลป์: จักรพรรดิมารสวรรค์ผ่านภัยในสายเงาง่ายขึ้นเล็กน้อย
 {const _kd=kDiff;kDiff=function(){let d=_kd.apply(this,arguments);try{if(S&&S.flags&&S.flags.hd_emp&&S.kalpa&&S.kalpa.path==='shd')d+=.03}catch(e){}return d}}
 // ป้ายสถานะ
-{const _r=render;render=function(){const r=_r.apply(this,arguments);try{const H=S&&S.hd;if(H&&H.ch&&S.alive){const t=$('gTags');if(t&&!t.querySelector('.hdb')){const lb=H.ch>=6?{emp:'👑 จักรพรรดิมารสวรรค์',burn:'🔥 ผู้เผาสวรรค์',redeem:'🕊️ มารผู้กลับใจ',host:'🖤 ร่างทรงมารบรรพกาล',mask:'🎭 เทพจอมปลอม',duo:'💞 คู่ครองแห่งบัลลังก์มาร',seal:'🔗 ผู้ฉีกสัญญา'}[H.end]:`😈 มารสวรรค์ ${H.way?HWAY[H.way].split(' ')[0]+' ':''}บทที่ ${H.ch}/5`;t.insertAdjacentHTML('afterbegin',`<span class="tag hdb" style="--c:#ff2a6a">${lb||''}</span>`)}}}catch(e){}return r}}
-try{TTL_SP.unshift(['hdhost',()=>!!(S.flags&&S.flags.hd_host),'ร่างทรงมารบรรพกาล'],['hdmask',()=>!!(S.flags&&S.flags.hd_mask),'เทพจอมปลอม'],['hdduo',()=>!!(S.flags&&S.flags.hd_duo),'คู่ครองแห่งบัลลังก์มาร'],['hdseal',()=>!!(S.flags&&S.flags.hd_seal),'ผู้ฉีกสัญญา'],['hdemp',()=>!!(S.flags&&S.flags.hd_emp),'จักรพรรดิมารสวรรค์'],['hdburn',()=>!!(S.flags&&S.flags.hd_burn),'ผู้เผาสวรรค์'],['hdred',()=>!!(S.flags&&S.flags.hd_redeem),'มารผู้กลับใจ'],['hd4',()=>!!(S.hd&&S.hd.ch>=4),'มารสวรรค์ผู้ล่าเทพ'],['hd3',()=>!!(S.hd&&S.hd.ch>=3),'เจ้าวังมารสวรรค์'],['hd1',()=>!!(S.hd&&S.hd.ch>=1),'ผู้ทรยศสวรรค์'])}catch(e){}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{const H=S&&S.hdx;if(H&&H.ch&&S.alive){const t=$('gTags');if(t&&!t.querySelector('.hdb')){const lb=H.ch>=6?{emp:'👑 จักรพรรดิมารสวรรค์',burn:'🔥 ผู้เผาสวรรค์',redeem:'🕊️ มารผู้กลับใจ',host:'🖤 ร่างทรงมารบรรพกาล',mask:'🎭 เทพจอมปลอม',duo:'💞 คู่ครองแห่งบัลลังก์มาร',seal:'🔗 ผู้ฉีกสัญญา'}[H.end]:`😈 มารสวรรค์ ${H.way?HWAY[H.way].split(' ')[0]+' ':''}บทที่ ${H.ch}/5`;t.insertAdjacentHTML('afterbegin',`<span class="tag hdb" style="--c:#ff2a6a">${lb||''}</span>`)}}}catch(e){}return r}}
+try{TTL_SP.unshift(['hdhost',()=>!!(S.flags&&S.flags.hd_host),'ร่างทรงมารบรรพกาล'],['hdmask',()=>!!(S.flags&&S.flags.hd_mask),'เทพจอมปลอม'],['hdduo',()=>!!(S.flags&&S.flags.hd_duo),'คู่ครองแห่งบัลลังก์มาร'],['hdseal',()=>!!(S.flags&&S.flags.hd_seal),'ผู้ฉีกสัญญา'],['hdemp',()=>!!(S.flags&&S.flags.hd_emp),'จักรพรรดิมารสวรรค์'],['hdburn',()=>!!(S.flags&&S.flags.hd_burn),'ผู้เผาสวรรค์'],['hdred',()=>!!(S.flags&&S.flags.hd_redeem),'มารผู้กลับใจ'],['hd4',()=>!!(S.hdx&&S.hdx.ch>=4),'มารสวรรค์ผู้ล่าเทพ'],['hd3',()=>!!(S.hdx&&S.hdx.ch>=3),'เจ้าวังมารสวรรค์'],['hd1',()=>!!(S.hdx&&S.hdx.ch>=1),'ผู้ทรยศสวรรค์'])}catch(e){}
 window.HD={hd0,hd1,hd2,hd3,hd4,hd5,hdHunt};
 })()}catch(e){console.error(e)}
 
@@ -42533,3 +42533,130 @@ window.chronicle=function(){try{if(!S)return;const w=wk()||'murim',th=WTH[w]||WT
 body.mdl #woChip{animation:none}`;document.head.appendChild(cs)}
 window._b315={omNew,woArrive,mevGo,st,wk};
 })()}catch(e){console.error('block315',e)}
+
+// ============================================================
+// BLOCK 316 🏯 สำนัก 2.0 · ⚡ แผนรับทัณฑ์ (โลกเซียน) · 🕵️ คดีเงาหมอก (นครม่านหมอก) · 🌳 สายวิวัฒน์ (สัตว์อสูร)
+// ============================================================
+try{(()=>{
+const rnd=Math.random,pick=a=>a[Math.floor(rnd()*a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v)),Ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),shuf=a=>a.slice().sort(()=>rnd()-.5);
+const free=()=>!(choice._cur||modalOpen||(typeof DU!=='undefined'&&DU));
+const NM=()=>{try{const n=typeof anyName==='function'?anyName():'';if(n)return n}catch(e){}return pick(['หลินเฟิง','ซูเหยา','เฉินหลง','ไป๋เสวี่ย','หวังเหอ','จางอิ๋ง','หลี่ม่อ','เย่ชิง'])};
+const Q=f=>{const S0=S,go=()=>{if(!S||S!==S0||!S.alive)return;if(!free())return setTimeout(go,1000);try{f()}catch(e){console.error('b316',e)}};setTimeout(go,800)};
+const beast=()=>!!(S&&S.beastMode&&!S.beastMode.human);
+const MG=(k,o,cb)=>{if(window.MGX)return window.MGX(k,o,cb);cb(.5)};
+const moneyC=f=>Math.max(200,Math.round(Math.max(0,S.money||0)*f));
+// ================= 🏯 สำนัก 2.0 =================
+const DTR={ขยัน:['💪','ฝึกเร็วขึ้น'],หัวไว:['🧠','เข้าใจวิชาไว ฝีมือก้าวกระโดดได้'],ทะเยอทะยาน:['🔥','เก่งเร็ว แต่ถ้าไม่พอใจอาจทรยศ'],ซื่อสัตย์:['🤝','ไม่ค่อยทรยศ'],เจ้าเล่ห์:['🦊','เก่งเรื่องนอกตำรา แต่ไว้ใจยาก'],ใจดี:['🌸','ทำให้ศิษย์คนอื่นภักดีขึ้น']};
+const RULE={strict:['⚔️ ฝึกเข้มงวด','ศิษย์เก่งเร็วขึ้น 30%','ความภักดีลดทุกปี'],kind:['🌸 เมตตาต่อศิษย์','ความภักดีเพิ่มทุกปี','ศิษย์เก่งช้าลง 15%'],open:['🚪 รับศิษย์ไม่เลือก','ศิษย์ใหม่มากขึ้น · รายได้เพิ่ม','โอกาสมีคนทรยศสูงขึ้น'],secret:['🔒 วิชาลับเฉพาะสำนัก','ประลองได้เปรียบ','ชื่อเสียงขึ้นช้าลง'],trade:['💰 สำนักทำการค้า','รายได้สำนัก ×2','ยุทธภพมองว่าเป็นพ่อค้า ชื่อเสียงลด']};
+const FAC={hall:['🥋','ลานฝึก','ศิษย์ฝึกเร็วขึ้น'],lib:['📚','หอคัมภีร์','ศิษย์หัวไวมีโอกาสก้าวกระโดด · ศิษย์เอกใหม่เก่งขึ้น'],pill:['⚗️','ห้องโอสถ','ศิษย์บาดเจ็บฟื้นไว · ลดโอกาสตายในประลอง'],wall:['🧱','กำแพงสำนัก','ป้องกันการบุก/ขโมย']};
+const SX=()=>{const o=S.ownSect;if(!o)return null;if(!o.x)o.x={ds:[],rule:[],fac:{hall:0,lib:0,pill:0,wall:0},tY:S.age+Ri(3,5),cup:0,bt:0,hist:[]};return o.x};
+const slots=()=>Math.min(5,1+(S.ownSect.lv|0));
+function newD(x,src){const tr=pick(Object.keys(DTR)),d={n:NM(),tal:Ri(1,5)+((x.fac.lib|0)>=2?1:0),tr,loy:Ri(45,80),pw:Ri(5,20)+(x.fac.lib|0)*5,t:''};d.tal=Math.min(6,d.tal);x.ds.push(d);log(`🏯 <b>${esc(d.n)}</b> ${src||'ได้รับเลือกเป็นศิษย์เอก'} · ${DTR[tr][0]} ${tr} · พรสวรรค์ ${'⭐'.repeat(d.tal)}`,'epic');return d}
+function sectTick(){const o=S.ownSect,x=SX();if(!x||beast())return;const R=x.rule,F=x.fac;
+ if(x.ds.length<slots()&&rnd()<.35)newD(x);
+ const kindN=x.ds.filter(d=>d.tr==='ใจดี').length;
+ x.ds.forEach(d=>{let g=d.tal*(1+(F.hall|0)*.25)*(R.includes('strict')?1.3:1)*(R.includes('kind')?.85:1)*(d.tr==='ขยัน'?1.3:1)*(d.tr==='ทะเยอทะยาน'?1.2:1);if(d.tr==='หัวไว'&&rnd()<.1+(F.lib|0)*.05){g*=3;if(rnd()<.5)log(`🏯 ${esc(d.n)}เข้าใจเคล็ดวิชาทะลุปรุโปร่งในคืนเดียว`,'epic')}d.pw=Math.round(d.pw+g);
+  d.loy=cl(d.loy+(R.includes('kind')?2:0)-(R.includes('strict')?2:0)+kindN-(d.tr==='ทะเยอทะยาน'&&d.pw>((S.power||0)*.6)?2:0)+Ri(-2,1),0,100)});
+ if(R.includes('open')){o.dis+=Ri(1,4)}if(R.includes('trade')){S.money=(S.money||0)+inc(o.dis*Ri(4,9));S.fame=Math.max(0,(S.fame||0)-1)}
+ // ทรยศ
+ const bad=x.ds.find(d=>d.loy<25&&(d.tr==='ทะเยอทะยาน'||d.tr==='เจ้าเล่ห์'||R.includes('open')||rnd()<.3));
+ if(bad&&rnd()<(.35+(R.includes('open')?.15:0)-(bad.tr==='ซื่อสัตย์'?.3:0)))return Q(()=>betray(bad));
+ if(S.age>=x.tY)return Q(()=>tourney());
+ if(rnd()<.18)return Q(()=>dEvent())}
+function betray(d){const x=SX();if(!x||!x.ds.includes(d))return;const ep=Math.max(30,Math.round(d.pw*1.2));
+ choice(`🗡️ ศิษย์เอก ${d.n} ทรยศ`,`${esc(d.n)}ขโมยคัมภีร์ของสำนักหนีไปกลางดึก ทิ้งจดหมายไว้ว่า “สำนักนี้เล็กเกินไปสำหรับข้า”${(x.fac.wall|0)?`<br><span class="tag2">🧱 กำแพงสำนักทำให้ไล่ตามทัน</span>`:''}`,[
+  {t:'⚔️ ไล่ตามไปดวล',s:'ชนะ = ได้คัมภีร์คืน',f(){duel(d.n,Math.round(ep*(1-(x.fac.wall|0)*.08)),w=>{if(w){d.loy=40;log(`🗡️ คุณจับ${esc(d.n)}ได้ เขาคุกเข่าขอโทษ — จะยกโทษหรือไม่ เป็นเรื่องของคุณ`,'epic');choice(`🗡️ ${d.n}คุกเข่าอยู่ตรงหน้า`,'',[{t:'🙏 ยกโทษ ให้กลับสำนัก',s:'อาจภักดีขึ้น หรืออาจหนีอีก',f(){d.loy=rnd()<.6?75:30;S.karma+=3;log(`🙏 ${esc(d.n)}ร้องไห้กลับเข้าสำนัก`,'epic')}},{t:'🚪 ขับออกจากสำนัก',s:'',f(){x.ds.splice(x.ds.indexOf(d),1);log(`🚪 ${esc(d.n)}ถูกลบชื่อออกจากสำนัก`,'')}}])}else{x.ds.splice(x.ds.indexOf(d),1);S.ownSect.dis=Math.max(1,Math.round(S.ownSect.dis*.85));S.fame=Math.max(0,S.fame-30);log(`🗡️ ${esc(d.n)}หนีไปพร้อมคัมภีร์ ศิษย์บางส่วนหนีตาม`,'bad',true);try{keyAdd(`ศิษย์เอก ${d.n} ทรยศ`)}catch(e){}}})},ai:.6},
+  {t:'🕊️ ปล่อยไป',s:'เสียคัมภีร์และศิษย์',f(){x.ds.splice(x.ds.indexOf(d),1);S.karma+=2;S.ownSect.dis=Math.max(1,Math.round(S.ownSect.dis*.92));log(`🕊️ คุณปล่อย${esc(d.n)}ไป ศิษย์ที่เหลือมองคุณด้วยสายตาแปลกๆ`,'')},ai:.4}])}
+function tourney(){const x=SX();if(!x)return;x.tY=S.age+5;if(!x.ds.length){log('🏆 ประลองสำนักปีนี้ สำนักคุณไม่มีศิษย์เอกส่งเข้าแข่ง','');return}
+ const foe=pick(['สำนักกระบี่หิมะ','พรรคกระยาจก','สำนักภูเขาหิน','ตระกูลมู่หรง','สำนักบุปผาสวรรค์','หุบเขาพิษ']),fp=Math.round(Math.max(...x.ds.map(d=>d.pw))*(.85+rnd()*.5));
+ choice('🏆 ประลองสำนักประจำห้าปี',`สิบสำนักส่งศิษย์ขึ้นลาน คู่ชิงคนสุดท้ายมาจาก<b>${foe}</b> (ฝีมือราว ${fmt(fp)})<br>เลือกศิษย์เอกที่จะส่งขึ้นลาน`,x.ds.map(d=>({t:`${DTR[d.tr][0]} ${d.n}`,s:`ฝีมือ ${fmt(d.pw)} · ภักดี ${d.loy}${d.t?' · '+d.t:''}`,f(){fight(d)},ai:d.pw/Math.max(1,fp)})));
+ function fight(d){choice(`🏆 ${d.n} ขึ้นลาน`,'คุณจะทำอะไรระหว่างการประลอง',[{t:'📣 ชี้แนะจากขอบลาน',s:'มินิเกมจังหวะ · ช่วยได้มาก',f(){MG('tap',{t:`📣 ชี้แนะ${d.n}`,d:'ตะโกนบอกจังหวะตอนคู่ต่อสู้เปิดช่อง'},sc=>res(d,sc))},ai:.6},{t:'🧘 ปล่อยให้เขาสู้เอง',s:'',f(){res(d,.4)},ai:.4}])}
+ function res(d,sc){const p=cl(.5+(d.pw-fp)/Math.max(1,fp)*1.2+(sc-.4)*.5+(x.rule.includes('secret')?.1:0),.08,.92);
+  if(rnd()<p){x.cup++;d.loy=cl(d.loy+10,0,100);d.t=d.t||pick(['กระบี่ไร้พ่าย','ดาวรุ่งยุทธภพ','หมัดสะท้านเมือง','เงาไร้รูป']);S.fame=(S.fame||0)+Math.round(60+S.ownSect.lv*30)*(x.rule.includes('secret')?.6:1);S.ownSect.dis+=Ri(5,15);log(`🏆 <b>${esc(d.n)}ชนะการประลอง!</b> ได้ฉายา「${d.t}」 ${S.ownSect.n}ดังทั่วยุทธภพ (แชมป์ครั้งที่ ${x.cup})`,'myth',true);try{keyAdd(`ศิษย์ ${d.n} ชนะประลองสำนัก`)}catch(e){}}
+  else{const dead=rnd()<.12-(x.fac.pill|0)*.04;if(dead){x.ds.splice(x.ds.indexOf(d),1);log(`🏆 <b>${esc(d.n)}พ่ายแพ้และสิ้นใจบนลาน</b> ทั้งสำนักไว้ทุกข์`,'bad',true);x.ds.forEach(z=>z.loy=cl(z.loy+5,0,100))}else{d.loy=cl(d.loy-8,0,100);log(`🏆 ${esc(d.n)}แพ้ให้${foe} กลับมาพร้อมแผลและความอาย`,'bad')}}}}
+function dEvent(){const x=SX();if(!x||!x.ds.length)return;const r=Ri(1,4),d=pick(x.ds);
+ if(r===1&&x.ds.length>=2){const e=pick(x.ds.filter(z=>z!==d));choice(`⚔️ ${d.n} กับ ${e.n} ทะเลาะกัน`,`ศิษย์เอกสองคนแย่งกันว่าใครควรได้เรียนวิชาขั้นสูงก่อน`,[{t:`เข้าข้าง${d.n}`,f(){d.loy+=8;e.loy-=12;log(`⚔️ ${esc(e.n)}เดินออกจากห้องโดยไม่พูดอะไร`,'')}},{t:`เข้าข้าง${e.n}`,f(){e.loy+=8;d.loy-=12;log(`⚔️ ${esc(d.n)}กำหมัดแน่น`,'')}},{t:'🧘 ให้ทั้งคู่ประลองกันเอง',s:'มินิเกมเจรจาให้จบดี',f(){MG('talk',{t:'🧘 ไกล่เกลี่ยศิษย์',g:{ic:'🥋',n:`${d.n}กับ${e.n}`}},sc=>{if(sc>=.6){d.loy+=6;e.loy+=6;log('🧘 ทั้งคู่จับมือกันหลังประลอง สำนักสามัคคีขึ้น','epic')}else{d.loy-=5;e.loy-=5;log('🧘 การประลองจบด้วยความแค้น','bad')}})}}])}
+ else if(r===2)choice(`💌 ${d.n} ขออนุญาตแต่งงาน`,`${esc(d.n)}รักกับคนจากสำนักคู่แข่ง`,[{t:'💒 อนุญาต',s:'ภักดีขึ้น · สำนักคู่แข่งอาจเป็นมิตร',f(){d.loy+=15;S.karma+=2;log(`💒 งานแต่งของ${esc(d.n)}ทำให้สองสำนักนั่งโต๊ะเดียวกันครั้งแรก`,'epic')}},{t:'🚫 ห้าม',s:'ภักดีลด',f(){d.loy-=20;log(`🚫 ${esc(d.n)}ก้มหน้ารับคำสั่ง แต่แววตาไม่เหมือนเดิม`,'bad')}}]);
+ else if(r===3)choice(`📖 ${d.n} ขอเรียนวิชาลับของคุณ`,`ศิษย์เอกขอให้ถ่ายทอดวิชาที่ดีที่สุดของคุณ`,[{t:'📖 ถ่ายทอดให้',s:'เขาเก่งขึ้นมาก · ถ้าทรยศจะยิ่งอันตราย',f(){d.pw=Math.round(d.pw*1.5+20);d.loy+=5;log(`📖 ${esc(d.n)}ฝึกวิชาของคุณสำเร็จ`,'epic')}},{t:'🔒 ยังไม่ถึงเวลา',f(){d.loy-=6;log(`🔒 ${esc(d.n)}พยักหน้ารับ`,'')}}]);
+ else{const m=moneyC(.03);choice(`🏚️ ${d.n} เจอสำนักร้างระหว่างเดินทาง`,`ในสำนักร้างมีคัมภีร์เก่าและเด็กกำพร้าสามคน`,[{t:'📚 เอาคัมภีร์กลับมา',s:'ฝีมือศิษย์ทุกคน +',f(){x.ds.forEach(z=>z.pw+=Ri(5,15));log('📚 คัมภีร์เก่าทำให้ศิษย์ทุกคนเข้าใจวิชาลึกขึ้น','epic')}},{t:'🧒 รับเด็กมาเลี้ยง',s:`${fmtM(m)} ${curW()} · อาจได้ศิษย์เอกในอนาคต`,f(){S.money=Math.max(0,(S.money||0)-m);S.karma+=4;S.ownSect.dis+=3;if(x.ds.length<slots())newD(x,'เด็กกำพร้าที่รับมาเติบโตเป็นศิษย์เอก');else log('🧒 เด็กทั้งสามเข้าสำนักเป็นศิษย์ใหม่','epic')}}])}
+ x.ds.forEach(z=>z.loy=cl(z.loy,0,100))}
+window.openSect2=function(){if(!S||!S.ownSect)return toast('ยังไม่มีสำนักของตัวเอง');const o=S.ownSect,x=SX();
+ const rb=k=>`<button class="opt${x.rule.includes(k)?' on':''}" onclick="sect2Rule('${k}')">${RULE[k][0]}<small>✅ ${RULE[k][1]} · ⚠️ ${RULE[k][2]}</small></button>`;
+ const fb=k=>{const lv=x.fac[k]|0,c=moneyC(.05)*(lv+1);return`<button class="opt" onclick="sect2Fac('${k}')" ${lv>=3?'disabled':''}>${FAC[k][0]} ${FAC[k][1]} ขั้น ${lv}/3<small>${FAC[k][2]}${lv<3?` · สร้าง ${fmtM(c)} ${curW()}`:''}</small></button>`};
+ modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>🏯 ${esc(o.n)}</h3><p class="tag2">ระดับ ${o.lv} · ศิษย์ ${fmt(o.dis)} คน · ศิษย์เอก ${x.ds.length}/${slots()} · แชมป์ประลอง ${x.cup} ครั้ง · ประลองครั้งถัดไปราวอายุ ${x.tY}</p>
+ <h4>🥋 ศิษย์เอก</h4>${x.ds.length?x.ds.map(d=>`<div class="item">${DTR[d.tr][0]} <b>${esc(d.n)}</b>${d.t?` 「${d.t}」`:''} · ${d.tr} · ${'⭐'.repeat(d.tal)}<br>ฝีมือ ${fmt(d.pw)} · ภักดี <b style="color:${d.loy<30?'#ff7a6a':d.loy>70?'#8be08b':'inherit'}">${d.loy}</b>${d.loy<30?' ⚠️ เสี่ยงทรยศ':''} <small class="tag2">${DTR[d.tr][1]}</small></div>`).join(''):'<p class="tag2">ยังไม่มีศิษย์เอก — สำนักใหญ่ขึ้นจะมีช่องเพิ่ม</p>'}
+ <h4>📜 กฎสำนัก (เลือกได้ 2)</h4>${Object.keys(RULE).map(rb).join('')}
+ <h4>🏗️ สิ่งก่อสร้าง</h4>${Object.keys(FAC).map(fb).join('')}`,'sect2')};
+window.sect2Rule=k=>{const x=SX();if(!x)return;const i=x.rule.indexOf(k);if(i>=0)x.rule.splice(i,1);else{if(x.rule.length>=2)return toast('เลือกกฎได้ 2 ข้อ · แตะข้อเดิมเพื่อยกเลิก');x.rule.push(k)}openSect2()};
+window.sect2Fac=k=>{const x=SX();if(!x)return;const lv=x.fac[k]|0;if(lv>=3)return;const c=moneyC(.05)*(lv+1);if((S.money||0)<c)return toast(`ต้องใช้ ${fmtM(c)} ${curW()}`);S.money-=c;x.fac[k]=lv+1;log(`🏗️ สร้าง${FAC[k][0]} ${FAC[k][1]}ขั้น ${lv+1}`,'epic');openSect2();render()};
+// ================= ⚡ แผนรับทัณฑ์ (โลกเซียน) =================
+const TI={a:['⚡','ค่ายกลล่อฟ้า','ระลอก 1: อัสนีเก้าสาย'],p:['🧊','ยาเย็นจิต','ระลอก 2: เพลิงสวรรค์เผาจิต'],t:['🪬','เครื่องรางสงบใจ','ระลอก 3: มารในใจ']};
+const WV={1:'a',2:'p',3:'t'};
+const TP=()=>{if(!S.tp)S.tp={a:0,p:0,t:0,wk:Ri(1,3),rd:-1,seen:0,use:null};return S.tp};
+const xOn=()=>!!(S&&S.alive&&S.xian&&!S.xt&&!beast());
+window.openTrib2=function(){if(!xOn())return toast('ใช้ได้ในโลกเซียน');const t=TP(),c=moneyC(.06);
+ modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>⚡ แผนรับทัณฑ์สวรรค์</h3><p class="tag2">ทัณฑ์ใหญ่มี 3 ระลอก ทุกครั้งจะมีระลอกหนึ่งที่รุนแรงกว่าปกติ (สุ่มใหม่ทุกครั้ง) · เตรียมของให้ตรงระลอกจะช่วยมาก · ของถูกใช้หมดเมื่อเริ่มฝ่าทัณฑ์</p>
+ <div class="item">☁️ <b>อ่านเมฆทัณฑ์</b>: ${t.seen?`ระลอกที่รุนแรงที่สุดคือ <b>${TI[WV[t.wk]][2]}</b>`:'ยังไม่รู้ว่าระลอกไหนรุนแรงที่สุด'}<br><button class="gbtn" onclick="trib2Read()" ${t.rd===S.age||t.seen?'disabled':''}>☁️ เพ่งอ่านเมฆ (ปีละครั้ง · มินิเกม)</button></div>
+ ${Object.keys(TI).map(k=>`<button class="opt" onclick="trib2Buy('${k}')" ${t[k]>=2?'disabled':''}>${TI[k][0]} ${TI[k][1]} ${t[k]}/2<small>รับมือ${TI[k][2]} · โอกาสผ่านระลอกนั้น +8% ต่อชิ้น${t[k]<2?` · ${fmtM(c*(t[k]+1))} ${curW()}`:''}</small></button>`).join('')}
+ <p class="tag2">${t.seen&&!t[WV[t.wk]]?'⚠️ ระลอกที่รุนแรงที่สุดยังไม่มีของรับมือ จะลดโอกาสผ่านลง 8%':t.seen?'✅ เตรียมรับระลอกที่รุนแรงที่สุดแล้ว':''}</p>`,'trib2')};
+window.trib2Buy=k=>{const t=TP();if(t[k]>=2)return;const c=moneyC(.06)*(t[k]+1);if((S.money||0)<c)return toast(`ต้องใช้ ${fmtM(c)} ${curW()}`);S.money-=c;t[k]++;log(`⚡ เตรียม${TI[k][0]} ${TI[k][1]}ชิ้นที่ ${t[k]} ไว้รับ${TI[k][2]}`,'epic');openTrib2();render()};
+window.trib2Read=()=>{const t=TP();if(t.rd===S.age||t.seen)return;t.rd=S.age;closeM();MG('seq',{t:'☁️ อ่านเมฆทัณฑ์',d:'ฟ้าแลบเป็นจังหวะ จำลำดับให้ได้แล้วจะเห็นว่าเมฆก้อนไหนหนาที่สุด',sy:['⚡','🔥','😈','☁️','🌑','💧']},sc=>{if(sc>=.5){t.seen=1;log(`☁️ คุณอ่านเมฆทัณฑ์ออก: <b>${TI[WV[t.wk]][2]}</b> จะรุนแรงที่สุด`,'epic')}else log('☁️ เมฆหมุนเร็วเกินไป ปีนี้อ่านไม่ออก','bad')})};
+{const _xp=xTribP;xTribP=function(n){let p=_xp.apply(this,arguments);try{if(xOn()&&n>=1&&n<=3){const u=TP().use||TP(),k=WV[n];p+=(u[k]|0)*.08;if(n===u.wk&&!(u[k]|0))p-=.08}}catch(e){}return clamp(p,.05,.96)}}
+{const _aw=ascendWave;ascendWave=function(n){try{if(xOn()&&n===1&&!ascendWave._m2&&!ascendWave._b316){const t=TP();t.use={a:t.a,p:t.p,t:t.t,wk:t.wk};if(t.a+t.p+t.t)log(`⚡ ของที่เตรียมไว้ถูกเปิดใช้: ${Object.keys(TI).filter(k=>t[k]).map(k=>TI[k][0]+' '+TI[k][1]+' ×'+t[k]).join(' · ')}`,'epic');S.tp={a:0,p:0,t:0,wk:Ri(1,3),rd:-1,seen:0,use:t.use}}}catch(e){}return _aw.apply(this,arguments)}}
+{const _to=tribOdds;tribOdds=function(t,k){const r=_to.apply(this,arguments);try{if(xOn()&&r&&r.ps!=null){const T=TP(),n=T.a+T.p+T.t;r.ps=clamp(r.ps+n*.015,.05,.95)}}catch(e){}return r}}
+// ================= 🕵️ คดีเงาหมอก (นครม่านหมอก) =================
+const FOGON=()=>!!(S&&S.alive&&S.mw&&S.mw.fog);
+const ATT={h:['ถนัดซ้าย','ถนัดขวา'],s:['กลิ่นยาสูบ','กลิ่นน้ำหอม','กลิ่นน้ำมันเครื่อง'],f:['รองเท้าบู๊ตหนัก','รองเท้าผ้า'],t:['ออกข้างนอกกลางคืน','ตื่นแต่เช้ามืด']};
+const ATN={h:'มือ',s:'กลิ่นติดตัว',f:'รองเท้า',t:'เวลาออกจากบ้าน'};
+const JOB=['ช่างซ่อมนาฬิกา','นักร้องโรงละคร','คนขับรถราง','หมอฟัน','นักข่าวสายอาชญากรรม','แม่ม่ายเจ้าของโรงแรม','ตำรวจนอกเครื่องแบบ','พ่อค้าของเก่า'];
+const CH=[['🩸 ศพที่สะพานเหล็ก','lie','พยานสามคนเล่าเหตุการณ์ไม่ตรงกัน'],['🧾 จดหมายไม่ลงชื่อ','seq','ข้อความเข้ารหัสด้วยลำดับสัญลักษณ์','📜'],['🗝️ ห้องลับในโรงละคร','pair','ตู้ล็อกคู่กันหลายใบ ต้องจับคู่กุญแจให้ถูก'],['🌫️ ไล่ตามเงาในหมอก','tap','เงาคนวิ่งผ่านตะเกียงเป็นจังหวะ'],['🍷 ปาร์ตี้ของผู้ต้องสงสัย','talk','ชวนคุยให้ผู้ต้องสงสัยเผลอพูด'],['🔥 เถ้าในเตาผิง','seq','เถ้าจดหมายที่ถูกเผายังเรียงลำดับคำได้']];
+const FK=()=>{if(!S.fogK)S.fogK=null;return S.fogK};
+const FNM=['เอ็ดการ์ แอชฟอร์ด','ไวโอเล็ต เครน','ลูเซียน มอร์โรว์','ออสการ์ เบลล์','มาร์ธา ควินซ์','ซีลัส เกรย์','ไอรีน ฟอกซ์','โธมัส วิกก์','โรซาลีน เดรก','ฮิวโก้ เลน','คลาร่า ฟินช์','เบเนดิกต์ ร็อธ'];
+function fkNew(){let sus,c;for(let g=0;g<40;g++){const nn=shuf(FNM);sus=shuf(JOB).slice(0,5).map((j,ii)=>({n:nn[ii],j,a:{h:pick(ATT.h),s:pick(ATT.s),f:pick(ATT.f),t:pick(ATT.t)},x:0}));c=Ri(0,4);const ca=sus[c].a;if(sus.every((z,i)=>i===c||Object.keys(ca).some(k=>z.a[k]!==ca[k])))break}
+ S.fogK={sus,c,ch:0,ny:S.age+Ri(1,2),cl:{},v:0,pool:shuf([0,1,2,3,4,5]),done:0};
+ log(`🕵️ <b>คดีใหญ่: ฆาตกรเงาหมอก</b> — มีศพแรกพบที่ท่าเรือ ข้างศพมีบัตรเขียนว่า “จับข้าให้ได้ก่อนศพที่ห้า” ผู้ต้องสงสัยห้าคนถูกจับตา<br><span class="tag2">🕵️ เปิดสมุดคดีได้ที่ ☰ เมนู · คดีจะเดินทีละบทในอีกหลายปี</span>`,'myth',true);try{keyAdd('รับคดีฆาตกรเงาหมอก')}catch(e){}}
+function fkChapter(){const K=FK();if(!K||K.done)return;K.ch++;K.ny=S.age+Ri(2,3);const e=CH[K.pool[(K.ch-1)%6]],ca=K.sus[K.c].a;
+ if(K.ch>=4)return fkAccuse();
+ choice(`🕵️ คดีเงาหมอก บทที่ ${K.ch}/4 · ${e[0]}`,`ศพที่ ${K.ch+1} ถูกพบ ${e[2]}`,[{t:'🔍 ลงมือสืบ',s:'มินิเกม · ทำดีได้เบาะแสคุณสมบัติของคนร้าย',f(){MG(e[1],{t:e[0],d:e[2],sy:e[3]?['📜','🖋️','🕯️','🗝️','🩸','⚙️']:null,g:{ic:'🎭',n:'ผู้ต้องสงสัย'}},sc=>{const L=Object.keys(ATT).filter(k=>!K.cl[k]);let t='';
+  const n=sc>=.99?2:sc>=.5?1:0;for(let i=0;i<n&&L.length;i++){const k=L.splice(Ri(0,L.length-1),1)[0];K.cl[k]=ca[k];t+=`<br>🔎 คนร้าย<b>${ca[k]}</b> (${ATN[k]})`}
+  if(!n&&rnd()<.5){const iv=K.sus.filter((z,i)=>i!==K.c&&!z.x);if(iv.length){const z=pick(iv);z.x=1;t='<br>🔎 ไม่ได้เบาะแสคนร้าย แต่พิสูจน์ได้ว่า '+esc(z.n)+' บริสุทธิ์'}}
+  log(`🕵️ บทที่ ${K.ch}: ${n?'สืบได้ผล':'ไม่ได้อะไรมาก'}${t||' · คนร้ายลบร่องรอยหมด'}`,n?'epic':'bad')})},ai:.8},
+  {t:'📰 ปล่อยให้ตำรวจจัดการ',s:'ไม่ได้เบาะแส',f(){log('📰 ตำรวจสรุปว่าเป็นอุบัติเหตุ คุณรู้ว่าไม่ใช่','bad')},ai:.2}])}
+function fkAccuse(){const K=FK();choice('🕵️ คดีเงาหมอก บทสุดท้าย · ชี้ตัวคนร้าย',`ศพที่ห้ายังไม่เกิด คุณมีเวลาคืนเดียว<br>เบาะแสที่มี: ${Object.keys(K.cl).map(k=>`<b>${K.cl[k]}</b>`).join(' · ')||'ไม่มีเลย'}<br><span class="tag2">เปิดสมุดคดีเพื่อดูคุณสมบัติผู้ต้องสงสัยทุกคนได้</span>`,
+ K.sus.map((z,i)=>({t:`${z.x?'✖️':'🎭'} ${z.n} · ${z.j}`,s:Object.keys(ATT).map(k=>z.a[k]).join(' · '),f(){fkEnd(i)},ai:(i===K.c?.5:.12)+(z.x?-.1:0)})).concat([{t:'📓 เปิดสมุดคดีก่อน',s:'ตัดสินใจทีหลัง',f(){K.ch=3;K.ny=S.age;setTimeout(()=>openFogK(),300)},ai:0}]))}
+function fkEnd(i){const K=FK();K.done=1;const z=K.sus[i],ok=i===K.c,r=K.sus[K.c];
+ if(ok){S.fame=(S.fame||0)+Math.max(200,Math.round((S.fame||0)*.1));S.money=(S.money||0)+moneyC(.15);log(`🕵️ <b>คุณจับฆาตกรเงาหมอกได้!</b> ${esc(z.n)} (${z.j}) ยอมรับทุกอย่างต่อหน้าศาล ไม่มีศพที่ห้าอีกแล้ว`,'myth',true);try{keyAdd(`ไขคดีฆาตกรเงาหมอก: ${z.n}`)}catch(e){}}
+ else{S.fame=Math.max(0,(S.fame||0)-Math.round((S.fame||0)*.1));log(`🕵️ <b>คุณชี้ผิดคน</b> ${esc(z.n)}ถูกจับทั้งที่บริสุทธิ์ คืนต่อมาศพที่ห้าถูกพบพร้อมบัตรเขียนว่า “ขอบคุณ” — ฆาตกรตัวจริงคือ ${esc(r.n)} (${r.j})`,'bad',true);try{keyAdd('ชี้ตัวผิดในคดีฆาตกรเงาหมอก')}catch(e){}}
+ S.fogK=null;S.fogKY=S.age}
+window.openFogK=function(){const K=FK();if(!K)return toast('ตอนนี้ไม่มีคดีใหญ่');
+ modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>📓 สมุดคดี: ฆาตกรเงาหมอก</h3><p class="tag2">บทที่ ${K.ch}/4 · บทต่อไปราวอายุ ${K.ny} · เทียบเบาะแสกับผู้ต้องสงสัย แล้วตัดคนที่ไม่ตรงออก</p><div class="item">🔎 <b>เบาะแสคนร้าย</b><br>${Object.keys(ATT).map(k=>`${ATN[k]}: ${K.cl[k]?`<b>${K.cl[k]}</b>`:'❔'}`).join('<br>')}</div>
+ ${K.sus.map(z=>{const mis=Object.keys(K.cl).filter(k=>z.a[k]!==K.cl[k]);return`<div class="item" style="${z.x||mis.length?'opacity:.5':''}">${z.x||mis.length?'✖️':'🎭'} <b>${esc(z.n)}</b> · ${z.j}<br><small>${Object.keys(ATT).map(k=>`${z.a[k]}${K.cl[k]?(z.a[k]===K.cl[k]?' ✅':' ❌'):''}`).join(' · ')}</small>${z.x?'<br><small>พิสูจน์แล้วว่าบริสุทธิ์</small>':''}</div>`}).join('')}
+ ${K.ch>=3&&!K.done?'<button class="pbtn" style="width:100%" onclick="closeM();fkGo()">⚖️ พร้อมชี้ตัวคนร้าย</button>':''}`,'fogk')};
+window.fkGo=()=>{const K=FK();if(K&&K.ch>=3&&!K.done){K.ch=3;fkAccuse()}};
+// ================= 🌳 สายวิวัฒน์ (สัตว์อสูร) =================
+const BP={armor:['🛡️','สายเกราะ',['เกล็ดหิน','กระดองเหล็ก','ป้อมปราการมีชีวิต'],'พลังชีวิตสูงสุด','hp'],venom:['☠️','สายพิษ',['เขี้ยวพิษ','เลือดพิษ','ราชันพิษหมื่นปี'],'พลังโจมตี','pw'],mind:['🧠','สายจิต',['ตาวิญญาณ','จิตสะกด','ปัญญาโบราณ'],'ปัญญาและลมปราณ','qi'],flame:['🔥','สายเพลิง',['ลมหายใจร้อน','ขนเพลิง','อสูรเพลิงสวรรค์'],'พลังโจมตีและพลังชีวิต','both'],wind:['🌪️','สายวายุ',['ฝีเท้าลม','ปีกพายุ','ราชาแห่งฟ้า'],'อายุขัยและความเร็ว','life']};
+const BPH=['ancient','🐉','สายบรรพกาล (ลับ)',['สายเลือดตื่น','ร่างโบราณ','ราชันย์อสูรบรรพกาล'],'ทุกอย่าง','all'];
+const bpx=()=>{const m=S.beastMode;if(!m.bp)m.bp={p:null,tier:0};return m.bp};
+const bpHidden=()=>{try{const x=b2();return x.tr.length>=3&&x.tr.includes('eye')&&x.tr.includes('hide')}catch(e){return false}};
+const bpDef=k=>k==='ancient'?BPH.slice(1):BP[k];
+function bpGive(){const m=S.beastMode,b=bpx(),D=bpDef(b.p);if(!D)return;const want=Math.min(3,Math.max(0,(m.st|0)-1));while(b.tier<want){b.tier++;const k=D[4],f=b.p==='ancient'?1.4:1;
+  if(k==='hp'||k==='both'||k==='all'){S.maxHp=Math.round(S.maxHp*(1+.18*f));S.hp=S.maxHp}if(k==='pw'||k==='both'||k==='all')S.power=(S.power||0)+pctPow(.08*f);if(k==='qi'||k==='all'){S.qi=(S.qi||0)+Math.round(20*b.tier*f);S.int=(S.int||0)+Math.round(15*b.tier*f)}if(k==='life'||k==='all')S.lifespan=Math.round((S.lifespan||0)*(1+.15*f));
+  log(`🌳 <b>วิวัฒน์${D[1]} ขั้น ${b.tier}: ${D[2][b.tier-1]}</b> — ${D[3]}เพิ่มขึ้น`,'myth',true);try{keyAdd(`วิวัฒน์เป็น${D[2][b.tier-1]}`)}catch(e){}}}
+function bpPick(){const keys=shuf(Object.keys(BP)).slice(0,3);if(bpHidden())keys.push('ancient');
+ choice('🌳 ทางแยกแห่งวิวัฒนาการ',`ร่างของคุณถึงจุดที่ต้องเลือก <b>สายวิวัฒน์</b> ซึ่งจะเป็นทางเดียวไปตลอดชีวิต (มีให้เลือก 3 สายจาก 5 สาย สุ่มทุกชีวิต)${bpHidden()?'<br>🐉 <b>สายเลือดโบราณในตัวคุณตื่นขึ้น</b> — สายลับปรากฏ':''}`,keys.map(k=>{const D=bpDef(k);return{t:`${D[0]} ${D[1]}`,s:`${D[2].join(' → ')} · เน้น${D[3]}`,f(){bpx().p=k;log(`🌳 คุณเลือก<b>${D[1]}</b>`,'myth',true);bpGive()}}}))}
+window.openBTree=function(){if(!beast())return;const b=bpx(),m=S.beastMode;const row=(k,D,hid)=>`<div class="item" style="${b.p&&b.p!==k?'opacity:.45':''}">${hid&&!bpHidden()&&b.p!==k?'❔ <b>สายลับ</b><br><small>ต้องมีลักษณะวิวัฒน์ 3 อย่างขึ้นไป รวม “ตาวิญญาณ” และ “หนังหนา”</small>':`${D[0]} <b>${D[1]}</b>${b.p===k?' ✅':''}<br><small>${D[2].map((n,i)=>`${b.p===k&&b.tier>i?'🟢':'⚪'} ${n}`).join(' → ')} · เน้น${D[3]}</small>`}</div>`;
+ modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>🌳 ต้นไม้วิวัฒน์</h3><p class="tag2">ขั้นตอนนี้: ${BL_ST[Math.min(m.st|0,BL_ST.length-1)]} · เลือกสายได้เมื่อถึงขั้น「${BL_ST[2]}」 · ขั้นถัดไปของสายได้อัตโนมัติเมื่อร่างโตขึ้น</p>${Object.keys(BP).map(k=>row(k,BP[k])).join('')}${row('ancient',BPH.slice(1),1)}`,'btree')};
+// ================= ผูกเข้ากับปี / เมนู =================
+{const _py=passYear;passYear=function(){const r=_py.apply(this,arguments);try{if(!S||!S.alive)return r;
+ if(S.ownSect&&!beast())sectTick();
+ if(FOGON()&&S.age>=18){const K=FK();if(!K){if(S.age-(S.fogKY|0)>=15&&rnd()<.1)Q(()=>fkNew())}else if(!K.done&&S.age>=K.ny)Q(()=>fkChapter())}
+ if(beast()){const b=bpx();if(!b.p&&(S.beastMode.st|0)>=2)Q(()=>{if(!bpx().p)bpPick()});else if(b.p)bpGive()}
+}catch(e){console.error('b316 py',e)}return r}}
+{const _om=openMenu;openMenu=function(){const r=_om.apply(this,arguments);try{const g=$('modal').querySelector('.mgrid');if(!g||!S||!S.alive)return r;const add=(c,h)=>{if(!g.querySelector('.'+c))g.insertAdjacentHTML('afterbegin',h)};
+ if(S.ownSect&&!beast())add('b316s',`<button class="opt b316s" onclick="closeM();openSect2()">🏯 สำนักของฉัน<small>ศิษย์เอก · กฎ · สิ่งก่อสร้าง</small></button>`);
+ if(xOn())add('b316t',`<button class="opt b316t" onclick="closeM();openTrib2()">⚡ แผนรับทัณฑ์<small>เตรียมของ · อ่านเมฆ</small></button>`);
+ if(FOGON()&&FK())add('b316f',`<button class="opt b316f" onclick="closeM();openFogK()">📓 คดีเงาหมอก<small>บทที่ ${FK().ch}/4</small></button>`);
+ if(beast())add('b316b',`<button class="opt b316b" onclick="closeM();openBTree()">🌳 ต้นไม้วิวัฒน์<small>${bpx().p?bpDef(bpx().p)[1]:'ยังไม่เลือกสาย'}</small></button>`);
+}catch(e){}return r}}
+window._b316={sectTick,tourney,betray,dEvent,newD,SX,fkNew,fkChapter,fkAccuse,bpPick,bpGive,TP};
+})()}catch(e){console.error('block316',e)}
