@@ -7,7 +7,7 @@ if(window._mnu2)return;window._mnu2=1;
 const LSg=(k,d)=>{try{return LS.get(k,d)}catch(e){return d}},LSs=(k,v)=>{try{LS.set(k,v)}catch(e){}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CATS=[
- ['char','🧘','ตัวละครและการฝึก','#E7B04A',/openRealm|owOpen|wdOpen|openArts|openEquip|gachaArt|openFaction|openCraft|openJob|openWuxia|openTtlMine|openTalent|openMe\b|openMyCard|cpnOpen|openBeastComp|afsOpen|openMoveBook|mjB|xtB|glwSet|ผ้า|วิชา|พรสวรรค์|ฉายา|อาชีพ|สำนัก|ชุด/],
+ ['char','🧘','ตัวละครและการฝึก','#E7B04A',/openBag|openRealm|owOpen|wdOpen|openArts|openEquip|gachaArt|openFaction|openCraft|openJob|openWuxia|openTtlMine|openTalent|openMe\b|openMyCard|cpnOpen|openBeastComp|afsOpen|openMoveBook|mjB|xtB|glwSet|ผ้า|วิชา|พรสวรรค์|ฉายา|อาชีพ|สำนัก|ชุด/],
  ['ppl','👪','ผู้คนและครอบครัว','#ED93B1',/openHouse|openFamily|openPeople|openPeers|openRanking|openKeep|openLove|fanLedger|flOpen|glOpen|dvOpen|divorce|หย่า|ครอบครัว|ผู้คน|ความรัก|ตระกูล/],
  ['world','🗺️','โลกและผจญภัย','#6FD39A',/openTown|openMarket|openDungeons|openWild|openMap|openWealth|openAtlas|openCal|openQuests|eraOpen|openKrt|xlB|หมู่บ้าน|ตลาด|ดันเจี้ยน|แผนที่|เมือง|ป่า/],
  ['game','🎮','มินิเกมและกิจกรรม','#6FA8FF',/openOnline\('arena'\)|openOnline\('rp'\)|openMgDaily|m3Mn|openFate|lpOpen|dailyOpen|openAQ|tdOpen|xpB|มินิเกม|ประลอง|กิจกรรม|ภารกิจ/],
@@ -38,7 +38,7 @@ function badge(it){return it.dot?'<span class="m2dot"></span>':''}
 function row(it,star){const sn=seen(),P=pins()||[];return `<button type="button" class="m2row" data-k="${esc(it.key)}">${icon(it)}<span class="m2t"><b>${esc(it.lab)}</b>${it.sub?`<small>${esc(it.sub)}</small>`:''}</span>${it.isNew&&!sn[it.key]?'<em class="m2new">ใหม่</em>':''}${badge(it)}${star?`<span class="m2star ${P.includes(it.key)?'on':''}" data-pin="${esc(it.key)}" role="button" aria-label="ปักหมุด"></span>`:'<span class="m2ch">›</span>'}</button>`}
 function pinList(){const P=pins();const by=k=>ITEMS.find(x=>x.key===k);if(P&&P.length)return P.map(by).filter(Boolean).slice(0,7);
  const U=use(),pool=ITEMS.filter(x=>!['set','foot'].includes(x.cat)&&x.quick<0&&!x.today);const s=pool.slice().sort((a,b)=>(U[b.key]||0)-(U[a.key]||0));
- const def=[/owOpen|wdOpen/,/openArts/,/openTown/,/openDungeons/,/gachaArt/,/arena/,/openFate/,/openPeople/,/openBook/];const out=[];
+ const def=[/owOpen|wdOpen/,/openBag/,/openArts/,/openTown/,/openDungeons/,/gachaArt/,/arena/,/openFate/,/openPeople/,/openBook/];const out=[];
  s.filter(x=>U[x.key]).forEach(x=>{if(out.length<7&&!out.includes(x))out.push(x)});def.forEach(r=>{const x=pool.find(y=>r.test(y.key));if(x&&out.length<7&&!out.includes(x))out.push(x)});pool.forEach(x=>{if(out.length<7&&!out.includes(x))out.push(x)});return out}
 function head(t,back){return `<div class="m2h">${back?'<button type="button" class="m2ib" data-go="hub" aria-label="กลับ">‹</button>':''}<b>${t}</b><button type="button" class="m2ib" data-x="1" aria-label="ปิด">✕</button></div>`}
 function view(){const it=ITEMS;let h='';
@@ -56,7 +56,7 @@ function view(){const it=ITEMS;let h='';
  else if(ST.pg==='cat'){const C=CATS.find(c=>c[0]===ST.cat)||CATS[0];h+=head(`${C[1]} ${C[2]}`,1)+`<div class="m2b"><div class="m2l" style="display:block">แตะดาวเพื่อปักหมุดไว้หน้าเมนู</div>${it.filter(x=>x.cat===C[0]).map(x=>row(x,1)).join('')}</div>`}
  else if(ST.pg==='set'){h+=head('ตั้งค่า',1)+'<div class="m2b">';const S=it.filter(x=>x.cat==='set'),used={};SETG.forEach(([k,n,r])=>{const L=S.filter(x=>!used[x.key+x.lab]&&r.test(x.hay));L.forEach(x=>used[x.key+x.lab]=1);if(L.length)h+=`<div class="m2l">${n}</div><div class="m2g">${L.map(x=>row(x)).join('')}</div>`});
   h+='</div>'}
- else if(ST.pg==='pin'){const P=pins()||pinList().map(x=>x.key);h+=head('จัดเรียงปักหมุด',1)+`<div class="m2b"><div class="m2l" style="display:block">แตะดาวเพื่อเลือก (สูงสุด 7) · ตอนนี้ ${P.length} อย่าง</div>${it.filter(x=>!['set','foot'].includes(x.cat)).map(x=>row(x,1)).join('')}</div>`}
+ else if(ST.pg==='pin'){const P=pins()||pinList().map(x=>x.key);h+=head('จัดเรียงปักหมุด',1)+`<div class="m2b"><div class="m2l" style="display:block">แตะ ★ เพื่อปักหมุด/เอาออก (สูงสุด 7) · ตอนนี้ ${P.length}/7 · ปักแล้วจะขึ้นหน้าเมนูเลย</div>${it.filter(x=>!['set','foot'].includes(x.cat)).map(x=>row(x,1)).join('')}</div>`}
  return h}
 function paint(m){let r=m.querySelector(':scope>.m2r');if(!r){r=document.createElement('div');r.className='m2r';m.appendChild(r)}
  const st=r.querySelector('.m2b')?r.querySelector('.m2b').scrollTop:0;rec=1;r.innerHTML=isD()?desk(view()):view();r.classList.toggle('m2D',isD());m.classList.toggle('mnu2D',isD());rec=0;
@@ -78,7 +78,7 @@ function desk(html){const t=document.createElement('div');t.innerHTML=html;const
 let _rz=0;addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(()=>{const a=document.activeElement;if(a&&a.id==='m2q')return;const m=$('modal');if(m&&m.classList.contains('mnu2'))paint(m)},200)});
 function find(k){return ITEMS.find(x=>x.key===k)}
 function onClick(e){const m=$('modal');if(!m||!m.classList.contains('mnu2'))return;const t=e.target;if(!t.closest||!t.closest('.m2r'))return;
- const pin=t.closest('[data-pin]');if(pin){e.preventDefault();e.stopPropagation();const k=pin.dataset.pin;let P=pins()||pinList().map(x=>x.key);P=P.includes(k)?P.filter(x=>x!==k):P.concat(k).slice(-7);LSs('murim_mnu2pin',P);ST._keep=1;paint(m);return}
+ const pin=t.closest('[data-pin]');if(pin){e.preventDefault();e.stopPropagation();const k=pin.dataset.pin;let P=pins()||pinList().map(x=>x.key);if(!P.includes(k)&&P.length>=7){try{toast('ปักหมุดได้สูงสุด 7 อย่าง — แตะดาวอันที่ปักอยู่เพื่อเอาออกก่อน')}catch(x){}return}P=P.includes(k)?P.filter(x=>x!==k):P.concat(k);LSs('murim_mnu2pin',P);ST._keep=1;paint(m);return}
  const go=t.closest('[data-go]');if(go){ST.pg=go.dataset.go;ST.q='';paint(m);return}
  const ca=t.closest('[data-cat]');if(ca){ST.pg='cat';ST.cat=ca.dataset.cat;paint(m);return}
  if(t.closest('[data-x]')){try{closeM()}catch(x){}return}
