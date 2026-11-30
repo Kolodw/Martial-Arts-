@@ -42660,3 +42660,80 @@ window.openBTree=function(){if(!beast())return;const b=bpx(),m=S.beastMode;const
 }catch(e){}return r}}
 window._b316={sectTick,tourney,betray,dEvent,newD,SX,fkNew,fkChapter,fkAccuse,bpPick,bpGive,TP};
 })()}catch(e){console.error('block316',e)}
+
+// ============================================================
+// BLOCK 317 🌌 ความลับของจักรวาล (เก็บข้ามชาติ ข้ามโลก 9 ชิ้น) · 👁️ ศัตรูข้ามชาติ (ตามไปเกิดทุกโลก)
+//   เก็บในเครื่องผู้เล่น (LS) ไม่ใช้ออนไลน์
+// ============================================================
+try{(()=>{
+const rnd=Math.random,pick=a=>a[Math.floor(rnd()*a.length)],Ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const free=()=>!(choice._cur||modalOpen||(typeof DU!=='undefined'&&DU));
+const wk=()=>{try{return window._b315&&window._b315.wk()||'murim'}catch(e){return'murim'}};
+const MG=(k,o,cb)=>{if(window.MGX)return window.MGX(k,o,cb);cb(.5)};
+const Q=(f,ms)=>{const S0=S,go=()=>{if(!S||S!==S0||!S.alive)return;if(!free())return setTimeout(go,1100);try{f()}catch(e){console.error('b317',e)}};setTimeout(go,ms||900)};
+const WN2={murim:'⚔️ ยุทธภพ',xian:'☁️ โลกเซียน',god:'🌟 แดนเทพ',soul:'⭕ ทวีปจิตวิญญาณยุทธ์',sg:'🌌 ภพเทพแห่งทวีป',beast:'🐾 ชีวิตสัตว์อสูร',mw:'🏙️ ยุคปัจจุบัน',sky:'🚀 ทะลุฟ้าดารา',fog:'🌉 นครม่านหมอก'};
+// ================= 🌌 ความลับของจักรวาล =================
+const CS=[
+ ['murim','📜','ตำราที่ไม่มีใครเขียน','lie','ในหอคัมภีร์มีตำราเล่มหนึ่งที่ไม่มีชื่อผู้เขียน ผู้เฝ้าหอสาบานว่าเมื่อวานยังไม่มี','ตำราเล่มนั้นบันทึกเรื่องของคุณ — รวมถึงสิ่งที่คุณยังไม่ได้ทำ','หอคัมภีร์ในยุทธภพ · อายุ 15 ขึ้นไป'],
+ ['xian','✨','ดวงดาวที่เรียงเป็นตัวอักษร','seq','คืนหนึ่งดวงดาวบนฟ้าโลกเซียนกะพริบเป็นจังหวะ เหมือนมีใครส่งข้อความ','ดวงดาวเรียงเป็นอักษรว่า “บทที่…” ราวกับฟ้าทั้งผืนเป็นหน้ากระดาษ','ฟ้ากลางคืนของโลกเซียน'],
+ ['god','🪞','กระจกหลังบัลลังก์','pair','หลังบัลลังก์เทพสูงสุดมีกระจกที่ไม่มีใครกล้ามอง ผนึกของมันเป็นคู่ๆ','ในกระจกมีใครคนหนึ่งกำลังอ่านอะไรบางอย่าง — แล้วเขาก็พลิกหน้า','วังเทพในแดนเทพ'],
+ ['soul','💍','วงแหวนที่ไม่มีต้นกำเนิด','tap','คุณพบวงแหวนวิญญาณที่ลอยอยู่เฉยๆ ไม่มีสัตว์ตัวไหนเป็นเจ้าของ','วงแหวนนั้นไม่ได้เกิดจากสัตว์ แต่เกิดจาก “ความตั้งใจของผู้เขียน”','ป่าสัตว์วิญญาณในทวีปจิตวิญญาณยุทธ์'],
+ ['sg','📖','หน้าหนังสือในหอจดหมายเหตุสวรรค์','lie','ในหอจดหมายเหตุของภพเทพ มีหน้าหนังสือหนึ่งหน้าที่เขียนด้วยหมึกคนละสีกับหน้าอื่น','“ทุกโลกคือหนังสือเล่มเดียวกัน — คนละบทเท่านั้น”','หอจดหมายเหตุในภพเทพแห่งทวีป'],
+ ['beast','🐾','รอยเท้าที่เขียนเป็นคำ','seq','รอยเท้าสัตว์บนโคลนริมลำธารเรียงเป็นแถวแปลกตา','สัตว์ทุกตัวรู้มาตลอดว่ามีสายตามองลงมาจากนอกโลก แต่ไม่เคยบอกมนุษย์','ลำธารในชีวิตสัตว์อสูร'],
+ ['mw','💻','ไฟล์ชื่อชีวิตของคุณ','lie','คอมพิวเตอร์เก่าในร้านของมือสองมีไฟล์ที่ตั้งชื่อตามชื่อคุณ','ไฟล์นั้นชื่อ “1 ใน นวนิยาย” ข้างในคือชีวิตทุกชาติของคุณ เรียงทีละบท','ร้านของเก่าในยุคปัจจุบัน'],
+ ['sky','📡','สัญญาณจากนอกหน้ากระดาษ','seq','เครื่องรับสัญญาณจับคลื่นที่มาจากทิศที่ไม่มีดาวอยู่เลย','ถอดรหัสได้คำเดียวซ้ำไปซ้ำมา: “ผู้อ่าน”','ห้องสื่อสารในทะลุฟ้าดารา'],
+ ['fog','🕯️','จดหมายจากผู้เขียน','pair','ซองจดหมายไม่ลงชื่อถูกสอดใต้ประตู ผนึกด้วยขี้ผึ้งเป็นคู่ลวดลาย','“ถึงตัวละครที่รู้ตัว — หน้าสุดท้ายยังว่างอยู่ เจ้าจะเขียนเองไหม”','ตรอกหมอกในนครม่านหมอก']];
+const cos=()=>LS.get('murim_cosmos',{f:{},end:null,tries:0});
+const cosSet=c=>LS.set('murim_cosmos',c);
+const cosN=()=>Object.keys(cos().f).length;
+function cosEv(){const w=wk(),c=cos(),D=CS.find(x=>x[0]===w);if(!D||c.f[w])return;S.csY=S.age;
+ const run=()=>choice(`${D[1]} ${D[2]}`,`${D[4]}<br><span class="tag2">🌌 ความลับของจักรวาล · ชิ้นนี้เก็บข้ามชาติ (${cosN()}/9)</span>`,[
+  {t:'🔍 สืบให้ถึงที่สุด',s:'มินิเกม · ทำได้ดีจะได้ชิ้นความลับ',f(){MG(D[3],{t:`${D[1]} ${D[2]}`,d:D[4],g:{ic:'❔',n:'เสียงที่ไม่มีตัวตน'}},sc=>{if(sc>=.66){const c2=cos();c2.f[w]=S.age;cosSet(c2);const n=Object.keys(c2.f).length;
+   S.fame=(S.fame||0)+Math.max(60,Math.round((S.fame||0)*.03));try{S.power=(S.power||0)+pctPow(.03)}catch(e){}
+   log(`🌌 <b>ชิ้นความลับของจักรวาล (${n}/9): ${D[2]}</b><br>${D[5]}`,'myth',true);try{island({big:1,ic:'🌌',h:`ความลับจักรวาล ${n}/9`,t:D[2],kind:'gold',ms:4500})}catch(e){}try{keyAdd(`พบความลับจักรวาล: ${D[2]}`)}catch(e){}
+   if(n>=9&&!c2.end)Q(cosFinal,2500)}else{log(`${D[1]} ภาพนั้นเลือนหายไปก่อนคุณจะเข้าใจ — อาจได้เห็นอีกครั้งในชาติอื่น`,'')}})},ai:.7},
+  {t:'🚶 ปล่อยไว้',s:'',f(){log(`${D[1]} คุณเดินผ่านไป แต่ภาพนั้นติดอยู่ในหัวหลายคืน`,'')},ai:.3}]);window._sgC=1;try{run()}finally{window._sgC=0}}
+function cosFinal(){const c=cos();if(c.end)return;choice('📖 หน้าสุดท้ายของนวนิยาย',`ชิ้นส่วนทั้งเก้าประกอบกันเป็นความจริงเดียว — ทุกโลก ทุกชาติ ทุกชีวิตที่คุณเคยเป็น คือบทหนึ่งในนวนิยายเล่มเดียว และตอนนี้คุณถือหน้าสุดท้ายที่ยังว่างอยู่<br><span class="tag2">เลือกแล้วจะติดตัวไปทุกชาติ</span>`,[
+ {t:'🖋️ เขียนตอนจบเอง',s:'ทุกชาติต่อจากนี้: เริ่มชีวิตด้วยกรรมดีและชื่อเสียง',f(){end('write','🖋️ คุณจรดปากกาลงบนหน้าว่าง ตัวอักษรตัวแรกเป็นชื่อของคุณเอง')},ai:.4},
+ {t:'📕 ปิดหนังสือ',s:'ทุกชาติต่อจากนี้: อายุขัยยืนขึ้นเล็กน้อย',f(){end('close','📕 คุณปิดหนังสือเบาๆ ปล่อยให้เรื่องราวดำเนินไปเอง แต่ตอนนี้คุณรู้แล้วว่ามันคือเรื่องเล่า')},ai:.3},
+ {t:'🔥 เผาหน้าสุดท้าย',s:'ทุกชาติต่อจากนี้: พลังเพิ่มตอนโต',f(){end('burn','🔥 หน้าสุดท้ายลุกเป็นไฟ ไม่มีใครเขียนตอนจบให้คุณได้อีกแล้ว — รวมถึงผู้เขียน')},ai:.3}]);
+ function end(k,t){const c2=cos();c2.end=k;cosSet(c2);log(`${t}<br>🌌 <b>คุณไขความลับของจักรวาลครบแล้ว</b> — ผลนี้ติดตัวไปทุกชาติ`,'myth',true);try{keyAdd('ไขความลับของจักรวาลครบ: '+{write:'เขียนตอนจบเอง',close:'ปิดหนังสือ',burn:'เผาหน้าสุดท้าย'}[k])}catch(e){}}}
+window.openCosmos=function(){const c=cos();modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>🌌 ความลับของจักรวาล (${cosN()}/9)</h3><p class="tag2">ชิ้นส่วนกระจายอยู่ในทุกโลก เก็บแล้วติดตัวข้ามชาติ · แต่ละโลกมีโอกาสเจอเรื่องแปลกๆ เมื่ออายุ 15 ปีขึ้นไป · ครบเก้าชิ้นจะได้เปิดหน้าสุดท้าย</p>${c.end?`<div class="item">📖 <b>หน้าสุดท้าย:</b> ${{write:'🖋️ คุณเขียนตอนจบเอง',close:'📕 คุณปิดหนังสือ',burn:'🔥 คุณเผาหน้าสุดท้าย'}[c.end]}</div>`:''}
+ ${CS.map(D=>{const g=c.f[D[0]];return`<div class="item" style="${g?'':'opacity:.7'}">${g?D[1]:'❔'} <b>${WN2[D[0]]}</b> · ${g?D[2]:'ยังไม่พบ'}<br><small>${g?D[5]:'ที่ที่ควรมองหา: '+D[6]}</small></div>`}).join('')}`,'cosmos')};
+// โบนัสหลังไขครบ (ติดทุกชาติ)
+{const _sl=startLife;startLife=function(){const r=_sl.apply(this,arguments);try{const c=cos();if(c.end&&S){setTimeout(()=>{try{if(!S||!S.alive)return;if(c.end==='write'){S.karma=(S.karma||0)+10;S.fame=(S.fame||0)+100;log('🖋️ คุณจำได้ลางๆ ว่าตัวเองเป็นคนเขียนเรื่องนี้ (กรรมดี +10 · ชื่อเสียง +100)','sum')}else if(c.end==='close'){S.lifespan=Math.round((S.lifespan||60)*1.05);log('📕 ชีวิตนี้ยืดยาวกว่าที่เขียนไว้เล็กน้อย (อายุขัย +5%)','sum')}else S._csBurn=1}catch(e){}},1500)}}catch(e){}return r}}
+// ================= 👁️ ศัตรูข้ามชาติ =================
+const XF=()=>LS.get('murim_xfoe',null);
+const xfSet=v=>LS.set('murim_xfoe',v);
+const FNM=['เอ็ดการ์ แอชฟอร์ด','ไวโอเล็ต เครน','ลูเซียน มอร์โรว์','ซีลัส เกรย์','โรซาลีน เดรก','ฮิวโก้ เลน'];
+const alias=()=>{const w=wk();try{if(w==='fog')return pick(FNM);if(w==='sky')return pick(['ผู้บัญชาการไคเรน','กัปตันโนวา','ดร.เวกา','ผู้บัญชาการโอไรออน']);if(w==='beast')return pick(['หมาป่าตาเดียว','เสือดำไร้เงา','อินทรีเหล็ก','งูเก้าเกล็ด']);const n=typeof anyName==='function'?anyName():'';if(n)return n}catch(e){}return pick(['หลินเฉา','เซียวเยว่','มู่เทียน'])};
+// สร้างศัตรูข้ามชาติตอนจบชีวิต (จากคู่ปรับ/ศัตรูที่ยังค้างคา)
+{const _eg=endGame;endGame=function(){try{if(S&&!XF()){const rv=S.ix&&S.ix.rv,ne=S.nemesis;let n=null,why='';if(ne&&ne.n){n=ne.n;why='ศัตรูที่ฟ้าส่งมาคู่กับคุณ'}else if(rv&&rv.n&&((rv.w|0)+(rv.l|0))>=2){n=rv.n;why=`คู่ปรับที่ปะทะกัน ${(rv.w|0)+(rv.l|0)} ครั้ง`}
+   if(n&&rnd()<.6)xfSet({n,why,w:wk(),lv:1,life:0,hist:[`ชาติที่ ${(LS.get('murim_stats',{lives:0}).lives|0)+1}: ${why} ใน${WN2[wk()]||'โลกหนึ่ง'}`],seed:Date.now()})}}catch(e){}return _eg.apply(this,arguments)}}
+function xfStage1(){const F=XF();if(!F)return;const a=alias();S.xf={st:1,a,y:S.age+Ri(3,6)};
+ log(`👁️ <b>คนแปลกหน้าชื่อ${esc(a)}จ้องคุณไม่วางตา</b> ดวงตาคู่นั้นคุ้นเหมือนเคยเห็นมาในชาติอื่น — ในความฝันคืนนั้น คุณได้ยินชื่อ “${esc(F.n)}”<br><span class="tag2">👁️ ศัตรูข้ามชาติ · ${esc(F.why)} · กลับมาเกิดแล้ว ${F.lv} ครั้ง</span>`,'myth',true);try{keyAdd(`ศัตรูข้ามชาติ ${F.n} กลับมาเกิดเป็น${a}`)}catch(e){}}
+function xfStage2(){const F=XF(),X=S.xf;if(!F||!X)return;X.st=2;const ep=Math.round(total()*(1+.12*Math.min(6,F.lv)));
+ choice(`👁️ ${X.a} — ${F.n} ที่กลับมาเกิด`,`${esc(X.a)}ขวางทางคุณ “ข้าจำได้ทุกชาติ เจ้าจำข้าไม่ได้เลยใช่ไหม” · ${esc(F.why)} · ตามมาแล้ว ${F.lv} ชาติ<br><span class="tag2">ยิ่งตามมาหลายชาติยิ่งแข็งแกร่ง</span>`,[
+  {t:'⚔️ สู้ให้จบในชาตินี้',s:`ดวล · ศัตรูแข็งกว่าคุณราว ${Math.round(.12*Math.min(6,F.lv)*100)}%`,f(){duel(X.a,ep,w=>{if(w)return after();F.lv++;F.hist.push(`ชาติที่ ${(LS.get('murim_stats',{lives:0}).lives|0)+1}: ${X.a}ชนะคุณใน${WN2[wk()]}`);xfSet(F);S.hp=Math.max(1,Math.round(S.hp*.5));S.xf.st=9;log(`👁️ <b>${esc(X.a)}ชนะ</b> “ชาติหน้าข้าจะแข็งแกร่งกว่านี้” แล้วหายไปในฝูงชน`,'bad',true)})},ai:.5},
+  {t:'🍷 ชวนคุยถึงชาติก่อน',s:'มินิเกมเจรจา · อาจคลายเวรกรรมได้',f(){MG('talk',{t:`🍷 คุยกับ${X.a}`,g:{ic:'👁️',n:X.a},tr:['อ่อนโยน','หยิ่ง']},sc=>{if(sc>=.84){free2('🕊️ คำพูดของคุณแตะใจเขา ความแค้นหลายชาติละลายในคืนเดียว')}else if(sc>=.5){S.xf.y=S.age+Ri(2,4);S.xf.st=1;log(`🍷 ${esc(X.a)}ฟังคุณจนจบ “ยังไม่พอ” แล้วเดินจากไป — เขาจะกลับมาอีกในชาตินี้`,'')}else{F.lv++;xfSet(F);S.xf.st=9;log(`🍷 ${esc(X.a)}หัวเราะเยาะ “คำพูดสวยๆ แบบนี้เจ้าก็พูดทุกชาติ” ความแค้นหนักขึ้น`,'bad')}})},ai:.3},
+  {t:'🏃 หลบหน้า',s:'เขาจะตามต่อในชาติหน้า',f(){S.xf.st=9;log(`🏃 คุณหลบไปได้ ${esc(X.a)}ไม่ตามมา แต่คุณรู้ว่าเรื่องนี้ยังไม่จบ`,'')},ai:.2}]);
+ function after(){choice(`👁️ ${X.a}ล้มลงตรงหน้า`,'ชาตินี้คุณชนะ จะจบเวรกรรมนี้อย่างไร',[
+  {t:'🗡️ ปลิดชีพ',s:'ได้รางวัลมาก · แต่เขาจะกลับมาแข็งแกร่งขึ้น',f(){F.lv++;F.hist.push(`ชาติที่ ${(LS.get('murim_stats',{lives:0}).lives|0)+1}: คุณสังหาร${X.a}ใน${WN2[wk()]}`);xfSet(F);S.xf.st=9;S.fame=(S.fame||0)+Math.max(150,Math.round((S.fame||0)*.06));try{S.power=(S.power||0)+pctPow(.05)}catch(e){}log(`🗡️ <b>${esc(X.a)}สิ้นใจ</b> พลังของเขาไหลเข้าสู่ตัวคุณ — แต่ลมหายใจสุดท้ายกระซิบว่า “ชาติหน้า”`,'myth',true)},ai:.5},
+  {t:'🕊️ ปลดปล่อยวิญญาณ',s:'ตัดเวรกรรมข้ามชาติ · กรรมดีมาก',f(){free2('🕊️ คุณยื่นมือช่วยเขาลุกขึ้น เวรกรรมที่ผูกกันมาหลายชาติขาดออกในวินาทีนั้น')},ai:.5}])}
+ function free2(t){S.karma=(S.karma||0)+25;S.fame=(S.fame||0)+120;S.xf.st=9;const G=LS.get('murim_xfdone',[]);G.unshift({n:F.n,a:X.a,lv:F.lv,t:Date.now()});LS.set('murim_xfdone',G.slice(0,12));LS.set('murim_xfoe',null);log(`${t}<br>👁️ <b>เวรกรรมข้ามชาติกับ${esc(F.n)}สิ้นสุดแล้ว</b> (ตามกันมา ${F.lv} ชาติ)`,'myth',true);try{keyAdd(`ปลดเวรกรรมข้ามชาติกับ ${F.n}`)}catch(e){}}}
+window.openXFoe=function(){const F=XF(),D=LS.get('murim_xfdone',[]);modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>👁️ ศัตรูข้ามชาติ</h3><p class="tag2">คู่ปรับหรือศัตรูที่ค้างคาตอนคุณตาย อาจตามไปเกิดในโลกไหนก็ได้ จบได้ด้วยการสังหาร (เขาจะกลับมาแข็งกว่าเดิม) หรือปลดปล่อยวิญญาณ</p>
+ ${F?`<div class="item">👁️ <b>${esc(F.n)}</b> · ${esc(F.why)}<br>ตามมาแล้ว ${F.lv} ชาติ${S&&S.xf?` · ชาตินี้: ${S.xf.st===9?'จบเรื่องในชาตินี้แล้ว':S.xf.st>=1?`เกิดเป็น ${esc(S.xf.a)}`:''}`:''}<br><small>${F.hist.slice(-6).map(esc).join('<br>')}</small></div>`:'<p class="tag2">ตอนนี้ไม่มีศัตรูข้ามชาติตามคุณอยู่</p>'}
+ ${D.length?`<h4>🕊️ เวรกรรมที่ปลดแล้ว</h4>${D.map(z=>`<div class="item">${esc(z.n)} (เกิดเป็น ${esc(z.a)}) · ${z.lv} ชาติ</div>`).join('')}`:''}`,'xfoe')};
+// ================= ผูกเข้ากับปี / เมนู =================
+{const _py=passYear;passYear=function(){const r=_py.apply(this,arguments);try{if(!S||!S.alive||S.age<15)return r;const w=wk();
+ if(S._csBurn&&S.age>=16){S._csBurn=0;try{const p=pctPow(.05);S.power=(S.power||0)+p;log(`🔥 เถ้าของหน้าสุดท้ายในความทรงจำปลุกพลังในตัวคุณ (พลัง +${fmt(p)})`,'sum')}catch(e){}}
+ const c=cos();if(w!=='sg'&&!c.f[w]&&S.age-(S.csY|0)>=6&&rnd()<.045)Q(cosEv);
+ const F=XF();if(F&&w!=='sg'){if(!S.xf&&S.age>=16&&rnd()<.07)Q(xfStage1);else if(S.xf&&S.xf.st===1&&S.age>=S.xf.y)Q(xfStage2)}
+}catch(e){console.error('b317 py',e)}return r}}
+// ภพเทพแห่งทวีปข้ามวงจรปีปกติ: ฝากเหตุการณ์ชิ้นความลับไว้กับระบบเหตุการณ์ของภพเทพ
+setInterval(()=>{try{const X=window._sgx;if(X&&X.NEV&&!X.NEV.some(e=>e.id==='cosmos'))X.NEV.push({id:'cosmos',cd:6,w:()=>cos().f.sg?0:.8,f(){cosEv()}})}catch(e){}},4000);
+{const _om=openMenu;openMenu=function(){const r=_om.apply(this,arguments);try{const g=$('modal').querySelector('.mgrid');if(!g)return r;
+ if(!g.querySelector('.b317c'))g.insertAdjacentHTML('beforeend',`<button class="opt b317c" onclick="closeM();openCosmos()">🌌 ความลับจักรวาล<small>${cosN()}/9 ชิ้น · ข้ามชาติ</small></button>`);
+ if((XF()||LS.get('murim_xfdone',[]).length)&&!g.querySelector('.b317x'))g.insertAdjacentHTML('beforeend',`<button class="opt b317x" onclick="closeM();openXFoe()">👁️ ศัตรูข้ามชาติ<small>${XF()?esc(XF().n):'ปลดเวรกรรมแล้ว'}</small></button>`)}catch(e){}return r}}
+window._b317={cosEv,cosFinal,xfStage1,xfStage2,cos,XF};
+})()}catch(e){console.error('block317',e)}
