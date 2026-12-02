@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""บอตเล่นจริง — เปิดเกมในเบราว์เซอร์ ปล่อยเวลาเดินตามตัวจับเวลาจริงของเกม แล้วกดปุ่มเหมือนผู้เล่น
+ใช้หาเวลาค้าง (ปีไม่เดิน) · ข้อผิดพลาด JS · เหตุการณ์ที่วนซ้ำ ในแต่ละโลก
+วิธีใช้:  python3 -m http.server 8765  (ที่ root ของ repo)  แล้ว  python3 tools/bot/play.py <world> <วินาที> [out.json]
+world = murim xian mw soul loop beast sky fog hell short junk
+ต้องมี: pip install playwright && playwright install chromium (หรือมี Google Chrome)
+ไม่แตะเซฟจริงของใคร — ใช้โปรไฟล์เบราว์เซอร์ชั่วคราวทุกครั้ง"""
+import json,sys,time,random,collections,os
+from playwright.sync_api import sync_playwright
+W=sys.argv[1] if len(sys.argv)>1 else 'murim';DUR=int(sys.argv[2]) if len(sys.argv)>2 else 180;OUT=sys.argv[3] if len(sys.argv)>3 else f'/tmp/bot_{W}.json'
+URL=os.environ.get('BOT_URL','http://localhost:8765/index.html')
+CH={'hell':1,'short':2,'junk':3}
+STATE=r"""()=>{try{const m=document.getElementById('modal');return{alive:!!(S&&S.alive),age:S?S.age:null,name:S?S.name:null,cur:choice._cur?String(choice._cur.title||'').replace(/<[^>]+>/g,'').slice(0,60):null,
+ mo:!!modalOpen,mk:m?m.dataset.k||'':'',paused:!!paused,hid:document.hidden,rq:(typeof revealQ!=='undefined'&&revealQ)?revealQ.length:-1,pm:(typeof pendModal!=='undefined')?!!pendModal:null,acc:typeof acc!=='undefined'?acc:null,len:CFG.len,rdU:Math.round(((window._rdU||0)-Date.now())/1000),ck:(typeof CK!=='undefined')?JSON.stringify(CK).slice(0,80):null,mdv:!!(document.getElementById('mask')&&document.getElementById('mask').classList.contains('on')),q:(choice._q||[]).length,min:!!choice._min,auto:!!auto,spd:speed,off:!!(window._offGame&&window._offGame()),w:(S&&S.mw)?(S.mw.sky?'sky':S.mw.fog?'fog':'mw'):S?(S.beastMode?'beast':S.xian?'xian':S.ch||'murim'):null}}catch(e){return{err:String(e)}}}"""
+CLICK=r"""()=>{const vis=b=>b&&b.offsetParent&&!b.disabled&&getComputedStyle(b).pointerEvents!=='none';
+ document.querySelectorAll('[data-bot]').forEach(e=>e.removeAttribute('data-bot'));const m0=document.getElementById('modal');if(choice._cur&&!modalOpen){try{choiceShow()}catch(e){}return'show'}if(!m0)return'';const all=[...document.querySelectorAll('button,[onclick]')].filter(vis);const txt=b=>(b.textContent||'').trim();const oc=b=>b.getAttribute('onclick')||'';
+ const skipTour=all.find(b=>/ไม่ต้องสอนแล้ว/.test(txt(b)));if(skipTour){skipTour.setAttribute('data-bot','1');return'tour'}
+ const m=document.getElementById('modal');const inM=m?all.filter(b=>m.contains(b)):[];
+ const opts=inM.filter(b=>b.matches('.opt[data-i]'));if(opts.length){const b=opts[Math.floor(Math.random()*opts.length)];b.setAttribute('data-bot','1');return'opt:'+txt(b).slice(0,24)}
+ const meta=/chInfoTog|chLockTog|minChoice|LS\.set|toggle|Tog\(|share|copy|buy|shop|pay|slip|reset|clearSave|endLife|goHome|delSave/i;
+ const bad=/✕|ปิด|ยกเลิก|ลบ|จบชีวิตนี้|เกิดใหม่|กลับหน้าแรก|ซื้อ|เติม|สลิป|ตั๋ว|รีเซ็ต|แชร์|คัดลอก|ดาวน์โหลด|ไม่ต้องถามอีก|ย่อไว้/;
+ const ok=inM.filter(b=>!meta.test(oc(b))&&!bad.test(txt(b)));const pref=ok.filter(b=>/ข้าม|ถัดไป|ตกลง|เข้าใจ|เริ่ม|ไปต่อ|ยืนยัน|รับ|เลือก|เกิด|ดำเนินต่อ/.test(txt(b)));
+ const c=pref.length?pref:ok;if(c.length){const b=c[Math.floor(Math.random()*Math.min(c.length,5))];b.setAttribute('data-bot','1');return txt(b).slice(0,30)}
+ const x=inM.find(b=>/✕|ปิด/.test(txt(b)));if(x){x.setAttribute('data-bot','1');return'close'}try{closeM()}catch(e){}return'closeM'}"""
+def main():
+  rep={'world':W,'sec':DUR,'lives':0,'years':0,'errors':collections.Counter(),'stucks':[],'repeats':[],'clicks':0,'worlds_seen':collections.Counter()}
+  with sync_playwright() as p:
+    try:b=p.chromium.launch(channel='chrome')
+    except Exception:b=p.chromium.launch()
+    ctx=b.new_context(viewport={'width':420,'height':900});pg=ctx.new_page()
+    def er(t):
+      t=str(t)
+      if 'Failed to load resource' in t or 'net::' in t or 'favicon' in t:return
+      rep['errors'][t[:220]]+=1
+    pg.on('pageerror',lambda e:er('PAGE '+str(e)));pg.on('console',lambda m:er('CON '+m.text) if m.type=='error' else None)
+    pg.add_init_script('try{localStorage.setItem("murim_coach","\\"done\\"");localStorage.setItem("murim_stats",JSON.stringify({lives:9}));["murim_ctour","murim_ctour2","murim_coOff","murim_nothink"].forEach(k=>localStorage.setItem(k,"1"))}catch(e){}')
+    pg.goto(URL);pg.wait_for_timeout(6000)
+    SJ={'mw':"wpSel('mw');mwBornPage();setTimeout(()=>{try{mwBRand();mwBStart()}catch(e){console.error('BOTSTART '+e)}},4000)",
+        'beast':"wpSel('beast');window._bpDirect=1;goBeastLife()",
+        'sky':"wpSel('sky');skyStart()",'fog':"wpSel('fog');window._fogSel=0;fogStart()"}
+    def start():
+      k='murim' if W in CH else W
+      js=SJ.get(W,f"wpSel('{k}');"+(f"CFG.chm={CH[W]};" if W in CH else '')+"qStart()")
+      pg.evaluate("()=>{try{document.querySelectorAll('#cpOv,#coach').forEach(e=>e.remove());closeM();choice._cur=null;"+js+"}catch(e){console.error('BOTSTART '+e)}}")
+      pg.wait_for_timeout(5000)
+    start();t0=time.time();last_age=None;last_change=time.time();life_titles=collections.Counter();same_mk=0;prev_mk=None;lives=0
+    while time.time()-t0<DUR:
+      pg.wait_for_timeout(250)
+      try:st=pg.evaluate(STATE)
+      except Exception as e:rep['errors']['BOT '+str(e)[:120]]+=1;continue
+      pg.evaluate("()=>{try{if(window._obCoOff&&document.getElementById('coach'))_obCoOff(1)}catch(e){}try{if(document.getElementById('ctOv')&&typeof ctEnd==='function')ctEnd()}catch(e){}try{document.querySelectorAll('#cpOv').forEach(e=>e.remove());if(typeof CFG!=='undefined')CFG.len=250;paused=false;speed=1}catch(e){}}")
+      if st.get('w'):rep['worlds_seen'][st['w']]+=1
+      if st.get('cur'):life_titles[st['cur']]+=0
+      if not st.get('alive') and not st.get('mo'):
+        try:
+          h=pg.evaluate("()=>{const b=[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.disabled).find(b=>/ใช้ชีวิต|ไปเกิด ▶|^ไปเกิด/.test((b.textContent||'').trim()));if(b){b.setAttribute('data-bot','2');return 1}return 0}")
+          if h:pg.click('[data-bot="2"]',timeout=2500);pg.wait_for_timeout(1500);continue
+        except Exception:pass
+      if st.get('mo') or st.get('cur'):
+        mk=(st.get('mk'),st.get('cur'))
+        same_mk=same_mk+1 if mk==prev_mk else 0;prev_mk=mk
+        if st.get('mk') in ('duel','play','c2mg','mhmg','qigame','mg','mg2','mgame') and same_mk>12:
+          rep.setdefault('interactive',collections.Counter())[st.get('mk')]+=1
+          pg.evaluate("()=>{try{const b=[...document.querySelectorAll('#modal button,#mgRdy button,#mgRdy')].find(b=>b.offsetParent&&/อัตโนมัติ|ออโต้|auto|ยอมแพ้|ข้าม/i.test(b.textContent||''));if(b)b.click();else closeM()}catch(e){}}");same_mk=0;last_change=time.time();continue
+        if same_mk>25:
+          rep['stucks'].append({'kind':'modal-loop','age':st.get('age'),'mk':st.get('mk'),'cur':st.get('cur'),'w':st.get('w')});pg.evaluate("()=>{try{closeM();choice._cur=null}catch(e){}}");same_mk=0
+        else:
+          t=pg.evaluate(CLICK);rep['clicks']+=1
+          try:
+            if pg.query_selector('[data-bot="1"]'):pg.click('[data-bot="1"]',timeout=2500)
+          except Exception as e:
+            m=str(e);i=m.find('intercepts pointer events')
+            if i>0:rep['errors']['BLOCKED-CLICK '+m[max(0,i-160):i].split('\n')[-1].strip()[:160]]+=1
+          if st.get('cur') and t and t.startswith('opt:'):life_titles[st['cur']]+=1
+      if st.get('alive'):
+        if st.get('age')!=last_age:
+          if last_age is not None and st['age'] is not None and last_age is not None and st['age']>last_age:rep['years']+=st['age']-last_age
+          last_age=st.get('age');last_change=time.time()
+        elif time.time()-last_change>12:
+          try:
+            extra=pg.evaluate("()=>({tmr:typeof timer!=='undefined'?!!timer:null,body:document.body.className.slice(0,120),vis:[...document.querySelectorAll('#game button,#game [onclick]')].filter(b=>b.offsetParent).slice(-12).map(b=>(b.textContent||'').trim().slice(0,18)),log:[...document.querySelectorAll('#log > *, #feed > *')].slice(-3).map(e=>e.textContent.slice(0,80))})")
+          except Exception:extra=None
+          shot=f'/tmp/bot_{W}_stuck{len(rep["stucks"])}.png'
+          try:pg.screenshot(path=shot)
+          except Exception:pass
+          rep['stucks'].append({'kind':'year-stuck','age':st.get('age'),'state':st,'extra':extra,'shot':shot});last_change=time.time()
+          pg.evaluate("()=>{try{closeM();choice._cur=null;paused=false}catch(e){}}")
+      elif not st.get('alive') and not st.get('mo') and not st.get('cur') and time.time()-last_change>6:
+        if life_titles:rep['repeats'].append([[k,v] for k,v in life_titles.most_common(6) if v>2])
+        life_titles=collections.Counter();lives+=1;rep['lives']=lives;last_age=None;start();last_change=time.time()
+    if life_titles:rep['repeats'].append([[k,v] for k,v in life_titles.most_common(6) if v>2])
+    b.close()
+  rep['errors']=rep['errors'].most_common(25);rep['interactive']=dict(rep.get('interactive',{}));rep['worlds_seen']=dict(rep['worlds_seen'])
+  json.dump(rep,open(OUT,'w'),ensure_ascii=False,indent=1)
+  print(W,'lives',rep['lives'],'years',rep['years'],'errors',len(rep['errors']),'stucks',len(rep['stucks']),'seen',rep['worlds_seen'])
+main()
