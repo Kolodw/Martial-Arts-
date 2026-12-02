@@ -42209,7 +42209,7 @@ try{(function(){if(window._payRt)return;window._payRt=1;
 })()}catch(e){console.error('payRt',e)}
 
 // 🌑 ราตรีนิรันดร์ (/w/ngt.js) — โลกย่อยดินแดนผีของยุคปัจจุบัน · โหลดเบื้องหลัง
-try{setTimeout(()=>{try{wLoad('ngt').catch(()=>setTimeout(()=>{try{wLoad('ngt').catch(()=>{})}catch(e){}},8000))}catch(e){}},4800)}catch(e){console.error('ngt load',e)}
+try{setTimeout(()=>{try{const go=()=>wLoad('ngt').catch(()=>setTimeout(()=>{try{wLoad('ngt').catch(()=>{})}catch(e){}},8000));if(window._wRel&&!window._wRel().mw&&window.wOn)return wOn('mw',go);go()}catch(e){}},4800)}catch(e){console.error('ngt load',e)}
 
 // ⏳ หวนคืน/ฝากร่าง/ย้อนเวลา: เดิมแจ้งแค่บรรทัดเดียวในบันทึก ผู้เล่นที่เล่นเร็วหรือเปิดออโต้ไม่ทันเห็น แล้วงงว่าทำไมตายตอนอายุน้อย → เด้งหน้าต่างบอกชัดๆ
 try{(()=>{if(typeof regTry!=='function')return;const _rt=regTry;regTry=function(cause){const a0=S&&S.age,n0=S&&S.name,rf=S&&S.regFrom;const r=_rt.apply(this,arguments);
