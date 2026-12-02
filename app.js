@@ -13776,6 +13776,7 @@ body.mono{--onacc:#fff}body.jade,body.ember{--onacc:#fff}body.gold{--onacc:#2a1a
   if(h.next-S.age>20)h.next=S.age+20;
   if(S.age>=h.next-2&&h.warn2!==h.next){h.warn2=h.next;h.bp=total();addFeed('ev',`🔥 แผ่นดินร้อนระอุ <b>ประตู${HL_N[h.lv]}</b> (ชั้น ${h.lv+1}) จะเปิดในอีก 2 ปี · ผู้คุมจะแรงตามพลังคุณตอนนี้ ฝึกให้เกินกว่านี้ใน 2 ปีจะได้เปรียบ`,'sum')}
   if(S.age>=h.next&&free()){gate();return}
+  if(S.age>=h.next&&!free()&&h.blkW!==h.next){h.blkW=h.next;try{addFeed('ev','🔥 <b>ประตูนรกพร้อมเปิดแล้ว</b> — ตอบเรื่องที่ค้างอยู่ (แถบ "กลับไปตอบ") ก่อน ประตูถึงจะมา')}catch(x){}}
   if(S.age>=14&&S.age-h.pactY>=(h.pSys?8:3)&&Math.random()<(h.pSys?.07:.2)*(wm().pact||1)&&free())pact()}
  {const _py=passYear;passYear=function(){try{hInit()}catch(e){}const a0=S&&S.age;const r=_py.apply(this,arguments);try{if(S&&S.age!==a0)tick()}catch(e){console.error(e)}return r}}
  {const _sl=startLife;startLife=function(){const r=_sl.apply(this,arguments);try{hInit();const h=H();if(h)setTimeout(()=>{try{log(`🔥 <b>นรก 100 ชั้น</b> สัปดาห์นี้: <b>${wm().n}</b> (${wm().d}) · ประตูนรกชั้นแรกเปิดตอนอายุ 16 ปี`,'myth',true)}catch(e){}},900)}catch(e){}return r}}
