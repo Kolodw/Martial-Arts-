@@ -94,6 +94,11 @@ window._llQ=v=>{LQ=v;llPaint()};window._llD=d=>{LD=LD===d?null:d;llPaint()};
   const dec=ds.length>1&&ds.length<=40?`<div id="llDec">${ds.map(d=>`<button data-d="${d}" onclick="_llD(${d})" title="อายุ ${d}–${d+9}"><i style="height:${Math.round(6+22*D[d]/mx)}px"></i><span>${d>=1000?N(d):d}</span></button>`).join('')}</div>`:'';
   list.insertAdjacentHTML('beforebegin',`<label class="llS">🔎<input type="search" placeholder="ค้นหาในบันทึก เช่น ชื่อคน คัมภีร์ แต่งงาน" oninput="_llQ(this.value)"></label>${dec}`);list.id='llRes'}catch(e){console.error('llx',e)}return r}}
 
+// ---------- 5) ▴ ย่อแผงสถานะ (ทุกโลกทุกโหมด · มือถือ/แท็บเล็ต) ----------
+// เดิมเปิดแผงค่าสถานะ (#detail) แล้วปิดได้ทางเดียวคือแตะหัวการ์ดซ้ำ ซึ่งบนมือถือแตะแรกถูกใช้ขยายหัวการ์ด → ผู้เล่นปิดไม่เป็น แผงบังฟีด
+window.detailClose=function(){try{detailOpen=false;render();const g=$$('game');if(g)g.scrollTop=0;const f=$$('feed');if(f)f.scrollIntoView({block:'nearest'})}catch(e){}};
+setInterval(()=>{try{const d=$$('detail');if(!d)return;const show=!(typeof deskOn!=='undefined'&&deskOn)&&getComputedStyle(d).display!=='none';let b=d.querySelector(':scope>.dtX');
+ if(!show){if(b)b.remove();return}if(!b){b=document.createElement('button');b.type='button';b.className='dtX';b.textContent='▴ ย่อแผงสถานะ';b.onclick=ev=>{ev.stopPropagation();detailClose()};d.prepend(b)}else if(d.firstElementChild!==b)d.prepend(b)}catch(e){}},400);
 const css=document.createElement('style');css.textContent=`
 .wtR{display:flex;gap:10px;align-items:center;padding:9px 10px;margin:6px 0;border-radius:12px;border:1px solid var(--line,#3a3354);background:#ffffff08}
 .wtR.w{border-color:#e8b83a;box-shadow:0 0 0 1px #e8b83a55}.wtR .ic{font-size:22px;flex:none}.wtR>div{flex:1;min-width:0}.wtR small{display:block;opacity:.8;font-size:12px;line-height:1.35}.wtR .sysb{flex:none;white-space:nowrap}
@@ -110,6 +115,7 @@ const css=document.createElement('style');css.textContent=`
 .llS input{flex:1;min-width:0;border:0!important;background:transparent!important;outline:0;font:inherit;color:inherit;box-shadow:none!important;margin:0!important;height:auto!important}
 #llDec{display:flex;gap:3px;align-items:flex-end;overflow-x:auto;padding:2px 0 6px;margin-bottom:6px;scrollbar-width:thin}
 #llDec button{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:transparent;font:inherit;font-size:10.5px;color:inherit;opacity:.75;padding:0 2px;cursor:pointer}
+#detail>.dtX{display:block;width:100%;margin:6px 0 4px;padding:9px;border-radius:12px;border:1.5px solid var(--line,#3a3354);background:#ffffff0d;color:inherit;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 #llDec button i{display:block;width:16px;border-radius:4px 4px 1px 1px;background:var(--ink,#c9a24a);opacity:.6}#llDec button.on{opacity:1}#llDec button.on i{opacity:1;box-shadow:0 0 0 2px #e8b83a}
 `;document.head.appendChild(css);
 window._q27={items,scan,wkLoad,wkHtml};

@@ -6173,7 +6173,7 @@ function idle(){try{if(MD()!=='c'||!B.classList.contains('mUI')||!gOn()||!LG('mu
 // ---------- แตะสองครั้งที่ฉาก ----------
 (function(){let t0=0;document.addEventListener('touchend',e=>{try{const s=e.target.closest&&e.target.closest('#sceneBox');if(!s||e.target.closest('#mEye')||!B.classList.contains('mUI'))return;const n=Date.now();if(n-t0<320){t0=0;mImmTog()}else t0=n}catch(x){}},{passive:true})})();
 // แตะหัวในโหมดย่อ → ขยายชั่วคราว (แทนการเปิดรายละเอียดเต็ม ครั้งแรก)
-document.addEventListener('click',e=>{try{if(!B.classList.contains('mUI')||B.classList.contains('mF'))return;const h=e.target.closest&&e.target.closest('#game>.box.top');if(!h||e.target.closest('button,.hudr,#gRealm'))return;if(!B.classList.contains('mExp')){e.stopPropagation();e.preventDefault();B.classList.add('mExp');clearTimeout(window._mExpT);window._mExpT=setTimeout(()=>B.classList.remove('mExp'),9000)}}catch(x){}},true);
+document.addEventListener('click',e=>{try{if(!B.classList.contains('mUI')||B.classList.contains('mF'))return;const h=e.target.closest&&e.target.closest('#game>.box.top');if(!h||e.target.closest('button,.hudr,#gRealm'))return;if(!B.classList.contains('mExp')&&!(typeof detailOpen!=='undefined'&&detailOpen)){e.stopPropagation();e.preventDefault();B.classList.add('mExp');clearTimeout(window._mExpT);window._mExpT=setTimeout(()=>B.classList.remove('mExp'),9000)}}catch(x){}},true);
 document.addEventListener('click',e=>{try{if(B.classList.contains('mExp')&&!(e.target.closest&&e.target.closest('#game>.box.top,#detail,#mask')))B.classList.remove('mExp')}catch(x){}});
 
 // ---------- เมนู: ตั้งค่าหน้าจอ ----------
