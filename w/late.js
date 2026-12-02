@@ -5748,7 +5748,8 @@ function show(g){if(shown||$('cpOv'))return;shown=1;
 // เช็คหลังเปิดเกม รอให้หน้าต่างอื่นปิดก่อน
 let tries=0;const chk=async()=>{try{if(typeof onlineOK!=='undefined'&&!onlineOK){if(++tries<20)setTimeout(chk,6000);return}const j=await api('comp');if(!j||!j.can)return;
  const wait=()=>{if(modalOpen||(typeof choice!=='undefined'&&choice._cur)||document.querySelector('.wLoadOv')){setTimeout(wait,1500);return}show(j.g||10)};wait()}catch(e){if(++tries<5)setTimeout(chk,8000)}};
-setTimeout(chk,4000);
+// ปิดตามคำสั่งเจ้าของเกม (3 ธ.ค. 2026): ไม่ขึ้นป๊อปอัปของชดเชยแล้ว
+// setTimeout(chk,4000);
 window._compTest=g=>{shown=0;show(g||10)};
 })()}catch(e){console.error('block120',e)}
 })();
