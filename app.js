@@ -42921,3 +42921,5 @@ window._b318={tq:()=>tq().map(j=>JSON.parse(j).age),proBirth,proFire,proLater,le
 })()}catch(e){console.error('block318',e)}
 // 🧯 กันหน้าต่าง "ตัดสินใจ" ค้าง: ถ้าเปิดอยู่แต่ไม่มีเรื่องให้เลือกแล้ว (เรื่องถูกยกเลิกจากที่อื่น) ปิดให้เอง ไม่ให้ออโต้หยุดรอ
 try{(()=>{let t0=0;setInterval(()=>{try{const m=$('modal');if(modalOpen&&m&&m.dataset.k==='choice'&&!choice._cur){if(!t0)t0=Date.now();else if(Date.now()-t0>2000){t0=0;closeM();try{pendBar()}catch(e){}try{render()}catch(e){}}}else t0=0}catch(e){}},700)})()}catch(e){console.error('chGuard',e)}
+// ============ BLOCK 330: 🎮 ล็อกอินยุทธภพ (โลกฮันเตอร์) — โหลด /w/mlg.js พร้อมโลกยุคปัจจุบัน ============
+try{setTimeout(()=>{try{const go=()=>wLoad('mlg').catch(()=>setTimeout(()=>{try{wLoad('mlg').catch(()=>{})}catch(e){}},8000));if(window._wRel&&!window._wRel().mw&&window.wOn)return wOn('mw',go);go()}catch(e){}},5400)}catch(e){console.error('block330',e)}
