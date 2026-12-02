@@ -77,9 +77,11 @@ function rankUp(){const K=SK(),r=RK[K.rk];try{sfx('ach')}catch(e){}
 // ---------- มินิเกม ----------
 let MG=null;
 function mgAuto(){return auto||speed>=8||!!LS.get('murim_fa',0)}
-function mgDone(sc){if(!MG)return;const m=MG;MG=null;clearInterval(m.t);clearTimeout(m.t2);if($('modal').dataset.k==='skymg')closeM();setTimeout(()=>{try{m.cb(cl(sc,0,1))}catch(e){console.error(e)}},120)}
+function mgDone(sc){if(!MG)return;const m=MG;MG=null;clearInterval(m.t);clearTimeout(m.t2);if($('modal').dataset.k==='skymg')closeM();setTimeout(()=>{try{m.cb(cl(sc,0,1))}catch(e){console.error(e)}},120);setTimeout(mgPump,1500)}
+function mgPump(){try{if(typeof MGQ==='undefined'||!MGQ.length)return;if(MG||choice._cur||modalOpen)return void setTimeout(mgPump,800);MGQ.shift()()}catch(e){console.error('mgPump',e)}}
 window.skyMgDone=mgDone;
-function skyMG(kind,ti,sub,cb){if(mgAuto()){setTimeout(()=>cb(.35+rnd()*.45),60);return}if(MG2.includes(kind))return skyMG2(kind,ti,sub,cb);
+const MGQ=[];const mgWait=(f,a)=>{if(!MG)return false;MGQ.push(()=>f.apply(null,a));return true};
+function skyMG(kind,ti,sub,cb){if(mgAuto()){setTimeout(()=>cb(.35+rnd()*.45),60);return}if(mgWait(skyMG,arguments))return;if(MG2.includes(kind))return skyMG2(kind,ti,sub,cb);
  MG={kind,cb,t:0,t2:0,hit:0,n:0};
  const shell=b=>modal(`<div class="skMg"><div class="skMgH">${ti}</div><p class="tag2">${sub}</p>${b}<button class="gbtn" style="width:100%;margin-top:10px" onclick="skyMgDone(.45)">⏭ ข้าม (ผลกลางๆ)</button></div>`,'skymg');
  if(kind==='scan'){let pos=0,dir=1,round=0,sc=0;const z=[];for(let i=0;i<3;i++)z.push(.2+rnd()*.55);
@@ -301,7 +303,14 @@ const FILL={kid:['🧃 คุณแลกการ์ดนักล่าแร
 function evPick(K){const L=Object.keys(EV).filter(id=>{const e=EV[id];if(!e.w)return false;if(e.once&&K.seen[id])return false;if(e.cd&&K.cd[id]!=null&&S.age-K.cd[id]<e.cd)return false;try{return e.c(K)}catch(x){return false}});if(!L.length)return null;
  let s=L.reduce((a,id)=>a+EV[id].w,0),r=rnd()*s;for(const id of L){r-=EV[id].w;if(r<=0)return id}return L[0]}
 function run(id){const K=SK(),e=EV[id];if(!K||!e)return;K.seen[id]=1;K.cd[id]=S.age;try{if(EVB[id]&&!K.beast)bSee(K,EVB[id])}catch(x){}try{e.go(K)}catch(x){console.error('sky ev',id,x)}}
-function flush(){const K=SK();if(!K||!QU.length)return;const go=()=>{if(!on()){QU.length=0;return}if(choice._cur||modalOpen)return setTimeout(go,700);const id=QU.shift();if(id)run(id);if(QU.length)setTimeout(go,900)};setTimeout(go,300)}
+// ⏳ คิวเหตุการณ์: ตัวรันเดียว (เดิมเรียกทุกปีแล้วซ้อนกันหลายตัว → เหตุการณ์/มินิเกมขึ้นพร้อมกัน มินิเกมเร่งเอง) · ปีละไม่เกิน 2 เรื่อง ที่เหลือเลื่อนไปปีหน้า · เว้นจังหวะให้หายใจ
+let FLR=0,FLA=-1,FLN=0;
+function flush(){const K=SK();if(!K||!QU.length||FLR)return;FLR=1;
+ const go=()=>{try{if(!on()){QU.length=0;FLR=0;return}if(!QU.length){FLR=0;return}
+  if(choice._cur||modalOpen||MG)return setTimeout(go,800);
+  if(FLA!==S.age){FLA=S.age;FLN=0}if(FLN>=2){FLR=0;return} // ครบโควตาปีนี้ ที่เหลือรอปีหน้า
+  const id=QU.shift();FLN++;if(id)run(id);if(QU.length)setTimeout(go,1600);else FLR=0}catch(e){FLR=0;console.error('sky flush',e)}};
+ setTimeout(go,400)}
 
 // ---------- ทิศทางรายปี ----------
 const FOK=[['sk_study','📚','เรียนในนคร',K=>K.rk<0],['sk_play','🏃','วิ่งเล่น·ฝึกเอง',K=>K.rk<0],['sk_home','🏠','ช่วยงานบ้าน',K=>K.rk<0],
@@ -390,7 +399,7 @@ function shopYear(K){if(K.beast)return;const h=K.home|0;if(h){heal(h===2?.07:.03
 
 // ---------- มินิเกมใหม่ ----------
 const MG2=['wall','dna','stealth','mind'];
-function skyMG2(kind,ti,sub,cb){MG={kind,cb,t:0,t2:0};const shell=b=>modal(`<div class="skMg"><div class="skMgH">${ti}</div><p class="tag2">${sub}</p>${b}<button class="gbtn" style="width:100%;margin-top:10px" onclick="skyMgDone(.45)">⏭ ข้าม (ผลกลางๆ)</button></div>`,'skymg');
+function skyMG2(kind,ti,sub,cb){if(mgWait(skyMG2,arguments))return;MG={kind,cb,t:0,t2:0};const shell=b=>modal(`<div class="skMg"><div class="skMgH">${ti}</div><p class="tag2">${sub}</p>${b}<button class="gbtn" style="width:100%;margin-top:10px" onclick="skyMgDone(.45)">⏭ ข้าม (ผลกลางๆ)</button></div>`,'skymg');
  if(kind==='wall'){const M=[];let kill=0,leak=0,tick=0,sp=0;shell(`<div class="skWh">🎯 ยิงได้ <b id="skWk">0</b> · ทะลุ <b id="skWl">0</b>/5</div><div class="skWl">${[0,1,2].map(i=>`<button class="skLane" data-l="${i}" onclick="skyWallShot(${i})" aria-label="เลน ${i+1}"></button>`).join('')}</div><div class="skWb">▀▀▀ กำแพง ▀▀▀</div>`);
   const draw=()=>{document.querySelectorAll('.skLane').forEach(L=>{const l=+L.dataset.l;L.innerHTML=M.filter(m=>m.l===l).map(m=>`<i style="top:${m.y}%">${m.e}</i>`).join('')});const a=$('skWk'),b=$('skWl');if(a)a.textContent=kill;if(b)b.textContent=leak};
   window.skyWallShot=l=>{const L=M.filter(m=>m.l===l).sort((a,b)=>b.y-a.y)[0];if(!L){try{sfx('click')}catch(e){}return}L.hp--;if(L.hp<=0){M.splice(M.indexOf(L),1);kill++;try{sfx('good')}catch(e){}}draw()};
@@ -1620,7 +1629,7 @@ const GL=['☉','⟁','⌬','⏃','⎔','⟡','⍜','⌖','⟐'];
 const MG3=['light','grid','pair','quiz','beat','lock'];
 let MGD=0;
 function ancShell(ti,sub,b){modal(`<div class="skMg"><div class="skMgH">${ti}</div><p class="tag2">${sub}</p>${b}<button class="gbtn" style="width:100%;margin-top:10px" onclick="skyMgDone(.45)">⏭ ข้าม (ผลกลางๆ)</button></div>`,'skymg')}
-function skyMG3(kind,ti,sub,cb){const d=MGD;MGD=0;MG={kind,cb,t:0,t2:0};
+function skyMG3(kind,ti,sub,cb){if(mgWait(skyMG3,arguments))return;const d=MGD;MGD=0;MG={kind,cb,t:0,t2:0};
  if(kind==='light'){let r=0,sc=0,y=0,dir=1;const T=[];for(let i=0;i<3;i++)T.push(.18+rnd()*.6);
   ancShell(ti,sub,`<div class="anLt"><div class="anDoors">${'<i></i>'.repeat(15)}</div><div class="anSky"><i class="anSlot" id="anSl"></i><i class="anSun" id="anSu"></i></div></div><div class="skScR">แสงรอบ <b id="anLr">1</b>/3</div><button class="pbtn skBig" onclick="ancLt()">☀️ ล็อกแสง!</button>`);
   const paint=()=>{const u=$('anSu'),s0=$('anSl');if(u)u.style.bottom=(y*86)+'%';if(s0)s0.style.bottom=(T[r]*86)+'%'};
@@ -3057,7 +3066,7 @@ try{SYS_GUIDE.push({s:'base',nw:1,ic:'🏯',t:'ทะลุฟ้าดารา
 
 // =================== 🧭 เฟส 2: สำรวจหลายห้อง (ใจกลางเขต) · 🏛️ หกฝ่ายในนคร (งาน 3 ขั้น หักหลัง สายลับ วิกฤต) · มินิเกมใหม่ 2 แบบ ===================
 // ---------- มินิเกมใหม่: 🔓 หมุนรหัสตู้นิรภัย · 🏃 หลบสิ่งกีดขวาง ----------
-function xcMG(kind,ti,sub,cb){if(mgAuto()){setTimeout(()=>cb(.35+rnd()*.45),60);return}MG={kind,cb,t:0,t2:0};
+function xcMG(kind,ti,sub,cb){if(mgAuto()){setTimeout(()=>cb(.35+rnd()*.45),60);return}if(typeof mgWait==='function'&&mgWait(xcMG,arguments))return;MG={kind,cb,t:0,t2:0};
  const shell=b=>modal(`<div class="skMg"><div class="skMgH">${ti}</div><p class="tag2">${sub}</p>${b}<button class="gbtn" style="width:100%;margin-top:10px" onclick="skyMgDone(.45)">⏭ ข้าม (ผลกลางๆ)</button></div>`,'skymg');
  if(kind==='lock'){let rd=0,sc=0,cur=0;const tg=[R(0,9),R(0,9),R(0,9)];
   shell(`<div class="xcLock"><div class="xcTg">${tg.map((d,i)=>`<i id="xcT${i}">${d}</i>`).join('')}</div><div class="xcDial" id="xcD">0</div></div><button class="pbtn skBig" onclick="xcLockTap()">🔓 หยุด!</button>`);
@@ -3278,7 +3287,7 @@ try{SYS_GUIDE.push({s:'base',nw:1,ic:'🏛️',t:'ทะลุฟ้าดาร
 
 // =================== 🌍 เฟส 3: ชะตาโลกประจำชีวิต (12 เรื่องใหญ่ สุ่ม 2–3 ต่อชีวิต · เรื่องที่เคยเจอสุ่มยากขึ้น) · 🎬 ตอนจบ 16 แบบ + ทางแยกสุดท้าย · มินิเกมใหม่ 🃏 จับคู่ ⚡ กดรัว ===================
 // ---------- มินิเกม ----------
-function wfMG(kind,ti,sub,cb){if(mgAuto()){setTimeout(()=>cb(.35+rnd()*.45),60);return}MG={kind,cb,t:0,t2:0};
+function wfMG(kind,ti,sub,cb){if(mgAuto()){setTimeout(()=>cb(.35+rnd()*.45),60);return}if(typeof mgWait==='function'&&mgWait(wfMG,arguments))return;MG={kind,cb,t:0,t2:0};
  const shell=b=>modal(`<div class="skMg"><div class="skMgH">${ti}</div><p class="tag2">${sub}</p>${b}<button class="gbtn" style="width:100%;margin-top:10px" onclick="skyMgDone(.45)">⏭ ข้าม (ผลกลางๆ)</button></div>`,'skymg');
  if(kind==='pair'){const ic=['🧬','🔶','🌿','💧','☄️','🦴'].sort(()=>rnd()-.5).slice(0,4),D=[...ic,...ic].sort(()=>rnd()-.5);let op=[],got=0,miss=0,lock=0,left=24;
   shell(`<div class="wfT">⏱ <b id="wfL">24</b> วิ · พลาด <b id="wfM">0</b></div><div class="wfP">${D.map((x,i)=>`<button class="wfC" data-i="${i}" onclick="wfFlip(${i})" aria-label="การ์ด ${i+1}"><span>${x}</span></button>`).join('')}</div>`);
@@ -3538,7 +3547,7 @@ avGain=function(K,n,t){const v=K.av;if(!v)return'';v.xp+=n;let s='';
 {const _avb=avB;avB=function(K){let b=_avb(K);if(K&&K.f&&K.f.fused)b=Math.min(3,b+1+.15*(K.f.fused|0));return b}}
 
 // ---------- มินิเกมร่าง ----------
-function avMG(kind,ti,sub,cb){if(mgAuto()){setTimeout(()=>cb(.3+rnd()*.5),60);return}
+function avMG(kind,ti,sub,cb){if(mgAuto()){setTimeout(()=>cb(.3+rnd()*.5),60);return}if(mgWait(avMG,arguments))return;
  MG={kind,cb,t:0,t2:0};
  const shell=b=>modal(`<div class="skMg"><div class="skMgH">${ti}</div><p class="tag2">${sub}</p>${b}<button class="gbtn" style="width:100%;margin-top:10px" onclick="skyMgDone(.4)">⏭ ข้าม (ผลกลางๆ)</button></div>`,'skymg');
  if(kind==='sync'){ // 🧠 จูนคลื่นจิต: เข็มสองเส้นวิ่งคนละจังหวะ กดตอนทับกัน · ความเร็วเปลี่ยนเอง
@@ -3649,7 +3658,7 @@ def('av_origin',{c:()=>false,w:0,go(K){C('👁️ ร่างที่ไม่
  const v=K.av;const nt=v?avNextTxt(K,v):'';if(v&&v.wt)h=(h?h+'<br>':'')+`⚡ ร่างนี้พร้อมทะลวงด่านร่าง — รอเหตุการณ์ปีหน้า`;
  if(h||nt){const d=document.createElement('div');d.className='avHint tag2';d.style.cssText='margin-top:8px;padding:8px 10px;border-radius:10px;border:1px dashed rgba(160,128,255,.6)';d.innerHTML=(nt?nt+(h?'<br>':''):'')+h;const sh=m.querySelector('.skShop');(sh||m).appendChild(d)}}}catch(e){console.error('avHint',e)}return r}}
 
-window._sky={SK,RK,EV,queue,skyYear,newK,sync:()=>sync()};window._sky.mg=(k,cb)=>skyMG(k,'ทดสอบ','',cb);window._skyQ=()=>QU.slice();
+window._sky={SK,RK,EV,queue,skyYear,newK,sync:()=>sync(),qstat:()=>({QU:QU.slice(),FLR,FLN,FLA,MG:!!MG,MGQ:MGQ.length})};window._sky.mg=(k,cb)=>skyMG(k,'ทดสอบ','',cb);window._skyQ=()=>QU.slice();
 // 🩹 กันค้างขั้น: คิวเหตุการณ์อยู่ในหน่วยความจำ (ไม่ถูกเซฟ) — ถ้าโหลดเซฟ/รีเฟรชตอนคอขวดค้างคิว ธงคอขวดจะติดค้างตลอดไป ขั้นไม่ขยับ
 function skyUnstick(){try{const K=SK();if(!K||K.rk<0||!S||!S.alive)return;
  if(K.sub===9&&K.f.neck&&!QU.includes('neck')){K.f.neck=0;if(K.xp>=need(K)){K.f.neck=1;queue('neck')}}
