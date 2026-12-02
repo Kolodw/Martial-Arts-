@@ -42919,3 +42919,5 @@ function siegeEv(){const w=wk(),D=SIEGE[w]||SIEGE.murim;S.sgY=S.age;choice(D[0],
 .b318{margin-top:10px}`;document.head.appendChild(cs)}
 window._b318={tq:()=>tq().map(j=>JSON.parse(j).age),proBirth,proFire,proLater,letRead,letCheck,grvEv,buryEv,hallRec,altCand,tmGet,tmTwin,siegeEv,siege};
 })()}catch(e){console.error('block318',e)}
+// 🧯 กันหน้าต่าง "ตัดสินใจ" ค้าง: ถ้าเปิดอยู่แต่ไม่มีเรื่องให้เลือกแล้ว (เรื่องถูกยกเลิกจากที่อื่น) ปิดให้เอง ไม่ให้ออโต้หยุดรอ
+try{(()=>{let t0=0;setInterval(()=>{try{const m=$('modal');if(modalOpen&&m&&m.dataset.k==='choice'&&!choice._cur){if(!t0)t0=Date.now();else if(Date.now()-t0>2000){t0=0;closeM();try{pendBar()}catch(e){}try{render()}catch(e){}}}else t0=0}catch(e){}},700)})()}catch(e){console.error('chGuard',e)}
