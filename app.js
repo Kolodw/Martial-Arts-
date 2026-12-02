@@ -3748,7 +3748,7 @@ function lifeDetail(score){const ri=realmIdx(),lifeAch=(S.achLife||[]).map(id=>A
   key:(S.key||[]).map(k=>String(k).replace(/<[^>]+>/g,'')).slice(-60),ach:lifeAch.map(a=>a.n).slice(0,20),bye:S._bye||'',
   look:{robe:o.robe,trim:o.trim,belt:o.belt,hat:o.hat,skin:o.skin,hair:o.hair,hs:o.hs,g:o.g,age:o.age,mood:'neutral',aura:o.aura,sword:o.sword,staff:o.staff,seed:o.seed}}}
 function lifePubDef(){return LS.get('murim_lifepub',1)}
-async function sendLife(score){const _mwN=!!(S&&S.mw&&S.mw.native);if(S&&S.custom&&!_mwN){customNote();return}if(S&&S.imp){try{window.impNote&&impNote()}catch(e){}return}if(!onlineOK||!S||S._sent)return;S._sent=1;S._lid=pid.slice(0,6)+Date.now().toString(36);
+async function sendLife(score){const _mwN=!!(S&&S.mw&&S.mw.native);if(S&&S.custom&&!_mwN){customNote();return}if(S&&S.imp){try{window.impNote&&impNote()}catch(e){}return}if(!onlineOK||!S||S._sent)return;S._sent=1;S._lid=S._lidPre&&S._lidPre===S._lid?S._lid:pid.slice(0,6)+Date.now().toString(36);
  const P0={n:pname(),s:score,age:S.age,r:(typeof realmLabel==='function'?realmLabel().base:REALMS[realmIdx()].n),f:S.faction?S.faction.n:'พเนจร',c:(S.cause||'').slice(0,60),x:S.xian?1:0,g:S.xt?1:0,ga:S.gAge||0,tt:(showTtl()||{}).t||'',tr:(showTtl()||{}).r||0,xa:S.xAsc||0,cu:S.custom&&!_mwN?1:0,bm:S.beastMode?1:0,ver:VERSION,tp:acTp(),lid:S._lid,pub:lifePubDef(),ch:S.ch&&S.ch!=='normal'?S.ch:'',hl:S.ch==='hell'&&S.hell&&!S.hell.ab?S.hell.lv:0,sl:S.ch==='soul'&&S.sv?(S.sv.lv|0):0,sr:S.ch==='soul'&&S.sv&&S.sv.rings&&S.sv.rings.length?Math.max(...S.sv.rings.map(r=>r.t|0)):-1,hcs:S.ch==='hell'&&S.hell&&!S.hell.ab?(S.hell.cs|0):0,ab:S.ch==='hell'&&S.hell&&S.hell.ab?1:0,al:S.ch==='hell'&&S.hell&&S.hell.ab?S.hell.lv:0,acs:S.ch==='hell'&&S.hell&&S.hell.ab?(S.hell.cs|0):0,kl:S.kalpa?S.kalpa.n:0,one:S.flags&&S.flags.one?1:0,det:xT(JSON.stringify(lifeDetail(score)))};try{const r=await api('life',P0);if(!r||!r.ok)throw new Error('life');if(!r.skip){lifePrivBox();lifeRankNote(r)}else lifeSkipBox(r)}catch(e){try{lifeQAdd(P0)}catch(e2){}}}
 function customNote(){const end=$('end');if(!end||$('lifePriv'))return;const b=document.createElement('div');b.id='lifePriv';b.className='box privbox';const rec=end.querySelector('.rec');(rec&&rec.nextSibling)?end.insertBefore(b,rec.nextSibling):end.appendChild(b);b.innerHTML='<b>✍️ ชีวิตที่สร้างเอง ไม่ติดอันดับทำเนียบ</b><p class="tag2">ชีวิตที่เลือกชาติกำเนิด กระดูก และพรสวรรค์เองจะไม่ถูกส่งขึ้นทำเนียบออนไลน์ เพื่อความยุติธรรมกับคนที่ให้ฟ้าลิขิต · เลือก 🎲 สุ่ม หรือ 🎨 ออกแบบหน้าตา เพื่อลุ้นขึ้นทำเนียบ</p>'}
 function lifePrivBox(){const end=$('end');if(!end||!S||!S._lid)return;let b=$('lifePriv');if(!b){b=document.createElement('div');b.id='lifePriv';b.className='box privbox';const rec=end.querySelector('.rec');(rec&&rec.nextSibling)?end.insertBefore(b,rec.nextSibling):end.appendChild(b)}
@@ -31277,7 +31277,7 @@ function finish(){try{if(!S||!S.dl||S.dl.done)return;const D=S.dl;D.done=1;track
  const first=!R.sub&&D.rk;if(first){R.sub=1;R.sc=sc;R.tx=tx;
   const s0=LS.get(ST,null)||{};let n=1;if(s0.d===D.k)n=s0.n||1;else if(s0.d===DK(new Date(D.k+'T12:00:00Z').getTime()-7*3600e3-864e5))n=(s0.n||0)+1;LS.set(ST,{d:D.k,n});
   const tl=stTitle(n),old=stTitle(s0.n||0);if(tl&&tl!==old)setTimeout(()=>{try{island({big:1,pri:1,ic:'🔥',h:`ชะตาต่อเนื่อง ${n} วัน`,t:tl,kind:'rainbow',ms:6000})}catch(e){}},1500);
-  if(typeof onlineOK!=='undefined'&&onlineOK)api('dlput',{d:D.k,s:sc,n:S.name,t:tx,st:n,tk:D.tk||'',mx:D.mx,ra:D.ra,x:S.xian?1:0}).then(j=>{try{if(j&&j.rank){const A2=rec();(A2[D.k]=A2[D.k]||{}).rank=j.rank;A2[D.k].of=j.n;LS.set(LSK,A2);toast(`📅 ชะตาประจำวัน: อันดับ ${j.rank} จาก ${j.n} คน`)}}catch(e){}}).catch(()=>{})}
+  if(typeof onlineOK!=='undefined'&&onlineOK)api('dlput',{d:D.k,s:sc,n:S.name,t:tx,st:n,tk:D.tk||'',mx:D.mx,ra:D.ra,x:S.xian?1:0,l:(()=>{try{if(!S._sent&&typeof pid!=='undefined'&&pid){S._lid=S._lidPre=String(pid).slice(0,6)+Date.now().toString(36)}return S._lid||''}catch(e){return''}})()}).then(j=>{try{if(j&&j.rank){const A2=rec();(A2[D.k]=A2[D.k]||{}).rank=j.rank;A2[D.k].of=j.n;LS.set(LSK,A2);toast(`📅 ชะตาประจำวัน: อันดับ ${j.rank} จาก ${j.n} คน`)}}catch(e){}}).catch(()=>{})}
  const keys=Object.keys(A).sort();while(keys.length>20)delete A[keys.shift()];LS.set(LSK,A);
  setTimeout(()=>{try{log(`📅 <b>ผลชะตาประจำวัน</b> ${tx}${first?' · ส่งเข้ากระดานอันดับแล้ว':' · รอบซ้อม (ไม่นับอันดับ)'}`,'myth',true)}catch(e){}},300)}catch(e){console.error('dl fin',e)}}
 {const _sv=saveLegacy;saveLegacy=function(){try{finish()}catch(e){}return _sv.apply(this,arguments)}}
@@ -37495,6 +37495,8 @@ try{(()=>{
 window._bip=null;window.addEventListener('beforeinstallprompt',e=>{try{e.preventDefault();window._bip=e;window.dispatchEvent(new Event('bipready'))}catch(x){}});
 window.addEventListener('appinstalled',()=>{try{LS.set('murim_pwa',{done:1,t:Date.now()})}catch(e){}});
 setTimeout(()=>{try{wLoad('meta').catch(()=>setTimeout(()=>wLoad('meta').catch(()=>{}),7000))}catch(e){}},1600);
+// BLOCK q27: ชุดอัปเดต ธ.ค. 2026 (w/q27.js 📌 รอคุณอยู่ · 🔓 ปลดล็อกใหม่ · 🏆 ลีกสัปดาห์ · 📖 ค้นบันทึก) + 🎆 อีเวนต์ข้ามปี (w/ny27.js)
+setTimeout(()=>{try{['q27','ny27'].forEach(n=>wLoad(n).catch(()=>setTimeout(()=>wLoad(n).catch(()=>{}),7000)))}catch(e){}},2200);
 })()}catch(e){console.error('block122',e)}
 
 // ============================================================

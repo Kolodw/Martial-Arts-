@@ -480,6 +480,12 @@ const EVB = { evb1: [79, ['evf1', 'evt1', 'evc1']], evb2: [109, ['evf4', 'evt4',
 const EV_MI = Object.values(EVM).map(x => x[1]);
 [...EV_MI, ...Object.values(EVK).map(x => x[0])].forEach(x => COS_ALL.add(x));
 const evOpen = () => Date.now() < EV_END;
+// 🎆 อีเวนต์ข้ามปี 2027 (24 ธ.ค. 00:00 – 5 ม.ค. 23:59 เวลาไทย): เป้ารวมทั้งเว็บ = จำนวนชีวิตที่จบ · ผู้ร่วม (จบ ≥1 ชีวิตช่วงอีเวนต์) รับกรอบตามขั้น · ฝากของขวัญข้ามชาติ
+const NY_S = Date.UTC(2026, 11, 23, 17, 0, 0), NY_E = Date.UTC(2027, 0, 5, 16, 59, 59), NY_CLAIM_E = NY_E + 14 * 864e5;
+const NY_G = [[1000, 'f_ny1'], [5000, 'f_ny2'], [20000, 'f_ny3']];
+NY_G.forEach(x => COS_ALL.add(x[1]));
+const nyOn = t => t >= NY_S && t <= NY_E;
+const NY_GK = ['ยา', 'ตำรา', 'เงิน', 'ของที่ระลึก'];
 const EV_IMP_CAP = 0, EV_DEP_MAX = 200, EV_DAY_MAX = 600, KB_V = 2, KB_RANK = { d: [0, 1500, 1000, 600], w: [0, 3000, 2000, 1200], m: [0, 5000, 3500, 2000] }; // คลังกรรมอยู่ที่เซิร์ฟเวอร์อย่างเดียว · KB_V เปลี่ยน = ล้างคลังทุกคน (ล้างตอนอ่านครั้งแรก) // กันโกง: นำเข้าครั้งเดียวไม่เกินนี้ · ฝากต่อครั้ง · ฝากต่อวัน
 async function kbFix(id) { const r = await cmd('HMGET', 'kb:' + id, 'v', 'g', 'e'); if (+(r && r[0]) === KB_V) return { g: +(r[1]) || 0, e: +(r[2]) || 0 }; await pipe([['HSET', 'kb:' + id, 'g', 0, 'e', 0, 'v', KB_V], ['HDEL', 'kb:' + id, 'imp'], ['LPUSH', 'evlog', JSON.stringify({ t: Date.now(), u: id, m: 'wipe', g: +(r && r[1]) || 0, e: +(r && r[2]) || 0 })], ['LTRIM', 'evlog', 0, 299]]); return { g: 0, e: 0 } }
 // ของแนะนำประจำวัน (เวลาไทย): ลด 20% ทั้งวัน — กรอบเดี่ยวหรือเซ็ต
@@ -1135,6 +1141,39 @@ module.exports = async (req, res) => {
       await pipe([['SADD', 'ow:' + id, it], ['LPUSH', 'evlog', JSON.stringify({ t: Date.now(), u: id, i: it, m: 'outfit', c: K[0], s: K[1], left })], ['LTRIM', 'evlog', 0, 299]]);
       const r = await kbFix(id); return res.json({ ok: 1, g: r.g, e: r.e });
     }
+    if (a === 'nyget') { // 🎆 สถานะอีเวนต์ข้ามปี
+      const [n, p, own] = await pipe([['GET', 'ny27:n'], okId(id) ? ['SISMEMBER', 'ny27:p', id] : ['ECHO', '0'], okId(id) ? ['SMEMBERS', 'cos:' + id] : ['ECHO', '']]);
+      const ow = Array.isArray(own) ? own : [];
+      return res.json({ s: NY_S, e: NY_E, ce: NY_CLAIM_E, now, n: +n || 0, p: +p ? 1 : 0, g: NY_G.map(x => ({ n: x[0], i: x[1], got: ow.includes(x[1]) ? 1 : 0 })) });
+    }
+    if (a === 'nyclaim') {
+      if (!okId(id)) return res.status(400).json({ err: 'id' });
+      if (now < NY_S || now > NY_CLAIM_E) return res.json({ ok: 0, err: 'closed' });
+      const [n, p] = await pipe([['GET', 'ny27:n'], ['SISMEMBER', 'ny27:p', id]]);
+      if (!+p) return res.json({ ok: 0, err: 'nop' });
+      const got = NY_G.filter(x => (+n || 0) >= x[0]).map(x => x[1]);
+      if (!got.length) return res.json({ ok: 0, err: 'goal' });
+      await pipe(got.map(x => ['SADD', 'cos:' + id, x]));
+      return res.json({ ok: 1, got });
+    }
+    if (a === 'nygift') { // ฝากของขวัญ (วันละ 1 ชิ้น)
+      if (req.method !== 'POST' || !okId(id)) return res.status(400).json({ err: 'id' });
+      if (!nyOn(now)) return res.json({ ok: 0, err: 'closed' });
+      if (+(await cmd('SISMEMBER', 'cheaters', id))) return res.json({ ok: 0, err: 'no' });
+      const m = clean(String(b.m || ''), 80), k = NY_GK.includes(String(b.k)) ? String(b.k) : 'ของที่ระลึก', nm = clean(String(b.n || ''), 20) || 'ผู้เล่นนิรนาม';
+      if ([...m].length < 2) return res.json({ ok: 0, err: 'short' });
+      if ((await cmd('SET', 'nyg:r:' + id, 1, 'NX', 'EX', 20 * 3600)) !== 'OK') return res.json({ ok: 0, err: 'rate' });
+      await pipe([['LPUSH', 'ny27:g', JSON.stringify({ u: id, n: nm, m, k, t: now })], ['LTRIM', 'ny27:g', 0, 999], ['EXPIRE', 'ny27:g', 60 * 86400]]);
+      return res.json({ ok: 1 });
+    }
+    if (a === 'nygget') { // รับของขวัญจากผู้เล่นจริงคนอื่น 1 ชิ้น (สุ่ม)
+      if (!okId(id)) return res.json({ g: null });
+      if (now < NY_S || now > NY_E + 3 * 864e5) return res.json({ g: null });
+      const L = ((await cmd('LRANGE', 'ny27:g', 0, 299)) || []).map(jp).filter(x => x && x.u !== id);
+      if (!L.length) return res.json({ g: null });
+      const g = L[Math.floor(Math.random() * L.length)];
+      return res.json({ g: { n: g.n, m: g.m, k: g.k } });
+    }
     if (a === 'cosclaim') { // แลกของอีเวนต์ด้วยกรรม (หักยอดฝั่งเซิร์ฟเวอร์ ครั้งเดียวต่อรายการ)
       if (!okId(id)) return res.status(400).json({ err: 'id' });
       const pk = String(b.pk || ''), K = EVK[pk]; if (!K) return res.status(400).json({ err: 'pk' });
@@ -1411,7 +1450,7 @@ module.exports = async (req, res) => {
       return res.json({ ok: 0, err: 'op' });
     }
     if (a === 'comp') {
-      const CP = { kr1: { g: 10, end: Date.parse('2026-12-21T00:00:00+07:00') } }, cid = 'kr1', C0 = CP[cid];
+      const CP = { kr1: { g: 10, end: Date.parse('2026-12-03T00:00:00+07:00') /* ปิดตามคำสั่งเจ้าของเกม 3 ธ.ค. 2026 */ } }, cid = 'kr1', C0 = CP[cid];
       if (!okId(id)) return res.json({ ok: 0, can: 0 });
       const k = 'comp:' + cid + ':' + id;
       if (String(b.o || qOf(req).o || '') !== 'take') { const got = await cmd('GET', k); return res.json({ ok: 1, id: cid, can: !got && now < C0.end ? 1 : 0, g: C0.g }) }
@@ -2452,7 +2491,7 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       if (L.length) await pipe(L);
       return res.json({ ok: 1, n: ids.size });
     }
-    if (a === 'dlput' || a === 'dlget' || a === 'dlbeg') {
+    if (a === 'dlput' || a === 'dlget' || a === 'dlbeg' || a === 'dlwk') {
       // ชะตาประจำวัน v2 — กระดานอันดับรายวัน (วันตามเวลาไทย) · นับเฉพาะชีวิตแรกที่จบของวันนั้น
       const dOf = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 10), today = dOf(now), yd = dOf(now - 864e5);
       const unpack = async (d, arr) => { const ids = [], sc = []; for (let i = 0; i < (arr || []).length; i += 2) { ids.push(arr[i]); sc.push(+arr[i + 1]) }
@@ -2467,6 +2506,25 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
         const L = [['HSET', 'dltk:' + d + ':' + id, tk, JSON.stringify({ t: now, g })], ['EXPIRE', 'dltk:' + d + ':' + id, 3 * 86400]];
         if ((await cmd('SET', 'dlgv:' + d + ':' + id, 1, 'NX', 'EX', 3 * 86400)) === 'OK') L.push(['HINCRBY', 'dlg:' + d, g, 1], ['EXPIRE', 'dlg:' + d, 5 * 86400]);
         await pipe(L); return res.json({ ok: 1, tk });
+      }
+      if (a === 'dlwk') { // 🏆 ลีกประจำสัปดาห์ (จันทร์–อาทิตย์ เวลาไทย): แต้มต่อวัน = 10 + 90 × สัดส่วนคนที่คุณชนะในวันนั้น · รวม 7 วัน
+        const th = new Date(now + 7 * 3600e3), dow = (th.getUTCDay() + 6) % 7, mon = Date.UTC(th.getUTCFullYear(), th.getUTCMonth(), th.getUTCDate()) - dow * 864e5;
+        const days = [...Array(dow + 1).keys()].map(i => new Date(mon + i * 864e5).toISOString().slice(0, 10)), wk = days[0];
+        let W = jp(await cmd('GET', 'dlwc:' + wk));
+        if (!W || now - (W.at || 0) > 120000) {
+          const zs = await pipe(days.map(d => ['ZREVRANGE', 'dl:' + d, 0, 1999, 'WITHSCORES'])), P = {}, D = {};
+          zs.forEach((z, di) => { const ids = []; for (let i = 0; i < (z || []).length; i += 2) ids.push(z[i]); const n = ids.length;
+            ids.forEach((x, r) => { P[x] = (P[x] || 0) + 10 + Math.round(90 * (n <= 1 ? 1 : (n - 1 - r) / (n - 1))); D[x] = (D[x] || 0) + 1 }) });
+          const all = Object.keys(P).sort((x, y) => P[y] - P[x] || D[y] - D[x]);
+          const top = all.slice(0, 10), nm = {};
+          for (let di = days.length - 1; di >= 0 && top.some(x => !nm[x]); di--) { const need = top.filter(x => !nm[x]); const m = ((await cmd('HMGET', 'dlm:' + days[di], ...need)) || []).map(jp); need.forEach((x, i) => { if (m[i] && m[i].n) nm[x] = m[i].n }) }
+          W = { at: now, wk, days: days.length, n: all.length, top: top.map(x => ({ id: x, n: nm[x] || '?', p: P[x], d: D[x] })), pts: P, dd: D, ord: all.slice(0, 2000) };
+          try { await cmd('SET', 'dlwc:' + wk, JSON.stringify(W), 'EX', 9 * 86400) } catch { }
+        }
+        const ri = okId(id) ? W.ord.indexOf(id) : -1, pr = ri < 0 ? null : (ri + 1) / Math.max(1, W.n);
+        const tier = pr == null ? null : pr <= .05 ? 3 : pr <= .2 ? 2 : pr <= .5 ? 1 : 0;
+        const yt = await cmd('ZREVRANGE', 'dl:' + yd, 0, 0, 'WITHSCORES'); const ych = yt && yt.length ? (await unpack(yd, yt))[0] : null;
+        return res.json({ wk: W.wk, days: W.days, n: W.n, top: W.top.map(x => ({ n: x.n, p: x.p, d: x.d, me: x.id === id ? 1 : 0 })), me: ri < 0 ? null : { rank: ri + 1, p: W.pts[id], d: W.dd[id], tier }, ych: ych ? { n: ych.n, t: ych.t, l: ych.l || '' } : null });
       }
       if (a === 'dlput') {
         if (req.method !== 'POST' || !okId(id)) return res.json({ err: 'id' });
@@ -2496,9 +2554,9 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
         }
         if (b.tp || isAdmKey(b.key) || +(await cmd('SISMEMBER', 'cheaters', id))) return res.json({ ok: 1, first: 0, rank: null, n: 0 });
         await boardSus('dl:' + d, sc, id, b.n, 'srv-dl');
-        const rec = JSON.stringify({ n: clean(String(b.n || ''), 24) || 'ไร้นาม', t: clean(String(b.t || ''), 70), st: Math.max(0, Math.min(999, +b.st | 0)), at: now });
+        const rec = JSON.stringify({ n: clean(String(b.n || ''), 24) || 'ไร้นาม', t: clean(String(b.t || ''), 70), st: Math.max(0, Math.min(999, +b.st | 0)), at: now, l: String(b.l || '').replace(/[^a-z0-9]/g, '').slice(0, 16) });
         const added = +(await cmd('ZADD', 'dl:' + d, 'NX', sc, id)) === 1;
-        if (added) await pipe([['HSET', 'dlm:' + d, id, rec], ['EXPIRE', 'dl:' + d, 5 * 86400], ['EXPIRE', 'dlm:' + d, 5 * 86400]]);
+        if (added) await pipe([['HSET', 'dlm:' + d, id, rec], ['EXPIRE', 'dl:' + d, 9 * 86400], ['EXPIRE', 'dlm:' + d, 9 * 86400]]);
         const [rk, n] = await pipe([['ZREVRANK', 'dl:' + d, id], ['ZCARD', 'dl:' + d]]);
         return res.json({ ok: 1, first: added ? 1 : 0, rank: rk == null ? null : +rk + 1, n: +n || 0 });
       }
@@ -3689,6 +3747,7 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       try { const D0 = JSON.parse(String(b.det || 'null')); if (D0 && typeof D0 === 'object') { let ch = 0; const fx = (o, k) => { const v = o[k]; if (typeof v === 'number' && Math.abs(v) > 1e30) { o[k] = v > 0 ? 1e30 : -1e30; ch = 1 } };
         if (D0.st && typeof D0.st === 'object') for (const k of Object.keys(D0.st)) fx(D0.st, k); fx(D0, 'kc'); fx(D0, 'an'); if (ch) b.det = JSON.stringify(D0) } } catch {}
       const lid = String(b.lid || '').replace(/[^a-z0-9]/g, '').slice(0, 16);
+      if (nyOn(now) && okId(id) && lid) { try { const nyc = 'ny27:c:' + id + ':' + Math.floor((now + 7 * 3600e3) / 864e5); if ((await cmd('SET', 'ny27:l:' + lid, 1, 'NX', 'EX', 8 * 86400)) === 'OK' && +(await cmd('INCR', nyc)) <= 40 && (await cmd('EXPIRE', nyc, 2 * 86400), 1)) await pipe([['INCR', 'ny27:n'], ['SADD', 'ny27:p', id], ['EXPIRE', 'ny27:n', 120 * 86400], ['EXPIRE', 'ny27:p', 120 * 86400]]) } catch { } }
       const e = { n: clean(b.n, 20) || 'นิรนาม', s: Math.max(0, Math.min(1e12, +b.s || 0)), age: +b.age || 0, r: clean(b.r, 30), f: clean(b.f, 30), c: clean(b.c, 60), x: b.x ? 1 : 0, g: b.g ? 1 : 0, ga: Math.max(0, Math.min(1e9, Math.round(+b.ga || 0))), ...(b.tp ? { tt: '', tr: 0 } : ttlOk(b.tt, b.tr)), xa: Math.max(0, Math.min(1e9, Math.round(+b.xa || 0))), cu: b.cu ? 1 : 0, bm: b.bm ? 1 : 0, kl: Math.max(0, Math.min(9, Math.floor(+b.kl || 0))), t: now, lid };
       { const c0 = String(b.ch || ''); if (CH_OK.includes(c0) && !(c0 === 'short' && e.age > 31)) e.ch = c0 }
       if (b.one && okId(id) && await cmd('GET', 'onex:' + id)) e.one = 1;

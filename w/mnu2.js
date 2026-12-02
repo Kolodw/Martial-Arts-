@@ -31,11 +31,13 @@ function harvest(m){const out=[],dup={};
   const cls=[...b.classList].filter(x=>/^[a-z]{2,4}B$/.test(x)).join(' ');const key=oc||cls||lab;if(dup[key+lab])return;dup[key+lab]=1;
   const hay=oc+' '+b.className+' '+lab+' '+sub;const dot=/mnDot|has/.test(b.className)||/●/.test(b.textContent)||!!b.querySelector('.ondot,.dot');
   let cat=null;if(/saveGame\(\);closeM\(\);toTitle|endLifeAsk/.test(oc))cat='foot';else if(SET.test(hay))cat='set';else{for(const C of CATS)if(C[4].test(oc+' '+b.className)){cat=C[0];break}if(!cat)for(const C of CATS)if(C[4].test(lab)){cat=C[0];break}if(!cat)cat='world'}
-  out.push({b,key,lab,sub,ic,cat,dot,isNew,hay,today:TODAY.test(oc),quick:QUICK.findIndex(r=>r.test(oc+' '+lab))})});
+  let fresh=false;try{fresh=!!(window._m2isFresh&&window._m2isFresh(key))}catch(e){}
+  out.push({b,key,lab,sub,ic,cat,dot,isNew,fresh,hay,today:TODAY.test(oc),quick:QUICK.findIndex(r=>r.test(oc+' '+lab))})});
  return out}
+window._m2harvest=harvest;
 const icon=(it,sz)=>`<span class="m2i" style="--s:${sz||40}px">${it.ic&&it.ic.startsWith('<')?it.ic:esc(it.ic||'•')}</span>`;
 function badge(it){return it.dot?'<span class="m2dot"></span>':''}
-function row(it,star){const sn=seen(),P=pins()||[];return `<button type="button" class="m2row" data-k="${esc(it.key)}">${icon(it)}<span class="m2t"><b>${esc(it.lab)}</b>${it.sub?`<small>${esc(it.sub)}</small>`:''}</span>${it.isNew&&!sn[it.key]?'<em class="m2new">ใหม่</em>':''}${badge(it)}${star?`<span class="m2star ${P.includes(it.key)?'on':''}" data-pin="${esc(it.key)}" role="button" aria-label="ปักหมุด"></span>`:'<span class="m2ch">›</span>'}</button>`}
+function row(it,star){const sn=seen(),P=pins()||[];return `<button type="button" class="m2row" data-k="${esc(it.key)}">${icon(it)}<span class="m2t"><b>${esc(it.lab)}</b>${it.sub?`<small>${esc(it.sub)}</small>`:''}</span>${(it.isNew&&!sn[it.key])||it.fresh?'<em class="m2new">ใหม่</em>':''}${badge(it)}${star?`<span class="m2star ${P.includes(it.key)?'on':''}" data-pin="${esc(it.key)}" role="button" aria-label="ปักหมุด"></span>`:'<span class="m2ch">›</span>'}</button>`}
 function pinList(){const P=pins();const by=k=>ITEMS.find(x=>x.key===k);if(P&&P.length)return P.map(by).filter(Boolean).slice(0,7);
  const U=use(),pool=ITEMS.filter(x=>!['set','foot'].includes(x.cat)&&x.quick<0&&!x.today);const s=pool.slice().sort((a,b)=>(U[b.key]||0)-(U[a.key]||0));
  const def=[/owOpen|wdOpen/,/openBag/,/openArts/,/openTown/,/openDungeons/,/gachaArt/,/arena/,/openFate/,/openPeople/,/openBook/];const out=[];
@@ -50,8 +52,9 @@ function view(){const it=ITEMS;let h='';
    h+='<div class="m2b">';
    if(T.length)h+=`<div class="m2chips">${T.map(x=>`<button type="button" class="m2chip ${/claimAll/.test(x.key)?'gold':''}" data-k="${esc(x.key)}">${icon(x,22)}<span>${esc(x.lab)}</span>${badge(x)}</button>`).join('')}</div>`;
    if(Q.length)h+=`<div class="m2l">ชีวิตนี้</div><div class="m2q">${Q.map(x=>`<button type="button" class="m2qb" data-k="${esc(x.key)}">${icon(x,46)}<span>${esc(x.lab.replace(/\?$/,''))}</span></button>`).join('')}</div>`;
+   {const FR=it.filter(x=>x.fresh&&!['set','foot'].includes(x.cat));if(FR.length)h+=`<div class="m2l"><span>🔓 เพิ่งปลดล็อกในชีวิตนี้</span></div><div class="m2g">${FR.slice(0,6).map(x=>row(x)).join('')}</div>`}
    h+=`<div class="m2l"><span>ปักหมุดไว้ · ใช้บ่อย</span><button type="button" class="m2lk" data-go="pin">จัดเรียง</button></div><div class="m2p">${PN.map(x=>`<button type="button" class="m2pb" data-k="${esc(x.key)}">${icon(x,50)}<span>${esc(x.lab)}</span>${badge(x)}</button>`).join('')}<button type="button" class="m2pb add" data-go="pin"><span class="m2i" style="--s:50px">✎</span><span>แก้ไข</span></button></div>`;
-   h+=`<div class="m2l">หมวดทั้งหมด</div><div class="m2c">${CATS.map(C=>{const L=it.filter(x=>x.cat===C[0]);if(!L.length)return'';return `<button type="button" class="m2cb" data-cat="${C[0]}" style="--c:${C[3]}"><span class="m2i" style="--s:40px;background:color-mix(in srgb,${C[3]} 18%,#211E31)">${C[1]}</span><span class="m2t"><b>${C[2]}</b><small style="color:${C[3]}">${L.length} ระบบ</small></span>${L.some(x=>x.dot)?'<span class="m2dot"></span>':''}</button>`}).join('')}</div></div>`}
+   h+=`<div class="m2l">หมวดทั้งหมด</div><div class="m2c">${CATS.map(C=>{const L=it.filter(x=>x.cat===C[0]);if(!L.length)return'';return `<button type="button" class="m2cb" data-cat="${C[0]}" style="--c:${C[3]}"><span class="m2i" style="--s:40px;background:color-mix(in srgb,${C[3]} 18%,#211E31)">${C[1]}</span><span class="m2t"><b>${C[2]}</b><small style="color:${C[3]}">${L.length} ระบบ</small></span>${L.some(x=>x.dot||x.fresh)?'<span class="m2dot"></span>':''}</button>`}).join('')}</div></div>`}
   const F=it.filter(x=>x.cat==='foot');h+=`<div class="m2f">${F.map(x=>`<button type="button" class="m2fb" data-k="${esc(x.key)}">${icon(x,22)}<span>${esc(/toTitle/.test(x.key)?'หน้าแรก':x.lab.replace(/\s*—.*$/,''))}</span></button>`).join('')}<button type="button" class="m2fb" data-go="set"><span class="m2i" style="--s:22px">⚙️</span><span>ตั้งค่า</span></button></div>`}
  else if(ST.pg==='cat'){const C=CATS.find(c=>c[0]===ST.cat)||CATS[0];h+=head(`${C[1]} ${C[2]}`,1)+`<div class="m2b"><div class="m2l" style="display:block">แตะดาวเพื่อปักหมุดไว้หน้าเมนู</div>${it.filter(x=>x.cat===C[0]).map(x=>row(x,1)).join('')}</div>`}
  else if(ST.pg==='set'){h+=head('ตั้งค่า',1)+'<div class="m2b">';const S=it.filter(x=>x.cat==='set'),used={};SETG.forEach(([k,n,r])=>{const L=S.filter(x=>!used[x.key+x.lab]&&r.test(x.hay));L.forEach(x=>used[x.key+x.lab]=1);if(L.length)h+=`<div class="m2l">${n}</div><div class="m2g">${L.map(x=>row(x)).join('')}</div>`});
@@ -71,7 +74,7 @@ function desk(html){const t=document.createElement('div');t.innerHTML=html;const
  const nav=(k,ic,n,sub,on,dot,c)=>`<button type="button" class="m2nv ${on?'on':''}" ${k}>${ic}<span class="m2t"><b>${n}</b>${sub?`<small${c?` style="color:${c}"`:''}>${sub}</small>`:''}</span>${dot?'<span class="m2dot"></span>':''}</button>`;
  let sd=`<label class="m2s"><span>🔎</span><input type="search" id="m2q" placeholder="ค้นหาเมนู" value="${esc(ST.q)}" autocomplete="off"></label><div class="m2nvL">`;
  sd+=nav('data-go="hub"','<span class="m2i" style="--s:34px">🏠</span>','หน้าหลัก','กิจกรรม · ปักหมุด',ST.pg==='hub'||ST.pg==='search'||ST.pg==='pin');
- CATS.forEach(C=>{const L=it.filter(x=>x.cat===C[0]);if(!L.length)return;sd+=nav(`data-cat="${C[0]}"`,`<span class="m2i" style="--s:34px;background:color-mix(in srgb,${C[3]} 18%,#211E31)">${C[1]}</span>`,C[2],L.length+' ระบบ',ST.pg==='cat'&&ST.cat===C[0],L.some(x=>x.dot),C[3])});
+ CATS.forEach(C=>{const L=it.filter(x=>x.cat===C[0]);if(!L.length)return;sd+=nav(`data-cat="${C[0]}"`,`<span class="m2i" style="--s:34px;background:color-mix(in srgb,${C[3]} 18%,#211E31)">${C[1]}</span>`,C[2],L.length+' ระบบ',ST.pg==='cat'&&ST.cat===C[0],L.some(x=>x.dot||x.fresh),C[3])});
  sd+=nav('data-go="set"','<span class="m2i" style="--s:34px">⚙️</span>','ตั้งค่า',it.filter(x=>x.cat==='set').length+' อย่าง',ST.pg==='set');
  sd+='</div><div class="m2sf">'+it.filter(x=>x.cat==='foot').map(x=>`<button type="button" class="m2fb" data-k="${esc(x.key)}">${icon(x,20)}<span>${esc(/toTitle/.test(x.key)?'หน้าแรก':x.lab.replace(/\s*—.*$/,''))}</span></button>`).join('')+'</div>';
  return `<aside class="m2side">${sd}</aside><section class="m2main"><div class="m2mh"><b>${ST.pg==='hub'?'เมนู':ST.pg==='search'?'ผลการค้นหา':ttl}</b><button type="button" class="m2ib" data-x="1" aria-label="ปิด">✕</button></div>${t.innerHTML}</section>`}
@@ -83,7 +86,7 @@ function onClick(e){const m=$('modal');if(!m||!m.classList.contains('mnu2'))retu
  const ca=t.closest('[data-cat]');if(ca){ST.pg='cat';ST.cat=ca.dataset.cat;paint(m);return}
  if(t.closest('[data-x]')){try{closeM()}catch(x){}return}
 
- const k=t.closest('[data-k]');if(k){const it=find(k.dataset.k);if(!it)return;const U=use();U[it.key]=(U[it.key]||0)+1;LSs('murim_mnu2use',U);const S=seen();S[it.key]=1;LSs('murim_mnu2seen',S);
+ const k=t.closest('[data-k]');if(k){const it=find(k.dataset.k);if(!it)return;const U=use();U[it.key]=(U[it.key]||0)+1;LSs('murim_mnu2use',U);const S=seen();S[it.key]=1;LSs('murim_mnu2seen',S);try{window._m2unfresh&&window._m2unfresh(it.key)}catch(x){}
   ST._keep=1;try{it.b.click()}catch(x){console.error('mnu2',x)}}}
 function go(m,force){if(busy)return;{const a=document.activeElement;if(!force&&a&&a.id==='m2q'&&m.querySelector(':scope>.m2r'))return}
  const L=harvest(m);const sig=L.map(x=>x.key+'|'+x.lab+'|'+x.sub+'|'+(x.dot?1:0)).join('~');
