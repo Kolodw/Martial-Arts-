@@ -55,8 +55,8 @@ function mk(){const g=GRP(),X=RP(),sex=prefG();let n,i=0;do{n=pk(NAM[g][sex])}wh
  return{n,sex,ai:ARCH.indexOf(a),org:pk(orgs.length?orgs:ORG[g]),aff:R(5,20),tr:R(10,30),jl:0,rs:R(10,30),st:'meet',likes,dis:a[3],kn:{},sec:sc[0],secK:0,a0:S.age,g,dates:0}}
 const A=p=>ARCH[p.ai]||ARCH[0];
 const NM=p=>`${A(p)[0]} <b>${E(p.n)}</b>`;
-const live=()=>(RP().P||[]).filter(p=>!['gone','left','ex'].includes(p.st));
-const mine=()=>(RP().P||[]).find(p=>['date','eng','wed'].includes(p.st));
+const live=()=>((RP()||{}).P||[]).filter(p=>!['gone','left','ex'].includes(p.st));
+const mine=()=>((RP()||{}).P||[]).find(p=>['date','eng','wed'].includes(p.st));
 function secT(p){const s=SEC.find(x=>x[0]===p.sec);return s?s[1].replace('{fac}',FAC[p.g]||'ฝ่ายตรงข้าม'):''}
 function mem(t){const X=RP();X.mem=(X.mem||[]);X.mem.push({a:S.age,t:String(t).replace(/<[^>]+>/g,'').slice(0,80)});if(X.mem.length>24)X.mem.splice(0,X.mem.length-24)}
 function bump(p,o){for(const k in o)p[k]=cl((p[k]||0)+o[k],0,100);
@@ -122,7 +122,7 @@ function evMoment(p){const L=[`☔ ${NM(p)}เดินกางร่มให�
  const t=pk(L);bump(p,{aff:4,tr:3});say(`💞 ${t}${J(4)}`,'good');if(rnd()<.4)mem(t)}
 // ---------- ตัวเลือกเหตุการณ์ประจำปี ----------
 function talk(ic,t,vs,intro,cb){try{if(typeof talkDuel==='function')return talkDuel({ic,t,vs,ev:1,intro,win:()=>'',lose:()=>''},r=>cb(!!r))}catch(e){}setTimeout(()=>cb(rnd()<.55),30)}
-function pickEv(){const X=RP(),L=live(),m=mine();
+function pickEv(){if(!on())return false;const X=RP(),L=live(),m=mine();
  // คนรักป่วยจนถึงวัน
  const ill=(X.P||[]).find(p=>p.dieAt&&S.age>=p.dieAt&&p.st!=='gone');if(ill){ill.st='gone';unwed(ill);say(`🕯️ ${NM(ill)}จากไปอย่างสงบ มือยังกุมมือคุณอยู่${J(-20)}`,'bad');mem(`${ill.n} จากไป`);return true}
  const C=[];if(L.length<3&&S.age>=16&&S.age<=50)C.push(['meet',L.length?1:3]);
