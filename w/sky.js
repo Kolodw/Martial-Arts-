@@ -80,7 +80,9 @@ function mgAuto(){return auto||speed>=8||!!LS.get('murim_fa',0)}
 function mgDone(sc){if(!MG)return;const m=MG;MG=null;clearInterval(m.t);clearTimeout(m.t2);if($('modal').dataset.k==='skymg')closeM();setTimeout(()=>{try{m.cb(cl(sc,0,1))}catch(e){console.error(e)}},120);setTimeout(mgPump,1500)}
 function mgPump(){try{if(typeof MGQ==='undefined'||!MGQ.length)return;if(MG||choice._cur||modalOpen)return void setTimeout(mgPump,800);MGQ.shift()()}catch(e){console.error('mgPump',e)}}
 window.skyMgDone=mgDone;
-const MGQ=[];const mgWait=(f,a)=>{if(!MG)return false;MGQ.push(()=>f.apply(null,a));return true};
+// 🩹 มินิเกมถูกหน้าต่างอื่นทับ/ปิดทิ้ง (MG ค้าง → คิวมินิเกม/ด่านเลื่อนขั้นรอตลอดไป): ถ้าหน้ามินิเกมหายเกิน ~2.5 วิ ให้จบด้วยผลกลางๆ แล้วเดินคิวต่อ
+let MGlost=0;setInterval(()=>{try{if(!MG){MGlost=0;return}const m=$('modal');if(modalOpen&&m&&m.dataset.k==='skymg'){MGlost=0;return}if(++MGlost>=3){MGlost=0;try{log('🎮 มินิเกมถูกหน้าต่างอื่นปิดไป — นับเป็นผลกลางๆ','sys')}catch(e){}const k=modalOpen&&m&&m.dataset.k;const m0=MG;MG=null;clearInterval(m0.t);clearTimeout(m0.t2);setTimeout(()=>{try{m0.cb(.45)}catch(e){console.error(e)}},120);setTimeout(mgPump,1500)}}catch(e){}},900);
+const MGQ=[];const mgWait=(f,a)=>{if(!MG)return false;let d=0;try{d=MGD;MGD=0}catch(e){}MGQ.push(()=>{try{MGD=d}catch(e){}f.apply(null,a)});return true};
 function skyMG(kind,ti,sub,cb){if(mgAuto()){setTimeout(()=>cb(.35+rnd()*.45),60);return}if(mgWait(skyMG,arguments))return;if(MG2.includes(kind))return skyMG2(kind,ti,sub,cb);
  MG={kind,cb,t:0,t2:0,hit:0,n:0};
  const shell=b=>modal(`<div class="skMg"><div class="skMgH">${ti}</div><p class="tag2">${sub}</p>${b}<button class="gbtn" style="width:100%;margin-top:10px" onclick="skyMgDone(.45)">⏭ ข้าม (ผลกลางๆ)</button></div>`,'skymg');
@@ -1847,7 +1849,7 @@ function spFight(K,ti,ph,bonus,win,lose){const F={i:0,s:0};const go=()=>{const p
 
 // ---------- มินิเกมยาน 3 แบบ ----------
 const MG4=['dodge','turret','warp'];
-function skyMG4(kind,ti,sub,cb){const d=MGD;MGD=0;MG={kind,cb,t:0,t2:0};
+function skyMG4(kind,ti,sub,cb){if(mgWait(skyMG4,arguments))return;const d=MGD;MGD=0;MG={kind,cb,t:0,t2:0};
  if(kind==='dodge'){let lane=1,hp0=3,tick=0,got=0;const R0=[];
   ancShell(ti,sub,`<div class="spDg" id="spDg"><i class="spShip" id="spSh">🚀</i></div><div class="skScR">เกราะ <b id="spDh">❤️❤️❤️</b> · เก็บ <b id="spDp">0</b></div><div class="spDgB"><button class="pbtn" onclick="spMv(-1)">◀</button><button class="pbtn" onclick="spMv(1)">▶</button></div>`);
   const box=()=>$('spDg');window.spMv=k=>{lane=cl(lane+k,0,2);const s=$('spSh');if(s)s.style.left=(lane*33.3+16.6)+'%'};spMv(0);
@@ -2237,12 +2239,12 @@ const gxAcc=K=>Object.keys(CIV).filter(c=>(K.gx.rep[c]|0)>=50).length;
 
 // ---- มินิเกมยุค 4 ----
 const MG5=['core','constel'];
-function skyMG5(kind,ti,sub,cb){const d=MGD;MGD=0;MG={kind,cb,t:0,t2:0};
+function skyMG5(kind,ti,sub,cb){if(mgWait(skyMG5,arguments))return;const d=MGD;MGD=0;MG={kind,cb,t:0,t2:0};
  if(kind==='core'){let h=0,hold=0,r=0,sc=0;const B=[];for(let i=0;i<3;i++){const a=.45+rnd()*.35;B.push([a,a+Math.max(.06,.13-d*.015)])}
   ancShell(ti,sub,`<div class="gxCore"><div class="gxHeat"><i class="gxBand" id="gxB"></i><i class="gxFill" id="gxF"></i></div></div><div class="skScR">หลอมรอบ <b id="gxR">1</b>/3 · กดค้างให้ความร้อนขึ้น ปล่อยในแถบทอง</div><button class="pbtn skBig" id="gxH">🔥 กดค้าง</button>`);
   const paint=()=>{if(r>=3)return;const f=$('gxF'),b=$('gxB');if(f)f.style.height=(h*100)+'%';if(b){b.style.bottom=(B[r][0]*100)+'%';b.style.height=((B[r][1]-B[r][0])*100)+'%'}};
   const rel=()=>{if(!hold||r>=3||!MG||MG.kind!=='core')return;hold=0;const [a,b]=B[r];sc+=h>=a&&h<=b?1:Math.abs(h-(a+b)/2)<.15?.4:0;try{sfx(h>=a&&h<=b?'good':'bad')}catch(x){}h=0;r++;if(r>=3)return mgDone(sc/3);const e=$('gxR');if(e)e.textContent=r+1;paint()};
-  setTimeout(()=>{const bt=$('gxH');if(!bt)return;const dn=e=>{e.preventDefault();hold=1},up=e=>{e.preventDefault();rel()};bt.addEventListener('pointerdown',dn);bt.addEventListener('pointerup',up);bt.addEventListener('pointerleave',up)},50);
+  setTimeout(()=>{const bt=$('gxH');if(!bt)return;const dn=e=>{e.preventDefault();hold=1},up=e=>{e.preventDefault();rel()};bt.addEventListener('pointerdown',dn);bt.addEventListener('pointerup',up);bt.addEventListener('pointerleave',up);bt.addEventListener('pointercancel',up);bt.addEventListener('contextmenu',e=>e.preventDefault())},50);
   window.gxHold=v=>{if(v)hold=1;else rel()};
   MG.t=setInterval(()=>{if(hold){h+=.012+d*.003;if(h>=1){h=1;rel()}}paint()},30);paint();MG.t2=setTimeout(()=>mgDone(sc/3),20000);return}
  if(kind==='constel'){const N=6+Math.min(3,d),P=[];for(let i=0;i<N;i++){let x,y,ok2=0,g=0;while(!ok2&&g++<40){x=8+rnd()*84;y=8+rnd()*84;ok2=P.every(p=>Math.hypot(p[0]-x,p[1]-y)>14)}P.push([x,y])}let k=0,miss=0,t0=Date.now();
@@ -2439,7 +2441,7 @@ const ERAU=K=>{const e=uEra(K);return e?ERAS[e-1]:null};
 
 // ---------- มินิเกมยุคท้าย 5 แบบ ----------
 const MG6=['rune','mirror','balance','word','swarm'];
-function skyMG6(kind,ti,sub,cb){const d=MGD;MGD=0;MG={kind,cb,t:0,t2:0};
+function skyMG6(kind,ti,sub,cb){if(mgWait(skyMG6,arguments))return;const d=MGD;MGD=0;MG={kind,cb,t:0,t2:0};
  if(kind==='rune'){const N=4+Math.min(3,d),path=[];let c=Math.floor(rnd()*9);path.push(c);while(path.length<N){const nb=[c-3,c+3,c%3?c-1:-1,c%3<2?c+1:-1,c%3?c-4:-1,c%3<2?c-2:-1,c%3?c+2:-1,c%3<2?c+4:-1].filter(x=>x>=0&&x<9&&!path.includes(x));if(!nb.length)break;c=pick(nb);path.push(c)}let inp=[],show=1;
   const xy=i=>[16+(i%3)*34,16+Math.floor(i/3)*34];
   ancShell(ti,sub,`<div class="uRn"><svg viewBox="0 0 100 100" id="uRs">${path.slice(1).map((p,i)=>{const a=xy(path[i]),b=xy(p);return`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="show"/>`}).join('')}</svg>${[...Array(9)].map((_,i)=>{const [x,y]=xy(i);return`<button class="uRd" style="left:${x}%;top:${y}%" onclick="uRn(${i},this)"></button>`}).join('')}</div><div class="skScR" id="uRm">จำเส้นอักขระกฎ…</div>`);

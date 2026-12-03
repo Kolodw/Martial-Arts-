@@ -116,6 +116,9 @@ const css=document.createElement('style');css.textContent=`
 #llDec{display:flex;gap:3px;align-items:flex-end;overflow-x:auto;padding:2px 0 6px;margin-bottom:6px;scrollbar-width:thin}
 #llDec button{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:transparent;font:inherit;font-size:10.5px;color:inherit;opacity:.75;padding:0 2px;cursor:pointer}
 #detail>.dtX{display:block;width:100%;margin:6px 0 4px;padding:9px;border-radius:12px;border:1.5px solid var(--line,#3a3354);background:#ffffff0d;color:inherit;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+/* 🎮 มินิเกมทุกโลกบนมือถือ: กันแตะเร็วๆ แล้ว iOS ซูมจอ/เลือกข้อความ/เด้งเมนูกดค้าง (ทำให้ 'กดไม่ติด') */
+#modal[data-k="qigame"] button,#modal[data-k="qigame"] [onclick],#modal[data-k="fanmg"] button,#modal[data-k="fanmg"] [onclick],#modal[data-k="mhmg"] button,#modal[data-k="mhmg"] [onclick],#modal[data-k="skymg"] button,#modal[data-k="skymg"] [onclick],#modal[data-k="mg"] button,#modal[data-k="mg"] [onclick],#modal[data-k="fogmg"] button,#modal[data-k="fogmg"] [onclick],#modal[data-k="chmg"] button,#modal[data-k="chmg"] [onclick],#modal[data-k="c2mg"] button,#modal[data-k="c2mg"] [onclick]{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#modal[data-k="qigame"] .skBig,#modal[data-k="fanmg"] .skBig,#modal[data-k="mhmg"] .skBig,#modal[data-k="skymg"] .skBig,#modal[data-k="mg"] .skBig,#modal[data-k="fogmg"] .skBig,#modal[data-k="chmg"] .skBig,#modal[data-k="c2mg"] .skBig{touch-action:none}
 #llDec button i{display:block;width:16px;border-radius:4px 4px 1px 1px;background:var(--ink,#c9a24a);opacity:.6}#llDec button.on{opacity:1}#llDec button.on i{opacity:1;box-shadow:0 0 0 2px #e8b83a}
 `;document.head.appendChild(css);
 window._q27={items,scan,wkLoad,wkHtml};
