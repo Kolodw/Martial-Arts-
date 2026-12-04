@@ -42927,7 +42927,7 @@ try{(()=>{let t0=0;setInterval(()=>{try{const m=$('modal');if(modalOpen&&m&&m.da
 try{setTimeout(()=>{try{const go=()=>wLoad('mlg').catch(()=>setTimeout(()=>{try{wLoad('mlg').catch(()=>{})}catch(e){}},8000));if(window._wRel&&!window._wRel().mw&&window.wOn)return wOn('mw',go);go()}catch(e){}},5400)}catch(e){console.error('block330',e)}
 // ============ BLOCK 331: 🧹 หน้าจอแบบโล่ง (ทุกโลกทุกโหมด · ปิดได้ใน ☰ ตั้งค่า) ============
 //  หน้าตัวเลือก: เหลือหัวเรื่อง · ป้ายสำคัญ 1 อัน · เนื้อเรื่อง · ตัวเลือก — อารมณ์/สรุป/ล็อก/ชะตาตัดสินแทน/ย่อไว้ก่อน/ป้ายที่เหลือ พับไว้ใต้ ⋯ (ย้ายของจริง ปุ่มเดิมทำงานเหมือนเดิม)
-//  หน้าเล่น: แถบบนเหลือ ชื่อ · 🔔 · ☰ · ซ่อนปุ่มลอย/แถบแนะนำ · "กำลังคิดอะไร" ไม่เด้งกลางเรื่อง ไปอยู่ที่ป้ายแจ้งเตือนแทน (แก้อายุผิดด้วย)
+//  หน้าเล่น: แถบบนเหลือ ชื่อ · 🔔 (ปุ่ม ☰ อยู่แถบล่างที่เดิม) · ซ่อนปุ่มลอย/แถบแนะนำ · "กำลังคิดอะไร" ไม่เด้งกลางเรื่อง ไปอยู่ที่ป้ายแจ้งเตือนแทน (แก้อายุผิดด้วย)
 //  หน้าแรก: ไม่เด้งหน้าสอนเล่นเอง (ยังกด ❓ เกมนี้เล่นยังไง ได้) · ไม่แตะเซฟ · LS murim_clean=0 = แบบเดิม
 try{(()=>{
 const on=()=>{try{return LS.get('murim_clean',1)!==0}catch(e){return true}};
@@ -42936,9 +42936,9 @@ const css=document.createElement('style');css.textContent=`
 html:root body.cln.cln.cln #game :is(#onMini,#uxRw,#mEye,#wnBtn,#hintBar){display:none!important}
 html:root body.ink.ink.ink.cln.mUI:not(.mExp) #game>.box.top::after{display:none!important;content:none!important}
 body.cln #game.on #rbFab{display:none!important}
-body.cln.clHasM #menuBtn{display:none!important}
-#clMenu{display:none;align-items:center;justify-content:center;min-width:38px!important;min-height:38px!important;border-radius:12px!important;border:1px solid #ffffff26!important;background:#ffffff0f!important;color:#f3e6c6!important;font-size:19px!important;line-height:1!important;cursor:pointer;margin-left:2px;padding:0 8px!important}
-html:root body.cln.cln #game #clMenu{display:inline-flex!important}
+html:root body.ink.ink.ink.cln.mUI:not(.mExp) #game>.box.top{right:10px!important}
+html:root body.ink.ink.ink.cln.mUI:not(.mExp) #game>.box.top .info{flex:1 1 auto!important}
+html:root body.ink.ink.ink.cln.mUI:not(.mExp) #game>.box.top .hudr{margin-left:auto!important}
 body.cln #modal .opt small.clX{display:none}
 .clMore{display:flex;justify-content:space-between;align-items:center;width:100%;margin:10px 0 0;padding:10px 4px 4px;background:none;border:0;border-top:1px solid #ffffff1f;color:inherit;opacity:.7;font:inherit;font-size:13px;cursor:pointer;min-height:40px}
 .clDet{display:none;padding-top:4px}.clDet.on{display:block}.clDet>*{margin:6px 0!important}
@@ -42962,14 +42962,11 @@ function tidy(){try{if(!on())return;const m=$('modal');if(!m||m.dataset.k!=='cho
  btn.innerHTML=`<span>⋯ ${lab}</span><span>▾</span>`;btn.onclick=ev=>{ev.stopPropagation();const o=det.classList.toggle('on');btn.setAttribute('aria-expanded',o);btn.lastChild.textContent=o?'▴':'▾'};
  last.insertAdjacentElement('afterend',btn);btn.insertAdjacentElement('afterend',det)}catch(e){console.error('cln tidy',e)}}
 const boot=()=>{const m=$('modal');if(!m)return setTimeout(boot,400);let rq=0;new MutationObserver(()=>{if(m.dataset.k==='choice'&&!rq){rq=1;requestAnimationFrame(()=>{rq=0;tidy()})}}).observe(m,{childList:true,subtree:true,attributes:true,attributeFilter:['data-k']})};boot();
-// ---------- ปุ่มเมนูบนแถบบน ----------
-const addM=()=>{try{const mk=$('clMenu');B.classList.toggle('clHasM',!!(on()&&mk&&mk.isConnected&&mk.offsetParent));if(!on()||mk)return;const hr=document.querySelector('#game .hudr');if(!hr)return;const b=document.createElement('button');b.id='clMenu';b.type='button';b.setAttribute('aria-label','เมนู');b.innerHTML='<span style="font-size:20px!important;line-height:1!important;color:#f3e6c6!important;display:inline-block!important;visibility:visible!important;opacity:1!important">☰</span>';b.onclick=e=>{e.stopPropagation();openMenu()};hr.appendChild(b);setTimeout(addM,50)}catch(e){}};
-{const _r=render;render=function(){const r=_r.apply(this,arguments);addM();return r};for(const k in _r)try{render[k]=_r[k]}catch(e){}}
 // ---------- "กำลังคิดอะไร" → ป้ายแจ้งเตือน (ไม่เด้งกลางเรื่อง · อายุตรงเสมอ) ----------
 if(typeof milestone==='function'){const _ms=milestone;milestone=function(){if(!on())return _ms.apply(this,arguments);try{const a=S.age,me=S;const wr=()=>{try{if(S!==me||!S.alive)return;modal(`<h3>อายุ ${a} ปี</h3><p>ตอนนั้น <b>${esc(S.name)}</b> กำลังคิดอะไรอยู่?</p><input class="ta" id="thIn" maxlength="60" placeholder="เขียนสั้นๆ หนึ่งประโยค"><div class="brow"><button class="gbtn" onclick="closeM()">ข้าม</button><button class="pbtn" style="font-size:16px;padding:9px" onclick="(()=>{const v=$('thIn').value.trim();if(v){S.thoughts=S.thoughts||[];S.thoughts.push({a:${a},t:v});addFeed('think','💭 \\u201c'+esc(v)+'\\u201d')}closeM()})()">บันทึก</button></div>`,'think')}catch(e){}};island({ic:'💭',h:`อายุ ${a} ปี`,t:`ตอนนี้ ${S.name} กำลังคิดอะไรอยู่?`,ms:5000,act:{t:'✍️ แตะเพื่อเขียน',f:wr}})}catch(e){}try{if([20,30,40,50].includes(S.age))setTimeout(()=>{try{if(!modalOpen&&!choice._cur)crossroad()}catch(e){}},600)}catch(e){}};window.milestone=milestone}
 // ---------- หน้าแรก: ไม่เด้งหน้าสอนเล่นเอง ----------
 if(typeof window.nbWel==='function'){const _nw=window.nbWel;window.nbWel=function(i){try{const ev=window.event;if(on()&&!i&&!(ev&&ev.isTrusted))return}catch(e){}return _nw.apply(this,arguments)}}
 // ---------- สวิตช์ใน ☰ ----------
-window.clnTog=function(){try{LS.set('murim_clean',on()?0:1)}catch(e){}sync();try{const m=$('clMenu');if(m&&!on())m.remove();addM();render()}catch(e){}toast(on()?'🧹 หน้าจอแบบโล่ง: เปิด':'🧩 แสดงทุกแถบแบบเดิม');try{openMenu()}catch(e){}};
+window.clnTog=function(){try{LS.set('murim_clean',on()?0:1)}catch(e){}sync();try{render()}catch(e){}toast(on()?'🧹 หน้าจอแบบโล่ง: เปิด':'🧩 แสดงทุกแถบแบบเดิม');try{openMenu()}catch(e){}};
 {const _om=openMenu;openMenu=function(){const r=_om.apply(this,arguments);try{const g=$('modal').querySelector('.mgrid');if(g&&!g.querySelector('.clnM')){g.insertAdjacentHTML('beforeend',`<button class="opt clnM" onclick="clnTog()">${on()?'🧹 หน้าจอแบบโล่ง: เปิด':'🧩 แสดงทุกแถบ (แบบเดิม)'}<small>${on()?'แตะเพื่อกลับไปแสดงทุกแถบแบบเดิม':'แตะเพื่อซ่อนของที่ไม่ใช้บ่อย'}</small></button>`);if(on()&&S&&S.alive&&!g.querySelector('.clRb'))g.insertAdjacentHTML('beforeend','<button class="opt clRb" onclick="closeM();try{document.getElementById(\'rbFab\').click()}catch(e){}">🐣 เกิดใหม่<small>เริ่มชีวิตใหม่ (ปุ่มลอยบนฉากถูกย้ายมาไว้ตรงนี้)</small></button><button class="opt clRb" onclick="closeM();try{document.getElementById(\'mEye\').click()}catch(e){}">👁 ซ่อนแถบบนฉาก<small>ดูฉากเต็มจอ</small></button>')}}catch(e){}return r};for(const k in _om)try{openMenu[k]=_om[k]}catch(e){}}
 })()}catch(e){console.error('block331',e)}
