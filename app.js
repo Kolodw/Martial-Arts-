@@ -28269,12 +28269,12 @@ const st2=document.createElement('style');st2.textContent=`
 .ptt8::before{content:'✦';color:#ff9ae8;animation:pTw 1.8s infinite}
 .ptt8::after{content:'✧';color:#9ad8ff;animation:pTw 1.8s infinite -.9s}
 .ptt9{background:#f4efe0;color:#5a4a2a;border:1.5px solid #c9b88a;border-radius:20px}.ptt10{background:#e4f2ff;color:#2a4a6a;border:1.5px solid #8ab8e0;border-radius:20px}.ptt11{background:#ffe8ee;color:#7a2a3a;border:1.5px solid #e8a0b0;border-radius:20px}
-#chatBox .cm.cmp .cmb[class*=ccxT]{border-width:2px;border-style:solid;position:relative;overflow:visible}
-.cmb[class*=ccxT]>.zqc,.cmb[class*=ccxT]>.zqg{position:absolute;pointer-events:none;border-radius:inherit}
-.cmb[class*=ccxT]>.zqc{inset:0;overflow:hidden}.cmb[class*=ccxT]>.zqg{inset:-2px}
+#chatBox .cm.cmp .cmb.ccx{border-width:2px;border-style:solid;position:relative;overflow:visible}
+.cmb.ccx>.zqc,.cmb.ccx>.zqg{position:absolute;pointer-events:none;border-radius:inherit}
+.cmb.ccx>.zqc{inset:0;overflow:hidden}.cmb.ccx>.zqg{inset:-2px}
 .zqc>i{position:absolute;pointer-events:none;will-change:transform}
-.cmb[class*=ccxT]>:not(.zqc):not(.zqg){position:relative;z-index:1}
-.cxs .cmb[class*=ccxT]::before,.cxs .cmb[class*=ccxT]::after,#chatBox .cmb[class*=ccxT]::before,#chatBox .cmb[class*=ccxT]::after{position:absolute;pointer-events:none;line-height:1}
+/* ใช้ .ccx แทน [class*=ccxT]: ตัวจับแบบค้นข้อความใน class ทำให้ทุกการเปลี่ยน class ที่ไหนก็ตามต้องคำนวณสไตล์ลูกใหม่ทั้งหน้า (~7ms/ครั้ง) */.cmb.ccx>:not(.zqc):not(.zqg){position:relative;z-index:1}
+.cxs .cmb.ccx::before,.cxs .cmb.ccx::after,#chatBox .cmb.ccx::before,#chatBox .cmb.ccx::after{position:absolute;pointer-events:none;line-height:1}
 .cxoff,.cxoff *,.cxoff *::before,.cxoff *::after{animation-play-state:paused!important}
 /* ร้านตกแต่ง: ลดแล็คตอนเปิด ไม่แตะเอฟเฟค */
 #chatBox .cm.cmp .cmb.ccxT1,.cxs .cmb.ccxT1{background:linear-gradient(135deg,#3a2a0a,#241a06);border-color:#e8b830;color:#fff3d0;outline:1px solid #e8b83066;outline-offset:2px}
@@ -28408,7 +28408,7 @@ window.cosEq=async function(kind,id){if(kind==='f'){frEquip(id||null);setTimeout
 const av=()=>{const d=frGet();return d.av?`<img loading="lazy" src="${d.av}">`:'🙂'};
 const frPrev=i=>`<div class="frprev">${frWrap(`<span class="frph">${av()}</span>`,'f_p'+i)}</div>`;
 const OVL='<i class="zqc"><i class="zql"></i><i class="zqm"></i></i><i class="zqg"></i>';
-window.cosBubHtml=(i,nm,tx)=>`<div class="cmb ccxT${i}">${OVL}<div class="cmh"><b>${esc(nm)}</b></div>${tx}</div>`;
+window.cosBubHtml=(i,nm,tx)=>`<div class="cmb ccx ccxT${i}">${OVL}<div class="cmh"><b>${esc(nm)}</b></div>${tx}</div>`;
 const bub=(i,nm)=>`<div class="bubp">${cosBubHtml(i,nm||pname(),'ข้อความตัวอย่างธีม'+NMC[i-1])}</div>`;
 const priceH=pk=>{const P=COSP[pk],p=price(pk);if(!P)return'';return `<span class="pr"><b>${p}฿</b>${p<P.p?`<s>${P.p}฿</s>`:''}</span>`};
 const eqState=(kind,id,cur)=>cur===id?`<button class="g" onclick="cosEq('${kind}',null)">ถอด</button><span class="own-b">✅ ใช้อยู่</span>`:`<button onclick="cosEq('${kind}','${id}')">สวมใส่</button>`;
@@ -28447,7 +28447,7 @@ window.cosTry=function(k){const kind=k[0],i=+k.slice(1);let fr=null,tt='',cc=0,p
  if(kind==='f'){fr='f_p'+i;pk='cf'+i;nm=NMF[i-1]}else if(kind==='t'){tt='t_p'+i;pk='ct'+i;nm=NMT[i-1]}else if(kind==='c'){cc=i;pk='cc'+i;nm=NMC[i-1]}else{fr='f_p'+i;tt='t_p'+i;cc=i;pk='cs'+i;nm=SN[i-1]}
  const d=frGet();
  modal(`<button class="xbtn" onclick="cosMenu(window._cosTab)">✕</button><h3>👁️ ลองใส่: ${nm}</h3><div class="cxs try"><div class="big"><div class="frprev">${fr?frWrap(`<span class="frph">${av()}</span>`,fr):`<span class="frph">${av()}</span>`}</div></div>
- <div class="bubp" style="max-width:340px;margin:0 auto"><div class="cmb ${cc?'ccxT'+cc:''}" style="${cc?'':'border:2px solid var(--line,#444);background:#2a2842;color:#fff'}">${cc?OVL:''}<div class="cmh"><b>${esc(pname())}</b>${tt?cosTitleHtml(tt):''}</div>นี่คือหน้าตาคุณในแชทโลก</div></div>
+ <div class="bubp" style="max-width:340px;margin:0 auto"><div class="cmb ${cc?'ccx ccxT'+cc:''}" style="${cc?'':'border:2px solid var(--line,#444);background:#2a2842;color:#fff'}">${cc?OVL:''}<div class="cmh"><b>${esc(pname())}</b>${tt?cosTitleHtml(tt):''}</div>นี่คือหน้าตาคุณในแชทโลก</div></div>
  <p class="tag2" style="margin-top:8px">${(kind==='t'||kind==='c'||kind==='s')?'กดปุ่มด้านล่างเพื่อลองในแชทจริง 10 นาที (เห็นเฉพาะบนเครื่องคุณ)':'กรอบจะเห็นเต็มๆ เมื่อสวมในโปรไฟล์'}</p>
  <div class="acts" style="margin-top:8px">${(kind==='t'||kind==='c'||kind==='s')?`<button class="g" onclick="cosTryChat('${k}')">💬 ลองในแชท 10 นาที</button>`:''}<button onclick="cosBuy('${pk}')">ซื้อ ${price(pk)}฿</button></div></div>`,'costry')};
 window.cosTryChat=function(k){const kind=k[0],i=+k.slice(1);TRY={t:(kind==='t'||kind==='s')?'t_p'+i:'',c:(kind==='c'||kind==='s')?'c_p'+i:'',until:Date.now()+600e3};toast('ลองใส่แล้ว 10 นาที เปิดแชทโลกดูได้เลย');try{closeM()}catch(e){}};
@@ -28648,8 +28648,8 @@ const css=document.createElement('style');css.textContent=`
 .evt4{animation:evScl 6s linear infinite,evGold 3.2s ease-in-out infinite}
 .evt5::before{content:"";position:absolute;left:10px;bottom:1px;width:3px;height:3px;border-radius:50%;background:#ff8a2a;box-shadow:0 0 5px 1px #ff6a1a,16px 3px 0 #ff9a4a,34px 1px 0 #ff6a1a;animation:evEmb 2.2s ease-out infinite}
 /* ธีมแชท (ใช้ชุดโครง ccxT เดิม: 9–13) */
-.evs .cmb[class*=ccxT]{border-width:2px;border-style:solid;position:relative;overflow:visible;border-radius:6px 16px 16px 16px;padding:8px 12px;font-size:14px;line-height:1.5}
-.evs .cmb[class*=ccxT]::before,.evs .cmb[class*=ccxT]::after{position:absolute;pointer-events:none;line-height:1}
+.evs .cmb.ccx{border-width:2px;border-style:solid;position:relative;overflow:visible;border-radius:6px 16px 16px 16px;padding:8px 12px;font-size:14px;line-height:1.5}
+.evs .cmb.ccx::before,.evs .cmb.ccx::after{position:absolute;pointer-events:none;line-height:1}
 #chatBox .cm.cmp .cmb.ccxT9,.evs .cmb.ccxT9{background:linear-gradient(160deg,#112440,#0b1a30);border-color:#3f6aa0;color:#e6efff}
 #chatBox .cmb.ccxT9 .zqc>.zql,.evs .cmb.ccxT9 .zqc>.zql{width:300%;left:-100%;top:0;height:100%;background:linear-gradient(110deg,transparent 44%,#bfe3ff44 50%,transparent 56%);animation:lxSweep 4.6s linear infinite}
 #chatBox .cmb.ccxT9>.zqg,.evs .cmb.ccxT9>.zqg{box-shadow:0 0 16px #5fa8e055;animation:lxPulse 2.6s ease-in-out infinite alternate}
@@ -28746,7 +28746,7 @@ const card=r=>{const id=ID(r),o=has(id),x=r[5],sn=EV.ev&&EV.ev.sn&&EV.ev.sn[id],
  let pv='',cur=false;
  if(r[0]==='f'){pv=`<div class="frprev">${frWrap(`<span class="frph">${av()}</span>`,id)}</div>`;try{cur=frGet().eq===id}catch(e){}}
  if(r[0]==='t'){pv=evChip(id,sn||(CAP[id]?Math.min(47,CAP[id]):0));cur=EV.eq.t===id}
- if(r[0]==='c'){pv=`<div class="cmb ccxT${8+r[1]}">${OVL}<div class="cmh"><b>${esc(pname())}</b></div>ข้อความตัวอย่าง</div>`;cur=EV.eq.c===id}
+ if(r[0]==='c'){pv=`<div class="cmb ccx ccxT${8+r[1]}">${OVL}<div class="cmh"><b>${esc(pname())}</b></div>ข้อความตัวอย่าง</div>`;cur=EV.eq.c===id}
  const tag=x.p?`<span class="tg tm">🪙 ${x.p}฿ · ฉบับเลข ${x.cap} ชิ้น</span>`:`<span class="tg ${x.s==='g'?'tk':'te'}">${x.s==='g'?'☯️':'☠️'} ${f(x.k)} ${x.s==='g'?'กรรมดี':'กรรมชั่ว'}</span>`;
  const lf=x.p?left(r[2]):null,bar=x.p&&lf!=null?`<div class="bar"><i style="width:${Math.round(lf/x.cap*100)}%"></i></div><div class="ds">เหลือ ${lf}/${x.cap}</div>`:'';
  let act='';
@@ -28915,7 +28915,7 @@ wSlot('mw13',["mwYear","render","endGame"]);
 wSlot('late64',["openProfile"]);
 
 /* v18.15 เอฟเฟกต์ประกายบังตัวอักษรในบับเบิลแชท: ย้ายเลเยอร์ไว้หลังข้อความ */
-{const st=document.createElement('style');st.textContent=`.cmb[class*=ccxT]{isolation:isolate}.cmb[class*=ccxT]>.zqc,.cmb[class*=ccxT]>.zqg{z-index:-1}`;document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent=`.cmb.ccx{isolation:isolate}.cmb.ccx>.zqc,.cmb.ccx>.zqg{z-index:-1}`;document.head.appendChild(st)}
 
 /* ===== ลดแล็กแชทออนไลน์: เก็บเอฟเฟกต์ครบ แต่หยุดแอนิเมชันที่นอกจอ ===== */
 {
@@ -29004,7 +29004,7 @@ wSlot('mw14',["mwYear"]);
 
 // ===================== ลดแล็กร้านตกแต่ง: หยุดแอนิเมชันของพรีวิวที่เลื่อนพ้นจอ (เอฟเฟกต์ยังอยู่ครบ กลับมาเล่นเมื่อเลื่อนเห็น) =====================
 (()=>{
- const SEL='#modal .frw,#modal .trio,#modal .bubp,#modal .frsh,#modal .cmb[class*=ccxT]';
+ const SEL='#modal .frw,#modal .trio,#modal .bubp,#modal .frsh,#modal .cmb.ccx';
  const seen=new WeakSet();
  let io=null;
  try{io=new IntersectionObserver(ents=>{for(const e of ents){e.target.classList.toggle('offv',!e.isIntersecting)}},{root:null,rootMargin:'60px 0px'})}catch(e){io=null}
@@ -29139,7 +29139,7 @@ setTimeout(msync,3500);setInterval(msync,300000);window.addEventListener('shop:p
 // ---------- การ์ดในร้าน ----------
 const av=()=>{const d=frGet();return d.av?'<img src="'+d.av+'">':'🙂'};
 const frPrev=id=>'<div class="frprev">'+frWrap('<span class="frph">'+av()+'</span>',id)+'</div>';
-const bub=i=>'<div class="bubp"><div class="cmb ccxT'+(20+i)+'">'+OVL+'<div class="cmh"><b>'+esc(pname())+'</b></div>ข้อความตัวอย่างธีม'+NMC[i-1]+'</div></div>';
+const bub=i=>'<div class="bubp"><div class="cmb ccx ccxT'+(20+i)+'">'+OVL+'<div class="cmh"><b>'+esc(pname())+'</b></div>ข้อความตัวอย่างธีม'+NMC[i-1]+'</div></div>';
 const priceH=p=>'<span class="pr"><b>'+p+'฿</b></span>';
 const eqBtn=(kind,id,cur,label)=>cur===id?'<button class="g" onclick="cosEq(\''+kind+'\',null)">ถอด'+label+'</button>':'<button onclick="cosEq(\''+kind+'\',\''+id+'\')">ใส่'+label+'</button>';
 const piece=(kind,id,pk,p,cur,label)=>mhas(id)?eqBtn(kind,id,cur,label):'<button class="g" onclick="modBuy(\''+pk+'\')">'+label+' '+p+'฿</button>';
@@ -29180,7 +29180,7 @@ window.modBuy=function(pk){const P=PN[pk];if(!P||typeof modal!=='function')retur
  +'<p class="tag2">ซื้อครั้งเดียวถาวร ผูกกับบัญชี · ของแต่งล้วน ไม่มีผลต่อพลังหรืออันดับ · ถ้าตรวจอัตโนมัติไม่ได้ แจ้งบั๊กพร้อมสลิป</p>','cosbuy')};
 window.modTry=function(i){if(typeof modal!=='function')return;
  modal('<button class="xbtn" onclick="cosMenu(\'mod\')">✕</button><h3>👁️ ลองใส่: '+SN[i-1]+'</h3><div class="cxs try"><div class="big">'+frPrev(IDF(i))+'</div>'
- +'<div class="bubp" style="max-width:340px;margin:0 auto"><div class="cmb ccxT'+(20+i)+'">'+OVL+'<div class="cmh"><b>'+esc(pname())+'</b>'+titleH(IDT(i))+'</div>นี่คือหน้าตาคุณในแชทโลก</div></div>'
+ +'<div class="bubp" style="max-width:340px;margin:0 auto"><div class="cmb ccx ccxT'+(20+i)+'">'+OVL+'<div class="cmh"><b>'+esc(pname())+'</b>'+titleH(IDT(i))+'</div>นี่คือหน้าตาคุณในแชทโลก</div></div>'
  +'<p class="tag2" style="margin-top:8px">ซื้อแล้วสวมกรอบในโปรไฟล์ได้ทันที ส่วนฉายากับธีมแชทจะขึ้นในแชทโลกคุณ</p>'
  +'<div class="acts" style="margin-top:8px"><button onclick="modBuy(\'ms'+i+'\')">ซื้อชุดนี้ '+SP[i-1]+'฿</button></div></div>','costry')};
 // ---------- CSS ----------
@@ -29711,7 +29711,7 @@ const priceH=(pk,p)=>{const q=dp(pk,p);return q<p?'<span class="pr"><s style="op
 // ---------- การ์ด ----------
 const av=()=>{const d=frGet();return d.av?'<img src="'+d.av+'">':'🙂'};
 const frPrev=id=>'<div class="frprev">'+frWrap('<span class="frph">'+av()+'</span>',id)+'</div>';
-const bub=i=>'<div class="bubp"><div class="cmb ccxT'+(30+i)+'">'+OVL+'<div class="cmh"><b>'+esc(pname())+'</b></div>ข้อความตัวอย่างธีม'+NMC[i-1]+'</div></div>';
+const bub=i=>'<div class="bubp"><div class="cmb ccx ccxT'+(30+i)+'">'+OVL+'<div class="cmh"><b>'+esc(pname())+'</b></div>ข้อความตัวอย่างธีม'+NMC[i-1]+'</div></div>';
 const eqBtn=(kind,id,cur,label)=>cur===id?'<button class="g" onclick="cosEq(\''+kind+'\',null)">ถอด'+label+'</button>':'<button onclick="cosEq(\''+kind+'\',\''+id+'\')">ใส่'+label+'</button>';
 const piece=(kind,id,pk,p,cur,label)=>mhas(id)?eqBtn(kind,id,cur,label):'<button class="g" onclick="wldBuy(\''+pk+'\')">'+label+' '+p+'฿</button>';
 const cardW=i=>{const ids=[IDF(i),IDT(i),IDC(i)],all=ids.every(mhas),sum=FP[i-1]+TP[i-1]+CP,e=meq(),d=frGet(),pk='ws'+i,q=dp(pk,SP[i-1]),hot=q<SP[i-1];
@@ -29767,7 +29767,7 @@ window.wldBuy=function(pk){const P=PN[pk];if(P)buyModal(pk,P[0],dp(pk,P[1]))};
 {const _mt=window.modTry;if(typeof _mt==='function')window.modTry=function(i){const r=_mt.apply(this,arguments);try{const k=rate('ms'+i);if(k<1){document.querySelectorAll('#modal .acts button').forEach(b=>{const m=/ซื้อชุดนี้ (\d+)฿/.exec(b.textContent);if(m)b.textContent='ซื้อชุดนี้ '+Math.round(+m[1]*k)+'฿'})}}catch(e){}return r}}
 window.wldTry=function(i){if(typeof modal!=='function')return;const q=dp('ws'+i,SP[i-1]);
  modal('<button class="xbtn" onclick="cosMenu(\'mod\')">✕</button><h3>👁️ ลองใส่: '+SN[i-1]+'</h3><div class="cxs try"><div class="big">'+frPrev(IDF(i))+'</div>'
- +'<div class="bubp" style="max-width:340px;margin:0 auto"><div class="cmb ccxT'+(30+i)+'">'+OVL+'<div class="cmh"><b>'+esc(pname())+'</b>'+titleH(IDT(i))+'</div>นี่คือหน้าตาคุณในแชทโลก</div></div>'
+ +'<div class="bubp" style="max-width:340px;margin:0 auto"><div class="cmb ccx ccxT'+(30+i)+'">'+OVL+'<div class="cmh"><b>'+esc(pname())+'</b>'+titleH(IDT(i))+'</div>นี่คือหน้าตาคุณในแชทโลก</div></div>'
  +'<p class="tag2" style="margin-top:8px">ซื้อแล้วสวมกรอบในโปรไฟล์ได้ทันที ส่วนฉายากับธีมแชทจะขึ้นในแชทโลกคุณ</p>'
  +'<div class="acts" style="margin-top:8px"><button onclick="wldBuy(\'ws'+i+'\')">ซื้อชุดนี้ '+q+'฿</button></div></div>','costry')};
 // ---------- CSS ----------
@@ -29862,8 +29862,8 @@ try{(function(){const st=document.createElement('style');st.textContent=`
 #chatBox .ptm{padding:0 11px!important;font-size:10.5px!important;line-height:1.55!important;gap:3px!important;max-width:58%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,7px 100%,0 50%)!important;flex:0 1 auto;min-width:0}
 #chatBox .ptm .zqt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #chatBox .ptm::before,#chatBox .ptm::after{font-size:8px!important}
-#chatBox .cmb[class*=ccxT]{padding-top:6px;padding-bottom:6px}
-#chatBox .cmb[class*=ccxT]::before,#chatBox .cmb[class*=ccxT]::after{font-size:11px!important}
+#chatBox .cmb.ccx{padding-top:6px;padding-bottom:6px}
+#chatBox .cmb.ccx::before,#chatBox .cmb.ccx::after{font-size:11px!important}
 .rpm .ptm{padding:0 10px!important;font-size:10.5px!important}`;document.head.appendChild(st)})()}catch(e){}
 
 // หน้าแรกบนคอม: ปุ่มโปรไฟล์ชิดซ้ายสุด · ปุ่มสนับสนุน/เฟส/ตกแต่ง/อีเวนต์ชิดขวาสุด
@@ -34110,7 +34110,7 @@ mk('f_s3','กรอบจักรพรรดิเหมันต์','#8ad8f
 const STN={t_s1:'ผู้ฝ่าหิมะ',t_s2:'ทายาทหมาป่าเงิน',t_s3:'จักรพรรดิเหมันต์',t_s4:'ผู้พิชิตฤดูหิมะเหนือ',t_s5:'ผู้จารึกนามใต้แสงเหนือ'},SCN={c_s1:'ลมหนาว',c_s2:'หิมะโปรยแสงเหนือ',c_s3:'แสงเหนือจักรพรรดิ'};
 const sTitle=id=>STN[id]?`<span class="ptt pts${id.slice(-1)}" data-sp="1"><i class="zqx"></i><i class="zqy"></i><span class="zqt">${STN[id]}</span></span>`:'';
 const OVL='<i class="zqc"><i class="zql"></i><i class="zqm"></i></i><i class="zqg"></i>';
-const sBub=(k,nm,tx)=>`<div class="bubp"><div class="cmb ccxTs${k}">${OVL}<div class="cmh"><b>${esc(nm)}</b></div>${tx}</div></div>`;
+const sBub=(k,nm,tx)=>`<div class="bubp"><div class="cmb ccx ccxTs${k}">${OVL}<div class="cmh"><b>${esc(nm)}</b></div>${tx}</div></div>`;
 window.spTitleHtml=sTitle;
 {const _t=window.cosTitleHtml;window.cosTitleHtml=function(t){if(STN[t])return sTitle(t);return typeof _t==='function'?_t.apply(this,arguments):''}}
 const B2=(sel,body)=>`#chatBox .cm.cmp ${sel},.cxs ${sel},.spv ${sel},.bubp ${sel}{${body}}`;
@@ -37751,9 +37751,11 @@ let lw=innerWidth,lh=innerHeight;
 try{(()=>{
 const on=id=>{const e=document.getElementById(id);return !!(e&&e.classList.contains('on'))};
 window._offGame=()=>{try{if(on('game'))return !!document.getElementById('mwB')&&getComputedStyle(document.getElementById('mwB')).display!=='none';return on('title')||on('create')||on('birth')||on('skB')}catch(e){return false}};
-const st=document.createElement('style');st.textContent='#coach.cwait .cbox,#coach.cwait .cblk{visibility:hidden!important;pointer-events:none!important}';document.head.appendChild(st);
+const st=document.createElement('style');st.textContent='#coach.cwait .cbox,#coach.cwait .cblk{visibility:hidden!important;pointer-events:none!important}#coach.cmdl>*{visibility:hidden!important;pointer-events:none!important}';document.head.appendChild(st);
 let lastSig='',since=0;
 setInterval(()=>{try{const o=document.getElementById('coach');if(!o){lastSig='';return}const bub=o.querySelector('.cbub');const empty=!bub||!bub.textContent.trim();o.classList.toggle('cwait',empty);
+ // มีหน้าต่างเด้งทับ (เช่น AI ONLINE) และจุดที่สอนไม่ได้อยู่ในหน้าต่างนั้น → ซ่อนตัวบังชั่วคราว ไม่งั้นกดปุ่มในหน้าต่างไม่ได้
+ let mb=false;try{const M=document.getElementById('modal'),mk=document.getElementById('mask');if(modalOpen&&M&&mk&&mk.classList.contains('on')){const C=window._CO,L=C&&C.id&&window._LESSON&&window._LESSON[C.id],st=L&&L.s[C.i],t=st&&st.sel?document.querySelector(st.sel):null;mb=!(t&&M.contains(t))}}catch(e){}o.classList.toggle('cmdl',mb);
  const sig=(window._CO&&window._CO.id)+':'+(window._CO&&window._CO.i)+':'+(empty?0:1);if(sig!==lastSig){lastSig=sig;since=Date.now()}else if(empty&&Date.now()-since>6000){try{coEnd(true)}catch(e){o.remove()}}}catch(e){}},250);
 })()}catch(e){console.error('block145',e)}
 
@@ -42897,3 +42899,7 @@ try{setTimeout(()=>{try{wLoad('idle').catch(()=>setTimeout(()=>wLoad('idle').cat
 // BLOCK 340: 📈 ดึงคนใหม่ (w/grow.js · ใช้จุดเกาะ H) — กราฟคนใหม่หลุดตรงไหน (cohort) · ⚔️ ท้าเพื่อนเกิดดวงเดียวกัน (/?c=รหัส)
 // ============================================================
 try{setTimeout(()=>{try{wLoad('grow').catch(()=>setTimeout(()=>wLoad('grow').catch(()=>{}),5000))}catch(e){}},700)}catch(e){console.error('block340',e)}
+// ============================================================
+// BLOCK 341: 💤 พักแอนิเมชันตกแต่งหน้าแรกเมื่อไม่แตะจอ 10 วิ (w/calm.js) — ทางเข้าเท่านั้น
+// ============================================================
+try{setTimeout(()=>{try{wLoad('calm').catch(()=>{})}catch(e){}},1500)}catch(e){}
