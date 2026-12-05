@@ -40904,7 +40904,7 @@ try{(function(){const _oqB=openQuests;openQuests=function(){const r=_oqB.apply(t
 try{setInterval(()=>{try{if(S&&S.spouse&&typeof S.spouse==='object'){const o=S.spouse;S.spouse=String(o.n||o.name||o.nm||'คู่ชีวิต');if(o.alive===false)S.spouse=null}}catch(e){}},1500)}catch(e){}
 
 // 🎮 กันมินิเกมหาย: ถ้ามีมินิเกมเปิดอยู่ เหตุการณ์ใหม่ (choice) รอจนเล่นจบก่อน ไม่ทับหน้ามินิเกม · ถ้าหน้ามินิเกมถูกปิดกลางคันให้สรุปผลแทนค้าง
-try{(function(){const MGK=/^(skymg|mhmg|mg|mg2|mgp|mghall|mgd|fogmg|chmg|c2mg)$/;
+try{(function(){const MGK=/^(skymg|mhmg|mg|mg2|mgp|mghall|mgd|fogmg|chmg|c2mg|bwmg)$/;
  const mgOn=()=>{try{const m=$('modal');if(!modalOpen||!m)return false;const k=m.dataset.k||'';if(MGK.test(k))return true;if(k==='loop'&&m.querySelector('.lpDoors,.lpCard,.lpPot,#lpPotB'))return true}catch(e){}return false};
  window._mgOn=mgOn;
  const _ch=choice;let waitN=0;
@@ -42925,3 +42925,7 @@ try{setTimeout(()=>{try{const L=()=>['body','demon','rank'].forEach(n=>wLoad(n).
 try{let n=0;const iv=setInterval(()=>{try{if(++n>60){clearInterval(iv);return}if(!window._myth)return;clearInterval(iv);['dh','team','tourn','godx','now','scard'].forEach(f=>wLoad(f).catch(()=>{}))}catch(e){clearInterval(iv)}},500)}catch(e){console.error('block347',e)}
 // BLOCK 348: 🧰 ความสะดวก (จำตัวเลือกชาติก่อน · ค่าบนแถบบน · เก็บฉากที่ชอบ · ทำต่อเมื่อกลับมา) — โหลด /w/qol.js
 try{setTimeout(()=>{try{wLoad('qol').catch(()=>setTimeout(()=>{try{wLoad('qol').catch(()=>{})}catch(e){}},5000))}catch(e){}},1000)}catch(e){console.error('block348',e)}
+// ============================================================
+// BLOCK 349: 🐺 ป่าที่มีชีวิต — อัปเกรดโลกสัตว์อสูร (w/bwild.js + w/evp-bst.js · ใช้จุดเกาะ H) — ฤดูกาล · เหตุการณ์ 4–5 เรื่อง/ปี · มินิเกม 3 แบบ · เด็กพราน 4 ภาค · กลายพันธุ์
+// ============================================================
+try{setTimeout(()=>{try{wLoad('bwild').catch(()=>setTimeout(()=>wLoad('bwild').catch(()=>{}),5000))}catch(e){}},2600)}catch(e){console.error('block349',e)}

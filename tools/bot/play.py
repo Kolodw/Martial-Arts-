@@ -77,7 +77,7 @@ def main():
         if st.get('age')!=last_age:
           if last_age is not None and st['age'] is not None and last_age is not None and st['age']>last_age:rep['years']+=st['age']-last_age
           last_age=st.get('age');last_change=time.time()
-        elif time.time()-last_change>12 and not (st.get('mo') and st.get('mk') in ('duel','play','c2mg','mhmg','qigame','mg','mg2','mgame','mgx','skymg','fogmg','chmg','mgp','mghall','mgd','aianim','rlm')):  # มินิเกม/หน้าต่างรอคนกด = ไม่ใช่ปีค้าง
+        elif time.time()-last_change>12 and not (st.get('mo') and st.get('mk') in ('duel','play','c2mg','mhmg','qigame','mg','mg2','mgame','mgx','skymg','fogmg','chmg','bwmg','mgp','mghall','mgd','aianim','rlm')):  # มินิเกม/หน้าต่างรอคนกด = ไม่ใช่ปีค้าง
           try:
             extra=pg.evaluate("()=>({tmr:typeof timer!=='undefined'?!!timer:null,body:document.body.className.slice(0,120),vis:[...document.querySelectorAll('#game button,#game [onclick]')].filter(b=>b.offsetParent).slice(-12).map(b=>(b.textContent||'').trim().slice(0,18)),log:[...document.querySelectorAll('#log > *, #feed > *')].slice(-3).map(e=>e.textContent.slice(0,80))})")
           except Exception:extra=None
