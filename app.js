@@ -42407,7 +42407,7 @@ const MGK={
    $('mgxX').onclick=()=>fin((sc+3)/6);document.querySelectorAll('.mgxT').forEach(b=>b.onclick=()=>{const t=b.dataset.t,v=t===tr[0]?1:t===tr[1]?-1:0;sc+=v;try{sfx(v>0?'good':v<0?'hit':'click')}catch(e){}i++;setTimeout(nx,350)})};nx()}};
 function MGX(kind,o,cb){let done=0;const fin=s=>{if(done)return;done=1;try{clearInterval(MGo&&MGo.t)}catch(e){}MGo=null;s=cl(+s||0,0,1);try{if(modalOpen&&$('modal').dataset.k==='mgx')closeM()}catch(e){}setTimeout(()=>{try{cb(s)}catch(e){console.error('mgx cb',e)}try{render()}catch(e){}},260)};
  if(auto)return fin(cl(.3+rnd()*.45,0,1));try{MGK[kind](o||{},fin)}catch(e){console.error('mgx',e);fin(.4)}}
-window.MGX=MGX;
+window.MGX=MGX;window._mgKinds=()=>Object.keys(MGK);
 // ---------- รางวัล/โทษกลาง ----------
 const gainM=()=>Math.max(50,Math.round(Math.max(0,S.money||0)*.08));
 function reward(big){const t=[];try{const p=pctPow(big?.05:.025);if(p>0){S.power=(S.power||0)+p;t.push(`⚔️ พลัง +${fmt(p)}`)}}catch(e){}

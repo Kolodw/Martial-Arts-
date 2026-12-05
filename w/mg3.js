@@ -113,7 +113,7 @@ wrapPlay();setTimeout(wrapPlay,2000);setTimeout(wrapPlay,8000);
 
 // ───────── สไตล์ ─────────
 const st=document.createElement('style');st.textContent=`
-@media (hover:hover) and (pointer:fine){#modal [data-m3k]{position:relative}#modal [data-m3k]::after{content:attr(data-m3k);position:absolute;top:-8px;right:-6px;font:700 10.5px/1 ui-monospace,monospace;padding:3px 6px;border-radius:6px;background:#1d1405;color:#ffe29a;border:1px solid #e8b54a;pointer-events:none;white-space:nowrap;z-index:2}}
+@media (hover:hover) and (pointer:fine){:where(#modal [data-m3k]){position:relative}#modal [data-m3k]::after{content:attr(data-m3k);position:absolute;top:-8px;right:-6px;font:700 10.5px/1 ui-monospace,monospace;padding:3px 6px;border-radius:6px;background:#1d1405;color:#ffe29a;border:1px solid #e8b54a;pointer-events:none;white-space:nowrap;z-index:2}}
 @media (hover:none){#modal[data-k="mg2"] #m2B button,#modal[data-k="chmg"] button,#modal[data-k="mg"] button{min-height:48px}}
 .m3Bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}.m3Bar input[type=search]{flex:1 1 220px;font:inherit;padding:9px 12px;border-radius:12px;border:1px solid #8886;background:#0003;color:inherit}.m3Sl{font-size:13.5px;display:flex;gap:6px;align-items:center;cursor:pointer}
 .m3Tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.m3Tabs button{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid #e8b54a77;background:transparent;color:inherit;cursor:pointer}.m3Tabs button.on{background:#e8b54a;color:#1d1405}
