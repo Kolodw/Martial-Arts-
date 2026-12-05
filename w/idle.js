@@ -100,7 +100,7 @@ const starWin=()=>{const d=new Date(now()+7*HR);return d.getUTCHours()%3===0&&d.
 // ---------- ศูนย์กลาง (หน้าต่าง) ----------
 let TAB='home';
 function hub(tab){if(tab)TAB=tab;const d=tick(accrue());SV(d);const w=WK(),[hi,hnm]=hn();
- const tabs=[['home','🏡 บ้าน'],['tree','🌳 ต้นไม้ชะตา'],['ex','🧭 เดินทาง'],['col','📚 สมุดสะสม'],['time','⏳ เวลา'],['dia','📔 ไดอารี่']];
+ const tabs=[['home','🏡 บ้าน'],['tree','🌳 ต้นไม้ชะตา'],['ex','🧭 เดินทาง'],['col','📚 สมุดสะสม'],['time','⏳ เวลา'],['dia','📔 ไดอารี่'],['fr','👥 บ้านเพื่อน']];
  let body='';
  if(TAB==='home'){body=`<div class="idRes"><span>🪙 ${N(d.c)}</span><span>🌰 ${N(d.seed)}</span><span>⌛ ${d.incense|0}</span></div>
   <div class="idCol"><b>${hi} ${hnm}</b><small>ผลิต 🪙 ${N(rate(d))}/ชม. · เก็บได้สูงสุด 12 ชม.</small><button class="pb" ${d.inc<1?'disabled':''} onclick="_idl.collect()">🧺 เก็บ 🪙 ${N(d.inc)}</button></div>
@@ -123,6 +123,7 @@ function hub(tab){if(tab)TAB=tab;const d=tick(accrue());SV(d);const w=WK(),[hi,h
   ${w==='sky'?`<h4>🌠 ฝนดาวตก</h4><p class="tag2">เกิดทุก 3 ชั่วโมงจริง (00:00 03:00 06:00 … เวลาไทย) นานครั้งละ 20 นาที</p>${starWin()&&d.star!==starWin()?`<button class="pb" onclick="_idl.star()">🌠 เก็บฝุ่นดาว!</button>`:'<p class="tag2">ยังไม่ถึงเวลา หรือเก็บรอบนี้ไปแล้ว</p>'}`:''}
   ${w==='loop'?`<h4>🔁 บันทึกลูป</h4>${d.loops.length?d.loops.slice(-8).reverse().map(x=>`<p class="tag2">${POL[x.p]?POL[x.p][0]:'•'} อายุ ${x.a} · ${E(x.c)} · ⭐ ${N(x.f)}</p>`).join(''):'<p class="tag2">ยังไม่มีลูปที่จบ ลองตั้งนิสัยต่างกันแล้วดูว่าแบบไหนไปได้ไกลสุด</p>'}`:''}`}
  else if(TAB==='dia'){body=d.dia.length?d.dia.slice(-20).reverse().map(x=>`<div class="idDi"><b>${E(x.n)} · อายุ ${x.a}</b><p>${x.t}</p></div>`).join(''):'<p class="tag2">ทุก 10 ปีในเกม ตัวละครจะเขียนบันทึกสั้นๆ ไว้ที่นี่</p>'}
+ else if(TAB==='fr'){body=`<div id="idFr"><p class="tag2" style="text-align:center;padding:14px 0">⏳ กำลังโหลดรายชื่อเพื่อน…</p></div>`;setTimeout(frList,30)}
  modal(`<button class="xbtn" onclick="closeM()">✕</button><div class="idW"><div class="idH"><i>${hi}</i><div><b>${hnm}</b><small>สืบทอดข้ามชาติ · ทุกโลกใช้บ้านเดียวกัน</small></div></div><div class="idTb">${tabs.map(([k,n])=>`<button class="${TAB===k?'on':''}" onclick="_idl.hub('${k}')">${n}</button>`).join('')}</div>${body}</div>`,'idl')}
 // ---------- การกระทำ ----------
 const A=window._idl={hub,
@@ -178,6 +179,28 @@ function onBack(){const d=accrue();const b=Math.floor(d.bank);if(b>=1&&alive()&&
    <div class="idExB"><button class="pb" onclick="_idl.run(${b})">▶ เดินต่อ ${b} ปี</button><button class="gbtn" onclick="_idl.hub('time')">⚙️ เปลี่ยนนิสัย/เลือกจำนวนปี</button><button class="gbtn" onclick="closeM()">เก็บไว้ก่อน</button></div></div>`,'idl')),2500)}else{d.away=0;SV(d)}}
 document.addEventListener('visibilitychange',()=>{try{if(document.hidden){const d=D();d.seen=now();SV(d)}else onBack()}catch(e){}});
 setTimeout(()=>{try{onBack()}catch(e){}},6000);
+// ---------- 👥 บ้านเพื่อน (api fl: hs/hv/help · ใช้รายชื่อเพื่อนจาก 👥 ผูกชะตาเพื่อน) ----------
+const PN=()=>{try{return LS.get('murim_pname','')||(S&&S.name)||'เพื่อน'}catch(e){return'เพื่อน'}};
+const ON=()=>{try{return !!onlineOK}catch(e){return false}};
+let HS0=0;
+async function hsSync(force){if(!ON())return;if(!force&&now()-HS0<120000)return;HS0=now();const d=D(),h=hn();
+ try{const j=await api('fl',{o:'hs',r:d.r,t:d.t,cl:Object.values(d.col).reduce((a,b)=>a+(b||[]).length,0),ic:h[0],hn:h[1],pn:PN(),w:WG(WK())});
+  if(j&&j.help&&j.help.length){const d2=D(),g=40*j.help.length;d2.c+=g;SV(d2);const nm=[...new Set(j.help.map(x=>x.pn||'เพื่อน'))].slice(0,3).join(', ');isl('👥',`${nm} มาช่วยงานบ้าน`,`🪙 +${N(g)} · ไปเยี่ยมตอบได้ที่ 🏡 → 👥 บ้านเพื่อน`)}}catch(e){}}
+const frBox=()=>document.getElementById('idFr');
+async function frList(){const b=frBox();if(!b)return;if(!ON()){b.innerHTML='<p class="tag2" style="text-align:center">ต้องออนไลน์ถึงจะไปเยี่ยมบ้านเพื่อนได้</p>';return}
+ hsSync(1);let j=null;try{j=await api('fl',{o:'list'})}catch(e){}if(!frBox())return;
+ const F=(j&&j.f)||[];if(!F.length){frBox().innerHTML=`<div class="idCol"><b>ยังไม่มีเพื่อนที่ผูกชะตา</b><small>ผูกชะตากับเพื่อนก่อน แล้วไปเยี่ยมบ้านตระกูลกัน ช่วยงานบ้านให้กันได้วันละครั้ง (คนช่วยได้ทรัพย์ เจ้าของบ้านได้ 🪙 40)</small><button class="pb" onclick="closeM();setTimeout(()=>flOpen(),120)">👥 ผูกชะตาเพื่อน</button></div>`;return}
+ frBox().innerHTML=`<p class="tag2">แวะไปเยี่ยมบ้านตระกูลของเพื่อน · ช่วยงานบ้านได้คนละครั้งต่อวัน</p>`+F.map(f=>`<div class="idRm"><i>${f.al?'🟢':'⚪'}</i><div><b>${E(f.pn||f.n||'เพื่อน')}</b><small>${f.n?E(f.n)+(f.al?' · อายุ '+N(f.a||0)+' ปี':' (จบชีวิตแล้ว)'):'ยังไม่ได้เริ่มชีวิต'}</small></div><button class="gbtn" onclick="_idl.visit('${E(f.h)}')">🏡 เยี่ยม</button></div>`).join('')}
+async function visit(h){const b=frBox();if(!b)return;b.innerHTML='<p class="tag2" style="text-align:center;padding:14px 0">⏳ กำลังเดินทางไปบ้านเพื่อน…</p>';let j=null;try{j=await api('fl',{o:'hv',h})}catch(e){}if(!frBox())return;
+ const x=j&&j.hs;if(!x){frBox().innerHTML=`<div class="idCol"><b>บ้านหลังนี้ยังปิดอยู่</b><small>เพื่อนยังไม่เคยเปิด 🏡 บ้านตระกูล (หรือยังไม่ได้อัปเดตเกม)</small><button class="gbtn" onclick="_idl.hub('fr')">← กลับ</button></div>`;return}
+ const rs=ROOMS.map(([k,ic,n])=>`<span class="${(x.r||{})[k]?'ok':''}">${ic} ${n} <b>${(x.r||{})[k]|0}</b></span>`).join(''),tr=TREE.filter(([k])=>(x.t||{})[k]).map(([k,ic,n])=>`${ic} ${n} ${'●'.repeat(Math.min(TMAX,x.t[k]))}`).join(' · ');
+ const lv=Object.values(x.r||{}).reduce((a,b)=>a+(+b||0),0);
+ frBox().innerHTML=`<div class="idH"><i>${E(x.ic||'🏡')}</i><div><b>${E(x.hn||'บ้านตระกูล')}ของ ${E(x.pn||'เพื่อน')}</b><small>ห้องรวม ${lv} ขั้น · ของสะสม ${x.cl|0} ชิ้น</small></div></div><div class="idCg">${rs}</div>${tr?`<p class="tag2">🌳 ${tr}</p>`:''}
+ <div class="idExB">${j.done?'<button class="gbtn" disabled>✅ ช่วยงานบ้านแล้ววันนี้</button>':`<button class="pb" onclick="_idl.help('${E(h)}',${lv})">🧹 ช่วยงานบ้าน</button>`}<button class="gbtn" onclick="_idl.hub('fr')">← รายชื่อเพื่อน</button></div>`}
+async function help(h,lv){let j=null;try{j=await api('fl',{o:'help',h,pn:PN()})}catch(e){}
+ if(j&&j.ok){const d=D(),g=Math.min(150,30+3*(lv|0));d.c+=g;SV(d);isl('🧹','ช่วยงานบ้านเพื่อน',`ได้น้ำใจตอบแทน 🪙 +${N(g)} · เพื่อนได้ 🪙 40`)}else tst(j&&j.err==='day'?'วันนี้ช่วยบ้านนี้ไปแล้ว':'ส่งไม่สำเร็จ ลองใหม่อีกที');visit(h)}
+A.visit=visit;A.help=help;A.hs=hsSync;
+setTimeout(()=>{try{hsSync()}catch(e){}},15000);
 // ---------- ⏰ แจ้งเตือนจริงตามเวลา (push ผ่านเซิร์ฟเวอร์ · ต้องเปิดแจ้งเตือนในเกมไว้) ----------
 let PD0='';
 function pdSched(){try{if(typeof onlineOK==='undefined'||!onlineOK||!LSg('murim_push',0)||typeof Notification==='undefined'||Notification.permission!=='granted')return;

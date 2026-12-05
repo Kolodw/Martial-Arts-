@@ -878,6 +878,8 @@ async function noteTo(pid, msg) {
   const [, , , hs] = await pipe([['LPUSH', 'nt:' + pid, it], ['LTRIM', 'nt:' + pid, 0, 9], ['EXPIRE', 'nt:' + pid, 86400 * 30], ['SMEMBERS', 'push:id:' + pid]]);
   return pushHashes(hs || [], msg);
 }
+// 🏮 เป้าร่วมรายสัปดาห์ปรับตามยอดสัปดาห์ก่อน (ยอดน้อย = ใช้ค่าเริ่ม 150/600/1500)
+const cgTiers = p => { const r = (x, s) => Math.max(s, Math.round(x / 50) * 50); return p >= 400 ? [r(p * .2, 100), r(p * .6, 300), r(p * 1.05, 600)] : [150, 600, 1500] };
 const withCap = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r({ cap: 1 }), ms))]);
 
 // ============================================================
@@ -1373,6 +1375,18 @@ module.exports = async (req, res) => {
           if (k === 'bless' && !(await cmd('SET', 'flbl:' + id + ':' + f, 1, 'NX', 'EX', 20 * 3600))) return res.json({ err: 'day' });
           if (k === 'echo' && !(await cmd('SET', 'fler:' + id, 1, 'NX', 'EX', 15))) return res.json({ err: 'rate' });
           await push(f, { k, pn: C(b.pn, 20), cn: C(b.cn, 24), tx: C(b.tx, 160) }); return res.json({ ok: 1 }) }
+        // 🏡 บ้านตระกูลของเพื่อน (w/idle.js): hs = ส่งสภาพบ้านตัวเอง (คืนคนที่มาช่วยแล้วล้าง) · hv = เยี่ยมบ้านเพื่อน · help = ช่วยงานบ้านเพื่อน วันละครั้งต่อคน
+        if (o === 'hs') { const n = v => Math.max(0, Math.min(99, Math.floor(+v || 0))), r = {}, t = {};
+          for (const k of ['lib', 'dojo', 'vault', 'herb', 'shr', 'hall']) r[k] = n((b.r || {})[k]);
+          for (const k of Object.keys(b.t || {}).slice(0, 12)) if (/^[a-z]{2,6}$/.test(k)) t[k] = n(b.t[k]);
+          const hs = { r, t, cl: n(b.cl), ic: C(b.ic, 4), hn: C(b.hn, 24), pn: C(b.pn, 20), w: C(b.w, 8), t0: now };
+          const [, hp] = await pipe([['HSET', 'flhs', id, JSON.stringify(hs)], ['LRANGE', 'flhp:' + id, 0, 19], ['DEL', 'flhp:' + id]]);
+          return res.json({ ok: 1, help: (hp || []).map(jp).filter(Boolean) }) }
+        if (o === 'hv' || o === 'help') { const f = await ofH(b.h); if (!f || !(+(await cmd('SISMEMBER', 'fl:' + id, f)))) return res.json({ err: 'nolink' });
+          if (o === 'hv') { const [hs, dn] = await pipe([['HGET', 'flhs', f], ['EXISTS', 'flhd:' + id + ':' + f]]); return res.json({ ok: 1, hs: jp(hs) || null, done: +dn ? 1 : 0 }) }
+          if (!(await cmd('SET', 'flhd:' + id + ':' + f, 1, 'NX', 'EX', 20 * 3600))) return res.json({ err: 'day' });
+          await pipe([['LPUSH', 'flhp:' + f, JSON.stringify({ pn: C(b.pn, 20), t: now })], ['LTRIM', 'flhp:' + f, 0, 19], ['EXPIRE', 'flhp:' + f, 86400 * 14]]);
+          return res.json({ ok: 1 }) }
         if (o === 'inbox') { const L = (await cmd('LRANGE', 'flin:' + id, 0, 39)) || []; if (L.length) await cmd('DEL', 'flin:' + id); return res.json({ ok: 1, l: L.map(jp).filter(Boolean) }) }
         const ids = ((await cmd('SMEMBERS', 'fl:' + id)) || []).slice(0, 8), st = ids.length ? await cmd('HMGET', 'flst', ...ids) : [], sc = ids.length ? await cmd('HMGET', 'prs', ...ids, id) : [await cmd('HGET', 'prs', id)];
         const mine = ids.length ? await pipe(ids.map(x => ['HGET', 'prd:' + x, id])) : [];
@@ -1931,6 +1945,19 @@ module.exports = async (req, res) => {
 ${tot.v ? `<p>7 วันล่าสุด (ไม่นับวันนี้): คนใหม่ <b>${tot.v}</b> · เริ่มชีวิตแรก <b>${pc(tot.born, tot.v)}%</b> · จบชีวิตแรก <b>${pc(tot.d1, tot.v)}%</b> · เล่นต่อชีวิตที่ 2 <b>${pc(tot.l2, tot.v)}%</b> · กลับมาวันถัดไป <b>${pc(tot.r1, tot.v)}%</b>${worst ? `<br>🔻 หลุดมากที่สุดช่วง <b>${CL[worst.f]} → ${CL[worst.t]}</b> (หาย ${Math.round(worst.l * 100)}%)` : ''}</p>` : '<p><small>เริ่มเก็บข้อมูลแล้ว · ตัวเลขจะขึ้นเมื่อมีคนใหม่เข้ามา (ครบ 1 วันจะเห็นภาพชัดขึ้น · "กลับมาหลัง 7 วัน" ต้องรอ 7 วัน)</small></p>'}
 <div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:12.5px;min-width:640px"><tr style="color:#aaa"><td style="padding:3px 5px">วันที่เข้า</td>${COH_S.map(k => `<td style="padding:3px 5px">${CL[k]}</td>`).join('')}</tr>${G.filter(o => o.v).map(o => `<tr style="border-top:1px solid #333"><td style="padding:3px 5px;color:#aaa">${o.d.slice(5)}</td>${COH_S.map(k => cell(o, k)).join('')}</tr>`).join('') || '<tr><td colspan="10" style="padding:6px;color:#888">ยังไม่มีข้อมูล</td></tr>'}</table></div>`;
       } catch (e) { cohHtml = '' }
+      let sysHtml = ''; // 🧩 ระบบเล่นต่อ (season/idle/cal): เป้าร่วมรายสัปดาห์ · ทัวร์รายวัน · แจ้งเตือนตามเวลา · บ้านเพื่อน
+      try {
+        const wkOf = t => { const d0 = new Date(t + 7 * 3600e3), wd = (d0.getUTCDay() + 6) % 7; return new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate() - wd)).toISOString().slice(0, 10) };
+        const w0 = wkOf(now), w1 = wkOf(now - 7 * 864e5), d0 = thDay(now, 0), d1 = thDay(now, 1);
+        const [c0, c1, t0, t1, pd, hs] = await pipe([['HGETALL', 'cg:' + w0], ['HGETALL', 'cg:' + w1], ['ZCARD', 'tn:' + d0], ['ZCARD', 'tn:' + d1], ['ZCARD', 'pdue'], ['HLEN', 'flhs']]);
+        const hv = a => { const o = {}; if (Array.isArray(a)) for (let i = 0; i + 1 < a.length; i += 2) o[a[i]] = +a[i + 1]; else for (const k in (a || {})) o[k] = +a[k]; return o };
+        const C0 = hv(c0), C1 = hv(c1), ws = o => Object.keys(o).filter(k => k.startsWith('w:')).sort((a, b2) => o[b2] - o[a]).map(k => `${e(k.slice(2))} <b>${o[k]}</b>`).join(' · ') || '-';
+        const tg = cgTiers(+C1.n || 0);
+        sysHtml = `<h2>🧩 ระบบเล่นต่อ <small style="font-weight:normal;color:#aaa">· ฤดูกาล/เป้าร่วม · ทัวร์มินิเกม · บ้านตระกูล</small></h2>
+<p>🏮 เป้าร่วมสัปดาห์นี้ (เริ่ม ${w0}): จบชีวิต <b>${+C0.n || 0}</b>${C0.n ? ` · อายุเฉลี่ย ${Math.round((C0.a || 0) / C0.n)}` : ''} · เป้าตอนนี้ ${tg.join(' / ')} <small style="color:#aaa">(ปรับตามยอดสัปดาห์ก่อนเอง)</small><br><small style="color:#aaa">แยกโลก: ${ws(C0)}</small></p>
+<p>📅 สัปดาห์ก่อน (${w1}): จบชีวิต <b>${+C1.n || 0}</b>${C1.n ? ` · อายุเฉลี่ย ${Math.round((C1.a || 0) / C1.n)}` : ''}</p>
+<p>🏆 ทัวร์มินิเกม: วันนี้ <b>${+t0 || 0}</b> คน · เมื่อวาน <b>${+t1 || 0}</b> คน · ⏰ แจ้งเตือนตามเวลาที่รอส่ง <b>${+pd || 0}</b> · 🏡 บ้านที่เพื่อนเยี่ยมได้ <b>${+hs || 0}</b></p>`;
+      } catch (e) { sysHtml = '' }
       let srcHtml = '';
       try {
         const sd = [0, 1, 2, 3, 4, 5, 6].map(k => thDay(now, k)), sr = await pipe(sd.map(d => ['HGETALL', 'src:' + d])), agg = { c: {}, r: {}, t: {} }, tod = { c: {}, r: {}, t: {} }; let n7 = 0, n1 = 0;
@@ -1983,6 +2010,7 @@ ${avHtml}
 ${supHtml}
 ${hvHtml}
 ${cohHtml}
+${sysHtml}
 ${srcHtml}
 ${secHtml}
 ${acHtml}
@@ -2033,7 +2061,7 @@ body.adtab>p:last-of-type{text-align:center;opacity:.6;margin-top:24px}
 @media(max-width:720px){#adHead h1{font-size:18px}.adP h2{flex-wrap:wrap;row-gap:2px}.adP h2 small{flex-basis:100%;padding-left:20px}.adSum .c::after{display:none}.adSum .c b{font-size:17px!important}.adP .adg2{grid-template-columns:1fr}#adNav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#adNav::-webkit-scrollbar{display:none}#adNav button{flex:0 0 auto;white-space:nowrap}#adNav .adq{flex:0 0 170px;min-width:170px}.adSum{grid-template-columns:repeat(4,1fr);gap:5px}.adSum .c{padding:6px;font-size:11px}.adSum .c b{font-size:16px}.adP .c{padding:6px 9px;font-size:12px;margin:3px 4px 3px 0}.adP .c b{font-size:16px}.adP h2 small{display:block;font-size:11px}}
 </style>
 <script>(function(){try{
-var CAT=[['ov','📊 ภาพรวม',/^คนที่ออนไลน์|เว็บใหม่ vs เว็บเก่า|คนใหม่หลุดตรงไหน/],['fb','💬 บั๊ก & ไอเดีย',/^🐞 แจ้งบั๊ก|^💡 เสนอฟีเจอร์|ความคิดเห็น|รีวิว/],['sup','💰 สนับสนุน',/ค่าสนับสนุน/],['mod','🖼️ ตรวจเนื้อหา',/รูปโปรไฟล์|คนแรกของเซิร์ฟเวอร์|ทำเนียบสัปดาห์/],['sec','🛡️ ความปลอดภัย',/ผู้บุกรุก|ผู้ต้องสงสัยโกง/],['err','🧯 error',/error จากเครื่อง/],['etc','📁 อื่นๆ',/$^/]];
+var CAT=[['ov','📊 ภาพรวม',/^คนที่ออนไลน์|เว็บใหม่ vs เว็บเก่า|คนใหม่หลุดตรงไหน|ระบบเล่นต่อ/],['fb','💬 บั๊ก & ไอเดีย',/^🐞 แจ้งบั๊ก|^💡 เสนอฟีเจอร์|ความคิดเห็น|รีวิว/],['sup','💰 สนับสนุน',/ค่าสนับสนุน/],['mod','🖼️ ตรวจเนื้อหา',/รูปโปรไฟล์|คนแรกของเซิร์ฟเวอร์|ทำเนียบสัปดาห์/],['sec','🛡️ ความปลอดภัย',/ผู้บุกรุก|ผู้ต้องสงสัยโกง/],['err','🧯 error',/error จากเครื่อง/],['etc','📁 อื่นๆ',/$^/]];
 var b=document.body;b.classList.add('adtab');var h1=b.querySelector('h1'),lp=h1&&h1.nextElementSibling,sum=lp&&lp.nextElementSibling;
 if(!(sum&&sum.querySelector('.c'))){sum=lp&&lp.querySelector('.c')?lp:null}
 var hd=document.createElement('div');hd.id='adHead';h1.insertAdjacentElement('beforebegin',hd);hd.appendChild(h1);
@@ -3762,9 +3790,10 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
         await pipe([['HINCRBY', K, 'n', 1], ['HINCRBY', K, 'w:' + w, 1], ['HINCRBY', K, 'a', age], ['EXPIRE', K, 86400 * 21]]);
         return res.json({ ok: 1 });
       }
-      const h = await cmd('HGETALL', K), o = {};
+      const wkP = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate() - wd - 7)).toISOString().slice(0, 10);
+      const [h, hp] = await pipe([['HGETALL', K], ['HGET', 'cg:' + wkP, 'n']]), o = {};
       if (Array.isArray(h)) { for (let j = 0; j + 1 < h.length; j += 2) o[h[j]] = +h[j + 1] } else for (const k in (h || {})) o[k] = +h[k];
-      return res.json({ wk, h: o });
+      return res.json({ wk, h: o, tg: cgTiers(+hp || 0) });
     }
     if (a === 'fnl' || a === 'fnlget') {
       const dayOf = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);

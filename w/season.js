@@ -83,7 +83,7 @@ window.addEventListener('pl:done',()=>{try{feed({k:'act'})}catch(e){}});
 // ---------- เป้าหมายร่วม ----------
 const CGT=[[150,'🕯️','จุดตะเกียงพันดวง'],[600,'🏮','โคมลอยเต็มฟ้า'],[1500,'🌕','จันทร์ทองคืนเดียวกัน']];
 let CG={n:null,w:{},t:0};
-async function cgLoad(force){if(!force&&Date.now()-CG.t<60000)return CG;try{if(typeof onlineOK!=='undefined'&&!onlineOK)return CG;const j=await api('cgget',{});const h=(j&&j.h)||{};CG={n:+h.n||0,a:+h.a||0,w:Object.fromEntries(Object.keys(h).filter(k=>k.startsWith('w:')).map(k=>[k.slice(2),+h[k]])),t:Date.now()}}catch(e){}return CG}
+async function cgLoad(force){if(!force&&Date.now()-CG.t<60000)return CG;try{if(typeof onlineOK!=='undefined'&&!onlineOK)return CG;const j=await api('cgget',{});const h=(j&&j.h)||{};try{if(j&&Array.isArray(j.tg)&&j.tg.length===3&&j.tg.every(x=>x>0))j.tg.forEach((x,i)=>{CGT[i][0]=+x})}catch(e){}CG={n:+h.n||0,a:+h.a||0,w:Object.fromEntries(Object.keys(h).filter(k=>k.startsWith('w:')).map(k=>[k.slice(2),+h[k]])),t:Date.now()}}catch(e){}return CG}
 window.ssnCgClaim=i=>{const s=st(),T=CGT[i];if(!T||CG.n==null||CG.n<T[0]||s.cg.got.includes(i))return;s.cg.got.push(i);giveRR(1);addXP(s,100);save(s);note(T[1],'เป้าหมายร่วมสำเร็จ',`${T[2]} · 🎲 +1 · ${th(s.s)[0]} +100`);ssnOpen()};
 
 // ---------- 📅 หน้า วันนี้ทำอะไรดี (today.js) ----------

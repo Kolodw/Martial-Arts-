@@ -34,6 +34,7 @@ def main():
       rep['errors'][t[:220]]+=1
     pg.on('pageerror',lambda e:er('PAGE '+str(e)));pg.on('console',lambda m:er('CON '+m.text) if m.type=='error' else None)
     pg.add_init_script('try{localStorage.setItem("murim_coach","\\"done\\"");localStorage.setItem("murim_stats",JSON.stringify({lives:9}));["murim_ctour","murim_ctour2","murim_coOff","murim_nothink"].forEach(k=>localStorage.setItem(k,"1"))}catch(e){}')
+    if os.environ.get('BOT_INIT'):pg.add_init_script(os.environ['BOT_INIT'])  # ตัวบันทึกเพิ่มเติม (เช่น tools/bot/popups.py)
     pg.goto(URL);pg.wait_for_timeout(6000)
     SJ={'mw':"wpSel('mw');mwBornPage();setTimeout(()=>{try{mwBRand();mwBStart()}catch(e){console.error('BOTSTART '+e)}},4000)",
         'beast':"wpSel('beast');window._bpDirect=1;goBeastLife()",
@@ -89,6 +90,8 @@ def main():
         if life_titles:rep['repeats'].append([[k,v] for k,v in life_titles.most_common(6) if v>2])
         life_titles=collections.Counter();lives+=1;rep['lives']=lives;last_age=None;start();last_change=time.time()
     if life_titles:rep['repeats'].append([[k,v] for k,v in life_titles.most_common(6) if v>2])
+    try:rep['extra']=pg.evaluate("()=>window.__botX||null")
+    except Exception:pass
     b.close()
   rep['errors']=rep['errors'].most_common(25);rep['interactive']=dict(rep.get('interactive',{}));rep['worlds_seen']=dict(rep['worlds_seen'])
   json.dump(rep,open(OUT,'w'),ensure_ascii=False,indent=1)
