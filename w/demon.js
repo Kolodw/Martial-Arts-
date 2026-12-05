@@ -12,7 +12,7 @@ const KW=[['kill',/ฆ่า|สังหาร|ปลิดชีพ|ตัด�
  ['promise',/สัญญา|สาบาน|รับปาก/],['love',/รัก|แต่งงาน|สารภาพ|ขอแต่ง|จูบ/],['revenge',/แค้น|เอาคืน|ล้างแค้น|ชำระ/],['flee',/หนี|ถอย|ยอมแพ้|ก้มหัว/],['greed',/ขโมย|ปล้น|ยึด|แย่ง|โลภ/]];
 const LOSS=/(พ่อ|แม่|ภรรยา|สามี|ลูก|อาจารย์|พี่|น้อง|คนรัก|เพื่อนรัก|ศิษย์)[^<]{0,30}(เสียชีวิต|ตายแล้ว|สิ้นใจ|จากไปอย่างสงบ|ถูกฆ่า)/;
 const MEM=()=>{if(!S)return[];S._mem=S._mem||[];return S._mem};
-function rec(k,t){const L=MEM();if(L.length&&L[L.length-1].k===k&&(S.age|0)-L[L.length-1].a<2)return;L.push({k,t:strip(t).slice(0,60),a:S.age|0});if(L.length>30)L.splice(0,L.length-30)}
+function rec(k,t){const L=MEM();if(L.length&&L[L.length-1].k===k&&(S.age|0)-L[L.length-1].a<2)return;L.push({k,t:strip(t).slice(0,36),a:S.age|0});if(L.length>18)L.splice(0,L.length-18)}
 // แต่ละชนิด: ภาพในด่าน · คำถามของมาร · คำตอบที่ใจผ่าน (a ยอมรับ / d ปฏิเสธ / c ตัดขาด) · คำใบ้
 const SC={
  kill:{x:m=>`คุณยืนอยู่กลางทุ่งที่มีแต่ศพ ทุกศพหน้าเหมือนคนที่คุณเคยฆ่า คนแรกลุกขึ้นพูดว่า "ตอนอายุ ${m.a} เจ้าเลือก「${E(m.t)}」 เจ้ายังจำได้ไหม"`,q:'"เจ้าเป็นฆาตกร เจ้ารู้ตัวไหม"',ok:{a:1,c:1},hint:'ศพไม่ได้โกรธ มันแค่อยากให้คุณมองตรงๆ'},
@@ -30,7 +30,7 @@ const PATHOK={ken:'c',fire:'c',mercy:'a',slay:'c',free:'c',guard:'a'};
 function pick3(){const L=MEM().slice();const out=[];const seen=new Set();for(let i=L.length-1;i>=0&&out.length<3;i--){const m=L[i];if(seen.has(m.k))continue;if(Math.random()<.75||i<3){seen.add(m.k);out.push(m)}}
  while(out.length<3)out.push({k:'none',t:'',a:S.age|0});return out.sort(()=>Math.random()-.5)}
 let T=null;
-function start(why){if(T||!alive())return;if(busy()){setTimeout(()=>start(why),2500);return}const w=M.wl();T={why,L:pick3(),i:0,f:0,p:w.p||''};S._dmt=S._dmt||{n:0,y:-99};S._dmt.n++;S._dmt.y=S.age|0;
+function start(why){if(T||!alive())return;if(busy()){setTimeout(()=>start(why),2500);return}try{M.tip&&M.tip('ihd','😈','มารในใจ','ฉากถามจากสิ่งที่คุณเคยทำจริง · คำใบ้อยู่ในบรรทัดตัวเอียง · ปณิธานช่วยตัดสินได้')}catch(e){}const w=M.wl();T={why,L:pick3(),i:0,f:0,p:w.p||''};S._dmt=S._dmt||{n:0,y:-99};S._dmt.n++;S._dmt.y=S.age|0;
  cine({ic:'😈',pre:why||'ทะลวงขั้นใหญ่',big:'ด่านมารในใจ',sub:'ทุกอย่างที่คุณเคยทำ จะกลับมาถามคุณ',k:'blood',ms:2800});setTimeout(step,500)}
 function step(){if(!T)return;if(T.i>=T.L.length)return end();const m=T.L[T.i],s=SC[m.k]||SC.none;
  modal(`<div class="ihW"><div class="ihN">ฉาก ${T.i+1}/3 ${'💀'.repeat(T.f)}</div><p>${s.x(m)}</p><p class="ihQ">${s.q}</p><p class="ihH"><i>${s.hint}</i></p>
@@ -39,11 +39,11 @@ function ans(k){if(!T)return;const m=T.L[T.i],s=SC[m.k]||SC.none;let ok=!!s.ok[k
  const res=ok?pk(['ภาพตรงหน้าแตกเป็นเสี่ยงเหมือนกระจก','เสียงนั้นเงียบลง แล้วค่อยๆ จางหาย','คุณหายใจออกยาว อากาศเย็นลงทันที']):pk(['ภาพนั้นหัวเราะ แล้วกลืนคุณลงไปลึกกว่าเดิม','เลือดไหลออกจากจมูกคุณโดยไม่รู้ตัว','คุณได้ยินเสียงตัวเองกรีดร้องอยู่ไกลๆ']);
  const n=document.querySelector('#modal .ihB');if(n)n.innerHTML=`<p class="${ok?'ihOk':'ihNo'}">${ok?'✨':'💀'} ${res}</p><button class="pbtn" onclick="_ihd.next()">ไปต่อ</button>`;if(!ok)try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
 function next(){if(!T)return;T.i++;step()}
-function end(){const f=T.f,why=T.why;T=null;closeM();
+function end(){const f=T.f,why=T.why;T=null;closeM();try{M.stat('ihd',f===0?'pass':f===1?'scar':'fall')}catch(e){}
  if(f===0){cine({ic:'🪷',pre:'ผ่านด่านมารในใจ',big:'จิตใสกระจ่าง',sub:'คุณมองทุกอย่างที่เคยทำได้โดยไม่หลบตา',k:'gold',ms:2800});const t=eff({pw:.12,int:6,hp:10});lg(`🪷 <b>ผ่านด่านมารในใจไม่มีพลาด</b> — ทุกความทรงจำกลายเป็นรากฐาน${t}`,'myth');M.gain(6,'ผ่านมารในใจ');if(S._dmk){S._dmk=0;lg('✨ ตราหลงมารบนหน้าผากจางหายไปพร้อมด่านนี้','epic')}}
  else if(f===1){const t=eff({pw:.05,hp:-10});lg(`😮‍💨 คุณผ่านด่านมาได้ แต่มีบางฉากที่ยังตอบไม่ได้ มันจะกลับมาอีก${t}`,'epic')}
  else{S._dmk=(S._dmk|0)+1;cine({ic:'😈',pre:'พ่ายต่อมารในใจ',big:'ตราหลงมาร',sub:'พลังพุ่งขึ้น…แต่บางอย่างในตัวคุณไม่ใช่ของคุณอีกแล้ว',k:'blood',ms:3000});const t=eff({pw:.15,karma:-25,int:-4});lg(`😈 <b>ตราหลงมาร</b>ปรากฏบนหน้าผาก ใจคุณไม่สั่นอีกแล้ว เพราะมันไม่ได้เป็นของคุณคนเดียว${t}`,'bad');try{M.crack('พ่ายมารในใจ')}catch(e){}}}
-function whisper(){const L=['"คนข้างๆ เจ้ากำลังคิดจะหักหลัง"','"ฆ่าเขาซะ แล้วทุกอย่างจะง่ายขึ้น"','"เจ้าไม่จำเป็นต้องนอนหลับอีกแล้ว"','"อีกนิดเดียว เจ้าก็จะไม่ต้องรู้สึกอะไรอีก"'];lg(`😈 เสียงกระซิบ: <i>${pk(L)}</i>`,'bad')}
+function whisper(){const L=['"คนข้างๆ เจ้ากำลังคิดจะหักหลัง"','"ฆ่าเขาซะ แล้วทุกอย่างจะง่ายขึ้น"','"เจ้าไม่จำเป็นต้องนอนหลับอีกแล้ว"','"อีกนิดเดียว เจ้าก็จะไม่ต้องรู้สึกอะไรอีก"'];lg(`<!--fc:dm-->😈 เสียงกระซิบ: <i>${pk(L)}</i>`,'bad')}
 function cleanse(){choice('🪷 พระธุดงค์ที่ทางแยก',`พระชราจ้องตราบนหน้าผากคุณนาน "ถ้าเจ้ายังอยากเป็นตัวเอง เจ้าต้องยอมเจ็บอีกครั้ง"`,[
  {_my:1,t:'🙏 ขอให้ท่านช่วย',s:'เจ็บหนัก · ล้างตรา',f(){S._dmk=0;const t=eff({hp:-35,pw:-.08,karma:20});lg(`🪷 คุณนั่งสมาธิกับพระชราเจ็ดวันเจ็ดคืน ตราหลงมารหลุดลอกเหมือนสะเก็ดแผล${t}`,'epic')}},
  {_my:1,t:'🚶 เดินผ่านไป',s:'',f(){lg('🚶 คุณเดินผ่านไป เสียงในหัวหัวเราะชอบใจ','')}}])}

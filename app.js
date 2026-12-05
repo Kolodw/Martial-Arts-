@@ -42920,6 +42920,6 @@ try{setTimeout(()=>{try{wLoad('mh').catch(()=>setTimeout(()=>{try{wLoad('mh').ca
 // ============================================================
 try{setTimeout(()=>{try{const L=()=>['body','demon','rank'].forEach(n=>wLoad(n).catch(()=>{}));wLoad('will').then(L,()=>setTimeout(()=>wLoad('will').then(L,()=>{}),6000))}catch(e){}},2600)}catch(e){console.error('block346',e)}
 // ============================================================
-// BLOCK 347: 🎞️ ชุดอนิเมชันจีน — เพลงเปิด/ปิด · ภาค+ตัวร้ายประจำภาค · ร่างตื่น · ร่างธรรม · ทัณฑ์สวรรค์เล่นได้ (dh) · ทีมพระเอก+ผู้อยู่หลังม่าน (team) · ศึกชิงเจ้ายุทธภพ (tourn) · ศาลเจ้า/สงครามเทพ (godx) — รอ will.js ก่อน
+// BLOCK 347: 🎞️ ชุดอนิเมชันจีน — เพลงเปิด/ปิด · ภาค+ตัวร้ายประจำภาค · ร่างตื่น · ร่างธรรม · ทัณฑ์สวรรค์เล่นได้ (dh) · ทีมพระเอก+ผู้อยู่หลังม่าน (team) · ศึกชิงเจ้ายุทธภพ (tourn) · ศาลเจ้า/สงครามเทพ (godx) · 🌟 หน้าชีวิตนี้+ตั้งค่า (now) — รอ will.js ก่อน
 // ============================================================
-try{let n=0;const iv=setInterval(()=>{try{if(++n>60){clearInterval(iv);return}if(!window._myth)return;clearInterval(iv);['dh','team','tourn','godx'].forEach(f=>wLoad(f).catch(()=>{}))}catch(e){clearInterval(iv)}},500)}catch(e){console.error('block347',e)}
+try{let n=0;const iv=setInterval(()=>{try{if(++n>60){clearInterval(iv);return}if(!window._myth)return;clearInterval(iv);['dh','team','tourn','godx','now'].forEach(f=>wLoad(f).catch(()=>{}))}catch(e){clearInterval(iv)}},500)}catch(e){console.error('block347',e)}

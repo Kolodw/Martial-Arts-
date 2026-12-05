@@ -17,19 +17,27 @@ const RN=r=>{try{return REALMS[Math.max(0,Math.min(REALMS.length-1,Math.floor(r)
 function gen(){const ep=EP[M.W()==='murim'?'murim':'xian'],used=new Set(),L=[];const top=Math.max(5.5,M.RMAX()-.3),bot=1.7;
  for(let i=0;i<100;i++){let n;do{n=pk(SUR)+' '+pk(GIV)}while(used.has(n));used.add(n);const r=top-(top-bot)*Math.pow(i/99,.8)+(Math.random()-.5)*.15;L.push({n,e:pk(ep[0])+pk(ep[1]),r:+r.toFixed(2)})}
  L.sort((a,b)=>b.r-a.r);return L}
-const RK=()=>{if(!S)return null;if(!S._rk){S._rk={L:gen(),p:0,cy:-99,ny:-99,top:0,got:{}}}return S._rk};
+// เซฟแบบย่อ: S._rk.C = "นามสกุล,ชื่อ,ฉายา1,ฉายา2,ขั้น|…" (ดัชนีในรายการคำ) · ตอนใช้งานแปลงกลับเป็น L ในหน่วยความจำ (ไม่ลงเซฟ)
+const EPW=()=>EP[M.W()==='murim'?'murim':'xian'];
+function pack(L){const ep=EPW();return L.map(n=>{const[a,b]=String(n.n).split(' ');let e0=ep[0].findIndex(x=>String(n.e).startsWith(x));const e1=e0>=0?ep[1].indexOf(String(n.e).slice(ep[0][e0].length)):-1;
+ const si=SUR.indexOf(a),gi=GIV.indexOf(b);if(si<0||gi<0||e0<0||e1<0)return['~'+String(n.n).replace(/[|,~]/g,''),String(n.e).replace(/[|,~]/g,''),'','',n.r].join(',');return[si,gi,e0,e1,(+n.r).toFixed(2)].join(',')}).join('|')}
+function unpack(C){const ep=EPW();return String(C||'').split('|').filter(Boolean).map(x=>{const q=x.split(',');if(q[0][0]==='~')return{n:q[0].slice(1),e:q[1],r:+q[4]};return{n:SUR[+q[0]]+' '+GIV[+q[1]],e:ep[0][+q[2]]+ep[1][+q[3]],r:+q[4]}})}
+const RKC=new WeakMap();
+const RK=()=>{if(!S)return null;if(!S._rk){S._rk={p:0,cy:-99,ny:-99,top:0,got:{}};S._rk.C=pack(gen())}const K=S._rk;
+ if(K.L&&!K.C){K.C=pack(K.L)}if(K.L)delete K.L;let L=RKC.get(K);if(!L){L=unpack(K.C);RKC.set(K,L)}return new Proxy(K,{get(t,k){return k==='L'?L:t[k]},set(t,k,v){if(k==='L'){L=v;RKC.set(t,v);t.C=pack(v)}else t[k]=v;return true}})};
+const rkSave=K=>{try{K.L=K.L}catch(e){}};
 const npcAt=(K,rank)=>{const i=rank-1-(K.p&&K.p<rank?1:0);return K.L[Math.max(0,Math.min(K.L.length-1,i))]};
 const fOf=n=>Math.pow(1.75,(n.r-RF()));
 const wp=n=>{const f=fOf(n);return Math.max(3,Math.min(97,Math.round(100/(1+Math.pow(f,2.2)))))};
 function view(K){const out=[];let j=0;for(let r=1;r<=100;r++){if(K.p===r){out.push({me:1,rank:r});continue}const n=K.L[j++];if(n)out.push(Object.assign({rank:r},n))}return out}
-function reward(K,old){const p=K.p;const hit=(k,cond,f)=>{if(cond&&!K.got[k]){K.got[k]=1;f()}};
+function reward(K,old){const p=K.p;const hit=(k,cond,f)=>{if(cond&&!K.got[k]){K.got[k]=1;try{M.stat('rank',k==='1'?'top1':k)}catch(e){}f()}};
  hit('h',p<=100,()=>{const t=eff({fame:50});lg(`🧑 ชื่อคุณขึ้น<b>บัญชีมนุษย์</b> อันดับ ${p} — คนเริ่มเรียกชื่อคุณในโรงเตี๊ยม${t}`,'epic')});
  hit('d',p<=60,()=>{cine({ic:'⛰️',pre:'บัญชีฟ้า-ดิน-มนุษย์',big:'ขึ้นบัญชีดิน',sub:`อันดับ ${p} · ต่อจากนี้ไม่มีใครเรียกคุณว่าคนธรรมดาอีก`,k:'gold',ms:2600});const t=eff({fame:150,mp:.15});lg(`⛰️ <b>บัญชีดิน อันดับ ${p}</b>${t}`,'myth')});
  hit('s',p<=20,()=>{cine({ic:'☁️',pre:'บัญชีฟ้า-ดิน-มนุษย์',big:'ขึ้นบัญชีฟ้า',sub:`อันดับ ${p} · ยี่สิบคนที่ใต้หล้าต้องเงยหน้ามอง`,k:'gold',ms:3000});const t=eff({fame:400,pw:.05});lg(`☁️ <b>บัญชีฟ้า อันดับ ${p}</b> สำนักใหญ่ทุกแห่งส่งเทียบเชิญมาถึงหน้าประตู${t}`,'myth')});
  hit('t',p<=10,()=>{const t=eff({fame:600});lg(`🏯 <b>สิบยอดฝีมือใต้หล้า</b> — ชื่อคุณถูกจารึกบนศิลาหน้าหอบัญชี${t}`,'myth')});
  hit('1',p===1,()=>{cine({ic:'👑',pre:'บัญชีฟ้า อันดับหนึ่ง',big:'หนึ่งเดียวใต้หล้า',sub:'ไม่มีใครเหลือให้ท้าอีกแล้ว…นอกจากคนที่กำลังจะเกิดขึ้นมา',k:'gold',ms:3600,vib:[80,60,80,60,300]});const t=eff({fame:2000,pw:.1});lg(`👑 <b>อันดับหนึ่งบัญชีฟ้า</b> ใต้หล้าทั้งแผ่นดินเรียกคุณด้วยฉายาเดียว${t}`,'myth');try{S.epithet=S.epithet||'หนึ่งเดียวใต้หล้า'}catch(e){}});
  K.top=K.top?Math.min(K.top,p):p}
-function enter(){const K=RK(),r=RF();const above=K.L.filter(n=>n.r>r).length;const p=Math.max(21,Math.min(100,above+1));K.p=p;
+function enter(){const K=RK(),r=RF();try{M.tip&&M.tip('rank','📜','บัญชีฟ้า-ดิน-มนุษย์','ท้าคนอันดับสูงกว่าได้ปีละครั้ง (ห่างไม่เกิน 5) ที่ ☰ → 🌟 ชีวิตนี้')}catch(e){}const above=K.L.filter(n=>n.r>r).length;const p=Math.max(21,Math.min(100,above+1));K.p=p;
  cine({ic:'📜',pre:'หอบัญชีฟ้าดินประกาศ',big:`อันดับ ${p}`,sub:`${E(S.name||'')} · ${RN(r)}`,k:'gold',ms:2600});lg(`📜 คนส่งสารจากหอบัญชีตะโกนชื่อคุณกลางตลาด: <b>${E(S.name||'')} บัญชี${TN(p)[0]} อันดับ ${p}</b>`,'myth');reward(K)}
 function challenge(rank){const K=RK();if(!K||!K.p||rank>=K.p||(S.age|0)<=K.cy)return;const n=npcAt(K,rank);if(!n)return;K.cy=S.age|0;closeM();
  setTimeout(()=>{const win=M.duel(n.n,fOf(n),{pre:`ท้าดวลอันดับ ${rank} · ${n.n}「${n.e}」`});
@@ -45,9 +53,10 @@ function tick(){const K=RK();if(!K)return;const a=S.age|0;
  if(Math.random()<.5){const i=R(1,Math.min(60,K.L.length-1)),j=Math.max(0,i-R(1,4));const A=K.L[i],B=K.L[j];if(A&&B&&Math.random()<.5){A.r=+(B.r+.02).toFixed(2);K.L.sort((x,y)=>y.r-x.r);news.push(`⚔️ <b>${E(A.n)}「${E(A.e)}」</b>ล้ม ${E(B.n)}「${E(B.e)}」ยึดอันดับ ${K.L.indexOf(A)+1+(K.p&&K.p<=K.L.indexOf(A)+1?1:0)}`)}}
  if(Math.random()<.18){const i=R(0,K.L.length-1),d=K.L[i];K.L.splice(i,1);const ep=EP[M.W()==='murim'?'murim':'xian'];const nn={n:pk(SUR)+' '+pk(GIV),e:pk(ep[0])+pk(ep[1]),r:+(1.9+Math.random()*1.2).toFixed(2)};K.L.push(nn);K.L.sort((x,y)=>y.r-x.r);
   news.push(i<20?`🕯️ <b>${E(d.n)}「${E(d.e)}」</b>อันดับ ${i+1} บัญชีฟ้า ${pk(['สิ้นชีพในถ้ำปิดด่าน','หายสาบสูญหลังดวลบนยอดเขา','ประกาศวางกระบี่ออกบวช'])} · ดาวรุ่ง ${E(nn.n)}「${E(nn.e)}」เข้าบัญชี`:`🌱 ดาวรุ่ง <b>${E(nn.n)}「${E(nn.e)}」</b>ขึ้นบัญชีมนุษย์`)}
- if(news.length&&(a-K.ny>=2||K.p)){K.ny=a;lg(`📜 ข่าวหอบัญชี: ${news[0]}`,'sum')}
+ rkSave(K);
+ if(news.length&&(a-K.ny>=2||K.p)){K.ny=a;lg(`<!--fc:rk-->📜 ข่าวหอบัญชี: ${news[0]}`,'sum')}
  if(!K.p){const last=K.L[Math.min(99,K.L.length-1)];if((RF()>=last.r||(S.fame|0)>=2500)&&a>=14)setTimeout(()=>{if(!busy()&&!K.p)enter()},1300);return}
- if(K.p>1&&Math.random()<.12)setTimeout(()=>{if(!busy())defend()},1500)}
+ if(K.p>1&&Math.random()<.12*M.fq())setTimeout(()=>{if(!busy())defend()},1500)}
 // ---------- หน้าต่าง ----------
 let TAB='s';
 function rankOpen(tab){const K=RK();if(!K)return;TAB=tab||(K.p?(K.p<=20?'s':K.p<=60?'d':'h'):TAB);const V=view(K),rng={s:[1,20],d:[21,60],h:[61,100]}[TAB];const can=K.p&&(S.age|0)>K.cy;
@@ -59,8 +68,7 @@ function rankOpen(tab){const K=RK();if(!K)return;TAB=tab||(K.p?(K.p<=20?'s':K.p<
  <p class="tag2">ดวลใช้ ⚡ พลังรวม + ✍️ ท่าไม้ตาย + 🌀 อาณาเขต + กายพิเศษ + อาวุธคู่ชีพ · % คือการประเมินคร่าวๆ</p></div>`,'rk')}
 // ---------- เกาะเหตุการณ์ ----------
 H.on('year','rk',()=>{try{if(!alive()||!CN()||(S.age|0)<10)return;tick()}catch(e){console.error('rank',e)}});
-H.on('menu','rk',m=>{try{if(!alive()||!CN()||(S.age|0)<10)return;const g=m.querySelector('.mgrid');if(!g||g.querySelector('.rkMB'))return;const K=RK();
- g.insertAdjacentHTML('beforeend',`<button class="opt rkMB" onclick="closeM();setTimeout(()=>_rk.open(),120)">📜 บัญชีฟ้า-ดิน-มนุษย์<small>${K.p?'บัญชี'+TN(K.p)[0]+' อันดับ '+K.p:'ยังไม่ติดบัญชี'}</small></button>`)}catch(e){}});
+// ปุ่มเมนูย้ายไปอยู่ในหน้า 🌟 ชีวิตนี้ (w/now.js)
 window._rk={open:rankOpen,ch:challenge,enter,defend,rk:RK,rf:RF};
 const css=document.createElement('style');css.textContent=`
 #modal[data-k="rk"] .rkW{display:flex;flex-direction:column;gap:7px}#modal[data-k="rk"] h3{margin:0;padding-right:30px}

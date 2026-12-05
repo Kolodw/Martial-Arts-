@@ -30,7 +30,9 @@ const TOT=()=>{try{return Math.max(1,total())}catch(e){return Math.max(1,(S&&S.p
 // ---------- 🎬 ฉากเต็มจอ ----------
 let CQ=[],CON=0;
 function cine(o){CQ.push(o);if(!CON)cnext()}
-function cnext(){const o=CQ.shift();if(!o){CON=0;return}CON=1;let el=$('mythCine');if(el)el.remove();el=document.createElement('div');el.id='mythCine';el.className='mcK'+(o.k||'gold');
+const FQ=()=>{const v=+LSg('murim_evf',1);return v>0&&v<3?v:1};
+const TIP=(k,ic,h,t)=>{try{window._myth.tip&&window._myth.tip(k,ic,h,t)}catch(e){}};
+function cnext(){const o=CQ.shift();if(!o){CON=0;return}const cm=LSg('murim_cine','full');if(cm==='off'){cnext();return}if(cm==='short')o.ms=Math.min(o.ms||3000,1300);CON=1;let el=$('mythCine');if(el)el.remove();el=document.createElement('div');el.id='mythCine';el.className='mcK'+(o.k||'gold');
  el.innerHTML=`<div class="mcBg"></div><div class="mcSl"></div><div class="mcIn"><div class="mcIc">${o.ic||'⚡'}</div>${o.pre?`<div class="mcPre">${E(o.pre)}</div>`:''}<div class="mcBig">${E(o.big||'')}</div>${o.sub?`<div class="mcSub">${o.sub}</div>`:''}</div><div class="mcTap">แตะเพื่อไปต่อ</div>`;
  if(navigator.webdriver&&!window.__noQuiet){el.style.pointerEvents='none';o.ms=Math.min(o.ms||3000,900)}document.body.appendChild(el);try{navigator.vibrate&&navigator.vibrate(o.vib||[30,40,90])}catch(e){}try{window._dh&&window._dh.snd&&window._dh.snd(o.k==='blood'?'gong':o.k==='dom'?'drum':'pluck')}catch(e){}
  let done=0;const fin=()=>{if(done)return;done=1;el.classList.add('mcOut');setTimeout(()=>{el.remove();cnext()},380)};el.onclick=fin;setTimeout(fin,o.ms||3000)}
@@ -58,16 +60,16 @@ function shake(){const w=WL(),P=PATHS[w.p];if(!w.p||w.cr<3||!alive())return;if(b
  choice(`💢 ใจสั่นคลอน`,`คืนนั้นคุณนอนไม่หลับ สิ่งที่ทำมาหลายครั้งหลังสุดไม่ใช่คนที่<b>${P.n}</b>ควรทำ คุณเริ่มไม่แน่ใจว่าเคยเชื่ออะไร`,[
   {_my:1,t:`${P.ic} ยืนยันวิถีเดิม`,s:'ต้องใช้เวลาปิดตัวทบทวน',f(){w.cr=0;const t=eff({hp:-8,pw:-.02});lg(`${P.ic} คุณขังตัวเองในห้องเจ็ดวัน ออกมาพร้อมแววตาที่นิ่งกว่าเดิม รอยร้าวหายไป${t}`,'epic')}},
   ...best.map(k=>({_my:1,t:`${PATHS[k].ic} ยอมรับว่าใจเปลี่ยนไป → ${PATHS[k].n}`,s:'ค่าใจเหลือ 40%',f(){w.p=k;w.v=Math.round(w.v*.4);w.cr=0;lg(`${PATHS[k].ic} คุณไม่ฝืนอีกต่อไป <b>ปณิธาน${PATHS[k].n}</b> คือตัวตนใหม่ (ขั้น ${stOf(w.v)})`,'epic')}}))])}
-function askPath(){const w=WL();if(w.p||w.ask||!alive()||busy())return;w.ask=1;
+function askPath(){const w=WL();if(w.p||w.ask||!alive()||busy())return;w.ask=1;TIP('will','🔥','ปณิธาน','เลือกทางที่ตรงวิถีบ่อยๆ ใจจะมั่นขึ้น 9 ขั้น · ขั้น 6 เปิดอาณาเขต · ดูได้ที่ ☰ → 🌟 ชีวิตนี้');
  const ks=Object.keys(PATHS);choice('🔥 สิ่งที่ใจยึดถือ',`อายุ ${S.age} คุณเห็นโลกมามากพอจะรู้ว่าฝีมืออย่างเดียวพาไปได้ไม่สุดทาง ยอดคนทุกคนมี<b>ปณิธาน</b> สิ่งที่ยอมตายเพื่อมัน — ของคุณคืออะไร`,
-  ks.map(k=>({_my:1,t:`${PATHS[k].ic} ${PATHS[k].n}`,s:PATHS[k].d,f(){w.p=k;w.v=4;lg(`${PATHS[k].ic} คุณตั้ง<b>ปณิธาน${PATHS[k].n}</b> — "${PATHS[k].d}" (เลือกทางที่ตรงใจ = ใจมั่นขึ้น · สวนทาง = รอยร้าว)`,'epic')}})).concat([{_my:1,t:'🤷 ยังไม่รู้',s:'ถามใหม่อีกไม่กี่ปี',f(){w.ask=0;w.askA=(S.age|0)+3}}]))}
+  ks.map(k=>({_my:1,t:`${PATHS[k].ic} ${PATHS[k].n}`,s:PATHS[k].d,f(){w.p=k;w.v=4;try{window._myth.stat('path',k)}catch(e){}lg(`${PATHS[k].ic} คุณตั้ง<b>ปณิธาน${PATHS[k].n}</b> — "${PATHS[k].d}" (เลือกทางที่ตรงใจ = ใจมั่นขึ้น · สวนทาง = รอยร้าว)`,'epic')}})).concat([{_my:1,t:'🤷 ยังไม่รู้',s:'ถามใหม่อีกไม่กี่ปี',f(){w.ask=0;w.askA=(S.age|0)+3}}]))}
 // ---------- ✨ เศษความเข้าใจ ----------
 const IMG=[['ฝน',/ฝน|พายุ|ฟ้าร้อง/,'สายฝน','💧'],['จันทร์',/จันทร์|ราตรี|คืนเดือน/,'จันทร์ร้าง','🌙'],['เพลิง',/ไฟ|เพลิง|เผา|ลุกไหม้/,'เพลิงกัลป์','🔥'],['หิมะ',/หิมะ|น้ำแข็ง|หนาว/,'หิมะพันลี้','❄️'],['ลม',/ลม|พายุ|ปลิว/,'ลมไร้เงา','🍃'],
  ['สายฟ้า',/สายฟ้า|ทัณฑ์|อัสนี/,'อัสนีบาต','⚡'],['เลือด',/เลือด|โลหิต|บาดแผล/,'โลหิตนที','🩸'],['ความตาย',/ตาย|ศพ|สิ้นใจ|หลุมศพ/,'ปรโลก','💀'],['รัก',/รัก|แต่งงาน|คนรัก|จูบ|คู่ชีวิต/,'รักร้าง','💞'],['แค้น',/แค้น|ทรยศ|หักหลัง/,'พยาบาท','😤'],
  ['ภูเขา',/ภูเขา|หน้าผา|ยอดเขา/,'ขุนเขา','⛰️'],['ทะเล',/ทะเล|คลื่น|แม่น้ำ|ลำธาร/,'คลื่นคลั่ง','🌊'],['ดาว',/ดาว|ดวงดาว|ฟ้าคืน/,'ดาราพราย','✨'],['ดอกไม้',/ดอก|บุปผา|ใบไม้ร่วง|ซากุระ/,'บุปผาร่วง','🌸'],['เงา',/เงา|มืด|ลับ/,'เงาไร้ร่าง','🌑'],['เด็ก',/ลูก|เด็กน้อย|หลาน/,'วสันต์แรก','🍼']];
 function insFrom(h,c){if(!HUM()||!alive())return;const w=WL();if((w.insA|0)>=(S.age|0))return;const t=strip(h);if(t.length<14)return;const m=IMG.filter(x=>x[1].test(t));if(!m.length)return;
  if(Math.random()>(c==='myth'?.55:.25))return;const x=pk(m);w.ins=w.ins||[];if(w.ins.length>=12||w.ins.some(i=>i.k===x[0]&&(S.age|0)-i.a<6))return;
- w.insA=(S.age|0)+1;w.ins.push({k:x[0],s:t.replace(/\s*\(.*?\)\s*$/,'').slice(0,46),a:S.age|0,c:c==='myth'?2:1});
+ w.insA=(S.age|0)+1;if(w.ins.length===1)TIP('sig','✍️','ท่าไม้ตาย','มีเศษความเข้าใจ 2 ชิ้นแล้ว ผสมเป็นท่าไม้ตายของตัวเองได้ที่ ☰ → 🌟 ชีวิตนี้');w.ins.push({k:x[0],s:t.replace(/\s*\(.*?\)\s*$/,'').slice(0,46),a:S.age|0,c:c==='myth'?2:1});
  setTimeout(()=>isl(x[3],'ได้เศษความเข้าใจ',`「${x[0]}」 จากเรื่องเมื่ออายุ ${S.age} · ผสมเป็นท่าไม้ตายได้ที่เมนู ✍️`,4500),600)}
 // ---------- ✍️ ท่าไม้ตาย ----------
 const FORM={murim:['กระบี่','ฝ่ามือ','ดัชนี','หมัด','ก้าวเท้า','ดาบ'],xian:['กระบี่บิน','คาถา','ผนึก','ฝ่ามือ','ดัชนีเทพ'],god:['ฝ่ามือเทพ','กระบี่สวรรค์','วาจาสิทธิ์'],soul:['ทักษะวิญญาณ','วงแหวน','กรงเล็บวิญญาณ'],mw:['หมัด','ท่า','ลูกถีบ','ศอก'],sky:['กระสุนดาว','ดาบแสง','ลำแสง'],fan:['เวท','สกิล','ดาบเวท'],fog:['ปืนพก','ไม้เท้า','คาถาหมอก']};
@@ -83,7 +85,7 @@ function sigMake(){const w=WL();if(SEL.length<2||(w.sig|0)>=3)return;const L=SEL
  const tier=(typeof ART_TIER!=='undefined'?ART_TIER[p.r].n:'')+' · ท่าไม้ตาย';
  const a={n:nm,tier,b:p.b,r:p.r,p:.0001,lv:0,own:1,sig:1,src:L.map(i=>i.s),wp:w.p||'',y:S.age|0};
  try{Array.prototype.push.call(S.arts,a)}catch(e){S.arts=(S.arts||[]).concat([a])}
- w.ins=w.ins.filter((x,i)=>!SEL.includes(i));w.sig=(w.sig|0)+1;SEL=[];NM='';PH='';closeM();
+ w.ins=w.ins.filter((x,i)=>!SEL.includes(i));w.sig=(w.sig|0)+1;try{window._myth.stat('sig',w.p||'none')}catch(e){}SEL=[];NM='';PH='';closeM();
  cine({ic:'✍️',pre:'ท่าไม้ตายถือกำเนิด',big:'「'+nm+'」',sub:`จาก ${L.map(i=>'「'+E(i.k)+'」').join(' + ')}`,k:'gold',ms:3200});
  lg(`✍️ คุณนั่งนิ่งทั้งคืน นึกถึง ${L.map(i=>'<i>'+E(i.s)+'</i>').join(' / ')} …แล้วลุกขึ้นปล่อยท่าแรกออกไป ต้นไม้ข้างหน้าขาดเป็นสองท่อน — <b>「${E(nm)}」</b> [${E(tier)}] ท่าที่มีคุณคนเดียวในใต้หล้า`,'myth');
  try{render()}catch(e){}}
@@ -137,13 +139,12 @@ H.on('year','will',()=>{try{if(!alive())return;const w=WL(),a=S.age|0;
  const r=RI();if(S._wlR==null)S._wlR=r;if(r>S._wlR){const r0=S._wlR;S._wlR=r;for(const f of RW){try{f(r0,r)}catch(e){console.error('realm hook',e)}}if(w.p)wlGain(4,'ทะลวงขั้น')}
  if(CN()&&!w.p&&!w.ask&&a>=15&&(!w.askA||a>=w.askA)&&Math.random()<.35)setTimeout(()=>{if(!busy())askPath();else w.ask=0},1400);
  if(w.p&&a%4===0)wlGain(1,'');
- if(a>=12&&!w.lgO&&Math.random()<.05)setTimeout(()=>{if(!busy())legacyOffer()},1800)}catch(e){console.error('will year',e)}});
+ if(a>=12&&!w.lgO&&Math.random()<.05*FQ())setTimeout(()=>{if(!busy())legacyOffer()},1800)}catch(e){console.error('will year',e)}});
 H.on('picked','will',({title,opt})=>{try{if(!alive()||!opt||opt._my)return;const w=WL();if(!w.p)return;const P=PATHS[w.p],t=strip((opt&&(opt.t||opt.s||''))+' '+(opt&&opt.s||''));
  if(P.a.test(t)&&!P.k.test(t))crack('「'+strip(opt.t||'').slice(0,30)+'」');else if(P.k.test(t))wlGain(R(2,4),'')}catch(e){}});
 H.filter('feed','will',a=>{try{if(a&&/epic|myth/.test(a.cls||''))insFrom(a.html||'',a.cls)}catch(e){}return a});
 H.on('death','will',()=>{try{legacySave()}catch(e){}});
-H.on('menu','will',m=>{try{if(!alive()||!HUM())return;const g=m.querySelector('.mgrid');if(!g||g.querySelector('.wlMB'))return;const w=WL(),P=PATHS[w.p];
- g.insertAdjacentHTML('afterbegin',`<button class="opt wlMB" onclick="closeM();setTimeout(()=>_myth.open(),120)">${P?P.ic:'✍️'} ${CN()?'ปณิธาน · ท่าไม้ตาย':'ท่าไม้ตาย'}<small>${P?P.n+' ขั้น '+stOf(w.v):'ตั้งปณิธาน'} · ✨ ${(w.ins||[]).length} · ✍️ ${sigs().length}</small></button>`)}catch(e){}});
+// ปุ่มเมนูย้ายไปอยู่ในหน้า 🌟 ชีวิตนี้ (w/now.js)
 // ให้ evd.js คิดโอกาสชนะของเส้นเรื่องเอาคืน (grow) รวมท่าไม้ตาย/อาณาเขต
 try{if(window._story)window._story.grow=()=>{let g=0;if(best())g+=.06;const w=WL();if(w.p&&stOf(w.v)>=6)g+=.08;try{if(window._myth.bodyM&&window._myth.bodyM()>1)g+=.06}catch(e){}return g}}catch(e){}
 (window._evfx=window._evfx||{}).strike=(ctx,o)=>{const a=best(),w=WL(),P=PATHS[w.p];if(ctx&&ctx.ok===0)return;
@@ -153,6 +154,8 @@ try{if(window._story)window._story.grow=()=>{let g=0;if(best())g+=.06;const w=WL
 window._myth={W,CN,HUM,cine,duel,wl:WL,stOf,PATHS,best,sigs,onRealm,ask:askPath,open:willOpen,gain:wlGain,crack,eff,lg,isl,busy,alive,TOT,RI,RMAX,E,N,R,pk,strip,LSg,LSs,
  tog(i){PH='';const k=SEL.indexOf(i);if(k>=0)SEL.splice(k,1);else if(SEL.length<3)SEL.push(i);willOpen('ins')},nm(v){NM=v},make:sigMake,ref:sigRefine,_legacy:legacyOffer};
 window.willOpen=willOpen;
+window._myth.fq=FQ;
+window._myth.stat=(e,k)=>{try{if(typeof onlineOK!=='undefined'&&onlineOK)api('mys',{e,k:k||''}).catch(()=>{})}catch(x){}};
 // ---------- CSS ----------
 const css=document.createElement('style');css.textContent=`
 #mythCine{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;animation:mcFadeIn .25s ease-out}

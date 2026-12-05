@@ -25,8 +25,8 @@ function pray(){const G=GX(),p=pk(PR),bad=p[0]==='💰'||p[0]==='👑';
   {_my:1,t:'🚫 ปฏิเสธ',s:'ไม่ใช่ทุกคำขอควรได้',f(){G.q=S.age|0;if(bad){G.st.s++;const t=eff({karma:6});lg(`🚫 รูปปั้นของคุณร้าวเป็นทางยาวต่อหน้า${p[1]} เขาไม่กล้ากลับมาอีก${t}`,'epic')}else{G.st.s++;G.fol=Math.max(0,G.fol-R(5,15));lg(`🚫 ${p[1]}รอจนธูปมอดแล้วเดินกลับบ้านไปเงียบๆ`,'')}}},
   {_my:1,t:'🎭 ประทานแบบมีบทเรียน',s:'ได้ตามขอ…แต่ไม่ตามคาด',f(){G.q=S.age|0;G.st.t++;G.fa=Math.max(0,G.fa-8);const tw={'🌧️':'ฝนตกลงมาเจ็ดวันเจ็ดคืน ข้าวงาม…แต่ชาวบ้านต้องช่วยกันขุดทางน้ำจนมือแตก','👶':'ทั้งสองได้ลูก…เป็นเด็กกำพร้าที่มาเคาะประตูในคืนฝนตก','⚔️':'ขุนนางไม่ตาย แต่ทุกคืนเขาฝันเห็นสามีของนาง จนต้องสารภาพเอง','💰':'คู่แข่งไม่ล้ม แต่พ่อค้าเองขาดทุนจนต้องเริ่มใหม่ และกลายเป็นคนดีขึ้น','💞':'เขาหันมามองนาง…แล้วนางพบว่าไม่ได้ชอบเขาอย่างที่คิด','🤒':'โรคหาย แต่หมอที่หาทางรักษาได้ล้มป่วยแทน','👑':'กษัตริย์ได้ชีวิตยืนยาว…ในคุกใต้ดินหลังถูกโค่นอำนาจ','🧒':'พ่อกลับบ้าน ขาข้างหนึ่งหายไป แต่ยังยิ้มได้'}[p[0]]||'คำขอสำเร็จในแบบที่ไม่มีใครคาด';const t=eff({int:3});lg(`🎭 ${tw}${t}`,'epic')}}])}
 function nameOf(G){const s=G.st;const k=s.m>=s.s&&s.m>=s.t?'m':s.s>=s.t?'s':'t';return{m:'เทพเมตตาผู้ฟังทุกเสียง',s:'เทพผู้ไม่ประทานสิ่งใดฟรี',t:'เทพเจ้าเล่ห์แห่งทางสามแพร่ง'}[k]}
-function tick(){const G=GX(),a=S.age|0;G.fa=Math.min(9999,G.fa+Math.round(G.fol*.2+G.sh*5));if(a-(G.q|0)>12){const n=Math.round(G.fol*.08);if(n>0){G.fol-=n;if(Math.random()<.4)lg(`🕸️ ไม่มีใครเห็นปาฏิหาริย์ของคุณมานาน ศาลเจ้าเริ่มมีหยากไย่ (⛩️ −${n})`,'sum')}}else G.fol+=Math.round(G.sh*2+G.fol*.02);
- if(G.fol>=50&&a%3===0){const t=eff({pw:Math.min(.03,G.fol/20000)});if(t&&Math.random()<.3)lg(`✨ แสงศรัทธาจากมนุษย์ไหลเข้าร่าง${t}`,'sum')}
+function tick(){const G=GX(),a=S.age|0;G.fa=Math.min(9999,G.fa+Math.round(G.fol*.2+G.sh*5));if(a-(G.q|0)>12){const n=Math.round(G.fol*.08);if(n>0){G.fol-=n;if(Math.random()<.4)lg(`<!--fc:gx-->🕸️ ไม่มีใครเห็นปาฏิหาริย์ของคุณมานาน ศาลเจ้าเริ่มมีหยากไย่ (⛩️ −${n})`,'sum')}}else G.fol+=Math.round(G.sh*2+G.fol*.02);
+ if(G.fol>=50&&a%3===0){const t=eff({pw:Math.min(.03,G.fol/20000)});if(t&&Math.random()<.3)lg(`<!--fc:gx-->✨ แสงศรัทธาจากมนุษย์ไหลเข้าร่าง${t}`,'sum')}
  const nm=nameOf(G);if(G.fol>=200&&nm!==G.ny){G.ny=nm;lg(`⛩️ มนุษย์เริ่มเรียกคุณว่า <b>「${nm}」</b>`,'myth')}}
 function open(){const G=GX();if(!G)return;modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>⛩️ ศาลเจ้าของคุณ</h3>
  <div class="item"><b>⛩️ ผู้ศรัทธา ${N(G.fol)} · ✨ แสงศรัทธา ${N(G.fa)} · 🏯 ศาลเจ้า ${G.sh}</b><br><span class="tag2">${G.ny?'นามที่มนุษย์เรียก: 「'+E(G.ny)+'」':'ยังไม่มีนาม (ผู้ศรัทธา 200 ขึ้นไป)'} · เมตตา ${G.st.m} · เข้มงวด ${G.st.s} · เจ้าเล่ห์ ${G.st.t}</span></div>
@@ -49,7 +49,7 @@ function battle(){const W=GW();if(!W||W.st>=3)return;const B=BAT[W.st],sd=SIDE[W
  choice(`${B[0]} ${B[1]}`,`${B[2]} คุณยืนอยู่แนวหน้าของ${sd[1]}`,[
   {_my:1,t:'⚔️ บุกทะลวงแนวหน้า',s:'ศึกใหญ่',f(){const w=M.duel(pk(['ขุนพลสวรรค์ตาทอง','เทพอสนีเก้าแขน','ราชินีเทพแห่งดวงจันทร์','เทพสงครามผู้ไม่เคยแพ้']),1.15+W.st*.12,{pre:B[1],big:1});W.st++;W.y=S.age|0;if(w)W.w++;const t=w?eff({fame:R(200,400),pw:.06}):eff({hp:-R(30,50)});lg(w?`${B[0]} <b>${B[1]}</b> — ฝ่ายคุณชนะ แนวศัตรูแตกพ่าย${t}`:`${B[0]} ${B[1]} — ฝ่ายคุณถอยร่น คุณกลับมาพร้อมแผลที่ยังมีแสงสวรรค์ติดอยู่${t}`,w?'myth':'bad');if(W.st>=3)setTimeout(warEnd,2600)}},
   {_my:1,t:'🛡️ คุ้มกันเทพบาดเจ็บถอยทัพ',s:'ปลอดภัยกว่า · กรรมดี',f(){W.st++;W.y=S.age|0;const t=eff({karma:15,fame:R(60,120)});lg(`🛡️ คุณพาเทพบาดเจ็บนับร้อยถอยออกจาก${B[1]}ได้ครบทุกองค์${t}`,'epic');if(W.st>=3)setTimeout(warEnd,2600)}}])}
-function warEnd(){const W=GW();if(!W||W.end)return;W.end=1;const sd=SIDE[W.sd],win=W.w>=2;
+function warEnd(){const W=GW();if(!W||W.end)return;W.end=1;const sd=SIDE[W.sd],win=W.w>=2;try{M.stat('war',W.sd+(win?'w':'l'))}catch(e){}
  const T={emp:win?'บัลลังก์สวรรค์มั่นคงดังเดิม คุณได้รับตำแหน่งขุนพลเทพประจำประตูชั้นเก้า':'ฝ่ายกบฏชนะ บัลลังก์เปลี่ยนมือ ชื่อของคุณถูกลบจากทำเนียบเทพ',
   reb:win?'บัลลังก์เก่าล่มสลาย คุณยืนอยู่ในแถวหน้าของสวรรค์ยุคใหม่':'กบฏถูกปราบ คุณถูกเนรเทศลงไปเฝ้าประตูนรกพันปี',
   hum:win?'สงครามจบโดยไม่มีมนุษย์คนไหนตาย มนุษย์ทั้งโลกสร้างวิหารให้คุณโดยไม่รู้ว่าทำไม':'สงครามลามลงโลกมนุษย์ คุณช่วยได้แค่ครึ่งเดียว แต่ทุกคนที่รอดจำชื่อคุณได้'}[W.sd];
@@ -57,8 +57,8 @@ function warEnd(){const W=GW();if(!W||W.end)return;W.end=1;const sd=SIDE[W.sd],w
  try{if(W.sd==='hum'){const G=GX();G.fol+=win?2000:600}}catch(e){}try{S._dh&&S._dh.hl.push('สงครามเทพ: '+(win?'ชนะ':'จบ')+' ('+sd[1]+')')}catch(e){}}
 // ---------- เกาะเหตุการณ์ ----------
 H.on('year','gx',()=>{try{if(!alive()||!GOD())return;GX();tick();const a=S.age|0;setTimeout(()=>{try{if(busy()||!alive())return;const W=GW(),y=S.gAge!=null?a-(S.gAge|0):a;
- if(W&&!W.end&&W.st<3&&a-W.y>=R(3,8)){battle();return}if(!W&&y>=30&&Math.random()<.06){warStart();return}if(Math.random()<.13)pray()}catch(e){console.error('gx',e)}},1900)}catch(e){}});
-H.on('menu','gx',m=>{try{if(!alive()||!GOD())return;const g=m.querySelector('.mgrid');if(!g||g.querySelector('.gxMB'))return;const G=GX();g.insertAdjacentHTML('afterbegin',`<button class="opt gxMB" onclick="closeM();setTimeout(()=>_gx.open(),120)">⛩️ ศาลเจ้าของคุณ<small>ผู้ศรัทธา ${N(G.fol)} · ✨ ${N(G.fa)}${S._gw&&!S._gw.end?' · ⚔️ สงครามเทพ':''}</small></button>`)}catch(e){}});
+ if(W&&!W.end&&W.st<3&&a-W.y>=R(3,8)){battle();return}if(!W&&y>=30&&Math.random()<.06*M.fq()){warStart();return}if(Math.random()<.13*M.fq())pray()}catch(e){console.error('gx',e)}},1900)}catch(e){}});
+// ปุ่มเมนูย้ายไปอยู่ในหน้า 🌟 ชีวิตนี้ (w/now.js)
 window._gx={open,act,pray,warStart,battle};
 })()}catch(e){console.error('godx.js',e)}
 try{wReady('godx')}catch(e){}

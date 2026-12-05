@@ -1949,13 +1949,14 @@ ${tot.v ? `<p>7 วันล่าสุด (ไม่นับวันนี�
       try {
         const wkOf = t => { const d0 = new Date(t + 7 * 3600e3), wd = (d0.getUTCDay() + 6) % 7; return new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate() - wd)).toISOString().slice(0, 10) };
         const w0 = wkOf(now), w1 = wkOf(now - 7 * 864e5), d0 = thDay(now, 0), d1 = thDay(now, 1);
-        const [c0, c1, t0, t1, pd, hs] = await pipe([['HGETALL', 'cg:' + w0], ['HGETALL', 'cg:' + w1], ['ZCARD', 'tn:' + d0], ['ZCARD', 'tn:' + d1], ['ZCARD', 'pdue'], ['HLEN', 'flhs']]);
+        const [c0, c1, t0, t1, pd, hs, ms0] = await pipe([['HGETALL', 'cg:' + w0], ['HGETALL', 'cg:' + w1], ['ZCARD', 'tn:' + d0], ['ZCARD', 'tn:' + d1], ['ZCARD', 'pdue'], ['HLEN', 'flhs'], ['HGETALL', 'mys:' + w0]]);
         const hv = a => { const o = {}; if (Array.isArray(a)) for (let i = 0; i + 1 < a.length; i += 2) o[a[i]] = +a[i + 1]; else for (const k in (a || {})) o[k] = +a[k]; return o };
         const C0 = hv(c0), C1 = hv(c1), ws = o => Object.keys(o).filter(k => k.startsWith('w:')).sort((a, b2) => o[b2] - o[a]).map(k => `${e(k.slice(2))} <b>${o[k]}</b>`).join(' · ') || '-';
         const tg = cgTiers(+C1.n || 0);
         sysHtml = `<h2>🧩 ระบบเล่นต่อ <small style="font-weight:normal;color:#aaa">· ฤดูกาล/เป้าร่วม · ทัวร์มินิเกม · บ้านตระกูล</small></h2>
 <p>🏮 เป้าร่วมสัปดาห์นี้ (เริ่ม ${w0}): จบชีวิต <b>${+C0.n || 0}</b>${C0.n ? ` · อายุเฉลี่ย ${Math.round((C0.a || 0) / C0.n)}` : ''} · เป้าตอนนี้ ${tg.join(' / ')} <small style="color:#aaa">(ปรับตามยอดสัปดาห์ก่อนเอง)</small><br><small style="color:#aaa">แยกโลก: ${ws(C0)}</small></p>
 <p>📅 สัปดาห์ก่อน (${w1}): จบชีวิต <b>${+C1.n || 0}</b>${C1.n ? ` · อายุเฉลี่ย ${Math.round((C1.a || 0) / C1.n)}` : ''}</p>
+${(() => { const M0 = hv(ms0), G = {}; for (const f in M0) { const [ev, k] = f.split(':'); (G[ev] = G[ev] || []).push([k, M0[f]]) } const NM = { path: '🔥 ปณิธานที่เลือก', sig: '✍️ ท่าไม้ตายที่สร้าง', body: '🩸 กายพิเศษตื่น', ihd: '😈 มารในใจ', trib: '🌩️ ทัณฑ์สวรรค์ (คะแนน)', champ: '🏟️ แชมป์ทัวร์', tm: '👥 สหาย', vl: '🎭 เปิดตัวหลังม่าน', arc: '📺 ศึกปิดภาค', war: '⚔️ สงครามเทพ', rank: '📜 บัญชีฟ้าดิน' }; const ks = Object.keys(G); return ks.length ? `<p>🔥 ชุดลึก+เบียว/อนิเมชัน (สัปดาห์นี้):<br>${ks.map(ev => `<small style="color:#ccc">${NM[ev] || e(ev)}: ${G[ev].sort((x, y) => y[1] - x[1]).slice(0, 8).map(([k, v]) => `${e(k)} <b>${v}</b>`).join(' · ')}</small>`).join('<br>')}</p>` : '' })()}
 <p>🏆 ทัวร์มินิเกม: วันนี้ <b>${+t0 || 0}</b> คน · เมื่อวาน <b>${+t1 || 0}</b> คน · ⏰ แจ้งเตือนตามเวลาที่รอส่ง <b>${+pd || 0}</b> · 🏡 บ้านที่เพื่อนเยี่ยมได้ <b>${+hs || 0}</b></p>`;
       } catch (e) { sysHtml = '' }
       let srcHtml = '';
@@ -3778,6 +3779,15 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
         if (s1 != null) me = { s: +s1, r: (+r1 || 0) + 1 }; if (s2 != null) ym = { s: +s2, r: (+r2 || 0) + 1 }; used = +c1 || 0; n = +n1 || 0 }
       else n = +(await cmd('ZCARD', K)) || 0;
       return res.json({ d, g: gOf(d), yg: gOf(yd), top: L, y: Y.slice(0, 3), me, ym, yd, left: Math.max(0, tries - used), tries, n });
+    }
+    if (a === 'mys') { // 🧩 สถิติชุดลึก+เบียว/อนิเมชัน (นับรายสัปดาห์ · ไม่เก็บตัวตน) → การ์ด "ระบบเล่นต่อ" ในผู้ดูแล
+      const who = okId(id) ? String(id) : 'ip:' + String(ip || '').slice(0, 40), d0 = new Date(now + 7 * 3600e3), wd = (d0.getUTCDay() + 6) % 7;
+      const wk = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate() - wd)).toISOString().slice(0, 10);
+      const rl = 'mysr:' + who, [n] = await pipe([['INCR', rl], ['EXPIRE', rl, 86400]]); if (+n > 80) return res.json({ ok: 0 });
+      const e = String(b.e || '').replace(/[^a-z]/g, '').slice(0, 8), k = String(b.k || '').replace(/[^a-z0-9]/g, '').slice(0, 10);
+      if (!e) return res.json({ ok: 0 });
+      await pipe([['HINCRBY', 'mys:' + wk, e + ':' + (k || '-'), 1], ['EXPIRE', 'mys:' + wk, 86400 * 30]]);
+      return res.json({ ok: 1 });
     }
     if (a === 'cg' || a === 'cgget') {
       const d0 = new Date(now + 7 * 3600e3), wd = (d0.getUTCDay() + 6) % 7;

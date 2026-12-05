@@ -42,7 +42,7 @@ const DH=()=>{if(!S)return{};S._dh=S._dh||{arc:0,log:[],hl:[],tr:{}};return S._d
 function stage(){const w=M.W(),a=S.age|0,r=RI();if(w==='murim')return a<12?0:r<3?1:r<5?2:r<7?3:4;if(w==='xian')return a<10?0:r<2?1:r<4?2:r<6?3:4;
  if(w==='god'){const y=S.gAge!=null?a-(S.gAge|0):a;return y<40?0:y<120?1:y<300?2:y<700?3:4}return a<13?0:a<26?1:a<45?2:a<66?3:4}
 const arcN=i=>(ARC[M.W()]||ARC.mw)[Math.min(4,i)];
-function arcCard(i,fin){cine({ic:'📺',pre:fin?'จบ'+arcN(i):`ภาค ${i+1}`,big:fin?'จบภาค':arcN(i),sub:fin?`ภาคต่อไป: ${E(arcN(i+1))}`:E(DH().ttl||''),k:'gold',ms:2600});snd('arc')}
+function arcCard(i,fin){try{if(!fin&&i>0)M.tip&&M.tip('arc','📺','ชีวิตแบ่งเป็นภาค','ทุกภาคมีตัวร้ายประจำภาค เจอกลางภาค 1 ครั้งและมีศึกปิดภาค · หนีไปได้จะกลับมาแรงขึ้น')}catch(e){}cine({ic:'📺',pre:fin?'จบ'+arcN(i):`ภาค ${i+1}`,big:fin?'จบภาค':arcN(i),sub:fin?`ภาคต่อไป: ${E(arcN(i+1))}`:E(DH().ttl||''),k:'gold',ms:2600});snd('arc')}
 function mkBoss(i){const L=BOSS[M.W()];if(!L||!L[i])return null;return{n:pk(BN)+' '+pk(BG),e:L[i][0],ic:L[i][1],mid:0,esc:0}}
 function arcTick(){const d=DH(),s=stage();if(s<=d.arc)return false;
  if(d.boss&&!d.boss.done&&CN()&&!quiet()){finale();return true}
@@ -57,6 +57,7 @@ function mid(){const d=DH(),b=d.boss;if(!b||b.mid||b.done)return;b.mid=1;
 function finale(){const d=DH(),b=d.boss;if(!b)return;
  choice(`🔥 ศึกปิด${E(arcN(d.arc))}`,`${b.ic} <b>${E(b.n)}</b> «${E(b.e)}» มายืนรอที่ ${pk(['ยอดเขาหลังสำนัก','ลานกลางเมืองที่ฝนกำลังตก','ซากวัดร้างใต้แสงจันทร์','ริมหน้าผาที่ลมแรงจนยืนแทบไม่อยู่'])} ${b.esc?'ครั้งนี้เขาไม่ได้ยิ้มเหมือนครั้งก่อน':'"ถึงเวลาจบเรื่องของเราแล้ว"'}`,[
   {_my:1,t:'⚔️ ศึกตัดสิน',s:'ทุกอย่างที่มี',f(){const f=1.05+(b.esc|0)*.18-(b.weak?.2:0);const w=M.duel(b.n,f,{pre:`ศึกปิดภาค · ${b.n}`,big:1});
+   try{M.stat('arc',w?'win':'lose')}catch(e){}
    if(w){b.done='w';const t=eff({fame:R(120,260),pw:.07});lg(`🏁 <b>${E(b.n)}</b>ล้มลงพร้อมเรื่องราวทั้ง${E(arcN(d.arc))} ${pk(['ฟ้าที่มืดมาหลายวันเปิดออกพอดี','ลมหยุดพัดไปชั่วขณะ','ใบไม้ร่วงลงมาพร้อมกันทั้งต้น'])}${t}`,'myth');d.hl.push(`ศึกปิด${arcN(d.arc)}: ชนะ ${b.n}`);snd('win');setTimeout(()=>{arcCard(d.arc,1);setTimeout(()=>arcTick(),2700)},800)}
    else{b.done='e';const t=eff({hp:-R(20,40)});lg(`🌫️ คุณแพ้…แต่${E(b.n)}ก็บาดเจ็บหนักจนต้องหนีหายไป เรื่องของคุณกับเขายังไม่จบ${t}`,'bad');setTimeout(()=>arcTick(),2200)}}},
   {_my:1,t:'🚪 ปล่อยเขาไป',s:'เรื่องยังไม่จบ',f(){b.done='e';lg(`🚪 คุณหันหลังเดินจากไป ${E(b.n)}ตะโกนไล่หลัง "เจ้าจะเสียใจ!"`,'');setTimeout(()=>arcTick(),1500)}}])}
@@ -74,24 +75,24 @@ const DHR={ken:['🗡️','เทพกระบี่สูงเสียด�
 // ---------- 🌩️ ทัณฑ์สวรรค์แบบเล่นได้ ----------
 let TR=null;
 function tribStart(r){const d=DH();d.tr=d.tr||{};if(d.tr[r])return;d.tr[r]=1;if(quiet()){tribEnd(Math.round(6+Math.random()*8),1);return}if(busy()){d.tr[r]=0;setTimeout(()=>tribStart(r),2600);return}
- TR={i:0,sc:0,t0:0,hit:[],r};modal(`<div class="trbW"><div class="trbSky"><i></i><i></i><i></i></div><h3>🌩️ ทัณฑ์สวรรค์ · ขั้นที่ ${r}</h3><p class="tag2">เมฆดำหมุนวนเหนือหัว สายฟ้า 9 สายกำลังจะลงมา · แตะ <b>รับ!</b> ตอนวงแสงหดเข้ามาพอดีวงใน</p>
+ TR={i:0,sc:0,t0:0,hit:[],r};try{M.tip&&M.tip('trib','🌩️','ทัณฑ์สวรรค์','แตะ รับ! ตอนวงสีม่วงหดเข้ามาทับวงทองพอดี · ปิดหน้าต่างกลางทาง = สายที่เหลือนับว่าพลาด')}catch(e){}modal(`<div class="trbW"><div class="trbSky"><i></i><i></i><i></i></div><h3>🌩️ ทัณฑ์สวรรค์ · ขั้นที่ ${r}</h3><p class="tag2">เมฆดำหมุนวนเหนือหัว สายฟ้า 9 สายกำลังจะลงมา · แตะ <b>รับ!</b> ตอนวงแสงหดเข้ามาพอดีวงใน</p>
  <div class="trbA" id="trbA"><div class="trbT"></div><div class="trbR" id="trbR"></div><svg class="trbB" id="trbB" viewBox="0 0 40 100"><path d="M22 0 L12 42 L22 42 L10 100 L30 36 L19 36 L28 0Z"/></svg></div>
  <div class="trbS" id="trbS">${'<span></span>'.repeat(9)}</div><button class="pbtn trbGo" id="trbGo" onclick="_dh.tap()">⚡ รับ!</button><button class="gbtn" style="width:100%;margin-top:4px" onclick="_dh.trSkip()">ยอมรับชะตา (ข้าม · ได้ผลกลางๆ)</button></div>`,'trib');setTimeout(bolt,900)}
-function bolt(){if(!TR)return;if(TR.i>=9)return tribEnd(TR.sc);const r=$('trbR');if(!r){TR=null;return}r.classList.remove('go');void r.offsetWidth;const dur=Math.max(.75,1.25-TR.i*.05);r.style.animationDuration=dur+'s';r.classList.add('go');TR.t0=performance.now();TR.dur=dur*1000;TR.done=0;
+function bolt(){if(!TR)return;if(TR.i>=9)return tribEnd(TR.sc);const r=$('trbR');if(!r){const sc=TR.sc;TR=null;lg('🌩️ คุณหลบสายฟ้าที่เหลือ…แต่ทัณฑ์สวรรค์ไม่เคยพลาดเป้า','bad');tribEnd(sc,1);return}r.classList.remove('go');void r.offsetWidth;const dur=Math.max(.75,1.25-TR.i*.05);r.style.animationDuration=dur+'s';r.classList.add('go');TR.t0=performance.now();TR.dur=dur*1000;TR.done=0;
  TR.to=setTimeout(()=>{if(TR&&!TR.done)res(0)},TR.dur+260)}
 function tap(){if(!TR||TR.done||!TR.t0)return;const dt=Math.abs(performance.now()-TR.t0-TR.dur);res(dt<110?2:dt<240?1:0)}
 function res(v){if(!TR)return;TR.done=1;clearTimeout(TR.to);TR.sc+=v;const s=$('trbS');if(s&&s.children[TR.i])s.children[TR.i].className=v===2?'p':v===1?'g':'m';
  const b=$('trbB'),A2=$('trbA');if(b){b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')}if(A2){A2.classList.remove('fl');void A2.offsetWidth;A2.classList.add('fl')}
  try{drum(0,.4);if(v===2)pluck(PN[7],.05,.2);navigator.vibrate&&navigator.vibrate(v?40:[80,40,80])}catch(e){}TR.i++;setTimeout(bolt,650)}
 function trSkip(){if(!TR)return;clearTimeout(TR.to);const sc=TR.sc+Math.round((9-TR.i)*1);TR=null;tribEnd(sc)}
-function tribEnd(sc,q){const was=TR;TR=null;if(!q)try{closeM()}catch(e){}
+function tribEnd(sc,q){const was=TR;TR=null;try{M.stat('trib',sc>=15?'hi':sc>=9?'mid':'lo')}catch(e){}if(!q)try{closeM()}catch(e){}
  if(sc>=15){if(!q)cine({ic:'🌩️',pre:'ผ่านทัณฑ์สวรรค์',big:'ร่างอัสนี',sub:'สายฟ้าสายสุดท้ายถูกร่างกายคุณกลืนลงไป เส้นปราณทุกเส้นส่องแสงสีม่วง',k:'dom',ms:3000});const t=eff({pw:.12,hp:20});S.tribPrep=3;lg(`🌩️ <b>ผ่านทัณฑ์สวรรค์อย่างสมบูรณ์</b> (${sc}/18) ฟ้ายอมรับคุณแล้ว${t}`,'myth');DH().hl.push('ผ่านทัณฑ์สวรรค์ '+sc+'/18')}
  else if(sc>=9){const t=eff({pw:.05});S.tribPrep=Math.min(3,(S.tribPrep|0)+1);lg(`⚡ คุณรอดจากทัณฑ์สวรรค์มาได้ (${sc}/18) ผิวไหม้เกรียมแต่รากฐานมั่นขึ้น${t}`,'epic')}
  else{const t=eff({hp:-Math.round((S.maxHp||100)*.25),pw:-.03});lg(`💥 สายฟ้าหลายสายทะลวงร่างคุณ (${sc}/18) รอดมาได้อย่างหวุดหวิด${t}`,'bad')}
  try{render()}catch(e){}}
 // ---------- 🎬 เพลงเปิด ----------
 function opOn(){return LSg('murim_dhop',1)!==0}
-function op(){const d=DH();if(d.op)return;d.op=1;d.ttl=d.ttl||title();if(!opOn()||quiet())return;try{if(!((LS.get('murim_stats',{})||{}).lives>0)||document.getElementById('coach')||document.getElementById('cpOv'))return}catch(e){}
+function op(){const d=DH();if(d.op)return;d.op=1;d.ttl=d.ttl||title();if(!opOn()||quiet()||LSg('murim_cine','full')==='off')return;try{if(!((LS.get('murim_stats',{})||{}).lives>0)||document.getElementById('coach')||document.getElementById('cpOv'))return}catch(e){}
  const w=M.W(),el=document.createElement('div');el.id='dhOP';const nm=E(S.name||'');
  el.innerHTML=`<div class="opSky"></div><div class="opSun"></div><div class="opM m1"></div><div class="opM m2"></div><div class="opM m3"></div><div class="opP">${'<i></i>'.repeat(10)}</div>
  <div class="opT"><small>${E(arcN(0))}</small><b>${E(d.ttl)}</b><em>นำแสดงโดย ${nm}</em></div><div class="opK">แตะเพื่อข้าม</div>`;document.body.appendChild(el);motif('op');
@@ -116,12 +117,11 @@ function edBtn(){let n=0;const iv=setInterval(()=>{n++;const e=$('end');if(n>60)
  const b=document.createElement('button');b.className='gbtn dhEdB';b.style.cssText='width:100%;margin:8px 0';b.textContent='🎞️ ดูเครดิตตอนจบ · '+EDD.ttl;b.onclick=edOpen;const h=e.querySelector('h2,h3,.endT')||e.firstElementChild;if(h&&h.nextSibling)h.parentNode.insertBefore(b,h.nextSibling);else e.appendChild(b)},500)}
 // ---------- เกาะเหตุการณ์ ----------
 H.on('life','dh',()=>{try{TR=null;EDD=null;const o=$('dhOP');if(o)o.remove();setTimeout(()=>{try{if(alive())op()}catch(e){}},1300)}catch(e){}});
-H.on('year','dh',()=>{try{if(!alive())return;DH();aura();setTimeout(()=>{try{if(busy()||!alive())return;if(arcTick())return;const d=DH();if(d.boss&&!d.boss.mid&&!d.boss.done&&CN()&&(S.age|0)>=12&&Math.random()<.1&&!quiet())mid()}catch(e){console.error('dh year',e)}},1600)}catch(e){}});
+H.on('year','dh',()=>{try{if(!alive())return;DH();aura();setTimeout(()=>{try{if(busy()||!alive())return;if(arcTick())return;const d=DH();if(d.boss&&!d.boss.mid&&!d.boss.done&&CN()&&(S.age|0)>=12&&Math.random()<.1*M.fq()&&!quiet())mid()}catch(e){console.error('dh year',e)}},1600)}catch(e){}});
 H.filter('feed','dh',a=>{try{if(a&&a.cls==='myth'&&S&&S._dh){const t=strip(a.html||'').replace(/\s*\(.*?\)\s*$/,'');if(t.length>10){S._dh.hl.push(t.slice(0,70));if(S._dh.hl.length>14)S._dh.hl.shift()}}}catch(e){}return a});
 H.on('death','dh',()=>{try{edPrep();edBtn()}catch(e){}});
 M.onRealm((r0,r1)=>{try{if(['xian','god'].includes(M.W())&&r1>=2)setTimeout(()=>tribStart(r1),1200)}catch(e){}});
-H.on('menu','dh',m=>{try{const g=m.querySelector('.mgrid');if(!g||g.querySelector('.dhMB'))return;const d=S&&S._dh;
- g.insertAdjacentHTML('beforeend',`<button class="opt dhMB" onclick="_dh.opT()">🎞️ ฉากเปิดแบบอนิเมะ: ${opOn()?'เปิด':'ปิด'}<small>${d?`ภาค ${(d.arc|0)+1} · ${E(arcN(d.arc|0))}`:'ชีวิตแบ่งเป็นภาค'}${d&&d.boss&&!d.boss.done?' · ตัวร้าย '+E(d.boss.n):''}</small></button>`)}catch(e){}});
+// ปุ่มเมนูย้ายไปอยู่ในหน้า 🌟 ชีวิตนี้ (w/now.js)
 setInterval(aura,4000);
 window._dh={snd,motif,op,edOpen,edPrep,tap,trSkip,trib:tribStart,arc:arcTick,mid,finale,awake,title,opT(){LSs('murim_dhop',opOn()?0:1);try{toast('🎞️ ฉากเปิดแบบอนิเมะ: '+(opOn()?'เปิด':'ปิด'))}catch(e){}try{closeM()}catch(e){}}};
 // ---------- CSS ----------

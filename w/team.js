@@ -29,23 +29,23 @@ const ARC={
 const TM=()=>{if(!S)return{L:[]};S._tmz=S._tmz||{L:[],seen:{}};return S._tmz};
 const live=()=>TM().L.filter(m=>!m.dead);
 function meet(){const T=TM(),ks=Object.keys(ARC).filter(k=>!T.seen[k]);if(!ks.length||live().length>=3)return false;const k=pk(ks),A=ARC[k];T.seen[k]=1;
- const n=pk(NM.filter(x=>!T.L.some(m=>m.n===x)));
- choice(`${A.ic} ${A.r}`,A.meet(n),[{_my:1,t:'🤝 ชวนร่วมทาง',s:'สหายจะโตไปพร้อมคุณ',f(){T.L.push({k,n,ic:A.ic,r:A.r,b:30,met:S.age|0});lg(`${A.ic} <b>${E(n)}</b> «${A.r}» เข้าร่วมทาง — ${E(pk(A.L))}`,'myth');try{M.cine({ic:A.ic,pre:'สหายร่วมทางคนใหม่',big:n,sub:A.r,k:'gold',ms:2000})}catch(e){}}},
+ const n=pk(NM.filter(x=>!T.L.some(m=>m.n===x)));try{M.tip&&M.tip('team','👥','ทีมพระเอก','สหายผูกพัน 40+ ช่วยในศึก · 70+ อาจสละชีพแทนคุณ · ดูทีมที่ ☰ → 🌟 ชีวิตนี้')}catch(e){}
+ choice(`${A.ic} ${A.r}`,A.meet(n),[{_my:1,t:'🤝 ชวนร่วมทาง',s:'สหายจะโตไปพร้อมคุณ',f(){T.L.push({k,n,ic:A.ic,r:A.r,b:30,met:S.age|0});try{M.stat('tm',k)}catch(e){}lg(`${A.ic} <b>${E(n)}</b> «${A.r}» เข้าร่วมทาง — ${E(pk(A.L))}`,'myth');try{M.cine({ic:A.ic,pre:'สหายร่วมทางคนใหม่',big:n,sub:A.r,k:'gold',ms:2000})}catch(e){}}},
   {_my:1,t:'🚶 ขอเดินทางคนเดียว',s:'',f(){lg(`🚶 คุณขอบคุณ${E(n)}แล้วเดินแยกทาง`,'')}}]);return true}
 function bondEv(){const L=live();if(!L.length)return false;const m=pk(L),A=ARC[m.k],ev=pk(A.ev);
  choice(ev[0],ev[1].replace(/\{n\}/g,E(m.n)),ev[2].map(([t,db,e])=>({_my:1,t,s:db>0?'ผูกพัน +':db<0?'ผูกพัน −':'',f(){m.b=Math.max(0,Math.min(100,m.b+db));const tx=eff(e);lg(`${A.ic} ${E(m.n)}: ${db>0?E(pk(A.L)):db<0?'"…เข้าใจแล้ว" (สีหน้าผิดหวัง)':'"อืม"'}${tx}`,db>0?'epic':'');if(m.b<=0){m.dead=1;m.left=1;lg(`🚶 ${E(m.n)}ทิ้งจดหมายไว้ฉบับเดียวแล้วจากไป`,'bad')}}})));return true}
-function banter(){const L=live();if(!L.length)return;const m=pk(L);lg(`${m.ic} ${E(m.n)}: ${E(pk(ARC[m.k].L))}`,'sum');m.b=Math.min(100,m.b+1)}
+function banter(){const L=live();if(!L.length)return;const m=pk(L);lg(`<!--fc:tm-->${m.ic} ${E(m.n)}: ${E(pk(ARC[m.k].L))}`,'sum');m.b=Math.min(100,m.b+1)}
 // ช่วยในศึก
 (M.duelFx=M.duelFx||[]).push(()=>{let x=1;for(const m of live()){if(m.b>=40)x*=ARC[m.k].m;if(ARC[m.k].plan&&m.b>=60)x*=1.04}return x});
 // สละชีพ
-(M.saveFx=M.saveFx||[]).push((name)=>{const C=live().filter(m=>m.b>=70);if(!C.length||Math.random()>.3)return false;const m=pk(C);m.dead=1;m.die=S.age|0;
+(M.saveFx=M.saveFx||[]).push((name)=>{const C=live().filter(m=>m.b>=70);if(!C.length||Math.random()>.3)return false;const m=pk(C);m.dead=1;m.die=S.age|0;try{M.stat('tm','sac')}catch(e){}
  setTimeout(()=>{M.cine({ic:'🕯️',pre:'สหายสละชีพ',big:m.n,sub:E(ARC[m.k].last),k:'blood',ms:3600});lg(`🕯️ <b>${E(m.n)}</b> «${m.r}» พุ่งเข้ารับท่าสุดท้ายของ${E(name||'ศัตรู')}แทนคุณ ${E(ARC[m.k].last)} — คุณชนะศึกนี้ด้วยชีวิตของสหาย`,'myth');
   try{S._mem=S._mem||[];S._mem.push({k:'loss',t:m.n+' สหายร่วมทาง',a:S.age|0})}catch(e){}try{M.gain(6,'สัญญากับคนที่จากไป')}catch(e){}},300);return true});
 // ---------- 🎭 ผู้อยู่หลังม่าน ----------
 const CLUE=['ศพมือสังหารที่ลอบฆ่าคุณมีรอยสักรูป<b>จันทร์เสี้ยว</b>ที่ต้นคอ','จดหมายลับที่ตกจากศพ ลงท้ายด้วยตราประทับรูป<b>จันทร์เสี้ยว</b>','มีคนรู้แผนการของคุณก่อนที่คุณจะบอกใครนอกจากคนใกล้ตัว','กลิ่นธูปแปลกๆ ติดอยู่ทุกที่ที่เกิดเรื่องร้าย…กลิ่นที่คุณคุ้นเคยจากที่ไหนสักแห่งใกล้ตัว','ตัวร้ายประจำภาคพูดก่อนตาย "ท่านผู้นั้น…จะไม่ปล่อยเจ้า" แล้วสิ้นใจ','ภาพวาดเก่าในหอคัมภีร์ มีคนสวมหน้ากาก<b>จันทร์เสี้ยว</b>ยืนข้างหลังเจ้าสำนักทุกยุค'];
 const VL=()=>S&&S._vl;
 function clue(){const v=VL();if(!v||v.rv)return;const t=CLUE[Math.min(CLUE.length-1,v.c)]||pk(CLUE);v.c++;lg(`🎭 <i>เบาะแส ${v.c}:</i> ${t}`,'epic')}
-function reveal(){const v=VL();if(!v||v.rv)return;v.rv=1;const tr=live().find(m=>m.k==='mys')||live().find(m=>m.k==='sage');
+function reveal(){const v=VL();if(!v||v.rv)return;v.rv=1;const tr=live().find(m=>m.k==='mys')||live().find(m=>m.k==='sage');try{M.stat('vl',tr?'team':'other')}catch(e){}
  if(tr){v.who=tr.n;v.tm=1;M.cine({ic:'🎭',pre:'ผู้อยู่หลังม่าน',big:tr.n,sub:`${tr.r}ที่ร่วมทางกับคุณมา ${(S.age|0)-(tr.met|0)} ปี`,k:'blood',ms:3600});
   choice('🎭 หน้ากากจันทร์เสี้ยว',`${E(tr.n)}ถอดหน้ากากออกช้าๆ "ทุกเบาะแสที่เจ้าเจอ ข้าเป็นคนวางไว้เอง…ข้าอยากรู้ว่าเจ้าจะหาข้าเจอไหม" ดวงตาคู่นั้นยังเหมือนเดิมทุกอย่าง`,[
    {_my:1,t:'⚔️ ตัดสินด้วยกระบี่',s:'ศึกใหญ่',f(){tr.dead=1;const w=M.duel(tr.n,1.4,{pre:'ต่อหน้าคนที่หักหลัง',big:1});const t=w?eff({fame:300,pw:.08}):eff({hp:-40});lg(w?`⚔️ ${E(tr.n)}ล้มลงพร้อมรอยยิ้ม "ดีแล้ว…เจ้าโตจนไม่ต้องมีข้าแล้ว"${t}`:`🌫️ ${E(tr.n)}หายไปในหมอก ทิ้งไว้แค่หน้ากากจันทร์เสี้ยว${t}`,w?'myth':'bad')}},
@@ -63,12 +63,11 @@ H.on('year','tm',()=>{try{if(!alive()||!CN())return;const a=S.age|0;
  for(const m of live())if(ARC[m.k].heal&&m.b>=40&&S.hp<(S.maxHp||100)*.45&&Math.random()<.5){const h=Math.round((S.maxHp||100)*.25);S.hp=Math.min(S.maxHp||S.hp+h,S.hp+h);lg(`🌿 ${E(m.n)}ต้มยาให้ทั้งคืน (❤️ +${h})`,'sum')}
  setTimeout(()=>{try{if(busy()||!alive())return;const v=VL();
   if(v&&!v.rv&&v.c>=4&&(a>=45||((S._dh&&S._dh.arc)|0)>=3)&&Math.random()<.35){reveal();return}
-  if(a>=10&&a<=35&&live().length<3&&Math.random()<.09){if(meet())return}
-  if(Math.random()<.07&&bondEv())return;
-  if(v&&!v.rv&&a>=16&&Math.random()<.07){clue();return}
+  if(a>=10&&a<=35&&live().length<3&&Math.random()<.09*M.fq()){if(meet())return}
+  if(Math.random()<.07*M.fq()&&bondEv())return;
+  if(v&&!v.rv&&a>=16&&Math.random()<.07*M.fq()){clue();return}
   if(Math.random()<.12)banter()}catch(e){console.error('team',e)}},2000)}catch(e){}});
-H.on('menu','tm',m=>{try{if(!alive()||!CN())return;const L=TM().L;if(!L.length)return;const g=m.querySelector('.mgrid');if(!g||g.querySelector('.tmMB'))return;
- g.insertAdjacentHTML('beforeend',`<button class="opt tmMB" onclick="closeM();setTimeout(()=>_tm.open(),120)">👥 ทีมร่วมทาง<small>${L.map(x=>x.ic+(x.dead?'🕯️':'')).join(' ')}</small></button>`)}catch(e){}});
+// ปุ่มเมนูย้ายไปอยู่ในหน้า 🌟 ชีวิตนี้ (w/now.js)
 function open(){const T=TM(),v=VL();modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>👥 ทีมร่วมทาง</h3>${T.L.map(m=>`<div class="item"><b>${m.ic} ${E(m.n)}</b> <span class="tag2">«${m.r}»${m.dead?(m.left?' · จากไปแล้ว':' · 🕯️ สละชีพ'):''}</span><br><span class="tag2">ผูกพัน ${m.b}/100 · ร่วมทางตั้งแต่อายุ ${m.met}</span><br><i>${E(ARC[m.k].L[0])}</i></div>`).join('')}
  ${v&&!v.rv?`<p class="tag2">🎭 เบาะแสหน้ากากจันทร์เสี้ยว ${v.c}/4</p>`:v&&v.rv?`<p class="tag2">🎭 ผู้อยู่หลังม่าน: ${E(v.who||'')}</p>`:''}<p class="tag2">ผูกพัน 40+ ช่วยในศึก · 70+ อาจสละชีพแทนคุณในศึกใหญ่</p>`,'tm')}
 window._tm={open,meet,bondEv,clue,reveal,tm:TM};

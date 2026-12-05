@@ -32,7 +32,7 @@ const BD=()=>S&&S._bdy;
 function bodyM(){const b=BD();if(!b||!b.aw||b.sl)return 1;return BODY[b.k]?BODY[b.k].m:1}
 function bodyInit(){try{if(!CN())return;if(S._bdy!==undefined)return;S._bdy=null;const pr=.22+((S.talent&&S.talent.m<=1)?.06:0);if(Math.random()>pr)return;
  const ks=Object.keys(BODY).filter(k=>!(BODY[k].late&&S.talent&&S.talent.m>=3));S._bdy={k:pk(ks),aw:0,sl:0,hint:0}}catch(e){}}
-function awaken(why){const b=BD();if(!b||b.aw||busy())return false;const B=BODY[b.k];b.aw=1;b.at=S.age|0;
+function awaken(why){const b=BD();if(!b||b.aw||busy())return false;const B=BODY[b.k];try{M.tip&&M.tip('body','🩸','กายพิเศษ','ผนึกไว้ = ปลดทีหลังจากหน้า 🌟 ชีวิตนี้ได้และแรงกว่าเดิม 30%')}catch(e){}b.aw=1;b.at=S.age|0;try{M.stat('body',b.k)}catch(e){}
  cine({ic:B.ic,pre:why||'สายเลือดที่หลับใหลมานานตื่นขึ้น',big:B.n,sub:E(B.aw),k:B.dark?'blood':'gold',ms:3600,vib:[60,40,60,40,200]});
  setTimeout(()=>{choice(`${B.ic} ${B.n}ตื่นแล้ว`,`${B.aw}<br><br>พลังนี้ทะลักจนร่างกายสั่น คุณรู้ทันทีว่ามันมีราคา: <b>${B.cost}</b>`,[
   {_my:1,t:'🔥 ปลดปล่อยทั้งหมด',s:'แรงขึ้นทันที · ถูกล่า',f(){const t=eff(B.fx);lg(`${B.ic} <b>${B.n}ตื่นเต็มที่!</b> คุณไม่ซ่อนอีกต่อไป${t}`,'myth');if(B.k==='star'||b.k==='star')S._skyH=1;M.gain(5,'กายพิเศษตื่น')}},
@@ -72,7 +72,7 @@ function cwSpirit(){const d=CW();if(!d||d.sn||busy()){if(d&&!d.sn)setTimeout(cwS
  const k=(S.karma|0)<-30?'cold':(S.fame|0)>800?'proud':'soft';d.md=k;CWs(d);const MD=MOODS[k];
  choice(`${MD[0]} วิญญาณใน${E(d.n)}`,`ตอนตีสาม เสียงหนึ่งปลุกคุณจากหลับ "ข้าเห็นทุกอย่างที่เจ้าทำด้วยข้ามาตลอด" — วิญญาณในอาวุธลืมตาแล้ว นิสัย<b>${MD[1]}</b> ตามวิธีที่คุณใช้มันมา มันอยากได้ชื่อ`,
   [nm,pk(['ซือเหวิน','จิ่วเอ๋อร์','หงส์น้อย','อาเหมย','เฉินโหลว'])].map(x=>({_my:1,t:`📛 "${x}"`,s:'',f(){d.sn=x;CWs(d);cwSync();lg(`${MD[0]} วิญญาณใน${E(d.n)}รับชื่อ <b>${E(x)}</b> "${E(pk(MD[2]).replace(/"/g,''))}"`,'myth')}})))}
-function cwTalk(){const d=CW();if(!d||!d.sn||!S._cw||d.bl)return;const MD=MOODS[d.md]||MOODS.soft;let t=pk(MD[2]);if(S.hp<S.maxHp*.3)t='"ลุกขึ้น! ข้ายังไม่อยากเปลี่ยนนายตอนนี้"';lg(`${MD[0]} ${E(d.sn)}: ${E(t)}`,'sum')}
+function cwTalk(){const d=CW();if(!d||!d.sn||!S._cw||d.bl)return;const MD=MOODS[d.md]||MOODS.soft;let t=pk(MD[2]);if(S.hp<S.maxHp*.3)t='"ลุกขึ้น! ข้ายังไม่อยากเปลี่ยนนายตอนนี้"';lg(`<!--fc:cw-->${MD[0]} ${E(d.sn)}: ${E(t)}`,'sum')}
 function cwFight(win){const d=CW();if(!d||!S._cw)return;if(win){if(d.bl){d.bl=0;CWs(d);lg(`🗡️ ${E(d.n)}สั่นแรงกลางศึก แล้วปล่อยพลังเต็มที่เป็นครั้งแรก — มันยอมรับคุณแล้ว`,'myth')}cwXp(R(5,9),'ศึกที่เพิ่งชนะ')}else cwXp(2)}
 function cwM(){const d=CW();if(!d||!S._cw||d.bl)return 1;return 1+d.lv*.035}
 function cwRefuse(){const d=CW();if(!d||!d.sn||d.bl)return;const bad=(d.md==='soft'&&(S.karma|0)<-60)||(d.md==='cold'&&(S.karma|0)>120);if(!bad)return;
@@ -84,16 +84,15 @@ H.on('life','body',()=>{try{if(S){delete S._bdy;delete S._cw;delete S._cwNo}setT
 H.on('year','body',()=>{try{if(!alive()||!CN())return;if(S._bdy===undefined)bodyInit();const b=BD(),a=S.age|0;
  setTimeout(()=>{try{if(busy()||!alive())return;
   if(b&&!b.aw){const B=BODY[b.k];if(S.hp<(S.maxHp||100)*.22&&a>=8&&awaken('ใกล้ตาย…แต่ร่างกายไม่ยอม'))return;if((S._hum|0)>(b.hu|0)&&a>=10){b.hu=S._hum;if(Math.random()<.5&&awaken('คำดูถูกปลุกสิ่งที่หลับอยู่'))return}
-   if(a>=16&&a<=40&&Math.random()<(B.late&&a<25?.01:.035)&&awaken())return;if(a>=4&&Math.random()<.1&&(b.hint|0)<3){b.hint=(b.hint|0)+1;lg(`${B.ic} <i>${E(pk(B.h))}</i>`,'sum')}}
-  if(b&&b.aw&&!b.sl&&a-(b.at|0)>=2&&Math.random()<.07){hunter();return}
+   if(a>=16&&a<=40&&Math.random()<(B.late&&a<25?.01:.035)&&awaken())return;if(a>=4&&Math.random()<.1&&(b.hint|0)<3){b.hint=(b.hint|0)+1;lg(`<!--fc:bd-->${B.ic} <i>${E(pk(B.h))}</i>`,'sum')}}
+  if(b&&b.aw&&!b.sl&&a-(b.at|0)>=2&&Math.random()<.07*M.fq()){hunter();return}
   if(b&&b.aw&&!b.sl&&b.k==='demon'&&Math.random()<.06){possess();return}
-  const d=CW();if(!S._cw&&!S._cwNo&&a>=12&&a<=40){if(!d&&a<=28&&Math.random()<.07){cwFirst();return}if(d&&Math.random()<.09){cwReturn();return}}
+  const d=CW();if(!S._cw&&!S._cwNo&&a>=12&&a<=40){if(!d&&a<=28&&Math.random()<.07*M.fq()){cwFirst();return}if(d&&Math.random()<.09*M.fq()){cwReturn();return}}
   if(S._cw){cwXp(1);if(Math.random()<.12)cwTalk();if(Math.random()<.03)cwRefuse()}}catch(e){console.error('body year',e)}},1100)}catch(e){}});
 M.onRealm((r0,r1)=>{const b=BD();if(b&&!b.aw&&r1>=3&&Math.random()<.4)setTimeout(()=>{if(!busy())awaken('ทะลวงขั้นปลุกสายเลือด')},2200);cwXp(4,'ทะลวงขั้นพร้อมนาย')});
 H.on('death','body',()=>{try{const d=CW();if(!d||!S._cw)return;d.lives=(d.lives||[]).concat([{n:S.name||'',a:S.age|0}]).slice(-12);d.bl=0;CWs(d);
  setTimeout(()=>isl('🗡️',`${d.n}หลับใหล`,`รอเจ้าของคนเดิมในชาติหน้า · ขั้น ${d.lv}`,5000),3500)}catch(e){}});
-H.on('menu','body',m=>{try{if(!alive()||!CN())return;const g=m.querySelector('.mgrid');if(!g)return;const b=BD();
- if(b&&b.aw&&b.sl&&!g.querySelector('.bdMB'))g.insertAdjacentHTML('afterbegin',`<button class="opt bdMB" onclick="_body.unseal()">${BODY[b.k].ic} ปลดผนึก${BODY[b.k].n}<small>พลังที่กดไว้แรงกว่าเดิม 30%</small></button>`)}catch(e){}});
+// ปุ่มเมนูย้ายไปอยู่ในหน้า 🌟 ชีวิตนี้ (w/now.js)
 M.bodyM=bodyM;M.cwM=cwM;M.cwFight=cwFight;
 window._body={BODY,awaken,unseal,cwOk,cwFirst,cwReturn,hunter,cw:CW,bodyM,_init:bodyInit};
 })()}catch(e){console.error('body.js',e)}

@@ -190,3 +190,5 @@ LS `murim_cpn` {nm lv xp mem bond tr lives[] dead} · ในชีวิต `S._
   - `tourn.js` 🏟️ ศึกชิงเจ้ายุทธภพ/เจ็ดนิกาย/เทพสวรรค์ สาย 16 คน ม้ามืด กลยุทธ์ 3 แบบ (S._trn · S._trnY)
   - `godx.js` ⛩️ ศาลเจ้า/ผู้ศรัทธา/คำอธิษฐาน 8 แบบ/นามเทพ (S._gx) · ⚔️ สงครามเทพ 3 ฝ่าย 3 ศึก (S._gw) — แดนเทพ S.xt เท่านั้น
   - will.js เพิ่ม `_myth.duelFx` (ตัวคูณก่อนดวล) · `_myth.saveFx` (กันแพ้ในศึก o.big)
+- `now.js` 🌟 หน้า "ชีวิตนี้" (โหลดใน BLOCK 347) ปุ่มเดียวในเมนู ☰ แทนปุ่มของชุดลึก+เบียว/อนิเมชัน + "รอให้ทำ" · ⚙️ LS murim_cine (full/short/off · will.js cnext) murim_evf (ความถี่ `_myth.fq()`) murim_dhop · 🧹 murim_fc ซ่อนบรรทัด `<!--fc:tm|cw|rk|bd|dm|gx-->` · 💡 `_myth.tip()` ป้ายแนะนำครั้งแรก LS murim_tips · 📊 `_myth.stat(e,k)` → api `mys` (การ์ดผู้ดูแล › ระบบเล่นต่อ)
+- rank.js เซฟแบบย่อ S._rk.C (ดัชนีคำ) แทนรายชื่อ 100 คนเต็ม · demon.js ความทรงจำ ≤18 รายการ
