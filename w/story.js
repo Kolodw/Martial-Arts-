@@ -194,6 +194,8 @@ H.filter('feed','story-routine',a=>{const {type,html,cls}=a;try{if(S&&type!=='ye
 H.on('year','story-arcs',()=>{if(!S._arcs)arcInit();else arcMore();echoStep();setTimeout(arcStep,350)});
 // ตัวเลือกอื่นเพิ่งจบ → ถ้ามีเส้นเรื่องถึงคิว ให้เล่นต่อทันที (ไม่อดเพราะปีนั้นมีเหตุการณ์อื่น)
 H.on('picked','story-arcs-next',()=>{setTimeout(()=>{try{if(S&&S.alive&&S._arcs&&!choice._cur&&!modalOpen)arcStep()}catch(e){}},450)});
-window._story={ARCS,arcInit,arcStep,W};
+window._story={ARCS,arcInit,arcStep,W,eff,WN,NAMES,rnd,rp,strip,E};
+// ตัวอ่านเหตุการณ์จากข้อมูล (แผนอัปเกรดขั้น 1)
+try{setTimeout(()=>{try{wLoad('evd')}catch(e){}},500)}catch(e){}
 try{wReady('story')}catch(e){}
 })();

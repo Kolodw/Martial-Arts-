@@ -1,10 +1,10 @@
 // สรุปผลบอต (tools/gate.sh) · exit 1 ถ้ามี error JS หรือปีค้างนอกมินิเกม
 import fs from 'fs';
-const KNOWN = /btut|store|tut/; // หน้าต่างแนะนำ/ร้านที่บอตปิดวนได้ (ยังไม่ถือว่าพัง · ควรตรวจด้วยคน)
+const KNOWN = /btut|store|tut|rlm/; // rlm = ป๊อปอัปทะลวงขั้น (ผู้เล่นกด "รับพลัง" ได้ · บอตยังไม่กด) // หน้าต่างแนะนำ/ร้านที่บอตปิดวนได้ (ยังไม่ถือว่าพัง · ควรตรวจด้วยคน)
 const MG = /duel|play|c2mg|mhmg|qigame|mg2|chmg|skymg|fogmg|mgx|hrtOv|mgd|broll/;
 let bad = 0; const rows = [];
 for (const f of process.argv.slice(2)) { let r; try { r = JSON.parse(fs.readFileSync(f, 'utf8')) } catch { rows.push(`⚠️ อ่าน ${f} ไม่ได้`); bad++; continue }
-  const errs = (r.errors || []).filter(([t]) => !/^c:Failed to load resource|404|BOT /.test(t));
+  const errs = (r.errors || []).filter(([t]) => !/^c:Failed to load resource|404|BOT |BLOCKED-CLICK.*mgRdy/.test(t)); // mgRdy = หน้าพร้อมเล่นมินิเกม (บอตเล่นไม่เป็น)
   const mk = s => String((s.state && s.state.mk) || s.mk || ''); const all = r.stucks || [];
   const known = all.filter(s => KNOWN.test(mk(s))); const st = all.filter(s => !MG.test(mk(s)) && !KNOWN.test(mk(s)));
   const rep = (r.repeats || []).flat().filter(x => x && x[1] > 3);
