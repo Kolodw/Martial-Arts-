@@ -9,7 +9,7 @@ try{(()=>{if(window._manhua)return;
 const D=document,$i=id=>D.getElementById(id);
 const LSg=(k,d)=>{try{const v=localStorage.getItem(k);if(v==null)return d;try{return JSON.parse(v)}catch(e){return v}}catch(e){return d}};
 const on=()=>LSg('murim_cine','full')!=='off';
-const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches||(!!window.liteOn&&liteOn())}catch(e){return false}};
 const quiet=()=>{try{return RM()||(typeof auto!=='undefined'&&auto)||(typeof speed!=='undefined'&&speed>=4)||D.hidden}catch(e){return false}};
 const rp=a=>a[Math.floor(Math.random()*a.length)],rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const strip=t=>String(t||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();

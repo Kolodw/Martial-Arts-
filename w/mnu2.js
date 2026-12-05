@@ -8,14 +8,14 @@ const LSg=(k,d)=>{try{return LS.get(k,d)}catch(e){return d}},LSs=(k,v)=>{try{LS.
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CATS=[
  ['char','🧘','ตัวละครและการฝึก','#E7B04A',/openBag|openRealm|owOpen|wdOpen|openArts|openEquip|gachaArt|openFaction|openCraft|openJob|openWuxia|openTtlMine|openTalent|openMe\b|openMyCard|cpnOpen|openBeastComp|afsOpen|openMoveBook|mjB|xtB|glwSet|ผ้า|วิชา|พรสวรรค์|ฉายา|อาชีพ|สำนัก|ชุด/],
- ['ppl','👪','ผู้คนและครอบครัว','#ED93B1',/openHouse|openFamily|openPeople|openPeers|openRanking|openKeep|openLove|fanLedger|flOpen|glOpen|dvOpen|divorce|หย่า|ครอบครัว|ผู้คน|ความรัก|ตระกูล/],
+ ['ppl','👪','ผู้คนและครอบครัว','#ED93B1',/เส้นทางรัก|openHouse|openFamily|openPeople|openPeers|openRanking|openKeep|openLove|fanLedger|flOpen|glOpen|dvOpen|divorce|หย่า|ครอบครัว|ผู้คน|ความรัก|ตระกูล/],
  ['world','🗺️','โลกและผจญภัย','#6FD39A',/openTown|openMarket|openDungeons|openWild|openMap|openWealth|openAtlas|openCal|openQuests|eraOpen|openKrt|xlB|หมู่บ้าน|ตลาด|ดันเจี้ยน|แผนที่|เมือง|ป่า/],
- ['game','🎮','มินิเกมและกิจกรรม','#6FA8FF',/openOnline\('arena'\)|openOnline\('rp'\)|openMgDaily|m3Mn|openFate|lpOpen|dailyOpen|openAQ|tdOpen|xpB|มินิเกม|ประลอง|กิจกรรม|ภารกิจ/],
- ['book','📚','สะสมและบันทึก','#B58CFF',/chBook|openChron|annalOpen|novelShelf|openNovels|openBook|openBestiary|openGraves|openArcBook|openLore|openCodex|scrMn|lgdOpen|ttsToggle|openStats|xwB|xsB|openLifeLog|สมุด|บันทึก|ตำนาน|นิยาย|สารานุกรม/],
+ ['game','🎮','มินิเกมและกิจกรรม','#6FA8FF',/grMine|openOnline\('arena'\)|openOnline\('rp'\)|openMgDaily|m3Mn|openFate|lpOpen|dailyOpen|openAQ|tdOpen|xpB|มินิเกม|ประลอง|กิจกรรม|ภารกิจ/],
+ ['book','📚','สะสมและบันทึก','#B58CFF',/openCosmos|openHall\b|_qol\.bmOpen|chBook|openChron|annalOpen|novelShelf|openNovels|openBook|openBestiary|openGraves|openArcBook|openLore|openCodex|scrMn|lgdOpen|ttsToggle|openStats|xwB|xsB|openLifeLog|สมุด|บันทึก|ตำนาน|นิยาย|สารานุกรม/],
  ['net','🌐','ออนไลน์และชุมชน','#5CF2FF',/openGuild|openCG|echoOpen|openCosmetic|openFrameShop|openProfile|openStore|hSp|openTickets|ออนไลน์|กลุ่ม|โปรไฟล์|กรอบ|ร้านค้า/]];
-const SET=/mUISet|lenCustom|akMenu|openGfx|openUiZ|toggleChSum|openAuto|startTut|openUpdate|openSound|openPMode|cycleTheme|cycleFs|toggleScene|openPush|openSaveCode|openReport|openFeedback|nothink|pfxTog|mgyToggle|langopt|uxTg|glossoff|uiall|ctStart|openGuide|คู่มือ|Island|ตั้งค่าออโต้|faSet/;
-const SETG=[['จอ','รูปแบบหน้าจอ',/mUISet|openUiZ|cycleFs|toggleScene|cycleTheme|openGfx|pfxTog|uxTg|Island|glossoff|uiall|openPMode|langopt/],['play','การเล่น',/lenCustom|akMenu|toggleChSum|openAuto|ตั้งค่าออโต้|nothink|mgyToggle|faSet/],['help','บัญชีและช่วยเหลือ',/./]];
-const QUICK=[/openAdvice/,/openRoadmap/,/ทำไมไปต่อไม่ได้/,/openLifeLog/];
+const SET=/unstickNow|liteTg|mEye|_qol\.pinPick|_qol\.pkTog|mUISet|lenCustom|akMenu|openGfx|openUiZ|toggleChSum|openAuto|startTut|openUpdate|openSound|openPMode|cycleTheme|cycleFs|toggleScene|openPush|openSaveCode|openReport|openFeedback|nothink|pfxTog|mgyToggle|langopt|uxTg|glossoff|uiall|ctStart|openGuide|คู่มือ|Island|ตั้งค่าออโต้|faSet/;
+const SETG=[['จอ','รูปแบบหน้าจอ',/mUISet|openUiZ|cycleFs|toggleScene|cycleTheme|openGfx|pfxTog|uxTg|Island|glossoff|uiall|openPMode|langopt|mEye|liteTg/],['play','การเล่น',/lenCustom|akMenu|toggleChSum|openAuto|ตั้งค่าออโต้|nothink|mgyToggle|faSet|_qol\.pinPick|_qol\.pkTog/],['help','บัญชีและช่วยเหลือ',/./]];
+const QUICK=[/openAdvice/,/openRoadmap/,/ทำไมไปต่อไม่ได้/,/openLifeLog/,/_now\.open/];
 const TODAY=/claimAll|tdOpen|lpOpen|openKrt|dailyOpen|openAQ/;
 const SKIP=/^(✕|แสดงทั้งหมด|⚙️|🎬 ดูวิธีใช้เมนู)$|^▾ อีก|…$/;
 let ST={pg:'hub',q:'',cat:null},ITEMS=[],SIG='',busy=0,rec=0;
@@ -50,7 +50,7 @@ function view(){const it=ITEMS;let h='';
   h+=head('เมนู')+`<label class="m2s"><span>🔎</span><input type="search" id="m2q" placeholder="ค้นหา เช่น ตู้เสื้อผ้า, ดันเจี้ยน" value="${esc(ST.q)}" autocomplete="off"></label>`;
   if(ST.q.trim()){const q=ST.q.trim().toLowerCase();const R=it.filter(x=>x.cat!=='foot'&&(x.lab+' '+x.sub).toLowerCase().includes(q));const cn=k=>k==='set'?'ตั้งค่า':(CATS.find(c=>c[0]===k)||[])[2]||'';
    h+=`<div class="m2b"><div class="m2l">เจอ ${R.length} อย่าง</div>${R.map(x=>row({...x,sub:cn(x.cat)+(x.sub?' · '+x.sub:'')})).join('')||'<p class="m2e">ไม่เจอ ลองคำอื่นดูนะ</p>'}</div>`}
-  else{const T=it.filter(x=>x.today),Q=[0,1,2,3].map(i=>it.find(x=>x.quick===i)).filter(Boolean),PN=pinList();
+  else{const T=it.filter(x=>x.today),Q=QUICK.map((_,i)=>i).map(i=>it.find(x=>x.quick===i)).filter(Boolean),PN=pinList();
    h+='<div class="m2b">';
    if(T.length)h+=`<div class="m2chips">${T.map(x=>`<button type="button" class="m2chip ${/claimAll/.test(x.key)?'gold':''}" data-k="${esc(x.key)}">${icon(x,22)}<span>${esc(x.lab)}</span>${badge(x)}</button>`).join('')}</div>`;
    if(Q.length)h+=`<div class="m2l">ชีวิตนี้</div><div class="m2q">${Q.map(x=>`<button type="button" class="m2qb" data-k="${esc(x.key)}">${icon(x,46)}<span>${esc(x.lab.replace(/\?$/,''))}</span></button>`).join('')}</div>`;
@@ -116,7 +116,7 @@ const css=document.createElement('style');css.textContent=`
 .m2chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 2px;scrollbar-width:none}.m2chips::-webkit-scrollbar{display:none}
 .m2chip{position:relative;display:flex;align-items:center;gap:6px;flex:none;height:40px;padding:0 12px 0 6px;border-radius:20px;border:1px solid #3A3354;background:#211E31;font-size:13.5px!important;white-space:nowrap}
 .m2chip .m2i{background:transparent}.m2chip.gold{background:var(--hA,#E7B04A);border-color:var(--hA,#E7B04A);color:#1B1309!important}
-.m2q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.m2q{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .m2qb{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:transparent;font-size:12px!important;line-height:1.25;text-align:center;padding:2px}
 .m2p{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:12px;column-gap:4px}
 .m2pb{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:transparent;font-size:12px!important;line-height:1.25;text-align:center;padding:2px;min-width:0}
@@ -154,7 +154,7 @@ const css=document.createElement('style');css.textContent=`
 #modal.mnu2 .m2D .m2b>:not(.m2row){grid-column:1/-1}
 #modal.mnu2 .m2D .m2b>.m2row{border-bottom:1px solid #2A2640}
 #modal.mnu2 .m2D .m2chips{flex-wrap:wrap;overflow:visible}
-#modal.mnu2 .m2D .m2q{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#modal.mnu2 .m2D .m2q{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 #modal.mnu2 .m2D .m2qb{flex-direction:row;justify-content:flex-start;gap:10px;padding:10px 12px;border-radius:16px;background:#211E31;border:1px solid #2E2944;text-align:left;font-size:14px!important}
 #modal.mnu2 .m2D .m2qb:hover,#modal.mnu2 .m2D .m2pb:hover .m2i,#modal.mnu2 .m2D .m2row:hover{border-color:var(--hA,#E7B04A)}
 #modal.mnu2 .m2D .m2row:hover{background:#1E1B2C}

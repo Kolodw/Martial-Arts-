@@ -7,7 +7,7 @@
 //  ข้ามเอฟเฟกต์ตอนออโต้ / ความเร็ว ≥4 / เครื่องตั้งลดการเคลื่อนไหว
 try{(()=>{if(window._fx)return;
 const D=document,$i=id=>D.getElementById(id);
-const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches||(!!window.liteOn&&liteOn())}catch(e){return false}};
 // auto / speed เป็นตัวแปร let ของ app.js (ไม่ใช่ window.x) อ่านตรงชื่อได้
 const busy=()=>{try{return !!((typeof auto!=='undefined'&&auto)||(typeof speed!=='undefined'&&speed>=4)||D.hidden)}catch(e){return false}};
 const quiet=()=>RM()||busy();

@@ -6671,12 +6671,17 @@ window._lastIn=Date.now();window._lastYr=0;window._errT=[];window._errM='';
 window.addEventListener('error',e=>{const fn=String(e.filename||'');const ext=(/^Script error\.?$/i.test(String(e.message||''))&&!e.lineno)||(fn&&!fn.startsWith(location.origin)&&!/^blob:|^data:/.test(fn))||/^(chrome|moz|safari)-extension:|^webkit-masked-url:/.test(fn);if(ext)return;window._errT.push(Date.now());window._errM=(String(e.message||'').slice(0,90)+(e.lineno?' @'+e.lineno+':'+e.colno:''));jsErrSend(e.message,(e.error&&e.error.stack)||(fn?fn.replace(/https?:\/\/[^/]+\//,''):''),e.lineno,e.colno)});
 window.addEventListener('unhandledrejection',e=>{const r=e.reason||{};if(r&&(r.name==='AbortError'||r._quiet||/signal is aborted|The user aborted|^timeout$|^rate$|^quota$/.test(String(r.message||r)))){try{e.preventDefault()}catch(x){}return}jsErrSend('Promise: '+(r.message||r),r.stack,0,0)});
 const _jsSent=new Set();let _jsN=0;
-function jsErrSend(msg,stack,ln,col){try{msg=String(msg||'').slice(0,200);if(!msg||_jsN>=2||_jsSent.has(msg))return;_jsSent.add(msg);_jsN++;if(typeof onlineOK!=='undefined'&&!onlineOK)return;
+let _jsLast=0;
+function jsErrSend(msg,stack,ln,col){try{msg=String(msg||'').slice(0,200);if(!msg||_jsN>=4||_jsSent.has(msg))return;_jsSent.add(msg);_jsN++;if(typeof onlineOK!=='undefined'&&!onlineOK)return;
+ // เซิร์ฟเวอร์รับ 1 ครั้ง/10 วิ/คน → เว้นระยะเอง ไม่ให้อันที่ 2+ หาย
+ {const w=_jsLast+11000-Date.now();if(w>0){_jsSent.delete(msg);_jsN--;setTimeout(()=>jsErrSend(msg,stack,ln,col),w);return}_jsLast=Date.now()}
  const st=String(stack||'').split('\n').slice(0,4).map(x=>x.trim().replace(/https?:\/\/[^/]+\//,'')).join(' | ').slice(0,400);
  const c={sc:(document.querySelector('.screen.on')||{}).id||'',md:modalOpen?($('modal').dataset.k||''):'',ch:choice&&choice._cur?String(choice._cur.title||'').replace(/<[^>]+>/g,'').slice(0,40):''};
  if(S){c.ag=S.age;c.fo=S.focus;c.w=S.beastMode&&!S.beastMode.human?'b':S.xt?'g':S.xian?'x':'m';c.al=S.alive?1:0}
  api('jserr',{m:msg,s:st,l:ln||0,c:col||0,v:VERSION,x:c}).catch(()=>{})}catch(e){}}
-{const _ce=console.error.bind(console);console.error=function(...a){try{window._errT.push(Date.now());const x=a.find(v=>v&&v.message)||a[0];window._errM=String(x&&x.message||x||'').slice(0,80)}catch(e){}return _ce(...a)}}
+{const _ce=console.error.bind(console);console.error=function(...a){try{window._errT.push(Date.now());const x=a.find(v=>v&&v.message)||a[0];window._errM=String(x&&x.message||x||'').slice(0,80);
+ // error ที่ระบบเสริม (w/*.js · H hooks) จับไว้เองไม่ให้เกมพัง → ไม่เคยถูกส่ง ตอนนี้ส่งด้วย (เฉพาะที่เป็น Error จริง · ติดชื่อระบบจากข้อความแรก)
+ const er=a.find(v=>v instanceof Error);if(er){const lb=typeof a[0]==='string'?a[0].slice(0,30):'';jsErrSend('[จับได้'+(lb?' '+lb:'')+'] '+er.message,er.stack,0,0)}}catch(e){}return _ce(...a)}}
 {const _pyA=passYear;passYear=function(){window._lastYr=Date.now();return _pyA.apply(this,arguments)}}
 function actSnap(){const n=Date.now(),sc=(document.querySelector('.screen.on')||{}).id||'',md=modalOpen?($('modal').dataset.k||'อื่นๆ'):'';window._errT=window._errT.filter(t=>n-t<600000);
  const o={sc,md,ch:choice&&choice._cur?1:0,hd:document.hidden?1:0,ia:Math.round((n-window._lastIn)/1000),er:window._errT.length,em:window._errT.length?window._errM:''};
@@ -38721,7 +38726,7 @@ window.setLiteAnim=v=>{LS.set(LSA,v?1:0);apply();openGfx()};
 window.setPerfShare=v=>{LS.set(LSP,v?0:1);openGfx()};
 {const _g=openGfx;openGfx=function(){const r=_g.apply(this,arguments);try{const m=$('modal');if(m.dataset.k!=='gfx'||m.querySelector('.ltBox'))return r;const md=mode(),on=liteOn(),an=LS.get(LSA,1)!==0;
  m.insertAdjacentHTML('beforeend',`<div class="ltBox"><h4 style="margin:14px 0 4px">⚡ โหมดลื่น <small class="tag2">${on?'เปิดอยู่':'ปิดอยู่'}${md==='auto'?' · อัตโนมัติ':''}</small></h4>
- <p class="tag2" style="margin:0 0 4px">สำหรับเครื่องที่รู้สึกหน่วง: บันทึกบนจอเก็บ 120 ข้อความ · งานเบื้องหลังเช็คห่างขึ้น · ฉากวาด 20 fps · กรอบ ฉายา รูปภาพ แสดงครบเหมือนเดิม · ไม่กระทบเซฟ</p>
+ <p class="tag2" style="margin:0 0 4px">สำหรับเครื่องที่รู้สึกหน่วง: บันทึกบนจอเก็บ 120 ข้อความ · งานเบื้องหลังเช็คห่างขึ้น · ฉากวาด 20 fps · ปิดเอฟเฟกต์เสริม (ตัวเลขวิ่ง แสงระเบิด คอมเมนต์ลอย) · ฉากเต็มจอสั้นลง · กรอบ ฉายา รูปภาพ แสดงครบเหมือนเดิม · ไม่กระทบเซฟ</p>
  <div class="ltRow"><button class="gbtn ${md==='auto'?'on':''}" onclick="setLite('auto')">🤖 อัตโนมัติ${md==='auto'?' ✅':''}</button><button class="gbtn ${md==='on'?'on':''}" onclick="setLite('on')">⚡ เปิด${md==='on'?' ✅':''}</button><button class="gbtn ${md==='off'?'on':''}" onclick="setLite('off')">ปิด${md==='off'?' ✅':''}</button></div>
  <div class="ltRow"><button class="gbtn" onclick="setLiteAnim(${an?0:1})">${an?'✨ กรอบ/ฉายาขยับ: เปิด':'🖼️ กรอบ/ฉายาขยับ: ปิด (นิ่ง · ลื่นกว่า)'}</button></div>
  <div class="ltRow"><button class="gbtn" onclick="setPerfShare(${LS.get(LSP,0)?1:0})">📈 ส่งข้อมูลความลื่น (ไม่ระบุตัวตน): ${LS.get(LSP,0)?'ปิด':'เปิด'}</button></div></div>`)}catch(e){}return r};window.openGfx=openGfx}

@@ -34,7 +34,7 @@ let CQ=[],CON=0;
 function cine(o){CQ.push(o);if(!CON)cnext()}
 const FQ=()=>{const v=+LSg('murim_evf',1);return v>0&&v<3?v:1};
 const TIP=(k,ic,h,t)=>{try{window._myth.tip&&window._myth.tip(k,ic,h,t)}catch(e){}};
-function cnext(){const o=CQ.shift();if(!o){CON=0;return}const cm=LSg('murim_cine','full');if(cm==='off'){cnext();return}if(cm==='short')o.ms=Math.min(o.ms||3000,1300);CON=1;let el=$('mythCine');if(el)el.remove();el=document.createElement('div');el.id='mythCine';el.className='mcK'+(o.k||'gold');
+function cnext(){const o=CQ.shift();if(!o){CON=0;return}let cm=LSg('murim_cine','full');if(cm==='full'&&window.liteOn&&liteOn())cm='short';if(cm==='off'){cnext();return}if(cm==='short')o.ms=Math.min(o.ms||3000,1300);CON=1;let el=$('mythCine');if(el)el.remove();el=document.createElement('div');el.id='mythCine';el.className='mcK'+(o.k||'gold');
  el.innerHTML=`<div class="mcBg"></div><div class="mcSl"></div><div class="mcIn"><div class="mcIc">${o.ic||'⚡'}</div>${o.pre?`<div class="mcPre">${E(o.pre)}</div>`:''}<div class="mcBig">${E(o.big||'')}</div>${o.sub?`<div class="mcSub">${o.sub}</div>`:''}</div><div class="mcTap">แตะเพื่อไปต่อ</div>`;
  if(navigator.webdriver&&!window.__noQuiet){el.style.pointerEvents='none';o.ms=Math.min(o.ms||3000,900)}document.body.appendChild(el);try{navigator.vibrate&&navigator.vibrate(o.vib||[30,40,90])}catch(e){}try{window._dh&&window._dh.snd&&window._dh.snd(o.k==='blood'?'gong':o.k==='dom'?'drum':'pluck')}catch(e){}
  let done=0;const fin=()=>{if(done)return;done=1;el.classList.add('mcOut');setTimeout(()=>{el.remove();cnext()},380)};el.onclick=fin;setTimeout(fin,o.ms||3000)}

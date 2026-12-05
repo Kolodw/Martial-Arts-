@@ -12,7 +12,7 @@ const E=s=>{try{return esc(String(s))}catch(e){return String(s).replace(/[&<>"]/
 const F=n=>{try{return fmt(Math.round(n))}catch(e){return String(Math.round(n))}};
 const strip=s=>String(s==null?'':s).replace(/<[^>]+>/g,'').trim();
 const inGame=()=>{const g=$$('game');return !!(g&&g.classList.contains('on')&&S&&S.alive)};
-const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches||(!!window.liteOn&&liteOn())}catch(e){return false}};
 const fxOn=()=>{try{if(LS.get('murim_fx2',1)===0)return false;if(RM())return false;if(typeof fxQ!=='undefined'&&fxQ<1)return false;if(typeof auto!=='undefined'&&auto&&typeof speed!=='undefined'&&speed>=4)return false;if(document.hidden)return false}catch(e){}return true};
 const WK=()=>{try{if(!S)return'';if(S.beastMode&&!S.beastMode.human)return'beast';if(S.mw){if(S.mw.ani)return'mw';if(S.mw.fan)return'fan';if(S.mw.fog)return'fog';if(S.mw.sky)return'sky';return'mw'}if(S.ch==='soul')return'soul';if(S.ch==='regress')return'loop';if(S.xt)return'god';if(S.xian)return'xian'}catch(e){}return'murim'};
 const layer=()=>{let l=$$('fx2L');if(!l){l=document.createElement('div');l.id='fx2L';document.body.appendChild(l)}return l};
