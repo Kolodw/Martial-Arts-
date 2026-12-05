@@ -42794,9 +42794,9 @@ try{setTimeout(()=>{try{const go=()=>wLoad('mlg').catch(()=>setTimeout(()=>{try{
 // ============ BLOCK 331: 🧹 หน้าจอแบบโล่ง (ทุกโลกทุกโหมด · ปิดได้ใน ☰ ตั้งค่า) ============
 //  หน้าตัวเลือก: เหลือหัวเรื่อง · ป้ายสำคัญ 1 อัน · เนื้อเรื่อง · ตัวเลือก — อารมณ์/สรุป/ล็อก/ชะตาตัดสินแทน/ย่อไว้ก่อน/ป้ายที่เหลือ พับไว้ใต้ ⋯ (ย้ายของจริง ปุ่มเดิมทำงานเหมือนเดิม)
 //  หน้าเล่น: แถบบนเหลือ ชื่อ · 🔔 (ปุ่ม ☰ อยู่แถบล่างที่เดิม) · ซ่อนปุ่มลอย/แถบแนะนำ · "กำลังคิดอะไร" ไม่เด้งกลางเรื่อง ไปอยู่ที่ป้ายแจ้งเตือนแทน (แก้อายุผิดด้วย)
-//  หน้าแรก: ไม่เด้งหน้าสอนเล่นเอง (ยังกด ❓ เกมนี้เล่นยังไง ได้) · ไม่แตะเซฟ · LS murim_clean=0 = แบบเดิม
+//  หน้าแรก: ไม่เด้งหน้าสอนเล่นเอง (ยังกด ❓ เกมนี้เล่นยังไง ได้) · ไม่แตะเซฟ · (เดิม LS murim_clean=0 = แบบเดิม — เอาออกแล้ว 5 ธ.ค. 2026)
 try{(()=>{
-const on=()=>{try{return LS.get('murim_clean',1)!==0}catch(e){return true}};
+const on=()=>true; // หน้าจอแบบเก่าถูกเอาออกแล้ว (5 ธ.ค. 2026) · ค่า murim_clean ใน LS ไม่มีผลอีก
 const B=document.body;const sync=()=>B.classList.toggle('cln',on());sync();
 const css=document.createElement('style');css.textContent=`
 html:root body.cln.cln.cln #game :is(#onMini,#uxRw,#mEye,#wnBtn,#hintBar){display:none!important}
@@ -42833,8 +42833,8 @@ if(typeof milestone==='function'){const _ms=milestone;milestone=function(){if(!o
 // ---------- หน้าแรก: ไม่เด้งหน้าสอนเล่นเอง ----------
 if(typeof window.nbWel==='function'){const _nw=window.nbWel;window.nbWel=function(i){try{const ev=window.event;if(on()&&!i&&!(ev&&ev.isTrusted))return}catch(e){}return _nw.apply(this,arguments)}}
 // ---------- สวิตช์ใน ☰ ----------
-window.clnTog=function(){try{LS.set('murim_clean',on()?0:1)}catch(e){}sync();try{render()}catch(e){}toast(on()?'🧹 หน้าจอแบบโล่ง: เปิด':'🧩 แสดงทุกแถบแบบเดิม');try{openMenu()}catch(e){}};
-{const _om=openMenu;openMenu=function(){const r=_om.apply(this,arguments);try{const g=$('modal').querySelector('.mgrid');if(g&&!g.querySelector('.clnM')){g.insertAdjacentHTML('beforeend',`<button class="opt clnM" onclick="clnTog()">${on()?'🧹 หน้าจอแบบโล่ง: เปิด':'🧩 แสดงทุกแถบ (แบบเดิม)'}<small>${on()?'แตะเพื่อกลับไปแสดงทุกแถบแบบเดิม':'แตะเพื่อซ่อนของที่ไม่ใช้บ่อย'}</small></button>`);if(on()&&S&&S.alive&&!g.querySelector('.clRb'))g.insertAdjacentHTML('beforeend','<button class="opt clRb" onclick="closeM();try{document.getElementById(\'rbFab\').click()}catch(e){}">🐣 เกิดใหม่<small>เริ่มชีวิตใหม่ (ปุ่มลอยบนฉากถูกย้ายมาไว้ตรงนี้)</small></button><button class="opt clRb" onclick="closeM();try{document.getElementById(\'mEye\').click()}catch(e){}">👁 ซ่อนแถบบนฉาก<small>ดูฉากเต็มจอ</small></button>')}}catch(e){}return r};for(const k in _om)try{openMenu[k]=_om[k]}catch(e){}}
+window.clnTog=function(){};
+{const _om=openMenu;openMenu=function(){const r=_om.apply(this,arguments);try{const g=$('modal').querySelector('.mgrid');if(g&&!g.querySelector('.clRb')){if(S&&S.alive)g.insertAdjacentHTML('beforeend','<button class="opt clRb" onclick="closeM();try{document.getElementById(\'rbFab\').click()}catch(e){}">🐣 เกิดใหม่<small>เริ่มชีวิตใหม่ (ปุ่มลอยบนฉากถูกย้ายมาไว้ตรงนี้)</small></button><button class="opt clRb" onclick="closeM();try{document.getElementById(\'mEye\').click()}catch(e){}">👁 ซ่อนแถบบนฉาก<small>ดูฉากเต็มจอ</small></button>')}}catch(e){}return r};for(const k in _om)try{openMenu[k]=_om[k]}catch(e){}}
 })()}catch(e){console.error('block331',e)}
 // ============ BLOCK 332: 📖 หน้าเหตุการณ์แบบหน้านิยาย (โหลด /w/nv.js เร็ว · ทุกโลก) ============
 try{setTimeout(()=>{try{wLoad('nv').catch(()=>setTimeout(()=>{try{wLoad('nv').catch(()=>{})}catch(e){}},5000))}catch(e){}},500)}catch(e){console.error('block332',e)}

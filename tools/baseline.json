@@ -4,7 +4,7 @@
  "core": {
   "passYear": 253,
   "render": 135,
-  "openMenu": 153,
+  "openMenu": 152,
   "startLife": 60,
   "endGame": 57,
   "choice": 45,
@@ -19,6 +19,6 @@
   "loadGame": 17,
   "saveGame": 15
  },
- "appBytes": 10024834,
- "maxBlock": 334
+ "appBytes": 9989936,
+ "maxBlock": 338
 }

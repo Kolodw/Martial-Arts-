@@ -3,11 +3,11 @@
 //  หน้าตัวเลือก: แผ่นเต็มความกว้างติดขอบล่าง (ฉากด้านบนยังเห็น) · สี/กระดาษ/หมึกตามโลก · หัวเรื่อง Mitr · เนื้อเรื่องใหญ่ บรรทัดห่าง
 //  ตัวเลือกธรรมดามีเลข 1 2 3 · ทางพิเศษ (ทุ่มสุดตัว/ทางลับ/ตัวเลือกลับ) แยกใต้เส้น "ทางพิเศษ" · เอฟเฟกต์ลอย (fx2L) ไม่ทับตัวหนังสือ
 //  เลือกแล้ว: การ์ดผลลัพธ์สั้นๆ (ไม่บังเกม · แตะปิด · หายเองใน 4.5 วิ · ไม่ขึ้นตอนออโต้/เร่งเวลา/มีหน้าต่างต่อ)
-//  แค่หน้าตา: ไม่แตะเซฟ ไม่เปลี่ยนตัวเลือก · ปิดได้ (LS murim_nv=0) หรือปิดทั้งชุดหน้าจอโล่ง (murim_clean=0)
+//  แค่หน้าตา: ไม่แตะเซฟ ไม่เปลี่ยนตัวเลือก · (ปิดไม่ได้แล้ว — แบบเดิมเอาออก 5 ธ.ค. 2026)
 // ============================================================
 try{(()=>{if(window._nv)return;
 const LSg=(k,d)=>{try{return LS.get(k,d)}catch(e){return d}};
-const on=()=>LSg('murim_clean',1)!==0&&LSg('murim_nv',1)!==0;
+const on=()=>true; // แบบเดิมเอาออกแล้ว (5 ธ.ค. 2026)
 // ฟอนต์ (โหลดครั้งเดียว · ไม่มีก็ใช้ฟอนต์เดิมของเกม)
 try{if(!document.getElementById('nvFont')){const l=document.createElement('link');l.id='nvFont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Mitr:wght@500&family=Trirong:wght@400;600&family=Sarabun:wght@400;600&display=swap';document.head.appendChild(l)}}catch(e){}
 function WK(){try{if(typeof S==='undefined'||!S)return'murim';if(S.beastMode)return'beast';if(S.ch==='hell')return'hell';if(S.mw){if(S.mw.fog)return'fog';if(S.mw.sky)return'sky';if(S.mw.fan||S.mw.isk||S.mw.mag||S.mw.aca)return'fan';return'mw'}if(S.ch==='soul')return'soul';if(S.xt||(S.flags&&S.flags.eternal))return'god';if(S.xian)return'xian'}catch(e){}return'murim'}
@@ -91,7 +91,7 @@ if(typeof choiceRun==='function'){const _cr=choiceRun;choiceRun=function(i){let 
  return r};for(const k in _cr)try{choiceRun[k]=_cr[k]}catch(e){}window.choiceRun=choiceRun}
 // ---------- สวิตช์ใน ☰ ----------
 window.nvTog=function(){try{LS.set('murim_nv',LSg('murim_nv',1)!==0?0:1)}catch(e){}try{toast(on()?'📖 หน้าเหตุการณ์แบบหน้านิยาย: เปิด':'📖 กลับไปใช้หน้าต่างเหตุการณ์แบบเดิม');openMenu()}catch(e){}};
-{const _om=openMenu;openMenu=function(){const r=_om.apply(this,arguments);try{const g=$('modal').querySelector('.mgrid');if(g&&!g.querySelector('.nvM')&&LSg('murim_clean',1)!==0)g.insertAdjacentHTML('beforeend',`<button class="opt nvM" onclick="nvTog()">${on()?'📖 หน้าเหตุการณ์แบบนิยาย: เปิด':'📖 หน้าเหตุการณ์แบบเดิม'}<small>แตะเพื่อสลับ</small></button>`)}catch(e){}return r};for(const k in _om)try{openMenu[k]=_om[k]}catch(e){}}
+// (ปุ่มสลับหน้าเหตุการณ์แบบเดิมในเมนู เอาออกแล้ว)
 window._nv={deco,WK,on};
 })()}catch(e){console.error('nv.js',e)}
 try{wReady('nv')}catch(e){}
