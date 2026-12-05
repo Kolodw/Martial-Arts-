@@ -4602,7 +4602,7 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
     }
     // 👤 จักรวาลร่วม: คลังนักแสดง — ตัวละครที่จบชีวิตแล้วไปรับบทในชีวิตของผู้เล่นคนอื่น (แยกตามโลก · โลกละ 200 ล่าสุด)
     //   castadd (POST ตอนจบชีวิต · 1 ครั้ง/90 วิ) · cast (GET สุ่มโลกละ ≤12 · ไม่ส่งตัวเอง · แคชดิบ 120 วิ) · castoff/caston (ไม่ให้ใช้ชื่อฉัน)
-    if (a === 'castadd' || a === 'cast' || a === 'castoff' || a === 'caston') {
+    if (a === 'castadd' || a === 'cast' || a === 'castoff' || a === 'caston' || a === 'castep') {
       const CW = ['murim', 'xian', 'god', 'soul', 'loop', 'mw', 'sky', 'fog', 'beast'];
       if (a === 'castoff' || a === 'caston') {
         if (!okId(id)) return res.json({ err: 'id' });
@@ -4616,8 +4616,19 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
         const w = CW.includes(b.w) ? b.w : 'murim', n = noAdm(clean(b.n, 20));
         if (!n || n === 'นิรนาม') return res.json({ ok: 0 });
         const c = { i: 'c' + now.toString(36) + Math.random().toString(36).slice(2, 5), u: id, n, e: clean(b.e, 30), a: Math.max(0, Math.min(1e7, Math.floor(+b.a || 0))), tr: String(b.tr || '').replace(/[^a-z]/g, '').slice(0, 6), w, t: now };
-        await pipe([['LPUSH', 'cast:' + w, JSON.stringify(c)], ['LTRIM', 'cast:' + w, 0, 199], ['SREM', 'castoff', id], ['SET', 'cu:' + c.i, id, 'EX', 86400 * 60]]);
-        return res.json({ ok: 1 });
+        await pipe([['LPUSH', 'cast:' + w, JSON.stringify(c)], ['LTRIM', 'cast:' + w, 0, 199], ['SREM', 'castoff', id], ['SET', 'cu:' + c.i, id, 'EX', 86400 * 60], ['SET', 'castlast:' + id, JSON.stringify({ i: c.i, w }), 'EX', 1800]]);
+        return res.json({ ok: 1, i: c.i });
+      }
+      // 🪦 คำจารึกบนหลุม (ผู้เล่นเขียนเองหลังจบชีวิต · ≤40 ตัวอักษร · แก้ได้ภายใน 30 นาที) → ติดไปกับตัวละครในคลัง cast:<โลก>
+      if (a === 'castep') {
+        if (!okId(id)) return res.json({ err: 'id' });
+        if (!(await cmd('SET', 'ceprl:' + id, 1, 'NX', 'EX', 8))) return res.json({ ok: 0, rate: 1 });
+        if (await isBanned()) return res.json({ ok: 1 });
+        const L0 = jp(await cmd('GET', 'castlast:' + id)); if (!L0 || !L0.i) return res.json({ ok: 0, none: 1 });
+        const m = noAdm(clean(b.m, 40)) || '';
+        const L = (await cmd('LRANGE', 'cast:' + L0.w, 0, 60)) || [];
+        for (let k = 0; k < L.length; k++) { const x = jp(L[k]); if (x && x.i === L0.i && x.u === id) { x.m = m; await pipe([['LSET', 'cast:' + L0.w, k, JSON.stringify(x)], ['DEL', 'castc']]); return res.json({ ok: 1, m }) } }
+        return res.json({ ok: 0, none: 1 });
       }
       let raw = null; try { raw = jp(await cmd('GET', 'castc')) } catch {}
       if (!raw) { const R = await pipe(CW.map(w => ['LRANGE', 'cast:' + w, 0, 199])); raw = {}; CW.forEach((w, k) => raw[w] = (R[k] || []).map(jp).filter(Boolean)); await cmd('SET', 'castc', JSON.stringify(raw), 'EX', 120) }
@@ -4625,7 +4636,7 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       const os = new Set(off || []), hs = new Set(hidden || []), me = okId(id) ? id : '', out = {};
       for (const w of CW) {
         const L = (raw[w] || []).filter(x => x && x.u !== me && !os.has(x.u) && !hs.has(x.i)), seen = new Set(), pick = [];
-        while (L.length && pick.length < 12) { const x = L.splice(Math.floor(Math.random() * L.length), 1)[0]; if (seen.has(x.n)) continue; seen.add(x.n); pick.push({ i: x.i, n: x.n, e: x.e, a: x.a, tr: x.tr, w: x.w }) }
+        while (L.length && pick.length < 12) { const x = L.splice(Math.floor(Math.random() * L.length), 1)[0]; if (seen.has(x.n)) continue; seen.add(x.n); pick.push({ i: x.i, n: x.n, e: x.e, a: x.a, tr: x.tr, w: x.w, m: x.m || '' }) }
         out[w] = pick;
       }
       return res.json({ ok: 1, c: out });

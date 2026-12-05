@@ -640,6 +640,7 @@ function openMenu(){
   <button class="opt" onclick="toggleScene()">🖼️ ภาพฉาก<small>${showScene?'เปิดอยู่':'ปิดอยู่'}</small></button>
  </div><button class="gbtn" style="width:100%" onclick="saveGame();closeM();toTitle()">🏠 กลับหน้าแรก (บันทึกไว้)</button>
  <p class="tag2" style="margin-top:8px;text-align:center">💾 เกมบันทึกอัตโนมัติทุกปี</p>`,'menu');
+ try{if(window.H)H.emit('menu',$('modal'))}catch(e){}
 }
 function openPeers(){modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>👥 เกิดในวินาทีเดียวกัน</h3>`+peers.map((p,i)=>`<button class="opt" onclick="openPeer(${i})">${p.alive?'':'🪦 '}${p.name}${p.ow?' 🌌':''}${p.rel?' · '+REL[p.rel]:''}<small>อายุ ${p.age} · ${p.fac?p.fac.n:'พเนจร'} · ${REALMS[p.ri].n}</small></button>`).join(''))}
 function openPeer(i){const p=peers[i];
@@ -42873,3 +42874,7 @@ const H=window.H={
 try{setTimeout(()=>{try{wLoad('evp-bev').catch(()=>setTimeout(()=>wLoad('evp-bev').catch(()=>{}),5000))}catch(e){}},1200)}catch(e){console.error('block335',e)}
 // BLOCK 336: 📱 หน้าจอเดียวทุกโลก (โหลด /w/one.js · ทำงานเมื่อเปิดหน้าจอแบบโล่ง)
 try{setTimeout(()=>{try{wLoad('one').catch(()=>setTimeout(()=>{try{wLoad('one').catch(()=>{})}catch(e){}},5000))}catch(e){}},600)}catch(e){console.error('block336',e)}
+// ============================================================
+// BLOCK 337: 🎁 ชุดอัปเดต ธ.ค. รอบ 2 (w/nx.js · ใช้จุดเกาะ H) — การ์ดชีวิต · นิยายพัง · เวลาจริง · หิมะปีใหม่ · ทางที่แทบไม่มีใครเดิน · คำจารึกหลุม
+// ============================================================
+try{setTimeout(()=>{try{wLoad('nx').catch(()=>setTimeout(()=>wLoad('nx').catch(()=>{}),6000))}catch(e){}},2200)}catch(e){console.error('block337',e)}
