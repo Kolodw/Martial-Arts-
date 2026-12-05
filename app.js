@@ -8175,6 +8175,7 @@ function beastBirth2(r){const sp=BL_SP[r.sp],el=BEL[r.el][0],gn=GENDER[r.g]||GEN
  const fam=Object.assign({},FAMILY[0],{n:'สัตว์ในป่าลึก',d:'เกิดใน'+r.hab+' ไม่มีใครรู้จัก',money:0,orphan:1,beast:1});
  roll={g:{v:gn,p:.5},f:{v:fam,p:1},t:{v:TALENT[r.t],p:r.tP},isOw:false,op:1,w:null,it:null,trs:{list:[],p:1},p:r.p,seed:R(1,99999),era:{v:ERAS[0],p:1},custom:false,look:null};
  roll.root=rootOf(roll.t.v);roll.name=sp[0]==='มังกร'?ch(['ฉาง','หลง','อ้าว','เทียน'])+ch(['หยุน','เยว่','ซิง','เหลย','หาน']):ch(['เจ้า','อา','เสี่ยว'])+sp[0]+ch(['น้อย','ขาว','ดำ','ทอง','ไฟ','จันทร์']);roll.soul=null;roll.goals=[GOALS[0].id];roll.goal=GOALS[0].id;rerolls=0;window._bbirth=1;try{startLife()}finally{window._bbirth=0}try{peers=[]}catch(e){}
+ if(!S){console.error('beastBirth2: S ว่างหลัง startLife');try{island({ic:'🐾',h:'เกิดไม่สำเร็จ',t:'กดเกิดเป็นสัตว์อีกครั้ง'})}catch(e){}return}
  S.beastMode={sp:sp[0],el,st:0,human:0,bl:r.bl,tm:r.tm,hab:r.hab,pm:+((BSPX[sp[0]]||[0,0,1])[2]*B.m).toFixed(2)};
  S.lifespan=Math.round(S.lifespan*M.life);S.odds=r.p;S.focus='hunt';S.flags.lostParents=1;S.parents=[];S.sibs=[];blNames();
  if(sp[0]==='มังกร'){S.maxHp+=40;S.hp=S.maxHp;S.flags.bDragon=1}

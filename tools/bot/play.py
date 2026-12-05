@@ -19,7 +19,7 @@ CLICK=r"""()=>{const vis=b=>b&&b.offsetParent&&!b.disabled&&getComputedStyle(b).
  const opts=inM.filter(b=>b.matches('.opt[data-i]'));if(opts.length){const b=opts[Math.floor(Math.random()*opts.length)];b.setAttribute('data-bot','1');return'opt:'+txt(b).slice(0,24)}
  const meta=/chInfoTog|chLockTog|minChoice|LS\.set|toggle|Tog\(|share|copy|buy|shop|pay|slip|reset|clearSave|endLife|goHome|delSave/i;
  const bad=/✕|ปิด|ยกเลิก|ลบ|จบชีวิตนี้|เกิดใหม่|กลับหน้าแรก|ซื้อ|เติม|สลิป|ตั๋ว|รีเซ็ต|แชร์|คัดลอก|ดาวน์โหลด|ไม่ต้องถามอีก|ย่อไว้/;
- const ok=inM.filter(b=>!meta.test(oc(b))&&!bad.test(txt(b)));const pref=ok.filter(b=>/ข้าม|ถัดไป|ตกลง|เข้าใจ|เริ่ม|ไปต่อ|ยืนยัน|รับ|เลือก|เกิด|ดำเนินต่อ/.test(txt(b)));
+ const ok=inM.filter(b=>(!meta.test(oc(b))||/เข้าใจแล้ว|ตกลง|เริ่มเลย/.test(txt(b)))&&!bad.test(txt(b)));const pref=ok.filter(b=>/ข้าม|ถัดไป|ตกลง|เข้าใจ|เริ่ม|ไปต่อ|ยืนยัน|รับ|เลือก|เกิด|ดำเนินต่อ/.test(txt(b)));
  const c=pref.length?pref:ok;if(c.length){const b=c[Math.floor(Math.random()*Math.min(c.length,5))];b.setAttribute('data-bot','1');return txt(b).slice(0,30)}
  const x=inM.find(b=>/✕|ปิด/.test(txt(b)));if(x){x.setAttribute('data-bot','1');return'close'}try{closeM()}catch(e){}return'closeM'}"""
 def main():
@@ -76,7 +76,7 @@ def main():
         if st.get('age')!=last_age:
           if last_age is not None and st['age'] is not None and last_age is not None and st['age']>last_age:rep['years']+=st['age']-last_age
           last_age=st.get('age');last_change=time.time()
-        elif time.time()-last_change>12:
+        elif time.time()-last_change>12 and not (st.get('mo') and st.get('mk') in ('duel','play','c2mg','mhmg','qigame','mg','mg2','mgame','mgx','skymg','fogmg','chmg','mgp','mghall','mgd','aianim','rlm')):  # มินิเกม/หน้าต่างรอคนกด = ไม่ใช่ปีค้าง
           try:
             extra=pg.evaluate("()=>({tmr:typeof timer!=='undefined'?!!timer:null,body:document.body.className.slice(0,120),vis:[...document.querySelectorAll('#game button,#game [onclick]')].filter(b=>b.offsetParent).slice(-12).map(b=>(b.textContent||'').trim().slice(0,18)),log:[...document.querySelectorAll('#log > *, #feed > *')].slice(-3).map(e=>e.textContent.slice(0,80))})")
           except Exception:extra=None
