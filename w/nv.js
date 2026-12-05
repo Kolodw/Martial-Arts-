@@ -70,7 +70,7 @@ function deco(){const m=$('modal');if(!m)return;const ch=on()&&m.dataset.k==='ch
  ops.forEach(o=>{if(!o.classList.contains('nvSp')&&SPR.test(o.textContent)){o.classList.add('nvSp')}if(o.classList.contains('nvSp')&&!first)first=o});
  // ทางพิเศษไปอยู่ท้าย ใต้เส้น
  if(first&&!m.querySelector(':scope>.nvSpl')){const sp=ops.filter(o=>o.classList.contains('nvSp'));const last=ops.filter(o=>!o.classList.contains('nvSp')).pop();if(last){const d=document.createElement('div');d.className='nvSpl';d.textContent='ทางพิเศษ';last.insertAdjacentElement('afterend',d);let at=d;sp.forEach(o=>{at.insertAdjacentElement('afterend',o);at=o})}}}
-const boot=()=>{const m=$('modal');if(!m)return setTimeout(boot,400);let rq=0;new MutationObserver(()=>{if(!rq){rq=1;requestAnimationFrame(()=>{rq=0;try{deco()}catch(e){console.error('nv',e)}})}}).observe(m,{childList:true,subtree:true,attributes:true,attributeFilter:['data-k']});
+const boot=()=>{const m=$('modal');if(!m)return setTimeout(boot,400);let rq=0;new MutationObserver(()=>{if(!rq){rq=1;requestAnimationFrame(()=>{rq=0;try{deco()}catch(e){console.error('nv',e)}})}}).observe(m,{childList:true,subtree:true,attributes:true,attributeFilter:['data-k','class']});
  const mk=$('mask');if(mk)new MutationObserver(()=>{if(!mk.classList.contains('on'))document.body.classList.remove('nvOpen');else{const r=$('nvRes');if(r)r.remove()}}).observe(mk,{attributes:true,attributeFilter:['class']});deco()};boot();
 // ---------- การ์ดผลลัพธ์ ----------
 const SNAP=()=>{try{return{money:+S.money||0,fame:+S.fame||0,karma:+S.karma||0,power:+S.power||0,hp:+S.hp||0,int:+S.int||0}}catch(e){return null}};
