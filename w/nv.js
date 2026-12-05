@@ -84,7 +84,7 @@ function shownRes(o){try{const old=$('nvRes');if(old)old.remove();const m=$('mod
 if(typeof choiceRun==='function'){const _cr=choiceRun;choiceRun=function(i){let c=null,b=null;try{c=choice._cur;if(on()&&c&&c.opts&&c.opts[i]){b=SNAP();CAP=[]}}catch(e){}
  let r;try{r=_cr.apply(this,arguments)}finally{var got=CAP;CAP=null}
  if(b&&c){const pick=String(c.opts[i].t||'').replace(/<[^>]+>/g,'').trim(),title=String(c.title||'').replace(/<[^>]+>/g,'').trim();
-  setTimeout(()=>{try{const logs=got||[];if(!S||!S.alive)return;let fast=false;try{fast=!!(auto||speed>=4)}catch(e){}if(fast||modalOpen||choice._cur)return;
+  setTimeout(()=>{try{const logs=got||[];if(!S||!S.alive)return;try{if(window._qolPick){const a0=SNAP(),d={};for(const k in a0){const v=Math.round(a0[k]-b[k]);if(v)d[k]=v}_qolPick({title,pick,i,d})}}catch(e){}/* qol.js: จำว่าชาติก่อนเลือกอะไร */let fast=false;try{fast=!!(auto||speed>=4)}catch(e){}if(fast||modalOpen||choice._cur)return;
    const a=SNAP();const dl=[];for(const k in LAB){const v=Math.round(a[k]-b[k]);if(v){const f=Math.abs(v)>=1000?(typeof fmt==='function'?fmt(Math.abs(v)):Math.abs(v)):Math.abs(v);dl.push(`<span class="${v>0?'g':'b'}">${LAB[k][0]} ${LAB[k][1]} ${v>0?'+':'−'}${f}</span>`)}}
    const txt=logs.map(t=>String(t).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()).filter(Boolean).slice(0,2).join(' ');
    if(!txt&&!dl.length)return;shownRes({pick,title,txt,dl:dl.slice(0,5)})}catch(e){}},240)}

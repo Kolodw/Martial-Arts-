@@ -42923,3 +42923,5 @@ try{setTimeout(()=>{try{const L=()=>['body','demon','rank'].forEach(n=>wLoad(n).
 // BLOCK 347: 🎞️ ชุดอนิเมชันจีน — เพลงเปิด/ปิด · ภาค+ตัวร้ายประจำภาค · ร่างตื่น · ร่างธรรม · ทัณฑ์สวรรค์เล่นได้ (dh) · ทีมพระเอก+ผู้อยู่หลังม่าน (team) · ศึกชิงเจ้ายุทธภพ (tourn) · ศาลเจ้า/สงครามเทพ (godx) · 🌟 หน้าชีวิตนี้+ตั้งค่า (now) — รอ will.js ก่อน
 // ============================================================
 try{let n=0;const iv=setInterval(()=>{try{if(++n>60){clearInterval(iv);return}if(!window._myth)return;clearInterval(iv);['dh','team','tourn','godx','now'].forEach(f=>wLoad(f).catch(()=>{}))}catch(e){clearInterval(iv)}},500)}catch(e){console.error('block347',e)}
+// BLOCK 348: 🧰 ความสะดวก (จำตัวเลือกชาติก่อน · ค่าบนแถบบน · เก็บฉากที่ชอบ · ทำต่อเมื่อกลับมา) — โหลด /w/qol.js
+try{setTimeout(()=>{try{wLoad('qol').catch(()=>setTimeout(()=>{try{wLoad('qol').catch(()=>{})}catch(e){}},5000))}catch(e){}},1000)}catch(e){console.error('block348',e)}

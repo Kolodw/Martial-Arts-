@@ -94,6 +94,7 @@ function toc(rec,rk){rec=rec||LSg('murim_mhLast',null);if(!rec)return;rk=rk||she
  const txt=`📖 นิยายชีวิต「${rec.nm}」(${rec.a} ปี) · ผู้อ่าน ${kfmt(rec.r)}\n`+rec.c.map(c=>`บทที่ ${c[0]}: ${c[1]} (อายุ ${c[2]})`).join('\n');
  try{modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>📖 นิยายชีวิต「${E(rec.nm)}」</h3><p class="tag2">${rec.a} ปี · ${rec.c.length} บท · 👁 ผู้อ่าน ${kfmt(rec.r)}${rk>0?` · อันดับ #${rk} จาก ${shelf().length} เรื่องในชั้นหนังสือของคุณ`:''}</p>
   <div class="mhToc">${rec.c.map(c=>`<div><span>บทที่ ${c[0]}</span><b>${E(c[1])}</b><small>อายุ ${c[2]}</small></div>`).join('')||'<p class="tag2">ชีวิตนี้เงียบสงบจนไม่มีบทไหนเด่น</p>'}</div>
+  ${(rec.bm||[]).length?`<h4 style="margin:14px 0 6px">⭐ ฉากที่เก็บไว้</h4><div class="mhToc">${rec.bm.map(x=>`<div><span>อายุ ${x.a}</span><b style="font-weight:400">${E(x.t)}</b><small></small></div>`).join('')}</div>`:''}
   <button class="pbtn" style="width:100%;margin-top:10px" id="mhCopy">📋 คัดลอกสารบัญไปแชร์</button>
   ${shelf().length?`<h4 style="margin:14px 0 6px">📚 ชั้นหนังสือของคุณ (ผู้อ่านมากสุด)</h4><div class="mhToc">${shelf().slice(0,10).map((x,i)=>`<div><span>#${i+1}</span><b>${E(x.nm)}</b><small>${kfmt(x.r)} · ${x.c.length} บท</small></div>`).join('')}</div>
   <p class="tag2" style="margin-top:8px">อันดับนี้เทียบเฉพาะชีวิตที่เล่นบนเครื่องนี้</p>`:''}`,'mhtoc');
@@ -121,6 +122,6 @@ const st=D.createElement('style');st.id='mhCss';st.textContent=`
 `;D.head.appendChild(st);
 // ฟอนต์พู่กันไทย (Charm) โหลดครั้งเดียว
 try{if(!D.querySelector('link[data-mhf]')){const l=D.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Charm:wght@400;700&display=swap';l.dataset.mhf=1;D.head.appendChild(l)}}catch(e){}
-window._manhua={danmaku,cutIn,chapter,toc,tocNow:()=>{try{if(S&&S.mhC)toc({nm:S.name||'',r:S.mhR|0,a:S.age|0,c:S.mhC.map(c=>[c.n,c.t,c.a])},0)}catch(e){}},tog:()=>{LSs('murim_mh',on()?0:1);try{toast(on()?'🎬 โหมดมังฮัว: เปิด':'🎬 โหมดมังฮัว: ปิด')}catch(e){}try{closeM();openMenu()}catch(e){}}};
+window._manhua={danmaku,cutIn,chapter,toc,tocNow:()=>{try{if(S&&S.mhC)toc({nm:S.name||'',r:S.mhR|0,a:S.age|0,c:S.mhC.map(c=>[c.n,c.t,c.a]),bm:(S.qBm||[]).slice(-12)},0)}catch(e){}},tog:()=>{LSs('murim_mh',on()?0:1);try{toast(on()?'🎬 โหมดมังฮัว: เปิด':'🎬 โหมดมังฮัว: ปิด')}catch(e){}try{closeM();openMenu()}catch(e){}}};
 })()}catch(e){console.error('mh.js',e)}
 try{wReady('mh')}catch(e){}
