@@ -32,7 +32,7 @@ let CQ=[],CON=0;
 function cine(o){CQ.push(o);if(!CON)cnext()}
 function cnext(){const o=CQ.shift();if(!o){CON=0;return}CON=1;let el=$('mythCine');if(el)el.remove();el=document.createElement('div');el.id='mythCine';el.className='mcK'+(o.k||'gold');
  el.innerHTML=`<div class="mcBg"></div><div class="mcSl"></div><div class="mcIn"><div class="mcIc">${o.ic||'⚡'}</div>${o.pre?`<div class="mcPre">${E(o.pre)}</div>`:''}<div class="mcBig">${E(o.big||'')}</div>${o.sub?`<div class="mcSub">${o.sub}</div>`:''}</div><div class="mcTap">แตะเพื่อไปต่อ</div>`;
- document.body.appendChild(el);try{navigator.vibrate&&navigator.vibrate(o.vib||[30,40,90])}catch(e){}
+ if(navigator.webdriver&&!window.__noQuiet){el.style.pointerEvents='none';o.ms=Math.min(o.ms||3000,900)}document.body.appendChild(el);try{navigator.vibrate&&navigator.vibrate(o.vib||[30,40,90])}catch(e){}try{window._dh&&window._dh.snd&&window._dh.snd(o.k==='blood'?'gong':o.k==='dom'?'drum':'pluck')}catch(e){}
  let done=0;const fin=()=>{if(done)return;done=1;el.classList.add('mcOut');setTimeout(()=>{el.remove();cnext()},380)};el.onclick=fin;setTimeout(fin,o.ms||3000)}
 // ---------- 🔥 ปณิธาน ----------
 const PATHS={
@@ -97,10 +97,12 @@ function duel(name,f,o){o=o||{};let m=1;const w=WL(),P=PATHS[w.p],y=S.age|0,line
  const a=best();if(a){m*=1.18+Math.min(.25,(a.rf|0)*.06);lines.push(a)}
  let dom=false;if(!o.noDom&&P&&stOf(w.v)>=6&&y-(w.dm|0)>=3){dom=true;w.dm=y;m*=1.35}
  try{const b=window._myth.bodyM&&window._myth.bodyM();if(b)m*=b}catch(e){}
+ for(const fx of (window._myth.duelFx||[])){try{const x=fx(name,o||{},f);if(x&&x>0)m*=x}catch(e){}}
  try{const cw=window._myth.cwM&&window._myth.cwM();if(cw)m*=cw}catch(e){}
  if(dom)cine({ic:'🌀',pre:'อาณาเขต',big:P.dm,sub:E(P.dmx),k:'dom',ms:2600});
  if(a)cine({ic:P?P.ic:'⚡',pre:o.pre||`ต่อหน้า${name||'ศัตรู'}`,big:'「'+a.n+'」',sub:o.sub||'',k:'gold',ms:2400});
- const my=TOT()*m*(.75+Math.random()*.5),en=TOT()*f*(.75+Math.random()*.5),win=my>=en;
+ const my=TOT()*m*(.75+Math.random()*.5),en=TOT()*f*(.75+Math.random()*.5);let win=my>=en;
+ if(!win&&o.big){for(const sv of (window._myth.saveFx||[])){try{if(sv(name,o)){win=true;break}}catch(e){}}}
  try{window._myth.cwFight&&window._myth.cwFight(win)}catch(e){}
  if(win&&P)wlGain(2,'ชนะ'+(name||''));
  return win}
