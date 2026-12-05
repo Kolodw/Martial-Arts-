@@ -42972,3 +42972,9 @@ window.clnTog=function(){try{LS.set('murim_clean',on()?0:1)}catch(e){}sync();try
 })()}catch(e){console.error('block331',e)}
 // ============ BLOCK 332: 📖 หน้าเหตุการณ์แบบหน้านิยาย (โหลด /w/nv.js เร็ว · ทุกโลก) ============
 try{setTimeout(()=>{try{wLoad('nv').catch(()=>setTimeout(()=>{try{wLoad('nv').catch(()=>{})}catch(e){}},5000))}catch(e){}},500)}catch(e){console.error('block332',e)}
+// ============ BLOCK 333: 🤖 ปุ่มออโต้กลับมาที่แถบล่าง (หน้าจอแบบใหม่ ux2 เคยซ่อนไว้ในกดค้างปุ่มเล่น ผู้เล่นหาไม่เจอ) ============
+try{(()=>{const st=document.createElement('style');st.textContent=`html body.ux2.ux2.ux2 #game .crow #autoBtn{display:flex!important;order:9!important;flex:1 1 0!important;flex-direction:column!important;align-items:center;justify-content:center;height:48px!important;min-height:48px!important;padding:3px 0 2px!important;border-radius:15px!important;font-size:18px!important;line-height:1.05!important;gap:0!important;min-width:0}
+html body.ux2.ux2.ux2 #game .crow #autoBtn .cbL{display:block!important;margin:1px 0 0!important;font-size:10.5px!important;font-weight:700!important}
+html body.ux2.ux2.ux2 #game .crow #autoBtn.on{box-shadow:0 0 0 2px #3aa86a,0 0 12px #3aa86a88!important}`;document.head.appendChild(st);
+ const lb=()=>{try{const b=document.getElementById('autoBtn');if(b&&!b.querySelector('.cbL'))b.insertAdjacentHTML('beforeend','<span class="cbL">ออโต้</span>')}catch(e){}};
+ const _rn=render;render=function(){const r=_rn.apply(this,arguments);lb();return r};for(const k in _rn)try{render[k]=_rn[k]}catch(e){}window.render=render;lb()})()}catch(e){console.error('block333',e)}
