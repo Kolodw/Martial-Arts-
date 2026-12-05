@@ -20,6 +20,7 @@ const st=D.createElement('style');st.id='fxCss';st.textContent=`
 #game .px .fxO{display:inline-flex;vertical-align:bottom;font-variant-numeric:tabular-nums;height:1.25em;line-height:1.25em;overflow:hidden}
 #game .px .fxO .fxD{display:block;height:1.25em;overflow:hidden}#game .px .fxO .fxD>span{display:flex;flex-direction:column}#game .px .fxO .fxD i{font-style:normal;height:1.25em;display:block}
 #game .px.fxUp{color:var(--fxc)!important;transition:color .6s}
+.fxGain{position:fixed;z-index:99990;padding:3px 10px;border-radius:999px;background:#140f1ce6;color:var(--fxc);border:1px solid color-mix(in srgb,var(--fxc) 55%,transparent);font:700 13px/1.4 Sarabun,system-ui,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap;opacity:0}
 .fxHold{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .fxHold>.fxFill{position:absolute;inset:0;background:color-mix(in srgb,var(--fxc) 30%,transparent);transform-origin:left center;transform:scaleX(0);pointer-events:none;border-radius:inherit}
 .fxHold[data-fxh]{transform:scale(.97)}
@@ -57,12 +58,24 @@ function scan(){try{tint();const g=$i('game');if(!g||!g.classList.contains('on')
   const old=VAL.get(k);VAL.set(k,s);if(old==null||old===s)continue;if(quiet()||!el.offsetParent)continue;
   const a=parseFloat(old.replace(/[,−]/g,'')),b=parseFloat(s.replace(/[,−]/g,''));if(!(b>a))continue;// หมุนเฉพาะตอนเพิ่ม
   roll(el,s,old)}}catch(e){}}
-setInterval(scan,450);
-H.on('life','fx-reset',()=>{VAL.clear()});
+// ป้ายเล็ก "⚡ +1,240" ข้างอายุ เมื่อพลังขึ้นเยอะในครั้งเดียว (เงินมีป้ายของเดิมแล้ว) (แถบสถานะบนมือถือซ่อนอยู่ ผู้เล่นเลยไม่เห็นตัวเลข)
+let gP=null,gM=null,gT=0;
+const fmtN=n=>{try{return Math.round(n).toLocaleString('en-US')}catch(e){return String(Math.round(n))}};
+function gainChip(){try{if(!S||!S.alive){gP=gM=null;return}const pw=+(S.power||0),mo=+((S.mw&&typeof S.mw.money==='number'&&typeof S.money!=='number')?S.mw.money:(S.money||0));
+ const dp=gP==null?0:pw-gP,dm=gM==null?0:mo-gM;gP=pw;gM=mo;if(quiet())return;
+ const bigP=dp>=Math.max(50,(pw-dp)*.05),bigM=false; // เงินมีป้าย 💰 ของเดิมอยู่แล้ว ไม่ขึ้นซ้ำif(!bigP&&!bigM)return;const now=Date.now();if(now-gT<2500)return;gT=now;
+ const a=$i('gAge');if(!a||!a.offsetParent)return;const r=a.getBoundingClientRect();
+ const c=D.createElement('div');c.className='fxGain';c.setAttribute('aria-hidden','true');c.textContent=[bigP?'⚡ +'+fmtN(dp):'',bigM?'💰 +'+fmtN(dm):''].filter(Boolean).join(' · ');
+ c.style.left=Math.round(r.left)+'px';c.style.top=Math.round(r.bottom+6)+'px';D.body.appendChild(c);
+ try{c.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none',offset:.15},{opacity:1,transform:'none',offset:.8},{opacity:0,transform:'translateY(-8px)'}],{duration:1800,easing:'ease-out'}).onfinish=()=>c.remove()}catch(e){setTimeout(()=>c.remove(),1800)}}catch(e){}}
+setInterval(()=>{scan();gainChip()},450);
+H.on('life','fx-reset',()=>{VAL.clear();gP=gM=null});
 
 // ---------- 2) กดค้างเพื่อยืนยัน ----------
 // ปุ่มเสี่ยงที่ไม่มีหน้าถามซ้ำ (เพิ่มได้ที่นี่ หรือใส่ data-fxhold ที่ปุ่ม)
-const HOLD=['[data-fxhold]','#modal [data-mla="adv"]','#modal button[onclick^="rbGo"]'].join(',');
+const HOLD=['[data-fxhold]','#modal [data-mla="adv"]','#modal button[onclick^="rbGo"]',
+ 'button[onclick^="fogDrop"]','button[onclick^="fogIdDrop"]','button[onclick^="aliasEnd"]','button[onclick^="tsSell"][onclick*="max"]'].join(',');
+// (ไม่ใส่ปุ่มที่มีหน้าถามซ้ำอยู่แล้ว เช่น ลบช่องเซฟ/ลบรูปโปรไฟล์ และปุ่มที่กดบ่อยตามปกติ เช่น ขายหินมานา)
 const DUR=1000;let hb=null,ht=null,ha=null,h0=0,hintT=null;
 const hint=t=>{let h=$i('fxHint');if(!h){h=D.createElement('div');h.id='fxHint';h.setAttribute('aria-live','polite');D.body.appendChild(h)}h.textContent=t;h.classList.add('on');clearTimeout(hintT);hintT=setTimeout(()=>h.classList.remove('on'),1400)};
 const mark=()=>{try{D.querySelectorAll(HOLD).forEach(b=>{if(!b.classList.contains('fxHold')){b.classList.add('fxHold');if(!b.querySelector('.fxFill'))b.insertAdjacentHTML('afterbegin','<span class="fxFill" aria-hidden="true"></span>')}})}catch(e){}};
