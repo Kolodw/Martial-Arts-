@@ -2,6 +2,7 @@
 // (ลำดับ 11+ ให้อยู่หลังตัวขึ้นบรรทัด .crBr order:5 ของ late.js)
 // 1) แถบล่างเรียงเหมือนกันทุกโลก: กระเป๋า · เควส · [ปุ่มเฉพาะโลก] · ▶ เล่น · ออโต้ · ความเร็ว · (แสดงหมด) · เมนู
 // 2) ทะลุฟ้า: ไม่มีโหมด เต็ม/ย่อ/ซ่อน อีก — ปุ่มโลก (อวกาศ ตลาด นคร ฝ่าย ชะตาโลก …) เป็นแถวเลื่อนข้างเสมอ · ตัวเลขโลกพับไว้ แตะหัวแผงเพื่อดูเต็ม
+// 4) เหตุการณ์ที่ย่อไว้: เตือนที่เดียว (ปุ่ม 📜 กลับไปตอบ ด้านล่าง) ไม่ขึ้นแถบ ⏸ เวลาหยุดรอ ซ้ำด้านบน
 // 3) ป้ายแจ้งเตือนลอย (island) + ชิปอ่านต่อ (#rdChip) + ปุ่มกลับไปตอบ (#evBack) ไม่ขึ้นทับหน้าต่างเหตุการณ์ — ยังเก็บไว้ในกระดิ่งเหมือนเดิม
 // ไม่ห่อฟังก์ชันกลาง · ไม่แตะเซฟ · ไม่เปลี่ยนค่าตั้งเดิมของผู้เล่น (โหมดแผงทะลุฟ้าที่เคยเลือกยังเก็บไว้ ถ้าปิดหน้าจอโล่งจะกลับมา)
 try{(()=>{
@@ -27,6 +28,8 @@ html body.cln #mwHud.sky.sky .skT{cursor:pointer}
 html body.cln #mwHud.sky.sky .skT::after{content:'▾ ค่าทั้งหมด';margin-left:auto;font-size:11px;opacity:.75;white-space:nowrap}
 html body.cln #mwHud.sky.sky:not(.oneC) .skT::after{content:'▴ พับ'}
 html body.cln.mdl #isl,html body.cln.hs-mask #isl{opacity:0!important;pointer-events:none!important}
+html body.cln:has(#evBack.on) #pendBar{display:none!important}
+html body.cln:has(#isl.on.big) #evBack{opacity:0!important;pointer-events:none!important}
 html body.cln.mdl #rdChip,html body.cln.mdl #evBack,html body.cln.hs-mask #rdChip,html body.cln.hs-mask #evBack{display:none!important}
 `;D.head.appendChild(st);
 let open=false;

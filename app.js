@@ -19824,7 +19824,8 @@ const ISL2={t0:0,lp:0,x0:null,y0:null};
 {const _isl2=island;island=function(n){try{const c=ISL.cur;if(n&&c&&!c.live&&!c.big&&!n.big&&!n.pri&&!n.sticky&&n.ic&&n.ic===c.ic&&(n.kind||'info')===(c.kind||'info')&&n.key!==c.key&&Date.now()-ISL2.t0<1500&&((n.kind==='ok')||/^\s*(ได้|เก็บ|\+)/.test(String(n.t).replace(/<[^>]+>/g,'')))&&((c.kind==='ok')||/^\s*(ได้|เก็บ|\+)/.test(String(c.t).replace(/<[^>]+>/g,'')))){c.t=n.t;c.n=(c.n||1)+1;ISL2.t0=Date.now();islRender(c,true);clearTimeout(ISL.t);ISL.t=setTimeout(()=>islNext(),Math.max(1400,c.ms||2000));return}}catch(e){}const r=_isl2.apply(this,arguments);try{islQDots()}catch(e){}return r}}
 {const _inx2=islNext;islNext=function(){const r=_inx2.apply(this,arguments);ISL2.t0=Date.now();try{islQDots()}catch(e){}return r}}
 // 2) จุดบอกคิว
-function islQDots(){let q=document.getElementById('islQ');const e=document.getElementById('isl');const n=Math.min(5,ISL.q.length);
+let _iqQ=0;function islQDots(){if(_iqQ)return;_iqQ=1;requestAnimationFrame(()=>{_iqQ=0;try{_islQD0()}catch(e){}})}
+function _islQD0(){let q=document.getElementById('islQ');const e=document.getElementById('isl');const n=Math.min(5,ISL.q.length);
  if(!e||!e.classList.contains('on')||!n||document.body.classList.contains('islFloat')){if(q)q.classList.remove('on');return}
  if(!q){q=document.createElement('div');q.id='islQ';document.body.appendChild(q)}q.innerHTML='<i></i>'.repeat(n);
  const r=e.getBoundingClientRect(),tgt=e.style.height?parseFloat(e.style.height):r.height;const bottom=document.body.classList.contains('islBottom');
@@ -38500,7 +38501,7 @@ body.desk #evBack{left:var(--ebL,20px);transform:none;top:var(--ebT,14px);bottom
   const C=document.getElementById('deskC');if(document.body.classList.contains('desk')&&C){// คอม: กลางคอลัมน์กลาง เหนือแถบควบคุมด้านล่าง
    const r=C.getBoundingClientRect(),ct=C.querySelector('.ctrl'),cr=ct&&ct.getBoundingClientRect(),w=Math.min(560,Math.round(r.width-24)),h=el.offsetHeight||46;
    const y=cr&&cr.height?cr.top-h-10:innerHeight-h-16;el.style.setProperty('--ebL',Math.round(r.left+(r.width-w)/2)+'px');el.style.setProperty('--ebT',Math.round(Math.max(8,y))+'px');el.style.setProperty('--ebW',w+'px')}else{const ct=[...document.querySelectorAll('#game .ctrl')].find(x=>x.getBoundingClientRect().height>0),cr=ct&&ct.getBoundingClientRect(),h=el.offsetHeight||46;if(cr&&cr.top>innerHeight*.5){el.style.top=Math.round(cr.top-h-10)+'px';el.style.bottom='auto'}else{el.style.top='';el.style.bottom=''}}}catch(e){}}
- window._evBackUpd=upd;setInterval(upd,400);{const _p=pendBar;pendBar=function(){const r=_p.apply(this,arguments);upd();return r};for(const k in _p)try{pendBar[k]=_p[k]}catch(e){}}}
+ window._evBackUpd=upd;setInterval(upd,400);let _uq=0;const updQ=()=>{if(_uq)return;_uq=1;requestAnimationFrame(()=>{_uq=0;upd()})};{const _p=pendBar;pendBar=function(){const r=_p.apply(this,arguments);updQ();return r};for(const k in _p)try{pendBar[k]=_p[k]}catch(e){}}}
 })()}catch(e){console.error('block161',e)}
 
 // ============================================================
@@ -41044,7 +41045,7 @@ let feedB=null;function bindFeed(){const f=$$('feed'),g=$$('game');if(!f||!g||f=
   if(want2!==on){g._uxT=now;g.classList.toggle('uxS',want2)}last=y})},{passive:true})}
 function apply(){const on=want();document.body.classList.toggle('ux2',on);if(!on){const g=$$('game');if(g)g.classList.remove('uxS')}else{bindFeed();sync()}}
 window._ux2={apply,sync,openRw};
-const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{if(document.body.classList.contains('ux2'))sync()}catch(e){}return r};
+let _syQ=0;const syncQ=()=>{if(_syQ)return;_syQ=1;requestAnimationFrame(()=>{_syQ=0;try{sync()}catch(e){}})};const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{if(document.body.classList.contains('ux2'))syncQ()}catch(e){}return r};
 setInterval(()=>{try{if(document.body.classList.contains('ux2')&&$$('game')&&$$('game').classList.contains('on'))sync()}catch(e){}},700);
 try{mq.addEventListener('change',apply)}catch(e){}
 apply();setTimeout(apply,1500);

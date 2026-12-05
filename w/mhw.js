@@ -376,4 +376,5 @@ const st=document.createElement('style');st.textContent=`
 .mhBd{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 8px}.mhBd span{font-size:11px;padding:3px 7px;border-radius:8px;background:#ffffff10;opacity:.6}.mhBd span.ok{opacity:1;background:#2a5a2a88}.mhBd span.now{opacity:1;background:#5a4a1a88;border:1px solid #ffcf3a}
 .mhMap{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0 8px}.mhMap span{font-size:11px;text-align:center;padding:5px 2px;border-radius:8px;background:#ffffff0d;line-height:1.3}.mhMap span.me{background:#1a3a6a99}.mhMap span.foe{background:#6a1a1a99}`;
 document.head.appendChild(st);
+window._mhMg=mg; // ใช้ทดสอบ tools/bot/mgcheck.py
 })()}catch(e){console.error('mhw.js',e)}

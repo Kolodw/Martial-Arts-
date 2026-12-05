@@ -2052,5 +2052,6 @@ function fgDyn(id,f){const fl=(x,y)=>{const h=(f+x)%10<5;Q(x-2,y-(h?4:3),4,h?4:3
 if(FGS2){const _dfo=drawFog;drawFog=function(ctx){try{if(!window._fgSc){const id=fgEvSc();if(id&&FGP[id]){g=ctx;PS=ctx.canvas.width/SW;ctx.setTransform(PS,0,0,PS,0,0);ctx.imageSmoothingEnabled=false;const k=id+'|'+480;let c=FGC2.get(k);if(!c){const B=FGS2.Buf(480,168),R=FGS2.rng(37+id.length*101);try{FGP[id](B,R)}catch(e){console.error('fog sc',id,e)}c=B.done();FGC2.set(k,c)}
  ctx.drawImage(c,0,0,SW,SH);ctx.globalAlpha=.85;fgDyn(id,frame||0);ctx.globalAlpha=1;try{const me=meLook();curMe=me;person(34,47,me,'stand')}catch(e){}window._fgSc2=id;return}}window._fgSc2=''}catch(e){console.error('fog sc2',e)}return _dfo.apply(this,arguments)}}
 {const _scp=sceneCap;sceneCap=function(t){try{if(on()&&window._fgSc2&&FGCAP[window._fgSc2])return FGCAP[window._fgSc2]}catch(e){}return _scp.apply(this,arguments)}}
+window._fogMg={ash:mgAsh,gear:mgGear,liar:mgLiar,mist:mgMist,dream:mgDream,dw:mgDW}; // ใช้ทดสอบ tools/bot/mgcheck.py
 try{wReady('fog')}catch(e){}
 })();
