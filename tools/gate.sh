@@ -11,4 +11,6 @@ rm -f /tmp/gate_*.json
 for w in ${WORLDS:-murim xian mw soul beast sky}; do
   BOT_URL="http://localhost:$PORT/index.html" timeout $(( ${SEC:-60} + 90 )) python3 tools/bot/play.py "$w" "${SEC:-60}" "/tmp/gate_$w.json" >/dev/null 2>&1 || echo "⚠️ บอตโลก $w ไม่จบปกติ"
 done
-node tools/gate-sum.mjs /tmp/gate_*.json
+echo "== มินิเกม: ปุ่มกดถึงจริง (tools/bot/mgcheck.py)"
+BOT_URL="http://localhost:$PORT/index.html" python3 tools/bot/mgcheck.py murim sky fog mw 2>&1 | grep -v agent-proxy || MGFAIL=1
+node tools/gate-sum.mjs /tmp/gate_*.json && [ -z "${MGFAIL:-}" ]

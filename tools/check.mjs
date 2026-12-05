@@ -34,6 +34,8 @@ const dupNew = Object.keys(seen).filter(n => seen[n] > 1 && (!base || +n >= (bas
 if (dupNew.length) bad.push(`❌ เลข BLOCK ซ้ำ: ${dupNew.join(', ')} · ขอเลขใหม่ด้วย node tools/check.mjs --next`);
 // 5) ขนาดไฟล์หลัก
 if (base && size > base.appBytes + 300 * 1024) warn.push(`⚠️ app.js โตขึ้น ${((size - base.appBytes) / 1024).toFixed(0)} KB จากเพดาน · ระบบใหม่ควรอยู่ใน /w/`);
+// 6) CSS ชนกันข้ามโลก (คลาสที่สองไฟล์แย่งกันเป็นเจ้าของ เช่น .sgL ทะลุฟ้า × มินิเกมป้องกัน)
+try { execFileSync('python3', ['tools/cssclash.py', '--strict'], { stdio: 'pipe' }) } catch (e) { if (e.status === 1) bad.push('❌ CSS ชนกันข้ามโลก: ' + String(e.stdout || '').trim().split('\n').slice(0, 5).join(' · ') + ' · ดู python3 tools/cssclash.py'); else warn.push('⚠️ ข้ามตรวจ CSS ชน (ไม่มี python3)') }
 console.log(`📏 app.js ${(size / 1048576).toFixed(2)} MB · ตัวห่อทั้งหมด ${tot}${base ? ` (เพดาน ${base.total})` : ''} · passYear ${W.passYear || 0} · render ${W.render || 0} · openMenu ${W.openMenu || 0} · BLOCK ล่าสุด ${Math.max(...bl)}`);
 warn.forEach(x => console.log(x)); bad.forEach(x => console.log(x));
 console.log(bad.length ? `\n🛑 ไม่ผ่าน ${bad.length} ข้อ — แก้ก่อนขึ้นเว็บ` : '\n✅ ผ่าน');
