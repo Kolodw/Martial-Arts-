@@ -560,8 +560,8 @@ SL.impl.openSpectate=openSpectate;openSpectate=function(){return globalThis.open
 .frw.fr-rainbow{background:linear-gradient(#1c1a28,#1c1a28) padding-box,conic-gradient(from var(--fa),#ff5a5a,#ffb040,#fff060,#60ff90,#60e0ff,#7a70ff,#ff70e0,#ff5a5a) border-box;animation:frSpin 4s linear infinite;box-shadow:0 0 0 2px var(--line),0 0 12px #ffffffaa}
 .frw.fr-flow{background:linear-gradient(#1c1a28,#1c1a28) padding-box,linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c2),var(--c1)) border-box;background-size:100% 100%,300% 100%;animation:frFlow 4s linear infinite}
 @keyframes frFlow{from{background-position:0 0,0% 50%}to{background-position:0 0,150% 50%}}
-.frw.fr-glow{animation:frGlow 4s ease-in-out infinite}
-@keyframes frGlow{0%,100%{box-shadow:0 0 0 2px var(--line),0 0 6px var(--c1)}50%{box-shadow:0 0 0 2px var(--line),0 0 16px var(--c2),0 0 30px var(--c1)}}
+.frw.fr-glow{animation:frwGlow 4s ease-in-out infinite}
+@keyframes frwGlow{0%,100%{box-shadow:0 0 0 2px var(--line),0 0 6px var(--c1)}50%{box-shadow:0 0 0 2px var(--line),0 0 16px var(--c2),0 0 30px var(--c1)}}
 .frw.fr-flicker{animation:frFlk 4s steps(1) infinite}
 @keyframes frFlk{0%,100%{box-shadow:0 0 0 2px var(--line),0 0 8px var(--c1);border-color:var(--c1)}12%{box-shadow:0 0 0 2px var(--line),0 0 20px var(--c2),0 0 4px #fff;border-color:var(--c2)}15%{box-shadow:0 0 0 2px var(--line),0 0 8px var(--c1);border-color:var(--c1)}18%{box-shadow:0 0 0 2px var(--line),0 0 26px var(--c2),0 0 6px #fff;border-color:#fff}24%{box-shadow:0 0 0 2px var(--line),0 0 10px var(--c1);border-color:var(--c1)}61%{box-shadow:0 0 0 2px var(--line),0 0 18px var(--c2);border-color:var(--c2)}64%{box-shadow:0 0 0 2px var(--line),0 0 8px var(--c1);border-color:var(--c1)}}
 .frw.fr-halo{isolation:isolate}

@@ -1,17 +1,18 @@
 // ⚡ BLOCK 0 (ตัวจัดคิวงานเบื้องหลัง): ตัวเฝ้าเช็คที่วนทุก 0.25–2 วิ (~45 ตัว) วิ่งผ่านตัวจัดคิวเดียว — หยุดเมื่อซ่อนแท็บ · รวมงานต่อเฟรมไม่เกิน ~4ms (ที่เหลือเลื่อนไปเฟรมถัดไป) · ตัวที่กินแรงต่อเนื่องเช็คห่างขึ้น (ไม่ช้ากว่าราว 1 วิ)
 //   งานจับเวลาของเกม (100ms) และงานที่ห่างกว่า 2 วิ ใช้ตัวจับเวลาปกติเหมือนเดิม
-(()=>{try{const NI=window.setInterval.bind(window),NC=window.clearInterval.bind(window),J=new Map();let seq=1e7;const now=()=>performance.now();
- window.setInterval=function(f,ms,...a){const m=+ms||0;if(typeof f!=='function'||m<250||m>2000)return NI(f,ms,...a);const id=++seq;J.set(id,{id,f,a,ms:m,next:now()+m,c:0,mul:1});return id};
+(()=>{try{const NI=window.setInterval.bind(window),NC=window.clearInterval.bind(window),NT=window.setTimeout.bind(window),J=new Map();let tmr=0,tAt=Infinity,rq=0,more=0;const plan=()=>{let n=Infinity;for(const j of J.values())if(j.next<n)n=j.next;if(n===Infinity||n>=tAt-1&&tmr)return;n=Math.max(n,last+(more?16:now()-lastIn<5000?50:150));clearTimeout(tmr);tAt=n;tmr=NT(()=>{tmr=0;tAt=Infinity;if(!rq){rq=1;requestAnimationFrame(()=>{rq=0;run()})}},Math.max(0,n-now()-4))};let seq=1e7;const now=()=>performance.now();
+ window.setInterval=function(f,ms,...a){const m=+ms||0;if(typeof f!=='function'||m<250||m>2000)return NI(f,ms,...a);const id=++seq;J.set(id,{id,f,a,ms:m,next:now()+m,c:0,mul:1});plan();return id};
  window.clearInterval=function(id){if(J.delete(id))return;return NC(id)};
  let lastIn=now();const idle=()=>{if(now()-lastIn<5000)return 1;const g=document.getElementById('game');return g&&g.classList.contains('on')?1:2.5};const M=()=>(window.__jobMul||1)*idle();
- ['pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,()=>{const t=now();if(t-lastIn>5000)for(const j of J.values())j.next=Math.min(j.next,t+j.ms*.5);lastIn=t},{passive:true,capture:true}));
+ ['pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,()=>{const t=now();if(t-lastIn>5000){for(const j of J.values())j.next=Math.min(j.next,t+j.ms*.5);lastIn=t;plan()}lastIn=t},{passive:true,capture:true}));
  const cap=j=>Math.max(1,1000/j.ms)*M();
  // ยุติธรรม: งานที่ค้างนานสุดได้ก่อน · ทุกเฟรมได้อย่างน้อย 1 งาน · ถ้า rAF หยุด (Safari ประหยัดพลังงาน/เว็บวิวบางแอป) มีตัวสำรองจากตัวจับเวลาปกติ
  let last=now();const one=j=>{const t=now();try{j.f.apply(window,j.a)}catch(e){console.error(e)}const d=now()-t;j.c=j.c*.8+d*.2;j.mul=j.c>6?Math.min(cap(j),j.mul+.5):j.c<2?Math.max(1,j.mul-.25):j.mul;j.next=now()+j.ms*j.mul*M()};
- const tick=budget=>{last=now();const t0=last,due=[];for(const j of J.values())if(t0>=j.next)due.push(j);if(!due.length)return;due.sort((x,y)=>x.next-y.next);for(let i=0;i<due.length;i++){if(i&&now()-t0>budget)break;if(J.get(due[i].id)===due[i])one(due[i])}};
- const run=()=>{requestAnimationFrame(run);tick(4)};
- NI(()=>{if(document.hidden)return;if(now()-last>700)tick(30)},500);
- requestAnimationFrame(run);window.__jobs=()=>[...J.values()].map(j=>[j.ms,+j.c.toFixed(2),j.mul])}catch(e){console.error('block0',e)}})();
+ const tick=budget=>{last=now();const t0=last,due=[];for(const j of J.values())if(t0>=j.next)due.push(j);if(!due.length)return;due.sort((x,y)=>x.next-y.next);more=0;for(let i=0;i<due.length;i++){if(i&&now()-t0>budget){more=1;break}if(J.get(due[i].id)===due[i])one(due[i])}};
+ // ไม่วนทุกเฟรม: ตั้งเวลาไปถึงงานถัดไปแล้วค่อยขอเฟรมเดียว (เฟรมว่างทุกเฟรมทำให้แอนิเมชัน CSS ต้องคำนวณสไตล์ใหม่ทุกเฟรม)
+ const run=()=>{try{tick(8)}finally{plan()}};
+ NI(()=>{if(document.hidden)return;if(now()-last>700){tick(30);plan()}},500);
+ plan();window.__jobs=()=>[...J.values()].map(j=>[j.ms,+j.c.toFixed(2),j.mul])}catch(e){console.error('block0',e)}})();
 // ✂️ ช่องรักษาลำดับการห่อฟังก์ชัน สำหรับโค้ดที่ย้ายไปไฟล์โลก /w/*.js (ดู tools/split-out.mjs · BLOCK 117)
 window.__wSlots={};function wSlot(id,names){const SL=window.__wSlots[id]={base:{},impl:{}};names.forEach(n=>{const b=window[n],has=typeof b==='function';if(has)SL.base[n]=b;const st=window[n]=function(){const f=SL.impl[n]||(has?b:null);if(f)return f.apply(this,arguments);const a=arguments,t=this;return wNeed(id.replace(/\d+$/,''),()=>{const g=SL.impl[n];return g&&g.apply(t,a)})};if(has)try{Object.assign(st,b)}catch(e){}})}
 
@@ -4928,7 +4929,7 @@ function tickScene(){
  {const now=performance.now();fdt=lastTs?Math.min(4,(now-lastTs)/150):1;lastTs=now;frame+=fdt}const t=sceneType();const ctx=$('scene').getContext('2d');if(!ctx)return;drawScene(ctx,t);
  const cap=xT(sceneCap(t));if(cap!==lastCap){lastCap=cap;$('scCap').textContent=cap}
 }
-(function loopScene(ts){if(!lastDraw||ts-lastDraw>=33){lastDraw=ts;try{tickScene()}catch(e){}}requestAnimationFrame(loopScene)})(0);
+(function loopScene(ts){if(!lastDraw||ts-lastDraw>=33){lastDraw=ts;try{tickScene()}catch(e){}}const g=$('game');if(g&&g.classList.contains('on'))requestAnimationFrame(loopScene);else setTimeout(()=>requestAnimationFrame(loopScene),300)})(0);
 function toggleScene(){showScene=!showScene;LS.set('murim_scene',showScene);tickScene();openMenu()}
 
 // ============ SAVE / LOAD ============
@@ -13568,7 +13569,7 @@ body.mono{--onacc:#fff}body.jade,body.ember{--onacc:#fff}body.gold{--onacc:#2a1a
    const cyc=(T%16)/16;if(cyc<.45&&(L.wd==='m'||L.wd==='x')){const k=cyc/.45,fx1=Math.round(-10+k*(W+20)),fy1=Math.round(H*(L.wd==='x'?.18:.22)-Math.sin(k*3.14)*H*.05);cx.fillStyle=L.wd==='x'?'#ffffff':'#1a1424';if(L.wd==='x'){for(let i=0;i<3;i++){const bx=fx1-i*6,by=fy1+i*3,f=Math.sin(T*8+i)>0?1:0;cx.fillRect(bx-2,by-f,2,1);cx.fillRect(bx,by,1,1);cx.fillRect(bx+1,by-f,2,1)}}else{cx.fillRect(fx1,fy1,2,2);cx.fillRect(fx1-3,fy1+2,7,1);cx.fillStyle='#e8e0c0';cx.fillRect(fx1+3,fy1+1,4,1);cx.globalAlpha=.4;cx.fillStyle='#fff0c0';for(let i=1;i<7;i++)cx.fillRect(fx1-i*3,fy1+2,2,1);cx.globalAlpha=1}}}
   // เปลี่ยนโลก: เมฆม้วนผ่าน
   if(wipe){const k=(performance.now()-wipe.t0)/750;if(k>=1)wipe=null;else{const x0=Math.round((k*1.6-.3)*W);cx.fillStyle='#f6f2ff';for(let y=0;y<H;y+=6){const r=10+Math.round(sr(y)*10);disc(cx,x0+Math.round(Math.sin(y*.2)*8),y,r,'#ffffff','#e6e0fa')}cx.globalAlpha=Math.max(0,.9-Math.abs(k-.5)*1.8);cx.fillStyle='#ffffff';cx.fillRect(0,0,W,H);cx.globalAlpha=1}}}
- function loop(now){requestAnimationFrame(loop);const iv=fxQ>=2?33:250;if(now-last<iv)return;last=now;try{draw(now)}catch(e){}}
+ function loop(now){const iv=fxQ>=2?33:250,T=$('title'),vis=T&&T.classList.contains('on');if(vis&&iv<100)requestAnimationFrame(loop);else setTimeout(()=>requestAnimationFrame(loop),vis?iv-8:400);if(now-last<iv-8)return;last=now;try{draw(now)}catch(e){}}
  tbDraw=function(){};requestAnimationFrame(loop);
  // iOS ล้างหน่วยความจำ canvas ตอนสลับแอป/ปิดหน้าไปนาน → ภาพเพี้ยน: กลับมาเมื่อไหร่ให้วาดฉากใหม่ทั้งหมด
  {let rbT=0;const rb=()=>{clearTimeout(rbT);rbT=setTimeout(()=>{try{if(cv){cv.remove();cv=null;cx=null}}catch(e){}key='';last=0;try{L={};parts=[]}catch(e){}try{window.tRedo&&window.tRedo()}catch(e){}try{draw(performance.now())}catch(e){}},60)};addEventListener('pageshow',rb);addEventListener('focus',rb);document.addEventListener('visibilitychange',()=>{if(!document.hidden)rb()});document.addEventListener('resume',rb);setInterval(()=>{try{if(cv&&cv.getContext('2d').isContextLost&&cv.getContext('2d').isContextLost())rb()}catch(e){}},2000)}
@@ -17610,7 +17611,7 @@ function glwOne(cv){let o=GLW.M.get(cv);if(!o){if(cv.dataset.glwBad)return;const
  for(let i=0;i<p.length;i+=4){const m=Math.max(p[i],p[i+1],p[i+2]),mn=Math.min(p[i],p[i+1],p[i+2]),sat=m?(m-mn)/m:0,t=thr-sat*40;if(m<t||p[i+3]<10){p[i+3]=0;continue}const k=(m-t)/(255-t+1);p[i+3]=Math.min(255,Math.round(255*Math.min(1,k*1.6)))}
  x.putImageData(d,0,0);const c2=s2.getContext('2d');c2.imageSmoothingEnabled=true;c2.clearRect(0,0,s2.width,s2.height);c2.drawImage(s,0,0,s2.width,s2.height);
  const g=o.ctx;g.imageSmoothingEnabled=true;g.clearRect(0,0,128,72);ov.height=Math.round(128*h/w)||72;g.globalAlpha=mean>150?.45:.7;g.drawImage(s,0,0,128,ov.height);g.globalAlpha=mean>150?.55:.85;g.drawImage(s2,0,0,128,ov.height)}
-function glwTick(now){requestAnimationFrame(glwTick);if(!GLW.on||document.hidden||now-GLW.last<GLW.iv)return;GLW.last=now;const t0=performance.now();
+function glwTick(now){setTimeout(()=>requestAnimationFrame(glwTick),(!GLW.on||document.hidden)?500:Math.max(16,GLW.iv-6));if(!GLW.on||document.hidden||now-GLW.last<GLW.iv-6)return;GLW.last=now;const t0=performance.now();
  try{const L=[...document.querySelectorAll(GLW_SEL)];GLW.M.forEach((o,cv)=>{if(!cv.isConnected){try{o.ov.remove()}catch(e){}GLW.M.delete(cv)}});let n=0;for(const cv of L){if(n>=4)break;if(cv.offsetParent===null)continue;glwOne(cv);n++}}catch(e){}
  const dt=performance.now()-t0;GLW.cost=GLW.cost*.9+dt*.1;GLW.iv=GLW.cost>9?120:GLW.cost>5?80:50}
 requestAnimationFrame(glwTick);
@@ -33272,7 +33273,7 @@ function tGrid(){try{const T=$$('title'),s=$$('tStartIn');if(!T||!s||!T.classLis
 setInterval(tGrid,1500);setTimeout(tGrid,400);
 // ปุ่มมุมขวาบนหน้าแรก: 🙏 สนับสนุน → 💎 ร้านค้า (สนับสนุนอยู่ในร้าน) · เอาปุ่ม 🎨 ตกแต่งออก (อยู่ในร้าน แท็บของแต่ง) แล้วเลื่อนปุ่มถัดไปขึ้นแทน
 function tTop(){try{const b=$$('tSup');if(b){if(b.dataset.st!=='1'){b.dataset.st='1';b.onclick=e=>{e.preventDefault();openStore()};b.setAttribute('onclick','openStore()');b.setAttribute('aria-label','ร้านค้า')}
-  const want='<i class="tbi">💎</i><span>ร้านค้า</span>';if(__hcmp(b,want))__hset(b,want);b.title='ร้านค้า'}
+  const want='<i class="tbi">💎</i><span>ร้านค้า</span>';if(__hcmp(b,want))__hset(b,want);if(b.title!=='ร้านค้า')b.title='ร้านค้า'}
  const c=$$('tCos'),ev=$$('tEv');if(c){const top=getComputedStyle(c).top;c.style.setProperty('display','none','important');if(ev&&top&&top!=='auto')ev.style.setProperty('top',top,'important')}}catch(e){}}
 setInterval(tTop,700);setTimeout(tTop,200);
 // ================= 📱 แถบล่างในเกม =================
@@ -33778,7 +33779,7 @@ body.ctlMin.desk #game .crow .cb .cbL{display:none}
 `;document.head.appendChild(css);
 const SC=['n','s','h'],SCN={n:'🖼️ ภาพ: ปกติ',s:'🖼️ ภาพ: เล็ก',h:'🖼️ ภาพ: ซ่อน'};
 const scGet=()=>{const v=LS.get('murim_scsz','n');return SC.includes(v)?v:'n'};
-function scApply(){const v=scGet();document.body.classList.toggle('scS',v==='s');document.body.classList.toggle('scH',v==='h');const b=$('scTog');if(b)b.textContent=SCN[v]}
+function scApply(){const v=scGet();document.body.classList.toggle('scS',v==='s');document.body.classList.toggle('scH',v==='h');const b=$('scTog');if(b&&b._sc!==v){b._sc=v;b.textContent=SCN[v]}}
 window.scCycle=function(e){if(e)e.stopPropagation();LS.set('murim_scsz',SC[(SC.indexOf(scGet())+1)%3]);scApply()};
 const ctGet=()=>!!LS.get('murim_ctlmin',0);
 function ctApply(){const m=ctGet();document.body.classList.toggle('ctlMin',m);const b=$('ctlTog');if(!b)return;let f='';try{const on=document.querySelector('#focus .fc.on');if(on){const tc=on.textContent;if(ctApply._e===on&&ctApply._k===tc)f=ctApply._f;else{f=on.innerText.split('\n')[0].trim();ctApply._e=on;ctApply._k=tc;ctApply._f=f}}}catch(e){}const t=m?`▴ เปิดแผงโฟกัส${f?' · '+f:''}`:'▾ ย่อแผงโฟกัส';if(b.textContent!==t)b.textContent=t}
@@ -38726,9 +38727,10 @@ const P={pg:{},t0:performance.now(),fr:0,last:0,play:0};let curPg='title';
 const pageNow=()=>{try{if(modalOpen)return 'm:'+($('modal').dataset.k||'-');const g=$('game');if(g&&g.classList.contains('on'))return paused?'game-paused':'game';if(document.getElementById('crB')||document.getElementById('cr'))return 'create';return 'title'}catch(e){return '?'}};
 const rec=k=>P.pg[k]=P.pg[k]||{s:0,f:0,l50:0,l200:0,mx:0};
 let fr=0,lastT=performance.now();
-const loop=t=>{fr++;requestAnimationFrame(loop)};requestAnimationFrame(loop);
+// นับเฟรม: ในหน้าเล่นนับตลอด · หน้าอื่นสุ่มนับ 2 วิ ทุก 6 วิ (ตัวนับวนทุกเฟรมเองทำให้หน้าแรกไม่เคยได้พัก)
+let smp=true,smpN=0,lp=false;const loop=t=>{fr++;if(smp)requestAnimationFrame(loop);else lp=false};const smpOn=()=>{smp=true;if(!lp){lp=true;requestAnimationFrame(loop)}};smpOn();
 try{new PerformanceObserver(l=>{const r=rec(curPg);for(const e of l.getEntries()){const d=e.duration;if(d>50)r.l50++;if(d>200)r.l200++;if(d>r.mx)r.mx=Math.round(d)}}).observe({type:'longtask',buffered:false})}catch(e){}
-setInterval(()=>{const t=performance.now(),dt=(t-lastT)/1000;lastT=t;if(document.hidden||dt>10){fr=0;return}const r=rec(curPg);r.s+=dt;r.f+=fr;fr=0;if(/^game/.test(curPg))P.play+=dt;curPg=pageNow();
+setInterval(()=>{const t=performance.now(),dt=(t-lastT)/1000;lastT=t;const was=smp;smpN++;if(/^game/.test(pageNow())||smpN%3===0)smpOn();else smp=false;if(document.hidden||dt>10){fr=0;return}const r=rec(curPg);if(was){r.s+=dt;r.f+=fr}fr=0;if(/^game/.test(curPg))P.play+=dt;curPg=pageNow();
  // auto: เล่นจริงแล้วลื่นต่ำ → เปิดโหมดลื่นให้ (บอกผู้เล่นครั้งเดียว)
  try{const g=P.pg.game;if(!measuredLow&&mode()==='auto'&&g&&g.s>60&&g.f/g.s<33){measuredLow=true;LS.set('murim_liteM',1);apply();toast('⚡ เครื่องนี้หน่วงนิดหน่อย เปิดโหมดลื่นให้อัตโนมัติแล้ว · ปิดได้ที่ 🎨 คุณภาพภาพ')}}catch(e){}},2000);
 const ua=()=>{const u=navigator.userAgent;const os=/Android/.test(u)?'Android':/iPhone|iPad|iPod/.test(u)?'iOS':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':/Linux/.test(u)?'Linux':'?';
