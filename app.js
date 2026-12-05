@@ -41375,10 +41375,11 @@ const fix=()=>{try{const P=document.getElementById('wPick');if(!P)return;
   g.innerHTML=FW3.map(w=>{const x=FWX[w[0]];return`<div class="fwc" data-f="${w[0]}" style="--a:${w[4]};--b:${w[5]};--wy:${wyOf(x.wy)}" onclick="fanSel('${w[0]}')"><span class="ic">${w[1]}</span><span class="tick">✓ เลือกแล้ว</span><b>${w[2]}</b><small>${x.d}</small><span class="tg">${x.tg.map(t=>`<span>${t}</span>`).join('')}</span></div>`}).join('');
   g.insertAdjacentHTML('afterend',`<button class="fanGo" onclick="fanPlay(window._fanSelK())">${goH()}</button>`);paintSel(P);
   setTimeout(()=>{try{const c=P.querySelector('.fwc.on');if(c&&g.scrollWidth>g.clientWidth)g.scrollLeft=c.offsetLeft-(g.clientWidth-c.offsetWidth)/2}catch(e){}},60)}
- P.querySelectorAll('.wcSoon').forEach(n=>{const t='🔮 แต่ละชีวิตมีหลายฉากจบ และมีฉากจบลับ 🗝️ ที่ต้องเก็บเบาะแสให้ครบ';if(n.textContent!==t)n.textContent=t});
- P.querySelectorAll('.wcT button[data-c="fan"] small').forEach(s=>{if(s.textContent!=='3 โลก · ใหม่')s.textContent='3 โลก · ใหม่'})}catch(e){}};
+ const sm=(n,t)=>{const c=n.textContent;return c===t||(typeof LANG!=='undefined'&&LANG==='en'&&typeof tEN==='function'&&c===tEN(t))};
+ P.querySelectorAll('.wcSoon').forEach(n=>{const t='🔮 แต่ละชีวิตมีหลายฉากจบ และมีฉากจบลับ 🗝️ ที่ต้องเก็บเบาะแสให้ครบ';if(!sm(n,t))n.textContent=t});
+ P.querySelectorAll('.wcT button[data-c="fan"] small').forEach(s=>{if(!sm(s,'3 โลก · ใหม่'))s.textContent='3 โลก · ใหม่'})}catch(e){}};
 window._fanSelK=()=>fsel||'iso';
-setInterval(fix,600);try{new MutationObserver(fix).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(fix,600);try{let fq=0;new MutationObserver(()=>{if(fq)return;fq=1;setTimeout(()=>{fq=0;fix()},60)}).observe(document.body,{childList:true,subtree:true})}catch(e){} // ห้ามเรียก fix ตรงๆ จากตัวสังเกต: โหมด EN แปลข้อความ → ตัวสังเกตยิง → เขียนไทยกลับ → วนไม่จบ (หน้าค้างทั้งเว็บ 27 พ.ย.–5 ธ.ค.)
 // โลกที่ผู้เล่นมีเซฟแฟนตาซี: โหลดไฟล์ล่วงหน้าตอนว่าง
 setTimeout(()=>{try{for(const n of SLOTS){const d=readSave(n);if(d&&d.S&&d.S.mw&&d.S.mw.fan){wLoad('mw').then(()=>wLoad('fan')).catch(()=>{});break}}}catch(e){}},5000);
 })()}catch(e){console.error('block311',e)}
