@@ -54,8 +54,8 @@ function snow(){const want=snowOn()&&fxOn()&&LSg('murim_nxsnow',1)!==0;if(!want)
  const c=document.createElement('canvas');c.id='nxSnow';document.body.appendChild(c);const x=c.getContext('2d');let W=0,Hh=0,dpr=Math.min(2,window.devicePixelRatio||1);
  const fit=()=>{W=innerWidth;Hh=innerHeight;c.width=W*dpr;c.height=Hh*dpr;x.setTransform(dpr,0,0,dpr,0,0)};fit();addEventListener('resize',fit);
  const F=[];for(let i=0;i<26;i++)F.push({x:Math.random()*W,y:Math.random()*Hh,r:.8+Math.random()*1.9,s:.25+Math.random()*.55,o:Math.random()*6.28});
- const B=[];let nb=Date.now()+5000,last=0;
- SN={c};const loop=t=>{if(!SN||SN.c!==c)return;requestAnimationFrame(loop);if(document.hidden||t-last<33)return;last=t;x.clearRect(0,0,W,Hh);
+ const B=[];let nb=Date.now()+5000;
+ SN={c};const loop=t=>{if(!SN||SN.c!==c)return;if(document.hidden){setTimeout(()=>requestAnimationFrame(loop),1000);return}setTimeout(()=>requestAnimationFrame(loop),40);x.clearRect(0,0,W,Hh);
   x.fillStyle='#ffffff';for(const f of F){f.y+=f.s;f.o+=.02;f.x+=Math.sin(f.o)*.35;if(f.y>Hh+4){f.y=-4;f.x=Math.random()*W}x.globalAlpha=.55;x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill()}
   if(nyOn()&&Date.now()>nb){nb=Date.now()+rnd(7000,14000);const bx=W*(.15+Math.random()*.7),by=Hh*(.08+Math.random()*.18),col=['#ffd040','#ff5a7a','#7ad0ff','#9aff8a','#ff9a3a'][rnd(0,4)];for(let i=0;i<22;i++){const a=i/22*6.283,v=1+Math.random()*1.6;B.push({x:bx,y:by,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:col})}}
   for(let i=B.length-1;i>=0;i--){const b=B[i];b.x+=b.vx;b.y+=b.vy;b.vy+=.025;b.l-=.018;if(b.l<=0){B.splice(i,1);continue}x.globalAlpha=b.l*.8;x.fillStyle=b.c;x.fillRect(b.x,b.y,2,2)}

@@ -8329,7 +8329,7 @@ let _paskT0=Date.now();
 setInterval(async()=>{try{if(!onlineOK||!S||!S.alive||modalOpen||choice._cur||document.hidden||(typeof tutI!=='undefined'&&tutI>=0&&document.getElementById('tut')))return;if(Date.now()-_paskT0<8*60e3)return;
  const last=+LS.get('murim_pushAsk',0)||0;if(Date.now()-last<5*86400e3)return;const st=await pushState();if(st==='on'||st==='denied'||st==='nosup'){LS.set('murim_pushAsk',Date.now()+1e12);return}
  LS.set('murim_pushAsk',Date.now());const was=paused;paused=true;
- modal(`<h3>🔔 รับแจ้งเตือนไหม?</h3><p>ให้เกมเด้งบอกคุณเมื่อ<b>ผู้ดูแลตอบกลับ</b>รายงาน รีวิว หรือแชทคุณ และเมื่อมี<b>ประกาศสำคัญ</b></p><p class="tag2">ไม่มีโฆษณา ปิดได้ทุกเมื่อที่ ☰ เมนู → 🔔 แจ้งเตือน</p>
+ modal(`<h3>🔔 รับแจ้งเตือนไหม?</h3><p>ให้เกมเด้งบอกคุณเมื่อ<b>เพื่อนรับคำท้า</b> <b>หีบรายวันพร้อม</b> หรือมี<b>อีเวนต์พิเศษ</b> เช่น คืนข้ามปี · รวมถึงตอนผู้ดูแลตอบกลับรายงานของคุณ</p><p class="tag2">ไม่มีโฆษณา ปิดได้ทุกเมื่อที่ ☰ เมนู → 🔔 แจ้งเตือน</p>
  <div style="display:flex;gap:8px"><button class="gbtn" style="flex:1" onclick="closeM()">ไว้ทีหลัง</button><button class="pbtn" style="flex:1.4" onclick="closeM();pushOn()">🔔 เปิดแจ้งเตือน</button></div>`,'pushask');
  const t=setInterval(()=>{if(!modalOpen){clearInterval(t);paused=was}},500)}catch(e){}},60e3);
 // กล่องข้อความจากผู้ดูแล (มาทาง tick)
@@ -42892,3 +42892,7 @@ try{setTimeout(()=>{try{wLoad('season').catch(()=>{})}catch(e){}},2200);setTimeo
 // BLOCK 339: 🏡 ชีวิตเดินเองแบบ idle (w/idle.js) — บ้านตระกูลข้ามชาติ · ต้นไม้ชะตา · เดินทางตามเวลาจริง · เวลาสะสมตอนปิดเกม · โหมดนอนดู · ปิดด่าน — ทางเข้าเท่านั้น
 // ============================================================
 try{setTimeout(()=>{try{wLoad('idle').catch(()=>setTimeout(()=>wLoad('idle').catch(()=>{}),6000))}catch(e){}},2400)}catch(e){console.error('block339',e)}
+// ============================================================
+// BLOCK 340: 📈 ดึงคนใหม่ (w/grow.js · ใช้จุดเกาะ H) — กราฟคนใหม่หลุดตรงไหน (cohort) · ⚔️ ท้าเพื่อนเกิดดวงเดียวกัน (/?c=รหัส)
+// ============================================================
+try{setTimeout(()=>{try{wLoad('grow').catch(()=>setTimeout(()=>wLoad('grow').catch(()=>{}),5000))}catch(e){}},700)}catch(e){console.error('block340',e)}

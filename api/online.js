@@ -642,6 +642,7 @@ const annPoll = async (ann, id) => {
   } catch { return ann }
 };
 const okId = id => typeof id === 'string' && /^[a-z0-9]{6,24}$/.test(id);
+const COH_S = ['v', 'born', 'y5', 'y16', 'd1', 'l2', 'l5', 'r1', 'r7'];
 // 👻 สากลภพ: บันทึกเงาของผู้เล่น (1 ตนต่อคน · gid สุ่ม ไม่เปิดเผย id) + แจ้งผลให้เจ้าของเงา + สุสานทั้งเว็บ
 const UA_W = ['murim', 'xian', 'mw', 'soul', 'beast', 'sky'];
 const uaNm = v => String(v || '').replace(/[<>&"'`\\\n\r\t]/g, '').trim().slice(0, 30);
@@ -1594,6 +1595,39 @@ module.exports = async (req, res) => {
       if (b.test) { const r0 = await pushHashes([h], { t: '🔔 เปิดแจ้งเตือนแล้ว', b: 'คุณจะได้รับแจ้งเตือนเมื่อผู้ดูแลตอบกลับหรือมีประกาศสำคัญ', u: '/', g: 'hello' }); return res.json({ ok: 1, test: r0.sent }) }
       return res.json({ ok: 1 });
     }
+    // 📉 กลุ่มคนใหม่ตามวันที่เข้ามาครั้งแรก (นับเครื่องไม่ซ้ำ · HyperLogLog coh:<วัน>:<ขั้น> · เก็บ 50 วัน) → การ์ด "คนใหม่หลุดตรงไหน" ในภาพรวม
+    if (a === 'coh') {
+      const s0 = String(b.s || ''), d0 = String(b.d || '');
+      if (!okId(id) || !COH_S.includes(s0) || !/^\d{4}-\d{2}-\d{2}$/.test(d0)) return res.json({ ok: 0 });
+      const age = (Date.parse(new Date(now + 7 * 3600e3).toISOString().slice(0, 10)) - Date.parse(d0)) / 86400e3;
+      if (!(age >= 0 && age <= 20)) return res.json({ ok: 0 });
+      try { await pipe([['PFADD', 'coh:' + d0 + ':' + s0, id], ['EXPIRE', 'coh:' + d0 + ':' + s0, 86400 * 50]]) } catch (e) {}
+      return res.json({ ok: 1 });
+    }
+    // ⚔️ ท้าเพื่อนเกิดดวงเดียวกัน (ยุทธภพ/เซียน · เลขดวง sd ทำให้เกิดมาเหมือนกัน) · chl:<code> คำท้า · chr:<code> ผลของคนรับคำท้า · เก็บ 60 วัน
+    if (a === 'chnew' || a === 'chget' || a === 'chres') {
+      const code = String((a === 'chget' ? (qOf(req).c || b.c) : (b.k || '')) || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8);
+      const R0 = x => ({ n: clean(x.n, 24) || 'นิรนาม', a: Math.max(0, Math.min(9999, Math.round(+x.a || 0))), ep: clean(x.ep, 30), sc: Math.max(0, Math.min(1e9, Math.round(+x.sc || 0))), fm: Math.max(-1e9, Math.min(1e12, Math.round(+x.fm || 0))), c: clean(x.c, 60) });
+      if (a === 'chnew') {
+        if (req.method !== 'POST' || !okId(id)) return res.status(400).json({ err: 'id' });
+        if (!(await cmd('SET', 'chrl:' + id, 1, 'NX', 'EX', 15))) return res.json({ ok: 0, rate: 1 });
+        const sd = Math.round(+b.sd); if (!(sd >= 0 && sd < 4294967296)) return res.json({ ok: 0, err: 'sd' });
+        let c = ''; for (let k = 0; k < 4 && !c; k++) { const t = Math.random().toString(36).slice(2, 8); if (t.length === 6 && await cmd('SET', 'chl:' + t, JSON.stringify(Object.assign(R0(b), { u: id, sd, x: b.x ? 1 : 0, chm: Math.max(0, Math.min(9, Math.round(+b.chm || 0))), t: now })), 'NX', 'EX', 86400 * 60)) c = t }
+        return res.json(c ? { ok: 1, c } : { ok: 0 });
+      }
+      const C = jp(await cmd('GET', 'chl:' + code)); if (!C) return res.json({ ok: 0, none: 1 });
+      if (a === 'chres') {
+        if (req.method !== 'POST' || !okId(id)) return res.status(400).json({ err: 'id' });
+        if (C.u === id) return res.json({ ok: 0, own: 1 });
+        if (!(await cmd('SET', 'chrd:' + code + ':' + id, 1, 'NX', 'EX', 86400 * 60))) return res.json({ ok: 0, dup: 1 });
+        const r = Object.assign(R0(b), { t: now, me: id.slice(0, 6) });
+        await pipe([['LPUSH', 'chr:' + code, JSON.stringify(r)], ['LTRIM', 'chr:' + code, 0, 49], ['EXPIRE', 'chr:' + code, 86400 * 60]]);
+        try { if (VAPID_PRIV && VAPID_PUB && await cmd('SET', 'chpush:' + C.u, 1, 'NX', 'EX', 1800)) { const hs = await cmd('SMEMBERS', 'push:id:' + C.u); if (hs && hs.length) await withCap(pushHashes(hs, { t: '⚔️ มีคนรับคำท้าของคุณแล้ว', b: `${r.n} เกิดดวงเดียวกับ ${C.n} แล้วไปได้ถึงอายุ ${r.a} ปี · คุณอยู่ได้ ${C.a} ปี แตะดูผล`, u: '/?c=' + code, g: 'ch' + code }), 6000) } } catch (e) {}
+      }
+      const L = ((await cmd('LRANGE', 'chr:' + code, 0, 49)) || []).map(jp).filter(Boolean).sort((p, q) => q.sc - p.sc);
+      const { u, ...pub } = C;
+      return res.json({ ok: 1, c: code, ch: Object.assign(pub, { mine: u === id ? 1 : 0 }), res: L.slice(0, 30).map(x => ({ n: x.n, a: x.a, ep: x.ep, sc: x.sc, fm: x.fm, c: x.c, t: x.t })), cnt: L.length });
+    }
     if (a === 'fn') { // 📊 ตัวนับจุดที่ผู้เล่นไปถึง (ไม่เก็บตัวตน · นับรวมต่อวัน · key เดียวต่อวัน)
       const k = String(b.k || ''); if (!/^(open|born|a16|a40|end1|d2|d7|hint|simple|wkc|wkcok|lives2|lgc)$/.test(k)) return res.json({ ok: 0 });
       const dk = 'fn:' + new Date(now + 7 * 3600e3).toISOString().slice(0, 10);
@@ -1756,7 +1790,21 @@ module.exports = async (req, res) => {
         const COPY = [['🏯 ยุทธภพยังรอคุณอยู่', 'ชีวิตของคุณค้างอยู่ แตะเพื่อเล่นต่อ'], ['🔮 มรดกวิญญาณรอแลกอยู่', 'เป้าหมายข้ามชีวิตและของขวัญต้อนรับยังรออยู่ กลับมาเล่นต่อ'], ['🏟️ เงาของคุณยังอยู่ที่ลาน', 'มาดูว่ามีใครท้าเงาของคุณหรือยัง'], ['🎟️ ตั๋วสุ่มเกิดฟรีรอคุณอยู่', 'จบชีวิตแล้วรับตั๋วสุ่มเกิดฟรีได้ทุกวัน']];
         let sent = 0, fail = 0, rm = 0;
         if (!dry) for (let i = 0; i < okIds.length; i++) { const c = COPY[(Math.floor(now / 86400e3) + i) % COPY.length], r0 = await withCap(pushHashes(byId.get(okIds[i]), { t: c[0], b: c[1], u: '/', g: 'recall' }), 8000); sent += r0.sent | 0; fail += r0.fail | 0; rm += r0.rm | 0 }
-        return res.json({ ok: 1, subs: recs.length, cand: ids.length, targets: okIds.length, sent, fail, rm, dry: dry ? 1 : 0 });
+        // 📅 วันพิเศษ (ส่งทุกคนที่เปิดแจ้งเตือน ครั้งเดียวต่อปี) · 🎁 เตือนเบาๆ คนที่หายไป 1–2 วัน (คนละไม่เกิน 1 ครั้ง/4 วัน · วันละ ≤40 คน)
+        let spec = 0, short = 0;
+        try {
+          const th = new Date(now + 7 * 3600e3), md = th.toISOString().slice(5, 10).replace('-', ''), yr = th.getUTCFullYear();
+          const SPEC = { '1224': ['🎆 อีเวนต์ปีใหม่ 2570 เริ่มแล้ว', 'หิมะตก เรื่องลับข้ามปี และกรอบที่ได้แค่ช่วงนี้ · แตะเพื่อเข้าเกม'], '1231': ['🎆 คืนนี้ข้ามปีแล้ว!', 'อยู่ในเกมตอนเที่ยงคืนแล้วดูพลุพร้อมทุกคน · รับของข้ามปี'], '0105': ['⏳ วันสุดท้ายของอีเวนต์ปีใหม่', 'กรอบประทัดข้ามปีจะไม่กลับมาอีกแล้ว'] };
+          if (!dry && SPEC[md] && await cmd('SET', 'pspec:' + yr + md, 1, 'NX', 'EX', 86400 * 3)) { const r1 = await withCap(pushHashes(await cmd('HKEYS', 'push'), { t: SPEC[md][0], b: SPEC[md][1], u: '/', g: 'spec' + md }), 20000); spec = r1.sent | 0 }
+          else {
+            const S2 = [['🎁 หีบรายวันพร้อมแล้ว', 'งานวันนี้กับหีบรายวันรออยู่ในหอชะตา · แตะเพื่อรับ'], ['🦋 ชีวิตใหม่รออยู่', 'เรื่องเล็กๆ ตอนเด็กอาจย้อนกลับมาหาคุณอีก 30 ปีต่อมา'], ['🃏 การ์ดชีวิตใบต่อไป', 'อีกนิดเดียวก็ได้การ์ดระดับตำนานแล้ว'], ['⚔️ ลองท้าเพื่อนดูไหม', 'จบชีวิตแล้วส่งลิงก์ให้เพื่อนเกิดดวงเดียวกับคุณ']];
+            const sh = recs.filter(r => now - r.t >= 22 * 3600e3 && now - r.t < 3 * 86400e3), bi = new Map();
+            for (const r of sh) { if (!bi.has(r.id)) bi.set(r.id, []); bi.get(r.id).push(r.h) }
+            const sid = [...bi.keys()].slice(0, 40);
+            if (!dry && sid.length) { const rs = await pipe(sid.map(x => ['SET', 'prs:' + x, 1, 'NX', 'EX', 4 * 86400])); for (let i = 0; i < sid.length; i++) if (rs[i]) { const c = S2[(Math.floor(now / 86400e3) + i) % S2.length], r0 = await withCap(pushHashes(bi.get(sid[i]), { t: c[0], b: c[1], u: '/', g: 'nudge' }), 6000); short += r0.sent | 0 } }
+          }
+        } catch (e) { console.error('pushre2', e) }
+        return res.json({ ok: 1, subs: recs.length, cand: ids.length, targets: okIds.length, sent, fail, rm, spec, short, dry: dry ? 1 : 0 });
       } finally { global._preB = 0 }
     }
     if (a === 'pushsend' || a === 'pushstat') {
@@ -1847,6 +1895,19 @@ module.exports = async (req, res) => {
       const hvHtml = `<h2>🌐 เว็บใหม่ vs เว็บเก่า <small style="font-weight:normal;color:#aaa">· นับเครื่องที่เปิดเว็บ (ไม่นับซ้ำในวันเดียวกัน)</small></h2><div><span class="c"><b>${hvOn.new}</b>ออนไลน์ตอนนี้ที่ 1inanovel.com</span><span class="c"><b>${hvOn.old}</b>ออนไลน์ตอนนี้ที่ลิงก์เก่า</span>${hvOn.other ? `<span class="c"><b>${hvOn.other}</b>ไม่ระบุเว็บ</span>` : ''}</div>
 <table style="border-collapse:collapse;margin:8px 0;font-size:14px;width:100%;max-width:520px"><tr style="color:#aaa"><td style="padding:4px 6px"></td><td style="padding:4px 6px">วันนี้</td><td style="padding:4px 6px">เมื่อวาน</td><td style="padding:4px 6px">7 วัน</td><td style="padding:4px 6px">ทั้งหมด</td></tr><tr><td style="padding:4px 6px">🆕 1inanovel.com</td><td style="padding:4px 6px"><b>${hvN(0)}</b></td><td style="padding:4px 6px">${hvN(2)}</td><td style="padding:4px 6px">${hvN(4)}</td><td style="padding:4px 6px">${hvN(6)}</td></tr><tr><td style="padding:4px 6px">🕰️ ลิงก์เก่า (.vercel.app)</td><td style="padding:4px 6px"><b>${hvN(1)}</b></td><td style="padding:4px 6px">${hvN(3)}</td><td style="padding:4px 6px">${hvN(5)}</td><td style="padding:4px 6px">${hvN(7)}</td></tr></table>
 <p>📦 ย้ายเซฟ: วันนี้ส่งออกจากเว็บเก่า <b>${hvN(8)}</b> · รับเข้าเว็บใหม่สำเร็จ <b>${hvN(9)}</b> · รวมทั้งหมด ส่งออก ${hvN(10)} / รับสำเร็จ ${hvN(11)}<br><small>คนเปิดลิงก์เก่าจะถูกพาไปเว็บใหม่อัตโนมัติ · ตัวเลข "ลิงก์เก่า" ที่ลดลงเรื่อยๆ แปลว่าคนเปลี่ยนมาใช้ลิงก์ใหม่แล้ว · เริ่มนับตั้งแต่ 9 พ.ย. 2569 ค่ำ</small></p>`;
+      let cohHtml = '';
+      try {
+        const CL = { v: 'เปิดเว็บ', born: 'เริ่มชีวิตแรก', y5: 'อายุ 5', y16: 'อายุ 16', d1: 'จบชีวิตแรก', l2: 'เริ่มชีวิต 2', l5: 'ครบ 5 ชีวิต', r1: 'กลับมาวันถัดไป', r7: 'กลับมาหลัง 7 วัน' };
+        const cd = []; for (let i = 0; i < 10; i++) cd.push(new Date(now + 7 * 3600e3 - i * 86400e3).toISOString().slice(0, 10));
+        const cr = await pipe(cd.flatMap(d => COH_S.map(k => ['PFCOUNT', 'coh:' + d + ':' + k])));
+        const G = cd.map((d, i) => { const o = { d }; COH_S.forEach((k, j) => o[k] = +(cr[i * COH_S.length + j] || 0)); return o });
+        const tot = {}; COH_S.forEach(k => tot[k] = G.slice(1, 8).reduce((x, o) => x + o[k], 0));
+        const pc = (x, y) => y ? Math.round(x / y * 100) : 0, cell = (o, k) => `<td style="padding:3px 5px;white-space:nowrap">${o[k]}${k !== 'v' && o.v ? `<small style="color:${pc(o[k], o.v) < 30 ? '#ff7a7a' : pc(o[k], o.v) < 60 ? '#ffd56a' : '#7ad08a'}"> ${pc(o[k], o.v)}%</small>` : ''}</td>`;
+        let worst = null; for (let j = 1; j < 7; j++) { const a0 = tot[COH_S[j - 1]], b0 = tot[COH_S[j]]; if (a0 >= 5) { const lost = 1 - b0 / a0; if (!worst || lost > worst.l) worst = { l: lost, f: COH_S[j - 1], t: COH_S[j] } } }
+        cohHtml = `<h2>📉 คนใหม่หลุดตรงไหน <small style="font-weight:normal;color:#aaa">· แบ่งตามวันที่เข้ามาครั้งแรก · นับเครื่องไม่ซ้ำ · % เทียบกับคนที่เปิดเว็บวันนั้น</small></h2>
+${tot.v ? `<p>7 วันล่าสุด (ไม่นับวันนี้): คนใหม่ <b>${tot.v}</b> · เริ่มชีวิตแรก <b>${pc(tot.born, tot.v)}%</b> · จบชีวิตแรก <b>${pc(tot.d1, tot.v)}%</b> · เล่นต่อชีวิตที่ 2 <b>${pc(tot.l2, tot.v)}%</b> · กลับมาวันถัดไป <b>${pc(tot.r1, tot.v)}%</b>${worst ? `<br>🔻 หลุดมากที่สุดช่วง <b>${CL[worst.f]} → ${CL[worst.t]}</b> (หาย ${Math.round(worst.l * 100)}%)` : ''}</p>` : '<p><small>เริ่มเก็บข้อมูลแล้ว · ตัวเลขจะขึ้นเมื่อมีคนใหม่เข้ามา (ครบ 1 วันจะเห็นภาพชัดขึ้น · "กลับมาหลัง 7 วัน" ต้องรอ 7 วัน)</small></p>'}
+<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:12.5px;min-width:640px"><tr style="color:#aaa"><td style="padding:3px 5px">วันที่เข้า</td>${COH_S.map(k => `<td style="padding:3px 5px">${CL[k]}</td>`).join('')}</tr>${G.filter(o => o.v).map(o => `<tr style="border-top:1px solid #333"><td style="padding:3px 5px;color:#aaa">${o.d.slice(5)}</td>${COH_S.map(k => cell(o, k)).join('')}</tr>`).join('') || '<tr><td colspan="10" style="padding:6px;color:#888">ยังไม่มีข้อมูล</td></tr>'}</table></div>`;
+      } catch (e) { cohHtml = '' }
       let srcHtml = '';
       try {
         const sd = [0, 1, 2, 3, 4, 5, 6].map(k => thDay(now, k)), sr = await pipe(sd.map(d => ['HGETALL', 'src:' + d])), agg = { c: {}, r: {}, t: {} }, tod = { c: {}, r: {}, t: {} }; let n7 = 0, n1 = 0;
@@ -1898,6 +1959,7 @@ async function spM(i,v,b){if(v==='del'&&!confirm('ลบรายการนี
 ${avHtml}
 ${supHtml}
 ${hvHtml}
+${cohHtml}
 ${srcHtml}
 ${secHtml}
 ${acHtml}
@@ -1948,7 +2010,7 @@ body.adtab>p:last-of-type{text-align:center;opacity:.6;margin-top:24px}
 @media(max-width:720px){#adHead h1{font-size:18px}.adP h2{flex-wrap:wrap;row-gap:2px}.adP h2 small{flex-basis:100%;padding-left:20px}.adSum .c::after{display:none}.adSum .c b{font-size:17px!important}.adP .adg2{grid-template-columns:1fr}#adNav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#adNav::-webkit-scrollbar{display:none}#adNav button{flex:0 0 auto;white-space:nowrap}#adNav .adq{flex:0 0 170px;min-width:170px}.adSum{grid-template-columns:repeat(4,1fr);gap:5px}.adSum .c{padding:6px;font-size:11px}.adSum .c b{font-size:16px}.adP .c{padding:6px 9px;font-size:12px;margin:3px 4px 3px 0}.adP .c b{font-size:16px}.adP h2 small{display:block;font-size:11px}}
 </style>
 <script>(function(){try{
-var CAT=[['ov','📊 ภาพรวม',/^คนที่ออนไลน์|เว็บใหม่ vs เว็บเก่า/],['fb','💬 บั๊ก & ไอเดีย',/^🐞 แจ้งบั๊ก|^💡 เสนอฟีเจอร์|ความคิดเห็น|รีวิว/],['sup','💰 สนับสนุน',/ค่าสนับสนุน/],['mod','🖼️ ตรวจเนื้อหา',/รูปโปรไฟล์|คนแรกของเซิร์ฟเวอร์|ทำเนียบสัปดาห์/],['sec','🛡️ ความปลอดภัย',/ผู้บุกรุก|ผู้ต้องสงสัยโกง/],['err','🧯 error',/error จากเครื่อง/],['etc','📁 อื่นๆ',/$^/]];
+var CAT=[['ov','📊 ภาพรวม',/^คนที่ออนไลน์|เว็บใหม่ vs เว็บเก่า|คนใหม่หลุดตรงไหน/],['fb','💬 บั๊ก & ไอเดีย',/^🐞 แจ้งบั๊ก|^💡 เสนอฟีเจอร์|ความคิดเห็น|รีวิว/],['sup','💰 สนับสนุน',/ค่าสนับสนุน/],['mod','🖼️ ตรวจเนื้อหา',/รูปโปรไฟล์|คนแรกของเซิร์ฟเวอร์|ทำเนียบสัปดาห์/],['sec','🛡️ ความปลอดภัย',/ผู้บุกรุก|ผู้ต้องสงสัยโกง/],['err','🧯 error',/error จากเครื่อง/],['etc','📁 อื่นๆ',/$^/]];
 var b=document.body;b.classList.add('adtab');var h1=b.querySelector('h1'),lp=h1&&h1.nextElementSibling,sum=lp&&lp.nextElementSibling;
 if(!(sum&&sum.querySelector('.c'))){sum=lp&&lp.querySelector('.c')?lp:null}
 var hd=document.createElement('div');hd.id='adHead';h1.insertAdjacentElement('beforebegin',hd);hd.appendChild(h1);
