@@ -215,7 +215,7 @@ A.pd=pdSched;
 try{if(/[?&]idl=1/.test(location.search))setTimeout(()=>{try{if(!modalOpen)hub(D().ex.some(x=>x&&x.at<=now())?'ex':'home')}catch(e){}},7000)}catch(e){}
 // ---------- ทางเข้า ----------
 try{H.on('menu','idle',m=>{try{if(!alive())return;const g=m.querySelector('.mgrid');if(g&&!g.querySelector('.idMB')){const h=hn(),d=D(),b=Math.floor(d.bank);g.insertAdjacentHTML('afterbegin',`<button class="opt idMB" onclick="closeM();setTimeout(()=>_idl.hub('home'),60)">${h[0]} บ้านตระกูล<small>ต้นไม้ชะตา · เดินทาง · ⏳ เวลาสะสม ${b} ปี</small></button>`)}}catch(e){}})}catch(e){}
-try{if(typeof openTitleMenu==='function'){const _t=openTitleMenu;openTitleMenu=function(){const r=_t.apply(this,arguments);try{const g=$('modal').querySelector('.tmgrid,.mgrid');if(g&&!g.querySelector('.idMB')){const h=hn();g.insertAdjacentHTML('afterbegin',g.classList.contains('tmgrid')?`<button class="cb idMB" onclick="closeM();setTimeout(()=>_idl.hub('home'),60)"><i>${h[0]}</i>บ้านตระกูล</button>`:`<button class="opt idMB" onclick="closeM();setTimeout(()=>_idl.hub('home'),60)">${h[0]} บ้านตระกูล</button>`)}}catch(e){}return r};window.openTitleMenu=openTitleMenu}}catch(e){}
+// ปุ่มเมนูหน้าแรกย้ายไปรวมที่ 🌟 ระบบเสริม (w/now.js · ไม่ห่อ openTitleMenu แล้ว)
 // ---------- CSS ----------
 const css=document.createElement('style');css.textContent=`
 #modal[data-k="idl"] .idW{display:flex;flex-direction:column;gap:7px}#modal[data-k="idl"] .idH{display:flex;gap:10px;align-items:center;padding-right:30px}#modal[data-k="idl"] .idH>i{font-style:normal;font-size:32px}

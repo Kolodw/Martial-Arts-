@@ -119,7 +119,7 @@ function wrapOpts(title,text,opts){const D=S._dr;if(!D||opts.some(o=>o&&(o._id||
    if(flip&&chance(flip)){const ks=Object.keys(d).filter(k=>k!=='hp');if(ks.length){const k=rp(ks),v=d[k],bad=v>0;const amt=-v*(bad?.6:.8);addK(k,amt);log(bad?`🎭 พลิกผล: สิ่งที่ได้มามีเจ้าของตัวจริงตามมาทวง (${LB[k]||k} ${Math.round(amt).toLocaleString()})`:`🎭 พลิกผล: เรื่องร้ายกลับมีข้อดีซ่อนอยู่ (${LB[k]||k} +${Math.round(amt).toLocaleString()})`,bad?'bad':'good');try{stat('flip',1)}catch(e){}}}
    if(D.md==='hl'){const gain=Object.keys(d).some(k=>d[k]>0&&k!=='hp');if(gain&&chance(.6)){const c=Math.max(1,Math.round((S.maxHp||100)*.04));S.hp=Math.max(1,S.hp-c);log(`🔥 นรก: ราคาของสิ่งที่ได้มา ❤️ −${c}`,'bad')}}
    persNote(D,o,d);
-   if(!inBeat&&!/^🔁/.test(strip(title))&&chance(D.md==='sh'?.24:.12))setTimeout(()=>beat2(strip(title).slice(0,40),strip(o.t).slice(0,40)),900);
+   if(!inBeat&&!/^🔁/.test(strip(title))&&(S.age|0)-((S._b2y==null)?-99:S._b2y)>=4&&((S._b2n|0)<4)&&chance(D.md==='sh'?.24:.12)){S._b2y=S.age|0;S._b2n=(S._b2n|0)+1;setTimeout(()=>beat2(strip(title).slice(0,40),strip(o.t).slice(0,40)),900)}
   }catch(e){console.error('dir3 wrap',e)}return r}})});
  const tagHtml=tags.length?`<div class="drTag">${tags.join('<br>')}</div>`:'';
  return{text:tagHtml+text,opts:out,timed:!auto&&chance(D.md==='sh'?.25:.14)}}

@@ -125,7 +125,7 @@ window.calOpen=calOpen;
 // ---------- เกาะเหตุการณ์ ----------
 try{H.on('death','cal',()=>{stamp('(จบชีวิตช่วงเทศกาล)')})}catch(e){}
 try{H.on('menu','cal',m=>{try{const g=m.querySelector('.mgrid');if(g&&!g.querySelector('.clMB')){const A=active();g.insertAdjacentHTML('beforeend',`<button class="opt clMB" onclick="closeM();setTimeout(()=>calOpen('ev'),120)">📅 ปฏิทินกิจกรรม<small>${A.length?A.map(x=>x.ic).join('')+' '+E(A[0].n):'ทัวร์ประจำวัน · เทศกาล'}</small></button>`)}}catch(e){}})}catch(e){}
-try{if(typeof openTitleMenu==='function'){const _t=openTitleMenu;openTitleMenu=function(){const r=_t.apply(this,arguments);try{const g=$('modal').querySelector('.tmgrid,.mgrid');if(g&&!g.querySelector('.clMB'))g.insertAdjacentHTML('beforeend',`<button class="opt clMB" onclick="closeM();setTimeout(()=>calOpen('ev'),120)">📅 ปฏิทินกิจกรรม<small>ทัวร์มินิเกมรายวัน · เทศกาล</small></button>`)}catch(e){}return r}}}catch(e){}
+// ปุ่มเมนูหน้าแรกย้ายไปรวมที่ 🌟 ระบบเสริม (w/now.js · ไม่ห่อ openTitleMenu แล้ว)
 // ป้ายวันละครั้งเมื่อมีโบนัส (หลังเปิดเกม 9 วิ ถ้าไม่มีหน้าต่างค้าง)
 setTimeout(()=>{try{const d=D(),k=key();if(d.seen===k)return;const A=active();if(!A.length)return;const go=()=>{try{if(modalOpen||choice._cur){setTimeout(go,4000);return}}catch(e){}const d2=D();d2.seen=k;LSs('murim_cal',d2);isl(A[0].ic,A[0].n,A[0].ds,6500)};go()}catch(e){}},9000);
 setTimeout(()=>{tnFetch().then(()=>{try{if(TN&&TN.ym&&yReward(TN.ym.r)&&D().yc!==TN.yd)tnClaimY()}catch(e){}})},12000);

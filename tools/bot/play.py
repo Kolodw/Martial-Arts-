@@ -72,7 +72,7 @@ def main():
           except Exception as e:
             m=str(e);i=m.find('intercepts pointer events')
             if i>0:rep['errors']['BLOCKED-CLICK '+m[max(0,i-160):i].split('\n')[-1].strip()[:160]]+=1
-          if st.get('cur') and t and t.startswith('opt:'):life_titles[st['cur']]+=1
+          if st.get('cur') and t and t.startswith('opt:') and st['cur']!=getattr(main,'_lastc',None):life_titles[st['cur']]+=1;main._lastc=st['cur']
       if st.get('alive'):
         if st.get('age')!=last_age:
           if last_age is not None and st['age'] is not None and last_age is not None and st['age']>last_age:rep['years']+=st['age']-last_age

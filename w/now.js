@@ -25,7 +25,7 @@ function todo(){const L=[];try{const w=M.wl();if(CN()&&!w.p&&(S.age|0)>=15)L.pus
  try{const G=S._gx;if(G&&G.fa>=60&&M.W()==='god')L.push('แสงศรัทธาพอใช้')}catch(e){}return L}
 const row=(ic,h,d,btn,fn)=>`<div class="nwR"><i>${ic}</i><div><b>${h}</b><small>${d}</small></div>${btn?`<button class="gbtn" onclick="${fn}">${btn}</button>`:''}</div>`;
 let TAB='sum';
-function open(tab){if(!S)return;TAB=tab||TAB;const td=todo();let b='';
+function open(tab){TAB=tab||TAB;if(!S||!S.alive)TAB='set';const td=todo();let b='';
  if(TAB==='sum'){const w=M.wl(),P=M.PATHS[w.p],a=S.age|0;
   b+=td.length?`<div class="nwTd">⚡ รอให้ทำ: ${td.map(E).join(' · ')}</div>`:'';
   if(M.HUM())b+=row(P?P.ic:'✍️',CN()?(P?'ปณิธาน'+P.n+' · ขั้น '+M.stOf(w.v):'ยังไม่ตั้งปณิธาน'):'ท่าไม้ตาย',`✨ เศษความเข้าใจ ${(w.ins||[]).length} · ✍️ ท่าไม้ตาย ${M.sigs().length}/3${w.cr?' · 💢 รอยร้าว '+w.cr+'/3':''}`,'เปิด',"closeM();setTimeout(()=>_myth.open(),120)");
@@ -49,7 +49,12 @@ function set(k,v){if(k==='cine')LSs('murim_cine',v);if(k==='evf')LSs('murim_evf'
 function fc(k){const o=FC();o[k]=o[k]===0?1:0;LSs('murim_fc',o);open('set')}
 H.on('menu','now',m=>{try{if(!alive())return;const g=m.querySelector('.mgrid');if(!g||g.querySelector('.nwMB'))return;const td=todo();
  g.insertAdjacentHTML('afterbegin',`<button class="opt nwMB" onclick="closeM();setTimeout(()=>_now.open('sum'),120)">🌟 ชีวิตนี้${td.length?` <b class="nwBd">${td.length}</b>`:''}<small>${td.length?E(td.slice(0,2).join(' · ')):'ปณิธาน ท่าไม้ตาย ทีม ภาค บัญชี ตั้งค่า'}</small></button>`)}catch(e){}});
-window._now={open,set,fc,todo,tipsReset(){LSs('murim_tips',{});try{toast('💡 ป้ายแนะนำจะขึ้นใหม่เมื่อเจอแต่ละระบบ')}catch(e){}}};
+window._now={open,set,fc,todo,extra,tipsReset(){LSs('murim_tips',{});try{toast('💡 ป้ายแนะนำจะขึ้นใหม่เมื่อเจอแต่ละระบบ')}catch(e){}}};
+
+// ---------- 🌟 ระบบเสริม (เมนูหน้าแรก · แทนปุ่มแยกของ season/idle/cal/tree ที่เคยห่อ openTitleMenu) ----------
+function extra(){const B=[['🗓️','ฤดูกาล · ภารกิจสัปดาห์','ssnOpen',"ssnOpen()",'Season · Weekly missions'],['🏡','บ้านตระกูล · ต้นไม้ชะตา · เดินทาง','_idl',"_idl.hub('home')",'Family Home · Fate Tree · Travel'],['📅','ปฏิทินกิจกรรม · ทัวร์มินิเกมรายวัน','calOpen',"calOpen('ev')",'Event Calendar · Daily Tournament'],['🌳','ต้นตระกูลข้ามชาติ','treeOpen',"treeOpen()",'Family Tree Across Lives'],['⚙️','ตั้งค่าฉาก/ความถี่/บันทึก','_now',"_now.open('set')",'Scenes / Frequency / Log settings']];
+ modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>🌟 ${T('ระบบเสริม','Extras')}</h3>${B.filter(b=>window[b[2]]).map(b=>`<button class="opt" onclick="closeM();setTimeout(()=>{${b[3]}},120)">${b[0]} ${T(b[1],b[4])}</button>`).join('')}`,'nwx')}
+new MutationObserver(()=>{try{const m=document.getElementById('modal');if(!m||m.dataset.k!=='tmenu'||m.querySelector('.nwTB'))return;const g=m.querySelector('.tmgrid,.mgrid');if(!g)return;g.insertAdjacentHTML('beforeend','<button class="opt nwTB" onclick="closeM();setTimeout(()=>_now.extra(),120)">🌟 '+T('ระบบเสริม','Extras')+'<small>'+T('ฤดูกาล · บ้านตระกูล · ปฏิทิน · ต้นตระกูล','Season · Home · Calendar · Tree')+'</small></button>')}catch(e){}}).observe(document.getElementById('modal')||document.body,{childList:true});
 const css=document.createElement('style');css.textContent=`
 #modal[data-k="now"] .nwW{display:flex;flex-direction:column;gap:7px}#modal[data-k="now"] h3{margin:0;padding-right:30px}#modal[data-k="now"] h4{margin:8px 0 2px;font-size:.9em}
 #modal[data-k="now"] .nwTb,#modal[data-k="now"] .nwSg{display:flex;gap:4px}#modal[data-k="now"] .nwTb button,#modal[data-k="now"] .nwSg button{flex:1;padding:7px 6px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:inherit;font-size:.85em;min-height:0}

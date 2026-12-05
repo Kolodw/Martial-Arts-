@@ -77,7 +77,7 @@ H.on('life','season',()=>{try{const k=LSG('murim_ssnK',0)|0;if(k&&S){S.karma=(S.
  else if(n<5)setTimeout(()=>{try{toast(`🗓️ ภารกิจสัปดาห์ ${n}/5 · ${th(s.s)[0]} ขั้น ${tierOf(s.xp)}/${TIERS}`)}catch(e){}},3500)}catch(e){}});
 // มินิเกม: นับจากสถิติรวมของหอฝึก (mg3 เก็บจำนวนครั้งที่เล่นไว้แล้ว ไม่ต้องห่อ)
 const mgN=()=>{try{const R=LSG('murim_mgRec',{})||{};let n=0;for(const k in R)n+=(R[k]&&R[k].n)|0;return n}catch(e){return 0}};
-let mg0=mgN();setInterval(()=>{try{const n=mgN();if(n>mg0){const d=Math.min(5,n-mg0);mg0=n;for(let i=0;i<d;i++)feed({k:'mg'})}}catch(e){}},4000);
+let mg0=mgN();setInterval(()=>{try{if(document.hidden)return;const n=mgN();if(n>mg0){const d=Math.min(5,n-mg0);mg0=n;for(let i=0;i<d;i++)feed({k:'mg'})}}catch(e){}},4000);
 // กิจกรรม 🎮 จบ (w/play.js ส่งสัญญาณ)
 window.addEventListener('pl:done',()=>{try{feed({k:'act'})}catch(e){}});
 // ---------- เป้าหมายร่วม ----------
@@ -109,7 +109,7 @@ function ssnOpen(){const s=st(),T=th(s.s),tr=tierOf(s.xp),pr=s.xp%TIERXP;save(s)
  if(CG.n==null||Date.now()-CG.t>60000)cgLoad(1).then(()=>{try{if(typeof modalOpen!=='undefined'&&modalOpen&&$('modal').dataset.k==='ssn')ssnOpen()}catch(e){}})}
 window.ssnOpen=ssnOpen;window._ssn={st,feed,weekQuests,reward,tierOf,cgLoad};
 // ---------- ทางเข้า: เมนูหน้าแรก ----------
-try{if(typeof openTitleMenu==='function'){const _t=openTitleMenu;openTitleMenu=function(){const r=_t.apply(this,arguments);try{const g=$('modal').querySelector('.tmgrid,.mgrid');if(g&&!g.querySelector('.ssMB')){const s=st(),n=s.q.filter(q=>q.done).length;g.insertAdjacentHTML('afterbegin',g.classList.contains('tmgrid')?`<button class="cb ssMB" onclick="closeM();setTimeout(ssnOpen,60)"><i>${th(s.s)[0]}</i>ฤดูกาล ${n}/5</button>`:`<button class="opt ssMB" onclick="closeM();setTimeout(ssnOpen,60)">${th(s.s)[0]} ฤดูกาล · ภารกิจ ${n}/5</button>`)}}catch(e){}return r};window.openTitleMenu=openTitleMenu}}catch(e){}
+// ปุ่มเมนูหน้าแรกย้ายไปรวมที่ 🌟 ระบบเสริม (w/now.js · ไม่ห่อ openTitleMenu แล้ว)
 // ---------- CSS ----------
 const css=document.createElement('style');css.textContent=`
 #modal[data-k="ssn"] .ssW{display:flex;flex-direction:column;gap:8px}

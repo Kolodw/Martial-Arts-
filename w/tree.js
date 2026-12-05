@@ -51,9 +51,9 @@ function bind(){const b=$('trBox');if(!b)return;b.onclick=e=>{const n=e.target.c
 window.treeOpen=treeOpen;
 // ---------- ทางเข้า ----------
 const BTN=`<button class="opt trMB" onclick="closeM();setTimeout(treeOpen,120)">🌳 ต้นตระกูลข้ามชาติ<small>ทุกชีวิตที่ผ่านมาบนต้นไม้ต้นเดียว</small></button>`;
-try{if(typeof openGraves==='function'){const _g=openGraves;openGraves=function(){const r=_g.apply(this,arguments);try{const m=$('modal');if(m&&!m.querySelector('.trGB')){const h=m.querySelector('h3');if(h)h.insertAdjacentHTML('afterend',`<button class="pbtn trGB" style="width:100%;margin:4px 0 8px" onclick="treeOpen()">🌳 ดูเป็นต้นตระกูล</button>`)}}catch(e){}return r}}}catch(e){}
+new MutationObserver(()=>{try{const m=$('modal');if(!m||m.querySelector('.trGB'))return;const h=m.querySelector('h3');if(h&&/^🪦 สุสาน/.test(h.textContent||''))h.insertAdjacentHTML('afterend',`<button class="pbtn trGB" style="width:100%;margin:4px 0 8px" onclick="treeOpen()">🌳 ดูเป็นต้นตระกูล</button>`)}catch(e){}}).observe($('modal')||document.body,{childList:true});
 try{H.on('menu','tree',m=>{try{const g=m.querySelector('.mgrid');if(g&&!g.querySelector('.trMB'))g.insertAdjacentHTML('beforeend',BTN)}catch(e){}})}catch(e){}
-try{if(typeof openTitleMenu==='function'){const _t=openTitleMenu;openTitleMenu=function(){const r=_t.apply(this,arguments);try{const g=$('modal').querySelector('.tmgrid,.mgrid');if(g&&!g.querySelector('.trMB'))g.insertAdjacentHTML('beforeend',BTN)}catch(e){}return r}}}catch(e){}
+// ปุ่มเมนูหน้าแรกย้ายไปรวมที่ 🌟 ระบบเสริม (w/now.js · ไม่ห่อ openTitleMenu แล้ว)
 // ---------- CSS ----------
 const css=document.createElement('style');css.textContent=`
 #modal[data-k="tree"] .trW{display:flex;flex-direction:column;gap:7px}#modal[data-k="tree"] h3{margin:0;padding-right:30px}

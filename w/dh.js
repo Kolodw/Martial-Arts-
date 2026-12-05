@@ -122,7 +122,7 @@ H.filter('feed','dh',a=>{try{if(a&&a.cls==='myth'&&S&&S._dh){const t=strip(a.htm
 H.on('death','dh',()=>{try{edPrep();edBtn()}catch(e){}});
 M.onRealm((r0,r1)=>{try{if(['xian','god'].includes(M.W())&&r1>=2)setTimeout(()=>tribStart(r1),1200)}catch(e){}});
 // ปุ่มเมนูย้ายไปอยู่ในหน้า 🌟 ชีวิตนี้ (w/now.js)
-setInterval(aura,4000);
+setInterval(()=>{if(!document.hidden)aura()},4000);
 window._dh={snd,motif,op,edOpen,edPrep,edShare(){if(EDD&&window._scard)window._scard.ed(EDD)},tap,trSkip,trib:tribStart,arc:arcTick,mid,finale,awake,title,opT(){LSs('murim_dhop',opOn()?0:1);try{toast('🎞️ ฉากเปิดแบบอนิเมะ: '+(opOn()?'เปิด':'ปิด'))}catch(e){}try{closeM()}catch(e){}}};
 // ---------- CSS ----------
 const css=document.createElement('style');css.textContent=`

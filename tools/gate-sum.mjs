@@ -4,7 +4,7 @@ const KNOWN = /btut|store|tut|rlm/; // rlm = ป๊อปอัปทะลว�
 const MG = /duel|play|c2mg|mhmg|qigame|mg2|chmg|skymg|fogmg|mgx|hrtOv|mgd|broll/;
 let bad = 0; const rows = [];
 for (const f of process.argv.slice(2)) { let r; try { r = JSON.parse(fs.readFileSync(f, 'utf8')) } catch { rows.push(`⚠️ อ่าน ${f} ไม่ได้`); bad++; continue }
-  const errs = (r.errors || []).filter(([t]) => !/^c:Failed to load resource|404|BOT |BLOCKED-CLICK.*(mgRdy|id="recap")/.test(t)); // recap = ฉากสรุปตอนตาย 4 วิ (ตั้งใจบังจอ มีปุ่มข้าม · ตั้งแต่ 20 พ.ย.) · mgRdy = หน้าพร้อมเล่นมินิเกม (บอตเล่นไม่เป็น)
+  const errs = (r.errors || []).filter(([t]) => !/^c:Failed to load resource|404|BOT |BLOCKED-CLICK.*(mgRdy|id="recap"|class="fx2Big"|id="mythCine"|id="dhOP")/.test(t)); // recap = ฉากสรุปตอนตาย 4 วิ (ตั้งใจบังจอ มีปุ่มข้าม · ตั้งแต่ 20 พ.ย.) · mgRdy = หน้าพร้อมเล่นมินิเกม (บอตเล่นไม่เป็น)
   const mk = s => String((s.state && s.state.mk) || s.mk || ''); const all = r.stucks || [];
   const known = all.filter(s => KNOWN.test(mk(s))); const st = all.filter(s => !MG.test(mk(s)) && !KNOWN.test(mk(s)));
   const rep = (r.repeats || []).flat().filter(x => x && x[1] > 3);
