@@ -42911,3 +42911,5 @@ try{setTimeout(()=>{try{wLoad('cal').catch(()=>setTimeout(()=>wLoad('cal').catch
 // BLOCK 343: 🌳 ต้นตระกูลข้ามชาติแบบภาพ (w/tree.js) — ทางเข้าเท่านั้น
 // ============================================================
 try{setTimeout(()=>{try{wLoad('tree').catch(()=>{})}catch(e){}},3300)}catch(e){}
+// BLOCK 344: ✨ เอฟเฟกต์ปุ่ม (ตัวเลขหมุน · กดค้างยืนยัน · ระเบิดแสงเรื่องใหญ่) — โหลด /w/fx.js · ดัดแปลงจาก UI Moments (MIT)
+try{setTimeout(()=>{try{wLoad('fx').catch(()=>setTimeout(()=>{try{wLoad('fx').catch(()=>{})}catch(e){}},5000))}catch(e){}},900)}catch(e){console.error('block344',e)}
