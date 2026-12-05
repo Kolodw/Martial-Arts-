@@ -3923,7 +3923,7 @@ try{const st=document.createElement('style');st.textContent=`#birth .brow{flex-w
 #vaBtn small{font-weight:400;font-size:11.5px;opacity:.75}#vaBtn.lk{border-style:dashed;opacity:.85}`;document.head.appendChild(st)}catch(e){}
 function btn(){try{const rb=$('rerollBtn');if(!rb)return;const row=rb.parentNode;let b=$('vaBtn');if(offM()||!$('birth').classList.contains('on')){if(b)b.remove();return}
  if(!b||b.parentNode!==row){if(b)b.remove();row.insertAdjacentHTML('afterbegin','<button type="button" id="vaBtn" onclick="vaOpen()"></button>');b=$('vaBtn')}
- const t=T(),h=t>=2?`⚡ สุ่มรัว <small>· ให้ระบบสุ่มจนเจอชะตาที่ต้องการ</small>`:`⚡ สุ่มรัว 🔒 <small>· สำหรับผู้สนับสนุน</small>`;if(b.innerHTML!==h)b.innerHTML=h;b.classList.toggle('lk',t<2)}catch(e){}}
+ const t=T(),h=t>=2?`⚡ สุ่มรัว <small>· ให้ระบบสุ่มจนเจอชะตาที่ต้องการ</small>`:`⚡ สุ่มรัว 🔒 <small>· สำหรับผู้สนับสนุน</small>`;if(__hcmp(b,h))__hset(b,h);b.classList.toggle('lk',t<2)}catch(e){}}
 setInterval(btn,1200);{const _gb=goBirth;goBirth=function(){const r=_gb.apply(this,arguments);setTimeout(btn,200);return r}}
 window.vaOpen=function(){const t=T();if(offM())return toast('โหมดนี้สุ่มใหม่ไม่ได้');if(t<2)return vaTeaser();if(t>=3)return vaAdv();return vaSimple()};
 window.vipAutoMenu=window.vaOpen;
@@ -6116,7 +6116,7 @@ function swipeUp(el){let y0=null;el.addEventListener('touchstart',e=>{y0=e.touch
 
 // ---------- ป้ายปุ่มฝึก ----------
 function focLbl(){try{const b=$$('mFoc');if(!b)return;const on=document.querySelector('#focus .fc.on');let ic='🥋',tx='ฝึก';if(on){const tc=on.textContent+'|'+on.disabled;let s;if(focLbl._e===on&&focLbl._k===tc)s=focLbl._s;else{s=(on.innerText||'').trim();focLbl._e=on;focLbl._k=tc;focLbl._s=s}const m=s.match(/^(\p{Extended_Pictographic}️?(‍\p{Extended_Pictographic}️?)*)/u);if(m)ic=m[1];const w=s.replace(m?m[1]:'','').trim().split(/[\s·(]/)[0];if(w&&!on.disabled)tx=w}
- const h=`${ic}<small class="cbL">${tx}</small>`;if(b.innerHTML!==h)b.innerHTML=h;b.style.display=document.querySelector('#focus .fc')?'':'none'}catch(e){}}
+ const h=`${ic}<small class="cbL">${tx}</small>`;if(__hcmp(b,h))__hset(b,h);b.style.display=document.querySelector('#focus .fc')?'':'none'}catch(e){}}
 
 // ---------- แผ่นจากล่าง: ย้ายของเข้าไปชั่วคราว ----------
 let moved=[];
@@ -6251,7 +6251,7 @@ const bar=document.createElement('div');bar.id='mvBar';bar.innerHTML='<div class
 const rz=document.createElement('div');rz.id='mvRz';rz.title='ลากเพื่อย่อ/ขยาย';document.body.appendChild(rz);
 let V=get(),lastDev=dev();
 function apply(){const m=M();if(!m)return;const on=ok();
- if(!on){apply._sig='';m.classList.remove('mvOn');if(m._mvSet){['width','max-width','min-width','height','max-height','bottom'].forEach(k=>m.style.removeProperty(k));m._mvSet=0}bar.classList.remove('on');rz.classList.remove('on');return}
+ if(!on){apply._sig='';m.classList.toggle('mvOn',false);if(m._mvSet){['width','max-width','min-width','height','max-height','bottom'].forEach(k=>m.style.removeProperty(k));m._mvSet=0}bar.classList.toggle('on',false);rz.classList.toggle('on',false);return}
  if(!m.classList.contains('mvOn'))m.classList.add('mvOn');const S1=(k,v)=>{if(m.style.getPropertyValue(k)!==v)m.style.setProperty(k,v)};S1('--mvx',V.x+'px');S1('--mvy',V.y+'px');
  const sp=(k,v)=>{if(v){if(m.style.getPropertyValue(k)!==v||m.style.getPropertyPriority(k)!=='important')m.style.setProperty(k,v,'important')}else if(m.style.getPropertyValue(k))m.style.removeProperty(k)};
  sp('width',V.w?V.w+'px':'');sp('max-width',V.w?'96vw':'');sp('min-width',V.w?'0':'');
@@ -6292,7 +6292,7 @@ function reset(){V={x:0,y:0,w:0,h:0};put(V);apply();try{toast('↺ คืนต�
 bar.querySelector('.mvS').onclick=()=>step(.85);bar.querySelector('.mvL').onclick=()=>step(1.15);bar.querySelector('.mvR').onclick=reset;bar.querySelector('.mvX').onclick=()=>bar.classList.remove('open');
 window.mvReset=reset;
 // ติดตามทุกเฟรมแบบเบาๆ (เฉพาะตอนหน้าต่างเปิด)
-let raf=0,wasOn=false;const loop=()=>{raf=0;try{if(dev()!==lastDev){lastDev=dev();V=get()}if(apply()){try{window._mfUpd&&window._mfUpd()}catch(e){}}const on=bar.classList.contains('on');if(on&&!wasOn)setTimeout(()=>{try{clampV(false)}catch(e){}},120);if(!on)bar.classList.remove('open');wasOn=on}catch(e){}if(modalOpen||bar.classList.contains('on'))raf=requestAnimationFrame(loop)};
+let raf=0,wasOn=false;const loop=()=>{raf=0;try{if(dev()!==lastDev){lastDev=dev();V=get()}if(apply()){try{window._mfUpd&&window._mfUpd()}catch(e){}}const on=bar.classList.contains('on');if(on&&!wasOn)setTimeout(()=>{try{clampV(false)}catch(e){}},120);if(!on)bar.classList.toggle('open',false);wasOn=on}catch(e){}if(modalOpen||bar.classList.contains('on'))raf=requestAnimationFrame(loop)};
 const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
 let lastC=0;{const _md=modal;modal=function(){const was=modalOpen||Date.now()-lastC<700;const r=_md.apply(this,arguments);try{const m=M();if(m){if(was&&ok())m.classList.add('mvNo');else m.classList.remove('mvNo')}}catch(e){}kick();return r}}
 {const _cm=closeM;closeM=function(){lastC=Date.now();const r=_cm.apply(this,arguments);kick();return r}}
@@ -6364,7 +6364,7 @@ function ensure(){try{for(const id in AD){const ad=AD[id];let h=null;try{h=ad.ho
   const t=T(),html=t>=2?`⚡ สุ่มรัว <small>· ให้ระบบสุ่มจนเจอชะตาที่ต้องการ</small>`:`⚡ สุ่มรัว 🔒 <small>· สำหรับผู้สนับสนุน</small>`;
   let b=old;if(b&&(b.parentNode!==par||b.nextSibling!==h)){b.remove();b=null}
   if(!b){b=document.createElement('button');b.type='button';b.className='rrxB';b.dataset.w=id;b.onclick=()=>window.rrxOpen(id);par.insertBefore(b,h)}
-  if(b.innerHTML!==html)b.innerHTML=html;b.classList.toggle('lk',t<2)}}catch(e){}}
+  if(__hcmp(b,html))__hset(b,html);b.classList.toggle('lk',t<2)}}catch(e){}}
 setInterval(ensure,900);{let q=0;const mo=new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;if(document.querySelector('#mwB,#skB.on,#fgB.on,#brB'))ensure()})});mo.observe(document.body,{childList:true,subtree:true})}
 window.rrx={reg:ad=>{AD[ad.id]=ad;ensure()},AD};
 // ---------- 🐾 สัตว์อสูร ----------

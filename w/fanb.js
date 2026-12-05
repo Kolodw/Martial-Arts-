@@ -90,7 +90,7 @@ function head(){const m=$('modal');if(!m||m.dataset.k!=='online'||/กำลั�
 window.fanRoll=async function(p,b,l){l=/^[iwd]$/.test(l||'')?l:(cur()||'i');if(!isAdm())return;if(b){b.disabled=true;b.textContent='🎲 กำลังสุ่ม…'}
  try{const r=await fetch(API+'?a=rkprev&fmt=json&key='+encodeURIComponent(admK())+'&roll='+p+'&c='+l+'&_='+Date.now(),{cache:'no-store'});const j=await r.json();if(!j||!j.keys)throw 0;T_(()=>sfx('rare'));toast('🎲 สุ่มฉายาและกรอบ'+((FB()[l]||[])[1]||'แฟนตาซี')+PN[p]+'นี้ใหม่แล้ว')}catch(e){toast('สุ่มไม่สำเร็จ (คีย์แอดมินไม่ถูกหรือเน็ตหลุด)')}
  const m=$('modal');if(m&&m.dataset.k==='rkadm')return openRkAdmin(p);T_(()=>bdRefresh())};
-let cdT=0;setInterval(()=>{try{const m=$('modal');if(!m||m.dataset.k!=='online'){m&&m.classList.remove('fanBd');return}if(!m.querySelector('.bdBar')&&!m.querySelector('.fnHd'))return;head();if(Date.now()-cdT>30000){cdT=Date.now();const c=m.querySelector('.fnCd');if(c)c.textContent=left(per())}}catch(e){}},400);
+let cdT=0;setInterval(()=>{try{const m=$('modal');if(!m||m.dataset.k!=='online'){m&&m.classList.toggle('fanBd',false);return}if(!m.querySelector('.bdBar')&&!m.querySelector('.fnHd'))return;head();if(Date.now()-cdT>30000){cdT=Date.now();const c=m.querySelector('.fnCd');if(c)c.textContent=left(per())}}catch(e){}},400);
 
 // ---------- หน้าแอดมิน 🎲 ฉายาและกรอบ: หมวดแฟนตาซี ----------
 {const _oa=window.openRkAdmin;if(typeof _oa==='function'){window.openRkAdmin=async function(p,roll){const r=await _oa.apply(this,arguments);try{const m=$('modal');if(!m||m.dataset.k!=='rkadm'||m.querySelector('.fanAdm'))return r;const p0=p||_oa._p||'d';

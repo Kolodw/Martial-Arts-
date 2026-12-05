@@ -3,9 +3,11 @@
 (()=>{try{const NI=window.setInterval.bind(window),NC=window.clearInterval.bind(window),J=new Map();let seq=1e7;const now=()=>performance.now();
  window.setInterval=function(f,ms,...a){const m=+ms||0;if(typeof f!=='function'||m<250||m>2000)return NI(f,ms,...a);const id=++seq;J.set(id,{id,f,a,ms:m,next:now()+m,c:0,mul:1});return id};
  window.clearInterval=function(id){if(J.delete(id))return;return NC(id)};
- const cap=j=>Math.max(1,1000/j.ms)*(window.__jobMul||1);
+ let lastIn=now();const idle=()=>{if(now()-lastIn<5000)return 1;const g=document.getElementById('game');return g&&g.classList.contains('on')?1:2.5};const M=()=>(window.__jobMul||1)*idle();
+ ['pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,()=>{const t=now();if(t-lastIn>5000)for(const j of J.values())j.next=Math.min(j.next,t+j.ms*.5);lastIn=t},{passive:true,capture:true}));
+ const cap=j=>Math.max(1,1000/j.ms)*M();
  // ยุติธรรม: งานที่ค้างนานสุดได้ก่อน · ทุกเฟรมได้อย่างน้อย 1 งาน · ถ้า rAF หยุด (Safari ประหยัดพลังงาน/เว็บวิวบางแอป) มีตัวสำรองจากตัวจับเวลาปกติ
- let last=now();const one=j=>{const t=now();try{j.f.apply(window,j.a)}catch(e){console.error(e)}const d=now()-t;j.c=j.c*.8+d*.2;j.mul=j.c>6?Math.min(cap(j),j.mul+.5):j.c<2?Math.max(1,j.mul-.25):j.mul;j.next=now()+j.ms*j.mul*(window.__jobMul||1)};
+ let last=now();const one=j=>{const t=now();try{j.f.apply(window,j.a)}catch(e){console.error(e)}const d=now()-t;j.c=j.c*.8+d*.2;j.mul=j.c>6?Math.min(cap(j),j.mul+.5):j.c<2?Math.max(1,j.mul-.25):j.mul;j.next=now()+j.ms*j.mul*M()};
  const tick=budget=>{last=now();const t0=last,due=[];for(const j of J.values())if(t0>=j.next)due.push(j);if(!due.length)return;due.sort((x,y)=>x.next-y.next);for(let i=0;i<due.length;i++){if(i&&now()-t0>budget)break;if(J.get(due[i].id)===due[i])one(due[i])}};
  const run=()=>{requestAnimationFrame(run);tick(4)};
  NI(()=>{if(document.hidden)return;if(now()-last>700)tick(30)},500);
@@ -20,6 +22,8 @@ const JADE=4000,JADE_N='หยกดาราเทพ',JADE_X=.1;
 const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const ch=a=>a[Math.floor(Math.random()*a.length)];
 const $=id=>document.getElementById(id);
+// ตั้ง innerHTML เฉพาะเมื่อเนื้อหาเปลี่ยนจริง: ไม่นับที่ระบบไอคอนพิกเซลแปลงอีโมจิเป็น <span> (เดิมทำให้ปุ่มถูกสร้างใหม่ทุกรอบ → คำนวณสไตล์ไม่หยุด)
+window.__hcmp=(el,h)=>!(el._hh===h&&el.textContent===el._ht);window.__hset=(el,h)=>{el.innerHTML=h;el._hh=h;el._ht=el.textContent};
 const fmt=n=>{n=Math.round(+n||0);const a=Math.abs(n);if(!isFinite(n))return n<0?'-∞':'∞';if(a>=1e15){const e=Math.floor(Math.log10(a)),m=+(n/Math.pow(10,e)).toFixed(1),SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';return m+'×10'+String(e).replace(/\d/g,d=>SUP[d])}if(a>=1e8){const U=[[1e12,'ล้านล้าน'],[1e11,'แสนล้าน'],[1e10,'หมื่นล้าน'],[1e9,'พันล้าน'],[1e8,'ร้อยล้าน']];for(const [v,u] of U)if(a>=v){const x=n/v;return(Math.abs(x)>=100?Math.round(x).toLocaleString('th-TH'):(+x.toFixed(1)).toLocaleString('th-TH'))+' '+u}}return n.toLocaleString('th-TH')};
 const fmtH=n=>{n=+n||0;if(!isFinite(n))return n<0?'-∞':'∞';const a=Math.abs(n);if(a<1e4)return Math.round(n).toLocaleString('th-TH');const t=Math.floor(Math.log10(a)/3),m=n/Math.pow(10,t*3);let u;if(t<=4)u=['','K','M','B','T'][t];else{let i=t-5,s='';do{s=String.fromCharCode(97+i%26)+s;i=Math.floor(i/26)-1}while(i>=0);u=s.length<2?'a'+s:s}const am=Math.abs(m);return(+m.toFixed(am<10?2:am<100?1:0))+u};try{window.fmtH=fmtH}catch(e){}
 const fmtG=n=>n%1?n.toFixed(1):fmt(n);
@@ -11226,7 +11230,7 @@ function rkChip(t,tr){const o=RKC_OF(t),p=o?o.p:tr===9?'m':tr===8?'w':'d',r=o?o.
  const md=()=>document.getElementById('modal');
  let sel=null;const scEl=()=>{const m=md();return sel&&m&&m.contains(sel)&&document.contains(sel)?sel:m};f.querySelector('.mfup').onclick=()=>{const el=scEl();try{el.scrollTo({top:0,behavior:'smooth'});if(el!==md())md().scrollTo({top:0,behavior:'smooth'})}catch(e){el.scrollTop=0}};
  f.querySelector('.mfx').onclick=()=>{const m=md();const x=m&&[...m.querySelectorAll('.xbtn')].find(b=>!b.classList.contains('qbtn'));if(x)x.click();else closeM();upd()};
- const upd=()=>{try{const m=md(),el=scEl();const sc=((el.scrollHeight>el.clientHeight+150&&el.scrollTop>120)||(m.scrollHeight>m.clientHeight+150&&m.scrollTop>120)),on=modalOpen&&m&&$('mask').classList.contains('on')&&(sc||!/^(choice|duel|pvask|end|tut)/.test(m.dataset.k||'')||m.querySelector('.xbtn'));const R0=m.getBoundingClientRect();let xv=false;try{const xb=[...m.querySelectorAll('.xbtn')].find(b=>!b.classList.contains('qbtn'));if(xb){const q=xb.getBoundingClientRect();xv=q.width>0&&q.bottom>R0.top&&q.top<R0.bottom&&q.right>R0.left&&q.left<R0.right}}catch(e){}const on2=on&&!xv;f.classList.toggle('nosc',!sc);f.classList.toggle('on',!!on2);if(on2){const hasX=!!document.querySelector('#mask .xbtn:not(.qbtn)');const up=f.querySelector('.mfup'),cx=f.querySelector('.mfx');cx.style.display=hasX?'none':'';up.style.display=sc?'':'none';if(hasX&&!sc){f.classList.remove('on')}else{f.style.right=Math.max(8,window.innerWidth-R0.right+10)+'px';if(!hasX){f.style.bottom='auto';f.style.top=Math.max(8,R0.top+8)+'px'}else{f.style.top='auto';f.style.bottom=Math.max(8,window.innerHeight-Math.min(window.innerHeight,R0.bottom)+10)+'px'}try{const bs=[...m.querySelectorAll('button,a,.opt,[onclick],input,select')].filter(e=>!e.closest('#mFloat'));const q=f.getBoundingClientRect();if(bs.some(e=>{const r=e.getBoundingClientRect();return r.width>4&&r.right>q.left-4&&r.left<q.right+4&&r.bottom>q.top-4&&r.top<q.bottom+4}))f.classList.remove('on')}catch(e){}}}}catch(e){}};
+const upd=()=>{try{if(!modalOpen){if(f.classList.contains('on'))f.classList.remove('on');return}const m=md(),el=scEl();const sc=((el.scrollHeight>el.clientHeight+150&&el.scrollTop>120)||(m.scrollHeight>m.clientHeight+150&&m.scrollTop>120)),on=modalOpen&&m&&$('mask').classList.contains('on')&&(sc||!/^(choice|duel|pvask|end|tut)/.test(m.dataset.k||'')||m.querySelector('.xbtn'));const R0=m.getBoundingClientRect();let xv=false;try{const xb=[...m.querySelectorAll('.xbtn')].find(b=>!b.classList.contains('qbtn'));if(xb){const q=xb.getBoundingClientRect();xv=q.width>0&&q.bottom>R0.top&&q.top<R0.bottom&&q.right>R0.left&&q.left<R0.right}}catch(e){}const on2=on&&!xv;f.classList.toggle('nosc',!sc);f.classList.toggle('on',!!on2);if(on2){const hasX=!!document.querySelector('#mask .xbtn:not(.qbtn)');const up=f.querySelector('.mfup'),cx=f.querySelector('.mfx');cx.style.display=hasX?'none':'';up.style.display=sc?'':'none';if(hasX&&!sc){f.classList.remove('on')}else{f.style.right=Math.max(8,window.innerWidth-R0.right+10)+'px';if(!hasX){f.style.bottom='auto';f.style.top=Math.max(8,R0.top+8)+'px'}else{f.style.top='auto';f.style.bottom=Math.max(8,window.innerHeight-Math.min(window.innerHeight,R0.bottom)+10)+'px'}try{const bs=[...m.querySelectorAll('button,a,.opt,[onclick],input,select')].filter(e=>!e.closest('#mFloat'));const q=f.getBoundingClientRect();if(bs.some(e=>{const r=e.getBoundingClientRect();return r.width>4&&r.right>q.left-4&&r.left<q.right+4&&r.bottom>q.top-4&&r.top<q.bottom+4}))f.classList.remove('on')}catch(e){}}}}catch(e){}};
  document.addEventListener('scroll',e=>{const t=e.target,m=md();if(t&&t.nodeType===1&&m&&(t===m||m.contains(t))){if(t!==m)sel=t;upd()}},true);window.addEventListener('resize',upd);setInterval(upd,600);window._mfUpd=upd;
  const _cm=closeM;closeM=function(){const r=_cm.apply(this,arguments);f.classList.remove('on');return r}})();
 // ✂️ ท่อนนี้ย้ายไป /w/late.js (late18) — ช่องนี้รักษาลำดับการห่อ: -
@@ -18315,9 +18319,9 @@ body.tuOn .tuDrag>.tuPill{transition:width .18s,transform .06s linear!important}
 function dkIdx(){try{if(!modalOpen)return -1;const m=$('modal'),k=m.dataset.k;if(k==='book')return 1;if(k==='tmenu')return 4;if(k==='online'){const on=m.querySelector(':scope>.tabs .tabb.on');return on&&/arena/.test(on.getAttribute('onclick')||'')?2:3}}catch(e){}return -1}
 function dkUI(){const nav=document.querySelector('#tDock .nav');if(!nav)return;const B=[...nav.querySelectorAll(':scope>button')];
  if(!tuOn()){nav.classList.remove('dkTu');const p=nav.querySelector(':scope>.tuPill');if(p)p.remove();return}
- nav.classList.add('dkTu','tuRow');nav._tuK='dock';let p=nav.querySelector(':scope>.tuPill');if(!p){p=document.createElement('span');p.className='tuPill';nav.prepend(p)}
+ if(!nav.classList.contains('tuRow'))nav.classList.add('dkTu','tuRow');nav._tuK='dock';let p=nav.querySelector(':scope>.tuPill');if(!p){p=document.createElement('span');p.className='tuPill';nav.prepend(p)}
  if(nav.classList.contains('tuDrag'))return;const i=dkIdx();B.forEach((b,j)=>b.classList.toggle('dkOn',j===i));
- if(i>=0){const was=p.classList.contains('dkShow');tuPlace(nav,B[i],was);p.classList.add('dkShow')}else p.classList.remove('dkShow');
+ if(i>=0){const was=p.classList.contains('dkShow');tuPlace(nav,B[i],was);p.classList.add('dkShow')}else if(p.classList.contains('dkShow'))p.classList.remove('dkShow');
  if(!nav._tuD){nav._tuD=1;let st=null;
   nav.addEventListener('pointerdown',e=>{if(!tuOn())return;const b=e.target.closest('button');if(!b)return;st={id:e.pointerId,x0:e.clientX,drag:false,cur:b}},{passive:true});
   nav.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;if(!st.drag){if(Math.abs(e.clientX-st.x0)<7)return;st.drag=true;nav.classList.add('tuDrag');try{nav.setPointerCapture(e.pointerId)}catch(x){}const p=nav.querySelector(':scope>.tuPill');if(p){if(!p.classList.contains('dkShow'))tuPlace(nav,st.cur,false);p.classList.add('dkShow')}tuBuzz()}
@@ -23636,7 +23640,7 @@ function spvApply(k,j){const s=j.s,P=SPV.prev,m=$('modal'),st=s.st;try{_specS=s}
  // การ์ดทางเลือก + ทายผล
  const dyn=m.querySelector('.spDyn');if(dyn){let h='';if(s.ch){const V=j.vt||{},tot=Object.values(V).reduce((a,b)=>a+b,0);h+=`<div class="spCard"><h4>🔀 ${esc(s.ch.t)}</h4><p class="tag2" style="margin:0 0 2px">เขากำลังตัดสินใจ โหวตว่าควรเลือกข้อไหน (เขาเห็นผลโหวต)</p>${(s.ch.o||[]).map((t,i)=>{const n=+V[i]||0,pc=tot?Math.round(n/tot*100):0;return`<button class="spOpt ${j.myv===i?'me':''}" onclick="spVote('${k}','${s.ch.k}',${i})" ${j.myv!=null?'disabled':''}><i style="width:${pc}%"></i><span>${esc(t)}</span>${tot?`<b>${pc}%</b>`:''}</button>`}).join('')}</div>`}
   if(s.hot&&!s.hot.nb){const B=j.bt||{},y=+B[1]||0,n=+B[0]||0;h+=`<div class="spCard spBet"><h4>🎲 ${esc(s.hot.ev)} — เขาจะชนะไหม?</h4>${j.myb!=null?`<p class="tag2" style="margin:0">คุณทายว่า <b>${j.myb?'ชนะ':'แพ้'}</b> · ทายชนะ ${y} · ทายแพ้ ${n}</p>`:`<div class="brow"><button class="pbtn" style="flex:1" onclick="spBet('${k}','${s.hot.k}',1)">🏆 ชนะ (${y})</button><button class="gbtn" style="flex:1" onclick="spBet('${k}','${s.hot.k}',0)">💀 แพ้ (${n})</button></div><p class="tag2" style="margin:2px 0 0">ทายถูกได้ชื่อเสียงและเงินเล็กน้อย</p>`}</div>`}
-  if(dyn.innerHTML!==h)dyn.innerHTML=h}
+  if(__hcmp(dyn,h))__hset(dyn,h)}
  // อีโมจิลอย
  (j.rx||[]).forEach(r=>{if(SPV.seen[r.i])return;SPV.seen[r.i]=1;spFloat(SP_RX[r.e]||'🔥')});
  SPV.prev=s}
@@ -30507,7 +30511,8 @@ function coWatch(){try{const on=!!(typeof CO!=='undefined'&&CO.id&&document.getE
  const k=modalOpen?$$('modal').dataset.k:null;if(CO.id!==coId){coId=CO.id;coMk=k;return}
  if(coMk&&(!modalOpen||k!==coMk)){const id=CO.id;coEnd(true);try{const d=LS.get('murim_coach',{})||{};delete d[id];LS.set('murim_coach',d)}catch(e){}coId=null;coMk=null}}catch(e){}}
 // --- หน้าแรก: ดันเนื้อหาลงกลางจอ ---
-function titleMid(){try{const t=$$('title');if(!t||!t.classList.contains('on')||innerWidth>=700){if(t&&t._pm){t.style.paddingTop='';t._pm=0}return}
+let tmDirty=1;try{const ro=new ResizeObserver(()=>{tmDirty=1});const w=()=>{const t=document.getElementById('title');if(t)ro.observe(t);else setTimeout(w,300)};w();addEventListener('resize',()=>{tmDirty=1})}catch(e){}
+function titleMid(){try{const t=$$('title');if(!t||!t.classList.contains('on')||innerWidth>=700){if(t&&t._pm){t.style.paddingTop='';t._pm=0}tmDirty=1;return}if(!tmDirty)return;tmDirty=0;
  const kids=[...t.children].filter(e=>{if(!e.offsetHeight)return false;const p=getComputedStyle(e).position;return p!=='absolute'&&p!=='fixed'});if(!kids.length)return;
  const cur=t._pm||0,top=kids[0].getBoundingClientRect().top+scrollY-cur,bot=kids[kids.length-1].getBoundingClientRect().bottom+scrollY-cur,h=bot-top;
  const want=Math.max(0,Math.min(innerHeight*.3,Math.round((innerHeight-h)/2-top)));if(Math.abs(want-cur)>6){t._pm=want;t.style.paddingTop=want+'px'}}catch(e){}}
@@ -30574,7 +30579,7 @@ function upd(){try{if(document.hidden)return;const b=document.body,g=document.ge
  const on=b.classList.contains('desk')&&g&&g.classList.contains('on')&&R&&R.offsetWidth>0;
  if(on){const r=R.getBoundingClientRect();b.style.setProperty('--islDX',Math.round(r.left+r.width/2)+'px')}b.classList.toggle('islDR',!!on);
  // หน้าแรกจอกว้าง: ถ้าเนื้อหาสั้น ให้อยู่กลางจอ
- const T=document.getElementById('title');if(T){const wide=innerWidth>=700;if(!wide||!T.classList.contains('on')){T.classList.remove('tMid');return}
+ const T=document.getElementById('title');if(T){const wide=innerWidth>=700;if(!wide||!T.classList.contains('on')){T.classList.toggle('tMid',false);return}
   const kids=[...T.children].filter(e=>e.offsetHeight&&!['fixed','absolute'].includes(getComputedStyle(e).position));if(!kids.length)return;
   const h=kids[kids.length-1].getBoundingClientRect().bottom-kids[0].getBoundingClientRect().top;T.classList.toggle('tMid',h<innerHeight*.72)}}catch(e){}}
 setInterval(upd,500);addEventListener('resize',upd);setTimeout(upd,200);
@@ -33261,11 +33266,11 @@ function tGrid(){try{const T=$$('title'),s=$$('tStartIn');if(!T||!s||!T.classLis
  let dq=0;try{dq=((LS.get('murim_aq',{})||{}).d||{}).q.filter(q=>q.ok).length}catch(e){}
  sm('.gAq',`วันนี้ ${dq}/3 · ⚡ ประกาศิตฟ้า · 🐉 บอสโลก`);
  const R=window._RR||{};sm('.gSt',R.c!=null?`🎟️ ${fmt0(R.c)} · 🎫 ${fmt0(R.f||0)} · ของฟรีทุกวัน`:'ตั๋วสุ่มเกิด · สมาชิก · ของฟรีทุกวัน');
- const n=($$('tOnN')||{}).textContent;const on=g.querySelector('.gOn small');const ht=n?`<span class="ld"></span>${esc(n)} คนออนไลน์ · แชท · ลาน`:'แชท · ลานประลอง · ทำเนียบ';if(on&&on.innerHTML!==ht)on.innerHTML=ht}catch(e){}}
+ const n=($$('tOnN')||{}).textContent;const on=g.querySelector('.gOn small');const ht=n?`<span class="ld"></span>${esc(n)} คนออนไลน์ · แชท · ลาน`:'แชท · ลานประลอง · ทำเนียบ';if(on&&__hcmp(on,ht))__hset(on,ht)}catch(e){}}
 setInterval(tGrid,1500);setTimeout(tGrid,400);
 // ปุ่มมุมขวาบนหน้าแรก: 🙏 สนับสนุน → 💎 ร้านค้า (สนับสนุนอยู่ในร้าน) · เอาปุ่ม 🎨 ตกแต่งออก (อยู่ในร้าน แท็บของแต่ง) แล้วเลื่อนปุ่มถัดไปขึ้นแทน
 function tTop(){try{const b=$$('tSup');if(b){if(b.dataset.st!=='1'){b.dataset.st='1';b.onclick=e=>{e.preventDefault();openStore()};b.setAttribute('onclick','openStore()');b.setAttribute('aria-label','ร้านค้า')}
-  const want='<i class="tbi">💎</i><span>ร้านค้า</span>';if(b.innerHTML!==want)b.innerHTML=want;b.title='ร้านค้า'}
+  const want='<i class="tbi">💎</i><span>ร้านค้า</span>';if(__hcmp(b,want))__hset(b,want);b.title='ร้านค้า'}
  const c=$$('tCos'),ev=$$('tEv');if(c){const top=getComputedStyle(c).top;c.style.setProperty('display','none','important');if(ev&&top&&top!=='auto')ev.style.setProperty('top',top,'important')}}catch(e){}}
 setInterval(tTop,700);setTimeout(tTop,200);
 // ================= 📱 แถบล่างในเกม =================
@@ -33539,7 +33544,7 @@ function hud(){try{const g=$('game');if(!g||!S||!S.alive){const e=$('qTrk');if(e
  if(!e){const anchor=$('qTrack')||document.querySelector('#game .top');const h='<div id="qTrk"></div>';if(anchor&&anchor.id==='qTrack')anchor.insertAdjacentHTML('afterend',h);else if(anchor)anchor.insertAdjacentHTML('afterend',h);else g.insertAdjacentHTML('afterbegin',h);e=$('qTrk');try{const o=$('qTrack');if(o)o.style.display='none'}catch(x){}}
  const {x,o,pin}=t,p=pct(o),urg=o.left!=null&&o.left<=1&&!o.ready;e.className=urg?'urg':o.ready?'rdy':'';
  const h=`<div class="h">${pin?'📌':'🧭'} <b>${x.ic} ${esc(String(x.n).replace(/<[^>]+>/g,''))}</b>${o.left!=null?`<span>${urg?'🔥':'⏳'} ${Math.max(0,o.left)} ปี</span>`:''}${o.go?`<button class="go" onclick="event.stopPropagation();${o.go}">▶ ไปทำ</button>`:''}</div>${p!=null?`<div class="bar"><i style="width:${Math.round(p*100)}%"></i></div>`:''}<div class="how">${o.ready?'✅ ':''}${p!=null?`${num(o.cur)}/${num(o.need)} · `:''}${esc(o.how||'')}${pin?'':' · <u>แตะเพื่อเลือกเควสที่จะติดตาม</u>'}</div>`;
- if(e.innerHTML!==h)e.innerHTML=h;e.onclick=()=>openQuests()}catch(err){}}
+ if(__hcmp(e,h))__hset(e,h);e.onclick=()=>openQuests()}catch(err){}}
 setInterval(hud,1500);{const _r=render;render=function(){const r=_r.apply(this,arguments);try{hud()}catch(e){}return r}}
 try{qTrack=function(){const e=$('qTrack');if(e)e.style.display='none'}}catch(e){}
 window.qtrkToggle=()=>{LS.set('murim_qtrkoff',LS.get('murim_qtrkoff',0)?0:1);hud();openQuests()};
@@ -37886,7 +37891,10 @@ let fr=0;
 function mount(){try{const P=document.getElementById('wPick');if(!P)return;let e=document.getElementById('uaEnt');const anchor=P.querySelector('.wpNote')||P.querySelector('.wpC');if(!anchor)return;
  if(!e){e=document.createElement('div');e.id='uaEnt';e.onclick=uaGo;e.innerHTML=`<canvas width="96" height="64"></canvas><div class="uaT"><b>🕳️ สากลภพ</b><span class="bt">BETA</span></div><small>ทัวร์นาเมนต์ข้ามโลก · ส่งตัวละครจากโลกไหนก็ได้ไปปะทะ · แพ้ = จักรวาลถูกลบ</small><button class="go" type="button">⚔️ เข้าสากลภพ · ดูวิธีเล่น</button>`;anchor.insertAdjacentElement('afterend',e);uaArt(e.querySelector('canvas'),0)}
  else if(e.previousElementSibling!==anchor)anchor.insertAdjacentElement('afterend',e)}catch(x){}}
-setInterval(()=>{mount();const c=document.querySelector('#uaEnt canvas');if(c&&c.offsetParent&&!document.body.classList.contains('mRM')){fr^=1;uaArt(c,fr)}},700);
+// วาดภาพ 2 เฟรมครั้งเดียวแล้วสลับ (เดิมวาดใหม่ทีละพิกเซลทุก 0.7 วิ) · ขยับเฉพาะตอนการ์ดอยู่ในจอ
+const FR=[0,1].map(f=>{const c=document.createElement('canvas');uaArt(c,f);return c});let vis=false,io=null;
+setInterval(()=>{mount();const c=document.querySelector('#uaEnt canvas');if(!c)return;if(!c._io){c._io=1;try{io=io||new IntersectionObserver(es=>{es.forEach(e=>{vis=e.isIntersecting})});io.observe(c)}catch(e){vis=true}}
+ if(vis&&!document.hidden&&!document.body.classList.contains('mRM')){fr^=1;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(FR[fr],0,0)}},700);
 })()}catch(e){console.error('block152',e)}
 
 // BLOCK 151: 👆 กดปุ่มในหน้าต่างแล้วหน้าต่างเด้งกลับขึ้นบนสุด (ระบบ · สู้ · ร้าน · กระเป๋า ฯลฯ) — กดรัวๆ ไม่ได้ ต้องเลื่อนกลับมากดใหม่
@@ -37985,7 +37993,7 @@ function title(){try{const T=$$('title');if(!T||!T.classList.contains('on'))retu
  const s=sub(),gs=$$('uxGoS');if(gs&&gs.textContent!==s)gs.textContent=s;
  const sp=(SPD.find(x=>x[0]===CFG.len)||SPD[1])[1],st=$$('uxSpdT');if(st&&st.textContent!==sp)st.textContent=sp;
  const mn=$$('uxModeN');if(mn)mn.classList.toggle('on',mode()===0);
- const d=$$('tGo');if(d){const want=`<i>🐣</i> เกิด<small>${s}</small>`;if(d.innerHTML!==want)d.innerHTML=want;
+ const d=$$('tGo');if(d){const want=`<i>🐣</i> เกิด<small>${s}</small>`;if(__hcmp(d,want))__hset(d,want);
 }
 }catch(e){console.error('ux title',e)}}
 let qmT=0;
@@ -39790,7 +39798,7 @@ BLX.push(...PEL.filter(e=>!/^v3_(rain|milk|shadow|legend)$/.test(e.id)));
  LS.set('murim_bleg',{n:S.name,sp:S.beastMode.sp,t})}}catch(e){}return _eg.apply(this,arguments)}}
 // ---------- แถบบอกช่วงวัย ----------
 {const _rn=render;render=function(){const r=_rn.apply(this,arguments);try{let h=document.getElementById('b3Hud');if(!on()){if(h)h.remove();return r}const fe=$('focus');if(!fe)return r;if(!h){h=document.createElement('div');h.id='b3Hud';fe.parentNode.insertBefore(h,fe)}const v=V(),p=phOf(),P=PH[p],L=LS4[v.ls],n=v.nem;
- const t=`<span title="${esc(P[2])}">${P[0]} ${P[1]}</span>${L?`<span>${L[0]} ${L[1]}</span>`:''}${n&&!n.end?`<span>😠 คู่ปรับ: ${esc(n.n)} ${n.rel>=2?'(เริ่มเป็นมิตร)':n.rel<=-1?'(แค้นฝังใจ)':''}</span>`:n&&n.end?`<span>${n.end==='friend'?'🤝':n.end==='betray'?'🔥':'🌗'} ${esc(n.n)}</span>`:''}`;if(h.innerHTML!==t)h.innerHTML=t}catch(e){}return r}}
+ const t=`<span title="${esc(P[2])}">${P[0]} ${P[1]}</span>${L?`<span>${L[0]} ${L[1]}</span>`:''}${n&&!n.end?`<span>😠 คู่ปรับ: ${esc(n.n)} ${n.rel>=2?'(เริ่มเป็นมิตร)':n.rel<=-1?'(แค้นฝังใจ)':''}</span>`:n&&n.end?`<span>${n.end==='friend'?'🤝':n.end==='betray'?'🔥':'🌗'} ${esc(n.n)}</span>`:''}`;if(__hcmp(h,t))__hset(h,t)}catch(e){}return r}}
 const st=document.createElement('style');st.textContent=`#b3Hud{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}#b3Hud span{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--card,#fff);border:1.5px solid var(--line,#ccc);font-weight:700}`;document.head.appendChild(st);
 window._b3={phOf,V,lsAsk,nemEv,lastEv};
 })()}catch(e){console.error('block205',e)}
