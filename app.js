@@ -42863,3 +42863,5 @@ const H=window.H={
 //  โหลดเร็วตั้งแต่เปิดเกม (ไฟล์เล็ก) ให้ทันก่อนเข้าโลกสัตว์ และหน้าคัมภีร์ (cxCats) เห็นชื่อเหตุการณ์ครบ · bevPick ว่าง = ข้ามปีนั้น
 // ============================================================
 try{setTimeout(()=>{try{wLoad('evp-bev').catch(()=>setTimeout(()=>wLoad('evp-bev').catch(()=>{}),5000))}catch(e){}},1200)}catch(e){console.error('block335',e)}
+// BLOCK 336: 📱 หน้าจอเดียวทุกโลก (โหลด /w/one.js · ทำงานเมื่อเปิดหน้าจอแบบโล่ง)
+try{setTimeout(()=>{try{wLoad('one').catch(()=>setTimeout(()=>{try{wLoad('one').catch(()=>{})}catch(e){}},5000))}catch(e){}},600)}catch(e){console.error('block336',e)}
