@@ -52,8 +52,8 @@ function panel(){const L=ML();regen(L);const R=realm(L),nx=nextR(L);
  <div id="mlgLog" class="tag2" style="min-height:2.6em;margin:6px 2px">${L.last||'ทุกการกระทำใช้เวลา 1 เดือนในยุทธภพ · ข้างนอกเวลาแทบไม่เดิน'}</div>
  ${A}<button class="opt" style="border-color:#5fd4ff88" onclick="mlgOut()">⏏ ล็อกเอาต์<small>ร่างกายจำวิชาได้ 80% · ลมปราณ → มานา · ท่าดาบ → พลังฮันเตอร์</small></button>`}
 function open(){if(!has())return;const L=ML();regen(L);if(L.br<10){toast('🧠 พลังสมองไม่พอ — พักให้ข้ามปีก่อน');return}
- if(!L.on){L.on=1;L.n++;L.s0={qi:L.qi,sw:L.sw};L.sm=0;L.last=L.n===1?'คุณตื่นบนเสื่อฟางในโรงครัวของสำนักดาบเมฆขาว อาจารย์แก่ตาเดียวมองคุณนาน “วันนี้เจ้าตื่นช้า”':L.gen>1&&!L.mo?'คุณลืมตาในร่างใหม่ เสียงคนในโรงเตี๊ยมบอกว่าเป็นปีที่ร้อยหลังสงครามใหญ่':'เสียงไก่ขันเหมือนเดิม อาจารย์รออยู่ที่ลาน';try{sfx&&sfx('good')}catch(e){}}
- modal(panel(),'mlg');bind()}
+ if(!L.on){try{S.edf=S.edf||{};S.edf.mlgIn=1}catch(e){}L.on=1;L.n++;L.s0={qi:L.qi,sw:L.sw};L.sm=0;L.last=L.n===1?'คุณตื่นบนเสื่อฟางในโรงครัวของสำนักดาบเมฆขาว อาจารย์แก่ตาเดียวมองคุณนาน “วันนี้เจ้าตื่นช้า”':L.gen>1&&!L.mo?'คุณลืมตาในร่างใหม่ เสียงคนในโรงเตี๊ยมบอกว่าเป็นปีที่ร้อยหลังสงครามใหญ่':'เสียงไก่ขันเหมือนเดิม อาจารย์รออยู่ที่ลาน';try{sfx&&sfx('good')}catch(e){}}
+ try{pastLeg(L)}catch(e){}modal(panel(),'mlg');bind()}
 function bind(){document.querySelectorAll('#modal [data-mla]').forEach(b=>b.onclick=()=>act(b.dataset.mla))}
 function act(k){const L=ML();const a=ACT[k];if(!a||!L.on||L.br<a[3])return;L.br-=a[3];L.mo++;L.sm++;
  const dim=1/(1+(L.qi+L.sw)/1400);let t='';
@@ -62,6 +62,7 @@ function act(k){const L=ML();const a=ACT[k];if(!a||!L.on||L.br<a[3])return;L.br-
  if(k==='job'){L.tr=Math.min(100,L.tr+rnd(3,6));const g=Math.round(3*dim);L.qi+=g;t=`🧹 อาจารย์ไว้ใจขึ้น · ลมปราณ +${g}`}
  if(k==='adv'){const risk=cl(.17-L.sw/2600,.05,.17);if(P(risk))return die();const g=Math.round((18+Math.random()*20)*dim);const gs=Math.round(g*.6),gq=g-gs;L.sw+=gs;L.qi+=gq;L.tr=Math.min(100,L.tr+3);
   t=`🏔️ ${rp(['ปราบโจรภูเขาได้','คุ้มกันขบวนสินค้าถึงที่หมาย','ไล่ตามคนร้ายจนจับได้','ช่วยหมู่บ้านไล่หมาป่า'])} · ท่าดาบ +${gs} · ลมปราณ +${gq}`}
+ if(k==='adv'&&(L.bs|0)<3&&P(L.tw==='cult'?.3:.16)&&L.qi+L.sw>=110){L.bs=(L.bs|0)+1;t+=`<br>👁️ ${BS[L.bs-1]}`}
  if(P(.14))t+=`<br>📜 ${rp(FL)}`;
  if(L.sm%6===0){L.br=Math.max(0,L.br-6);try{S.hp=Math.max(1,S.hp-Math.round((S.maxHp||100)*.04))}catch(e){}t+='<br>🩸 ปวดหัวจี๊ด — ร่างจริงข้างนอกเลือดกำเดาไหล'}
  L.last=t;
@@ -76,7 +77,7 @@ function out(forced){const L=ML();if(!L.on){try{closeM()}catch(e){}return}L.on=0
  say(`⏏ ${forced?'ถูกตัดการเชื่อมต่อจาก':'ล็อกเอาต์จาก'}ยุทธภพหลังอยู่ ${L.sm} เดือน${tr}`,tr?'good':'',true);
  try{if(typeof hRank==='function'&&typeof hStr==='function'){const H=M().H,t=hRank(hStr(M()));if(H.r>=0&&t>H.r&&!L.ex){L.ex=1;setTimeout(()=>{try{toast('📈 เครื่องวัดของสมาคมกระพริบผิดปกติ — ใกล้ได้สอบเลื่อนแรงก์')}catch(e){}},600)}}}catch(e){}
  try{render()}catch(e){}}
-function die(){const L=ML();L.on=0;L.dead++;const nm=L.sw>260?'ดาบไร้นามแห่งเมฆขาว ผู้ล้มกลางภูเขา':L.qi>260?'ศิษย์รับใช้ที่นั่งสมาธิจนน้ำตกหยุดไหล':'ศิษย์รับใช้ที่หายไปในหุบเขา';L.lg.push(nm);if(L.lg.length>6)L.lg.shift();
+function die(){const L=ML();L.on=0;L.dead++;const nm=L.sw>260?'ดาบไร้นามแห่งเมฆขาว ผู้ล้มกลางภูเขา':L.qi>260?'ศิษย์รับใช้ที่นั่งสมาธิจนน้ำตกหยุดไหล':'ศิษย์รับใช้ที่หายไปในหุบเขา';L.lg.push(nm);if(L.lg.length>6)L.lg.shift();legSave(nm);
  transfer(L);L.qi=Math.round(L.qi*.5);L.sw=Math.round(L.sw*.5);L.tr=0;L.mo=0;L.gen++;L.br=Math.max(0,L.br-25);
  try{const H=M().H;H.trm=Math.min(100,(H.trm||0)+12)}catch(e){}
  modal(`<h3>💀 ตายในยุทธภพ</h3><p>คมหอกเข้ากลางอก ภาพตัดเป็นสีดำ</p><p>คุณสะดุ้งตื่นบนเตียง แว่นร้อนจนต้องโยนทิ้ง มือสั่นทั้งคืน</p><p class="tag2">🩸 บาดแผลใจ +12 · 🧠 −25 · ร่างใหม่จะเกิดอีก 100 ปีให้หลัง วิชาที่ร่างกายจำได้เหลือครึ่ง</p><button class="pbtn" style="width:100%" onclick="closeM()">หายใจลึกๆ</button>`,'mlgd');
@@ -90,6 +91,26 @@ function twist(){const L=ML();L.twd=1;const T=TW[L.tw]||TW.owner;L.on=0;const tr
  choice('🎭 '+T[0].replace(/^\S+\s/,''),T[1]+`<br><span class="tag2">ความลับของแว่น: ${T[2]}</span>`,[
   {t:'🙇 ถามต่อจนรู้ความจริงทั้งหมด',s:'อาจารย์ไว้ใจเต็ม',f(){L.tr=100;L.kn=1;say(`🎭 ${T[2]}`,'myth',true);try{keyAdd&&keyAdd('🎭 ความลับของแว่นยุทธภพ')}catch(e){}}},
   {t:'🤐 เก็บไว้คนเดียว',s:'ยังไม่พร้อมรู้',f(){say('🤐 คุณไม่ถามอะไรต่อ แต่คืนนั้นนอนไม่หลับทั้งในเกมและนอกเกม','')}}]);}
+// ---------- ช่วง 2: บอสสองโลก (เงาตาสามดวง) ----------
+const BS=['คนร้ายที่คุณไล่ตามมีรอยสักตาสามดวงที่ท้ายทอย ก่อนตายมันหัวเราะ “เจ้าไม่ใช่คนของยุคนี้”',
+ 'ศาลเจ้าร้างบนเขามีภาพเขียนประตูสีดำ ตรงกลางคือตาสามดวง — อาจารย์บอกว่ามันถูกผนึกไว้ใต้ภูเขาแห่งนี้',
+ 'คุณฟันโดนเงาตาสามดวงเข้าจริงๆ แผลของมันไม่มีเลือด มีแต่แสงสีม่วงแบบเดียวกับรอยแยกดันเจี้ยน'];
+function bossEv(){const L=ML(),m=M(),H=m.H,bs=L.bs|0;L.bb=1;const pw=Math.round(260*(1+bs*.6)+(L.ts+L.tq)*.15);
+ choice('🚪 ประตูสีดำในเมือง',`รอยแยกสีดำเปิดกลางสี่แยก สมาคมยังส่งทีมมาไม่ทัน<br>เหนือประตูมีสัญลักษณ์<b>ตาสามดวง</b> — แบบเดียวกับที่คุณเห็นในยุทธภพ${bs?` (เจอมาแล้ว ${bs} ครั้ง)`:''}`,[
+  {t:'🗡️ ลงไปเอง ใช้วิชาจากยุทธภพ',s:`ยิ่งเคยเจอเงานี้ในยุทธภพ ยิ่งรู้ทาง (${Math.round(cl(.3+bs*.17,0,.85)*100)}%)`,f(){if(P(cl(.3+bs*.17,0,.85))){H.pw=(H.pw||0)+pw;try{S.fame=(S.fame||0)+40}catch(e){}L.bw=1;
+     say(`🚪 คุณฟันตาดวงกลางของบอสด้วยท่าที่อาจารย์สอน มันกรีดร้องเป็นภาษาโบราณแล้วสลายไป · พลังฮันเตอร์ +${F(pw)} · ชื่อเสียง +40${L.on?'':''}`,'myth',true);legSave('ผู้ปิดประตูสีดำจากอีกโลก',1)}
+    else{try{S.hp=Math.max(1,Math.round(S.hp*.6))}catch(e){}try{H.trm=Math.min(100,(H.trm||0)+15)}catch(e){}say('🚪 บอสรู้ท่าของคุณ — มันเคยเห็นท่านี้เมื่อพันปีก่อน คุณรอดมาได้แต่เจ็บหนัก · 🩸 บาดแผลใจ +15','bad',true)}}},
+  {t:'📞 แจ้งสมาคม ไม่ลงเอง',s:'ปลอดภัย',f(){try{S.fame=(S.fame||0)+5}catch(e){}say('📞 ทีมสมาคมปิดประตูได้หลังเสียคนไปสองคน ไม่มีใครรู้ว่าคุณรู้จักมันดีกว่าทุกคน','')}},
+  ...(has()?[{t:'🥽 ล็อกอินไปถามอาจารย์ก่อน',s:'🧠 −10 · ได้เบาะแสเพิ่ม 1 ขั้น',f(){L.br=Math.max(0,L.br-10);L.bs=Math.min(3,(L.bs|0)+1);L.bb=0;say('🥽 อาจารย์ฟังแล้วเงียบนาน “มันออกไปได้แล้วสินะ” แล้วสอนจุดตายให้หนึ่งจุด — ประตูยังเปิดอยู่ ลองใหม่ปีหน้า','epic')}}]:[])])}
+(window._yrH=window._yrH||[]).push({k:'mlgBoss',pr:5,p:.14,
+ can:()=>{if(!isH())return false;const L=M().ml;return !!(L&&L.got===1&&(L.bs|0)>=1&&!L.bb&&(M().H.r|0)>=1)},run:()=>bossEv(),
+ auto:()=>{const L=ML();L.bb=1;say('🚪 ประตูสีดำเปิดกลางเมือง สมาคมปิดได้ก่อนคุณไปถึง','')}});
+// ---------- ช่วง 3: ตำนานจากชาติก่อน (เก็บในเครื่องนี้ ไม่แตะเซฟ) ----------
+function legGet(){try{return JSON.parse(localStorage.getItem('murim_mlgLeg')||'[]')||[]}catch(e){return[]}}
+function legSave(nm,big){try{const A=legGet();A.push({n:String(nm).slice(0,60),who:String(S&&S.name||'').slice(0,30),t:Date.now(),b:big?1:0});while(A.length>12)A.shift();localStorage.setItem('murim_mlgLeg',JSON.stringify(A))}catch(e){}}
+function pastLeg(L){if(L.pl)return;const A=legGet().filter(x=>x.who!==(S&&S.name));if(!A.length)return;L.pl=1;const x=A[A.length-1];
+ L.tr=Math.min(100,L.tr+10);L.last=(L.last?L.last+'<br>':'')+`📜 ศิษย์พี่เล่าตำนาน「${E(x.n)}」 — อาจารย์มองท่าจับดาบของคุณแล้วพึมพำว่า “เหมือนเขาไม่มีผิด” <span class="tag2">(ชาติก่อนของคุณเอง: ${E(x.who||'ไม่ทราบชื่อ')}) · อาจารย์ไว้ใจ +10</span>`}
+H.on('death','mlgLeg',()=>{try{if(!isH()&&!(S&&S.mw&&S.mw.ml))return;const L=S.mw.ml;if(L&&L.n>0&&!L.dead)legSave(L.sw+L.qi>=230?'ยอดฝีมือที่หลับแล้วไม่ตื่นอีกเลย':'ศิษย์รับใช้ที่จากไปโดยไม่ลา')}catch(e){}});
 // ---------- ปุ่มเปิด/ปิด ----------
 window.mlgOpen=()=>{try{open()}catch(e){console.error('mlg',e)}};
 window.mlgOut=()=>{try{out(false)}catch(e){console.error('mlg',e)}};
@@ -106,6 +127,6 @@ const st=document.createElement('style');st.textContent=`#mlgChip{display:block;
  can:()=>{if(!isH())return false;const m=M(),H=m.H;if(m.ml&&m.ml.seen)return false;return S.age>=17&&S.age<=45&&H.aw&&H.aw!=='none'&&(H.r==null||H.r<=2)},
  run:()=>findEv(),
  auto:()=>{const L=ML();L.seen=1;L.got=1;L.gotA=S.age;L.brY=S.age;say('🥽 ในห้องบอสมีแว่นเกมเลนส์ร้าวตกอยู่ คุณเก็บไว้ (กด 🥽 ด้านบนเพื่อเข้ายุทธภพ)','epic',true)}});
-window._mlg={ML,isH,has,findEv,open,act,out,die,twist,realm};
+window._mlg={ML,isH,has,findEv,open,act,out,die,twist,realm,bossEv,legGet,pastLeg};
 })()}catch(e){console.error('mlg.js',e)}
 try{wReady('mlg')}catch(e){}
