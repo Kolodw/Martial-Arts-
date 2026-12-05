@@ -46,6 +46,8 @@ async function collect(){
  // ลานหมื่นเงา
  if(online&&fn('openOnline')){try{if(!arS||Date.now()-arT>300e3){arS=await api('ar2');arT=Date.now()}}catch(e){}
   if(arS&&!arS.err){const r=Array.isArray(arS.rule)?arS.rule:null;W.unshift({k:'ar',ic:'⚔️',n:'ลานหมื่นเงา',d:(r?'กฎวันนี้: '+E(r[1])+' — '+E(r[2]):'ดวลเงาผู้เล่นอื่น')+(arS.nw?' · มีคนมาท้า '+arS.nw+' ครั้ง':''),gl:'ไปลาน',go:()=>{closeM();openOnline('arena')}})}}
+ // ส่วนเสริมจากระบบอื่น: window._tdX.push(async(R,T,W,o)=>{...}) · รายการใน R ใส่ claim:async()=>'ข้อความ' ให้ ⚡ รับทั้งหมด เรียกได้
+ for(const f of (window._tdX||[])){try{await f(R,T,W,{online,alive:alive()})}catch(e){console.error('tdX',e)}}
  return{R,T,W}}
 
 const done=x=>x.done||(x.p&&x.p[0]>=x.p[1]);
@@ -72,6 +74,7 @@ window.tdClaimAll=async function(){if(busy)return;busy=true;draw();const got=[];
  try{if(has('aq')&&fn('aqClaimAll')){const n=await aqClaimAll();if(n)got.push('📜 ภารกิจ')}}catch(e){console.error(e)}
  try{if(has('sp')){const n=await keepOpen(()=>spHub(true));if(n)got.push('❄️ คัมภีร์ ×'+n)}}catch(e){console.error(e)}
  try{if(has('lpd')||has('lpw')||has('lpr'))await keepOpen(()=>{if(has('lpd')){lpClaim('day');got.push('🏯 หีบประจำวัน')}if(has('lpw')){lpClaim('wk');got.push('📦 หีบใหญ่')}if(has('lpr')){lpCollect();got.push('💠 เศษชะตา')}})}catch(e){console.error(e)}
+ for(const x of L.R){if(x.done||typeof x.claim!=='function')continue;try{const t=await x.claim();if(t)got.push(t)}catch(e){console.error(e)}}
  busy=false;try{LAST=await collect()}catch(e){}draw(got.length?'✅ รับแล้ว: '+got.join(' · '):'ไม่มีของที่รับได้ตอนนี้');chip()};
 
 // ---------- ทางเข้า ----------

@@ -22,6 +22,7 @@ const lg=(h,c)=>{try{log(h,c||'',1)}catch(e){}};
 const WK=()=>{try{if(!S)return'murim';if(S.beastMode&&!S.beastMode.human)return'beast';if(S.mw){if(S.mw.fan)return'fan';if(S.mw.fog)return'fog';if(S.mw.sky)return'sky';return'mw'}if(S.ch==='soul')return'soul';if(S.ch==='regress')return'loop';if(S.xt)return'god';if(S.xian)return'xian'}catch(e){}return'murim'};
 const WG=w=>({god:'xian',loop:'murim'}[w]||w);
 const HR=36e5,now=()=>Date.now();
+const CM=k=>{try{return window._cal?window._cal.mul(k):1}catch(e){return 1}};
 // ---------- สถานะถาวร ----------
 function D(){let d=LSg('murim_idl',null);if(!d||typeof d!=='object')d={};
  d.r=d.r||{lib:0,dojo:0,vault:0,herb:0,shr:0,hall:0};d.t=d.t||{};d.c=d.c||0;d.seed=d.seed||0;d.inc=d.inc||0;d.col=d.col||{};d.dia=d.dia||[];d.ex=d.ex||[];d.mem=d.mem||null;d.bank=+d.bank||0;d.loops=d.loops||[];
@@ -37,7 +38,7 @@ const RMAX=10,rCost=l=>Math.round(60*Math.pow(l+1,1.75));
 const HOME={murim:['🏯','จวนตระกูล'],xian:['⛰️','ถ้ำบำเพ็ญประจำตระกูล'],mw:['🏠','บ้านตระกูล'],fan:['🏰','ปราสาทตระกูล'],fog:['🏚️','คฤหาสน์ริมหมอก'],beast:['🌳','รังของฝูง'],soul:['🏫','หอตระกูลวิญญาณยุทธ์'],sky:['🔭','หอดูดาวตระกูล']};
 const hn=()=>HOME[WG(WK())]||HOME.murim;
 const rate=d=>(10+Object.values(d.r).reduce((a,b)=>a+b,0)*4)*(1+.15*tl(d,'clan'));
-function tick(d){const t=now(),h=Math.min(12,(t-d.pt)/HR);if(h>0){d.inc=Math.min(rate(d)*12,(d.inc||0)+rate(d)*h);d.pt=t}return d}
+function tick(d){const t=now(),h=Math.min(12,(t-d.pt)/HR);if(h>0){const m=CM('coin');d.inc=Math.max(d.inc||0,Math.min(rate(d)*12*m,(d.inc||0)+rate(d)*h*m));d.pt=t}return d}
 // ---------- 📚 สมุดสะสม ----------
 const COL={murim:['กระบี่สนิมเขียว','ป้ายหยกสำนักร้าง','ตำราเพลงหมัดขาดครึ่ง','ขวดยาเปล่าของหมอเทวดา','ธงโจรภูเขา','พู่กันขนหมาป่า','หน้ากากนักฆ่า','เหรียญทองแดงสมัยราชวงศ์ก่อน','ปิ่นปักผมหยกเขียว','ลูกคิดของพ่อค้าเกลือ','ขลุ่ยไม้ไผ่ดำ','ดาบไม้ของเด็กฝึกหัด'],
  xian:['หญ้าวิญญาณเจ็ดใบ','ผลึกปราณสีคราม','ขนนกฟีนิกซ์ไหม้','แผ่นหยกจารึกคาถา','เกล็ดมังกรน้อย','ยันต์สายฟ้าใช้แล้ว','เตาหลอมยาร้าว','ผลท้อเซียนแห้ง','กระจกส่องวิญญาณ','ลูกปัดสวดพันปี','ดินวิญญาณหนึ่งกำมือ','ขนจิ้งจอกเก้าหาง'],
@@ -128,23 +129,32 @@ const A=window._idl={hub,
  collect(){const d=tick(D());const v=Math.floor(d.inc);if(v<1)return;d.c+=v;d.inc-=v;SV(d);tst(`🧺 เก็บ 🪙 ${N(v)}`);hub()},
  up(k){const d=tick(D()),l=d.r[k]|0,c=rCost(l);if(l>=RMAX||d.c<c)return;d.c-=c;d.r[k]=l+1;SV(d);hub()},
  grow(k){const d=D(),l=tl(d,k),c=tCost(l);if(l>=TMAX||d.seed<c)return;d.seed-=c;d.t[k]=l+1;SV(d);isl('🌳','ต้นไม้ชะตาแตกกิ่ง',`${TREE.find(x=>x[0]===k)[2]} ขั้น ${l+1}`);hub()},
- send(i,j){const d=D();if(d.ex[i])return;const w=WG(WK()),u=DUR[j];const who=pk(XN),to=pk(DEST[w]||DEST.murim);d.ex[i]={who,to,w,j,at:now()+u[0]*HR*(1-.1*tl(d,'path'))};SV(d);tst(`🧭 ${who}ออกเดินทางไป${to}`);hub('ex')},
+ send(i,j){const d=D();if(d.ex[i])return;const w=WG(WK()),u=DUR[j];const who=pk(XN),to=pk(DEST[w]||DEST.murim);d.ex[i]={who,to,w,j,at:now()+u[0]*HR*(1-.1*tl(d,'path'))*CM('dur')};SV(d);tst(`🧭 ${who}ออกเดินทางไป${to}`);hub('ex')},
  rush(i){const d=D();if(!d.incense||!d.ex[i])return;d.incense--;d.ex[i].at=now();SV(d);hub('ex')},
- back(i){const d=D(),x=d.ex[i];if(!x||x.at>now())return;d.ex[i]=null;const m=DUR[x.j][2];const coin=Math.round(R(25,45)*m*(1+.15*tl(d,'clan')));d.c+=coin;const out=[`🪙 +${N(coin)}`];
-  if(Math.random()<.25*m/3){const s=R(1,2);d.seed+=s;out.push(`🌰 +${s}`)}if(Math.random()<.12*m/3){d.incense=(d.incense|0)+1;out.push('⌛ ธูปเร่งเวลา +1')}
+ back(i){const d=D(),x=d.ex[i];if(!x||x.at>now())return;d.ex[i]=null;const m=DUR[x.j][2];const xm=CM('exp'),coin=Math.round(R(25,45)*m*(1+.15*tl(d,'clan'))*xm);d.c+=coin;const out=[`🪙 +${N(coin)}`];
+  if(Math.random()<.25*m/3*xm){const s=R(1,2);d.seed+=s;out.push(`🌰 +${s}`)}if(Math.random()<.12*m/3){d.incense=(d.incense|0)+1;out.push('⌛ ธูปเร่งเวลา +1')}
   const L=colOf(x.w),got=d.col[x.w]=d.col[x.w]||[];if(Math.random()<.35+.1*m){const miss=L.filter(z=>!got.includes(z));if(miss.length){const it=pk(miss);got.push(it);out.push(`📚 ${it}`);if(got.length===L.length){d.seed+=10;out.push('🌰 +10 (สมุดครบเล่ม!)')}}}
   const story=pk([`${x.who}กลับมาพร้อมแผลถลอกและเรื่องเล่าที่เล่าซ้ำทั้งคืน`,`${x.who}กลับจาก${x.to}พร้อมของฝากเต็มห่อ`,`${x.who}เจอคนรู้จักเก่าที่${x.to} แล้วได้ของดีติดมือกลับมา`,`${x.who}หลงทางสองวันก่อนจะเจอทางกลับ แต่ก็ไม่ได้กลับมามือเปล่า`]);
   SV(d);isl('🧭','กลับจากการเดินทาง',out.join(' · '));modal(`<button class="xbtn" onclick="_idl.hub('ex')">✕</button><div class="idW"><div class="idH"><i>🧭</i><div><b>${E(x.who)} กลับมาแล้ว</b><small>จาก${E(x.to)}</small></div></div><p>${E(story)}</p><div class="idLt"><p>${out.join('<br>')}</p></div><button class="pb" onclick="_idl.hub('ex')">กลับไปหน้าเดินทาง</button></div>`,'idl')},
  run(n){runStart(n)},pol(k){if(S&&POL[k]){S.idlP=k;hub('time')}},tv(){tvOn()},cd(h){cdStart(h)},
  star(){const d=D(),w=starWin();if(!w||d.star===w)return;d.star=w;const c=R(60,140);d.c+=c;const L=COL.sky,got=d.col.sky=d.col.sky||[];const miss=L.filter(z=>!got.includes(z));let t=`🪙 +${c}`;if(miss.length){const it=pk(miss);got.push(it);t+=` · 📚 ${it}`}SV(d);isl('🌠','ฝนดาวตก',t);hub('time')},
  notif(){try{Notification.requestPermission().then(()=>hub('ex'))}catch(e){}},D,accrue,runEnd,tvOff,cdEnd};
+// ---------- 📅 หน้า วันนี้ทำอะไรดี (today.js) ----------
+(window._tdX=window._tdX||[]).push(async(R,T,W,o)=>{const d=tick(D()),t=now(),hm=hn(),v=Math.floor(d.inc),cp=rate(d)*12;
+ if(v>=Math.max(20,cp*.5))R.push({k:'idc',ic:hm[0],n:'ทรัพย์ใน'+hm[1],d:`🪙 ${N(v)} พร้อมเก็บ${v>=cp*.98?' · เต็มคลังแล้ว':''}`,go:()=>{closeM();setTimeout(()=>hub('home'),120)},claim:async()=>{const d2=tick(D()),v2=Math.floor(d2.inc);if(v2<1)return'';d2.c+=v2;d2.inc-=v2;SV(d2);return'🪙 ทรัพย์ตระกูล +'+N(v2)}});
+ const bk=d.ex.filter(x=>x&&x.at<=t).length,out=d.ex.filter(x=>x&&x.at>t);
+ if(bk)R.push({k:'idx',ic:'🧭',n:'คนในตระกูลกลับจากเดินทาง',d:bk+' คนรอเล่าเรื่อง',go:()=>{closeM();setTimeout(()=>hub('ex'),120)}});
+ else if(out.length){const m=Math.min(...out.map(x=>x.at)),mn=Math.max(1,Math.round((m-t)/6e4));W.push({k:'idx',ic:'🧭',n:'คณะเดินทาง',d:`${out.length} คนอยู่ระหว่างทาง · คนแรกกลับใน ${mn>=60?Math.floor(mn/60)+' ชม. '+(mn%60)+' นาที':mn+' นาที'}`,gl:'ดู',go:()=>{closeM();setTimeout(()=>hub('ex'),120)}})}
+ else if(d.ex.length<slots(d)||d.ex.some(x=>!x))W.push({k:'idx',ic:'🧭',n:'ส่งคนออกเดินทาง',d:'ว่างอยู่ · กลับมาพร้อมทรัพย์ เมล็ด และของสะสม',gl:'ส่ง',go:()=>{closeM();setTimeout(()=>hub('ex'),120)}});
+ const b=Math.floor(d.bank);if(b>=1&&o.alive&&!RUN)T.push({k:'idb',ic:'⏳',n:'เวลาสะสม '+b+' ปี',d:'ให้ชีวิตเดินต่อเองด้วยนิสัยที่เลือก',p:[0,1],gl:'เดินต่อ',go:()=>{closeM();setTimeout(()=>hub('time'),120)}});
+ const can=TREE.filter(([k])=>tl(d,k)<TMAX&&d.seed>=tCost(tl(d,k)));if(can.length)W.push({k:'idt',ic:'🌳',n:'ต้นไม้ชะตาแตกกิ่งได้',d:`🌰 ${N(d.seed)} · ปลูกได้ ${can.length} กิ่ง`,gl:'ปลูก',go:()=>{closeM();setTimeout(()=>hub('tree'),120)}})});
 // ---------- เกาะเหตุการณ์ ----------
 H.on('life','idle',S=>{try{const d=D();const L={};ROOMS.forEach(([k])=>L[k]=d.r[k]|0);const T=k=>tl(d,k);
  const e={int:L.lib+2*T('wis'),pw:+(L.dojo*.02+T('bone')*.03).toFixed(3),mp:+(L.vault*.04+T('luck')*.06).toFixed(3),hp:L.herb*4+T('root')*8,karma:L.shr*3,cha:L.hall,fame:T('name')*15};
  Object.keys(e).forEach(k=>{if(!e[k])delete e[k]});if(!Object.keys(e).length)return;
  setTimeout(()=>{try{if(!alive())return;const t=eff(e);if(t)lg(`${hn()[0]} พรจาก${hn()[1]}และต้นไม้ชะตาติดตัวมาตั้งแต่เกิด${t}`,'epic')}catch(x){}},2500)}catch(x){}});
 H.on('death','idle',S=>{try{if(!S||S._idlD)return;S._idlD=1;if(RUN)runEnd('ชีวิตจบลงระหว่างทาง');if(TV)setTimeout(tvOff,1500);
- const d=D(),a=Math.min(S.age|0,150);let s=1+Math.floor(a/15)+((S.fame|0)>=1000?2:0)+(a>=70?1:0);s=Math.round(s*(1+.12*tl(d,'grow')));d.seed+=s;
+ const d=D(),a=Math.min(S.age|0,150);let s=1+Math.floor(a/15)+((S.fame|0)>=1000?2:0)+(a>=70?1:0);s=Math.round(s*(1+.12*tl(d,'grow'))*CM('seed'));d.seed+=s;
  const eye=tl(d,'eye');const rr=(eye>=2?1:0)+(eye>=4?1:0);if(rr)LSs('murim_fatew',(LSg('murim_fatew',0)|0)+rr);
  if(WK()==='loop'){d.loops.push({p:S.idlP||'work',a:S.age|0,c:String(S.cause||'').replace(/<[^>]+>/g,'').slice(0,40),f:S.fame|0});d.loops=d.loops.slice(-30)}
  SV(d);setTimeout(()=>isl('🌰','ได้เมล็ดชะตา',`+${s}${rr?` · 🎲 +${rr}`:''} · ปลูกได้ที่ 🏡 บ้านตระกูล`),2500)}catch(x){console.error('idle death',x)}});
@@ -168,6 +178,18 @@ function onBack(){const d=accrue();const b=Math.floor(d.bank);if(b>=1&&alive()&&
    <div class="idExB"><button class="pb" onclick="_idl.run(${b})">▶ เดินต่อ ${b} ปี</button><button class="gbtn" onclick="_idl.hub('time')">⚙️ เปลี่ยนนิสัย/เลือกจำนวนปี</button><button class="gbtn" onclick="closeM()">เก็บไว้ก่อน</button></div></div>`,'idl')),2500)}else{d.away=0;SV(d)}}
 document.addEventListener('visibilitychange',()=>{try{if(document.hidden){const d=D();d.seen=now();SV(d)}else onBack()}catch(e){}});
 setTimeout(()=>{try{onBack()}catch(e){}},6000);
+// ---------- ⏰ แจ้งเตือนจริงตามเวลา (push ผ่านเซิร์ฟเวอร์ · ต้องเปิดแจ้งเตือนในเกมไว้) ----------
+let PD0='';
+function pdSched(){try{if(typeof onlineOK==='undefined'||!onlineOK||!LSg('murim_push',0)||typeof Notification==='undefined'||Notification.permission!=='granted')return;
+ const d=tick(D()),t=now(),L=[];const ex=d.ex.filter(x=>x&&!x.nt&&x.at>t).map(x=>x.at);L.push(['ex',ex.length?Math.min(...ex):0]);
+ const cp=rate(d)*12,left=cp-(d.inc||0);L.push(['home',left>1?t+left/rate(d)*HR:0]);
+ const bl=cap(d)-(d.bank||0);L.push(['bank',alive()&&bl>0.5?t+bl*BANK_MIN*6e4/brate(d):0]);
+ const c=S&&S.alive&&S.idlCd;L.push(['cd',c?c.t0+c.h*HR:0]);
+ const L2=L.map(([k,a])=>[k,a?Math.round(a/6e4)*6e4:0]),j=JSON.stringify(L2);if(j===PD0)return;PD0=j;api('pdset',{L:L2}).catch(()=>{PD0=''})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pdSched()});
+setInterval(()=>{if(!document.hidden)pdSched()},300000);
+A.pd=pdSched;
+try{if(/[?&]idl=1/.test(location.search))setTimeout(()=>{try{if(!modalOpen)hub(D().ex.some(x=>x&&x.at<=now())?'ex':'home')}catch(e){}},7000)}catch(e){}
 // ---------- ทางเข้า ----------
 try{H.on('menu','idle',m=>{try{if(!alive())return;const g=m.querySelector('.mgrid');if(g&&!g.querySelector('.idMB')){const h=hn(),d=D(),b=Math.floor(d.bank);g.insertAdjacentHTML('afterbegin',`<button class="opt idMB" onclick="closeM();setTimeout(()=>_idl.hub('home'),60)">${h[0]} บ้านตระกูล<small>ต้นไม้ชะตา · เดินทาง · ⏳ เวลาสะสม ${b} ปี</small></button>`)}}catch(e){}})}catch(e){}
 try{if(typeof openTitleMenu==='function'){const _t=openTitleMenu;openTitleMenu=function(){const r=_t.apply(this,arguments);try{const g=$('modal').querySelector('.tmgrid,.mgrid');if(g&&!g.querySelector('.idMB')){const h=hn();g.insertAdjacentHTML('afterbegin',g.classList.contains('tmgrid')?`<button class="cb idMB" onclick="closeM();setTimeout(()=>_idl.hub('home'),60)"><i>${h[0]}</i>บ้านตระกูล</button>`:`<button class="opt idMB" onclick="closeM();setTimeout(()=>_idl.hub('home'),60)">${h[0]} บ้านตระกูล</button>`)}}catch(e){}return r};window.openTitleMenu=openTitleMenu}}catch(e){}

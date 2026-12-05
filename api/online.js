@@ -1807,6 +1807,29 @@ module.exports = async (req, res) => {
         return res.json({ ok: 1, subs: recs.length, cand: ids.length, targets: okIds.length, sent, fail, rm, spec, short, dry: dry ? 1 : 0 });
       } finally { global._preB = 0 }
     }
+    if (a === 'pdset' || a === 'pushdue') { // ⏰ แจ้งเตือนส่วนตัวตามเวลา (w/idle.js): เดินทางกลับ · คลังบ้านเต็ม · เวลาสะสมเต็ม · ปิดด่านครบ — ข้อความกำหนดที่เซิร์ฟเวอร์เท่านั้น
+      const PDM = { ex: ['🧭 คนในตระกูลกลับจากการเดินทางแล้ว', 'มีเรื่องเล่าและของฝากรออยู่ที่บ้านตระกูล แตะเพื่อรับ'], home: ['🏡 คลังบ้านตระกูลเต็มแล้ว', 'ทรัพย์ผลิตครบ 12 ชั่วโมง เก็บก่อนจะเสียของ'], bank: ['⏳ เวลาสะสมเต็มแล้ว', 'ชีวิตของคุณรอเดินต่อเองอยู่ แตะเพื่อดูว่าเกิดอะไรขึ้น'], cd: ['☁️ ปิดด่านครบกำหนดแล้ว', 'ออกจากด่านมารับผลการบำเพ็ญได้เลย'] };
+      if (a === 'pdset') {
+        if (req.method !== 'POST' || !okId(id)) return res.json({ err: 'id' });
+        const rl = 'pdr:' + id, [c] = await pipe([['INCR', rl], ['EXPIRE', rl, 3600]]); if (+c > 40) return res.json({ err: 'rate' });
+        const L = Array.isArray(b.L) ? b.L.slice(0, 4) : [], ops = [];
+        for (const it of L) { const k = String((it || [])[0] || ''), at = +((it || [])[1]) || 0; if (!PDM[k]) continue; const m = id + '|' + k;
+          if (at > now + 4 * 60e3 && at < now + 3 * 86400e3) ops.push(['ZADD', 'pdue', Math.round(at), m]); else ops.push(['ZREM', 'pdue', m]) }
+        if (ops.length) await pipe(ops); return res.json({ ok: 1, n: ops.length });
+      }
+      const au = String(req.headers['authorization'] || ''), cs = process.env.CRON_SECRET || '';
+      if (!(cs && au === 'Bearer ' + cs) && !isAdmKey(qOf(req).key || b.key)) return res.status(403).json({ err: 'forbidden' });
+      if (!VAPID_PRIV || !VAPID_PUB) return res.json({ ok: 0, why: 'novapid' });
+      const due = (await cmd('ZRANGEBYSCORE', 'pdue', 0, now, 'LIMIT', 0, 300)) || [];
+      if (!due.length) return res.json({ ok: 1, n: 0 });
+      await cmd('ZREM', 'pdue', ...due);
+      const byId = new Map(); for (const m of due) { const [pi, k] = String(m).split('|'); if (!PDM[k]) continue; if (!byId.has(pi)) byId.set(pi, []); byId.get(pi).push(k) }
+      let sent = 0, fail = 0; const ids = [...byId.keys()];
+      const hs = ids.length ? await pipe(ids.map(x => ['SMEMBERS', 'push:id:' + x])) : [];
+      for (let i = 0; i < ids.length; i++) { const H = hs[i] || []; if (!H.length) continue; const ks = byId.get(ids[i]), k = ks[0], m = PDM[k];
+        const r0 = await withCap(pushHashes(H, { t: m[0], b: ks.length > 1 ? m[1] + ' (และอีก ' + (ks.length - 1) + ' เรื่อง)' : m[1], u: '/?idl=1', g: 'idl' }), 6000); sent += r0.sent | 0; fail += r0.fail | 0 }
+      return res.json({ ok: 1, n: due.length, users: ids.length, sent, fail });
+    }
     if (a === 'pushsend' || a === 'pushstat') {
       if (!isAdmKey(b.key || qOf(req).key)) return res.status(403).json({ err: 'admin' });
       const n = +(await cmd('HLEN', 'push')) || 0;
@@ -3694,6 +3717,40 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
     }
     // 📊 ช่องทางผู้เล่น (w/hook.js · ไม่ระบุตัวตน): นับรวมรายวัน (เวลาไทย) · ส่งได้ไม่เกิน 30 ครั้ง/เครื่อง/วัน · fnlget = แอดมินดู 14 วัน
     // 🌏 เป้าหมายร่วมทั้งเซิร์ฟ (w/season.js): นับชีวิตที่จบในสัปดาห์ (เวลาไทย เริ่มวันจันทร์) · ส่งได้ไม่เกิน 120 ครั้ง/เครื่อง/สัปดาห์
+    if (a === 'tnget' || a === 'tnbeg' || a === 'tnput') { // 🏆 ทัวร์นาเมนต์มินิเกมรายวัน (w/cal.js) · เกมของวันเลือกจากวันที่ไทย · คนละ 3 รอบ/วัน (พฤหัส 4) · เก็บคะแนนดีสุด
+      const dOf = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 10), d = dOf(now), yd = dOf(now - 864e5);
+      const TNP = ['rider', 'chain', 'horse', 'swordfly', 'dungeon', 'stampede', 'trap', 'patrol', 'drum', 'forge', 'crit', 'sync', 'board', 'breath', 'incense', 'pour', 'gulp', 'array', 'stars', 'strike', 'combo', 'xCook', 'xPok', 'drTap', 'mxLeaf', 'xpBalloon', 'xpFire', 'xpWeak', 'skAstro', 'xlMeteor'];
+      const gOf = k => { let h = 2166136261; for (const c of 'tn' + k) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0 } return TNP[h % TNP.length] };
+      const tries = (new Date(now + 7 * 3600e3).getUTCDay() === 4) ? 4 : 3, who = okId(id) ? String(id) : '';
+      if (a === 'tnbeg') {
+        if (req.method !== 'POST' || !who) return res.json({ err: 'id' });
+        const ck = 'tnc:' + d + ':' + who, [c] = await pipe([['INCR', ck], ['EXPIRE', ck, 86400 * 2]]);
+        if (+c > tries) return res.json({ err: 'tries', tries });
+        const tk = crypto.randomBytes(6).toString('hex'); await pipe([['SET', 'tnt:' + tk, JSON.stringify({ id: who, t: now, d }), 'EX', 1200]]);
+        return res.json({ ok: 1, tk, left: tries - +c, g: gOf(d) });
+      }
+      if (a === 'tnput') {
+        if (req.method !== 'POST' || !who) return res.json({ err: 'id' });
+        const tk = String(b.tk || '').replace(/[^a-f0-9]/g, '').slice(0, 12), T = tk ? jp(await cmd('GET', 'tnt:' + tk)) : null;
+        if (!T || T.id !== who) return res.json({ err: 'tk' });
+        await cmd('DEL', 'tnt:' + tk);
+        if (now - T.t < 4000) return res.json({ err: 'fast' });
+        const sc = Math.max(0, Math.min(1000, Math.round((+b.s || 0) * 1000))), K = 'tn:' + T.d;
+        const nm = clean(String(b.n || ''), 20) || 'นิรนาม';
+        const [, , , rk, n, best] = await pipe([['ZADD', K, 'GT', sc, who], ['HSET', K + ':n', who, nm], ['EXPIRE', K, 86400 * 4], ['ZREVRANK', K, who], ['ZCARD', K], ['ZSCORE', K, who]]);
+        try { await cmd('EXPIRE', K + ':n', 86400 * 4) } catch { }
+        return res.json({ ok: 1, s: sc, best: +best || sc, r: (+rk || 0) + 1, n: +n || 1 });
+      }
+      const top = async k => { const z = (await cmd('ZREVRANGE', k, 0, 19, 'WITHSCORES')) || [], ids = []; for (let i = 0; i + 1 < z.length; i += 2) ids.push([z[i], +z[i + 1]]);
+        const nm = ids.length ? ((await cmd('HMGET', k + ':n', ...ids.map(x => x[0]))) || []) : []; return ids.map((x, i) => ({ n: nm[i] || 'นิรนาม', s: x[1], me: x[0] === who ? 1 : 0 })) };
+      const K = 'tn:' + d, KY = 'tn:' + yd;
+      const [L, Y] = await Promise.all([top(K), top(KY)]);
+      let me = null, ym = null, used = 0, n = 0;
+      if (who) { const [s1, r1, s2, r2, c1, n1] = await pipe([['ZSCORE', K, who], ['ZREVRANK', K, who], ['ZSCORE', KY, who], ['ZREVRANK', KY, who], ['GET', 'tnc:' + d + ':' + who], ['ZCARD', K]]);
+        if (s1 != null) me = { s: +s1, r: (+r1 || 0) + 1 }; if (s2 != null) ym = { s: +s2, r: (+r2 || 0) + 1 }; used = +c1 || 0; n = +n1 || 0 }
+      else n = +(await cmd('ZCARD', K)) || 0;
+      return res.json({ d, g: gOf(d), yg: gOf(yd), top: L, y: Y.slice(0, 3), me, ym, yd, left: Math.max(0, tries - used), tries, n });
+    }
     if (a === 'cg' || a === 'cgget') {
       const d0 = new Date(now + 7 * 3600e3), wd = (d0.getUTCDay() + 6) % 7;
       const wk = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate() - wd)).toISOString().slice(0, 10), K = 'cg:' + wk;

@@ -58,7 +58,7 @@ const rwTxt=r=>[r.rr?`🎲 สุ่มเกิดเพิ่ม ${r.rr}`:'',r
 function giveRR(n){LSS('murim_fatew',(LSG('murim_fatew',0)|0)+n)}
 function giveK(n){try{if(S&&S.alive){S.karma=(S.karma||0)+n;return}}catch(e){}LSS('murim_ssnK',(LSG('murim_ssnK',0)|0)+n)}
 function note(ic,h,t){try{island({big:1,ic,h,t,kind:'rainbow',ms:5200})}catch(e){try{toast(`${ic} ${h} · ${t}`)}catch(x){}}}
-function addXP(s,n,why){const t0=tierOf(s.xp);s.xp+=n;const t1=tierOf(s.xp);for(let t=t0+1;t<=t1;t++){if(s.got[t])continue;s.got[t]=1;const r=reward(t,s.s);if(r.rr)giveRR(r.rr);if(r.k)giveK(r.k);if(r.tt){s.tt=(s.tt||[]).concat([r.tt]).slice(-12);s.cur=r.tt}setTimeout(()=>note(th(s.s)[0],`ฤดูกาล · ขั้น ${t}`,rwTxt(r)),900+(t-t0)*700)}}
+function addXP(s,n,why){try{if(window._cal)n=Math.round(n*window._cal.mul('sxp'))}catch(e){}const t0=tierOf(s.xp);s.xp+=n;const t1=tierOf(s.xp);for(let t=t0+1;t<=t1;t++){if(s.got[t])continue;s.got[t]=1;const r=reward(t,s.s);if(r.rr)giveRR(r.rr);if(r.k)giveK(r.k);if(r.tt){s.tt=(s.tt||[]).concat([r.tt]).slice(-12);s.cur=r.tt}setTimeout(()=>note(th(s.s)[0],`ฤดูกาล · ขั้น ${t}`,rwTxt(r)),900+(t-t0)*700)}}
 function feed(ev){const s=st();let ch=0;
  s.q.forEach(q=>{if(q.done)return;const D=QD(q.id);if(!D)return;const v=D.on(ev,q.a);if(!v)return;
   if(D.uniq){if(q.u.includes(v))return;q.u.push(v);q.p=q.u.length}else q.p+=v;ch=1;
@@ -85,6 +85,12 @@ const CGT=[[150,'🕯️','จุดตะเกียงพันดวง'],[6
 let CG={n:null,w:{},t:0};
 async function cgLoad(force){if(!force&&Date.now()-CG.t<60000)return CG;try{if(typeof onlineOK!=='undefined'&&!onlineOK)return CG;const j=await api('cgget',{});const h=(j&&j.h)||{};CG={n:+h.n||0,a:+h.a||0,w:Object.fromEntries(Object.keys(h).filter(k=>k.startsWith('w:')).map(k=>[k.slice(2),+h[k]])),t:Date.now()}}catch(e){}return CG}
 window.ssnCgClaim=i=>{const s=st(),T=CGT[i];if(!T||CG.n==null||CG.n<T[0]||s.cg.got.includes(i))return;s.cg.got.push(i);giveRR(1);addXP(s,100);save(s);note(T[1],'เป้าหมายร่วมสำเร็จ',`${T[2]} · 🎲 +1 · ${th(s.s)[0]} +100`);ssnOpen()};
+
+// ---------- 📅 หน้า วันนี้ทำอะไรดี (today.js) ----------
+(window._tdX=window._tdX||[]).push(async(R,T,W,o)=>{const s=st(),n=s.q.filter(q=>q.done).length,th0=th(s.s);
+ T.push({k:'ssq',ic:'🗓️',n:'ภารกิจสัปดาห์',d:`${th0[0]} ขั้น ${tierOf(s.xp)}/${TIERS}`,p:[n,5],gl:'ดู',go:()=>{closeM();setTimeout(ssnOpen,120)}});
+ if(o.online){await cgLoad();if(CG.n!=null){const i=CGT.findIndex((x,j)=>CG.n>=x[0]&&!s.cg.got.includes(j));if(i>=0)R.push({k:'cg',ic:CGT[i][1],n:'เป้าหมายร่วมทั้งเซิร์ฟ',d:CGT[i][2]+' สำเร็จแล้ว · 🎲 +1',go:()=>{closeM();setTimeout(ssnOpen,120)},claim:async()=>{let n=0;CGT.forEach((x,j)=>{if(CG.n>=x[0]&&!st().cg.got.includes(j)){window.ssnCgClaim(j);n++}});return n?'🏮 เป้าหมายร่วม ×'+n:''}});
+  else{const nx=CGT.find(x=>CG.n<x[0]);if(nx)W.push({k:'cg',ic:nx[1],n:'เป้าหมายร่วมทั้งเซิร์ฟ',d:nx[2]+' · ทุกคนช่วยกันจบชีวิต',p:[CG.n,nx[0]],gl:'ดู',go:()=>{closeM();setTimeout(ssnOpen,120)}})}}}});
 // ---------- หน้าต่าง ----------
 function ssnOpen(){const s=st(),T=th(s.s),tr=tierOf(s.xp),pr=s.xp%TIERXP;save(s);
  const qs=s.q.map(q=>{const D=QD(q.id);if(!D)return'';const pc=Math.round(q.p/D.g*100);return`<div class="sqI${q.done?' ok':''}"><div><b>${q.done?'✅':'▫️'} ${E(D.t(q.a))}</b><small>${N(q.p)}/${N(D.g)} · รางวัล 🎲 +1 · ${T[0]} +${QX}</small></div><i style="width:${pc}%"></i></div>`}).join('');
