@@ -42913,3 +42913,5 @@ try{setTimeout(()=>{try{wLoad('cal').catch(()=>setTimeout(()=>wLoad('cal').catch
 try{setTimeout(()=>{try{wLoad('tree').catch(()=>{})}catch(e){}},3300)}catch(e){}
 // BLOCK 344: ✨ เอฟเฟกต์ปุ่ม (ตัวเลขหมุน · กดค้างยืนยัน · ระเบิดแสงเรื่องใหญ่) — โหลด /w/fx.js · ดัดแปลงจาก UI Moments (MIT)
 try{setTimeout(()=>{try{wLoad('fx').catch(()=>setTimeout(()=>{try{wLoad('fx').catch(()=>{})}catch(e){}},5000))}catch(e){}},900)}catch(e){console.error('block344',e)}
+// BLOCK 345: 🎬 โหมดมังฮัว (คอมเมนต์ลอย · ฉากปล่อยท่า · บทนิยาย · ผู้อ่าน) — โหลด /w/mh.js · ปิดได้ในเมนู
+try{setTimeout(()=>{try{wLoad('mh').catch(()=>setTimeout(()=>{try{wLoad('mh').catch(()=>{})}catch(e){}},5000))}catch(e){}},1100)}catch(e){console.error('block345',e)}
