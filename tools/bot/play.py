@@ -49,7 +49,7 @@ def main():
       pg.wait_for_timeout(250)
       try:st=pg.evaluate(STATE)
       except Exception as e:rep['errors']['BOT '+str(e)[:120]]+=1;continue
-      pg.evaluate("()=>{try{if(window._obCoOff&&document.getElementById('coach'))_obCoOff(1)}catch(e){}try{if(document.getElementById('ctOv')&&typeof ctEnd==='function')ctEnd()}catch(e){}try{document.querySelectorAll('#cpOv').forEach(e=>e.remove());if(typeof CFG!=='undefined')CFG.len=250;paused=false;speed=1}catch(e){}}")
+      pg.evaluate("()=>{try{if(window._rdU&&window._rdReset)window._rdReset()}catch(e){}try{if(window._obCoOff&&document.getElementById('coach'))_obCoOff(1)}catch(e){}try{if(document.getElementById('ctOv')&&typeof ctEnd==='function')ctEnd()}catch(e){}try{document.querySelectorAll('#cpOv').forEach(e=>e.remove());if(typeof CFG!=='undefined')CFG.len=250;paused=false;speed=1}catch(e){}}")
       if st.get('w'):rep['worlds_seen'][st['w']]+=1
       if st.get('cur'):life_titles[st['cur']]+=0
       if not st.get('alive') and not st.get('mo'):

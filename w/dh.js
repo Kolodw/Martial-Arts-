@@ -51,14 +51,14 @@ function arcTick(){const d=DH(),s=stage();if(s<=d.arc)return false;
  arcCard(s);lg(`📺 <b>ภาค ${s+1}: ${E(arcN(s))}</b>${d.boss?` — ข่าวลือถึง <b>${d.boss.ic} ${E(d.boss.n)}</b> «${E(d.boss.e)}» เริ่มแพร่มาถึงหูคุณ`:''}`,'myth');if(s>=3)setTimeout(awake,3200);return true}
 function mid(){const d=DH(),b=d.boss;if(!b||b.mid||b.done)return;b.mid=1;
  choice(`${b.ic} ${b.n}`,`«${E(b.e)}» ${E(b.n)} ยืนขวางทางคุณครั้งแรก ${pk(['ยิ้มบางๆ เหมือนเห็นของเล่นชิ้นใหม่','มองคุณแค่แวบเดียวแล้วหันไปพูดกับลูกน้อง "ฆ่าทิ้งซะ"','ปรบมือช้าๆ "ข่าวลือว่าเจ้าเก่ง ข้าอยากเห็นเอง"'])}`,[
-  {_my:1,t:'⚔️ สู้ตรงนี้เลย',s:'ยังเร็วไป · ยากกว่าศึกปิดภาค',f(){const w=M.duel(b.n,1.35+(b.esc|0)*.15,{pre:`«${b.e}»`});if(w){b.done='w';const t=eff({fame:R(80,160),pw:.05});lg(`💥 ไม่มีใครคิดว่าศึกปิดภาคจะจบตั้งแต่กลางภาค ${E(b.n)}ล้มลงด้วยท่าเดียว${t}`,'myth');snd('win')}else{const t=eff({hp:-R(15,30)});lg(`🩸 ${E(b.n)}ปัดท่าคุณเหมือนปัดฝุ่น "กลับไปฝึกมาใหม่ ข้าจะรอ"${t}`,'bad');S._hum=(S._hum|0)+1}}},
+  {_my:1,t:'⚔️ สู้ตรงนี้เลย',s:'ยังเร็วไป · ยากกว่าศึกปิดภาค',f(){const w=M.duel(b.n,1.35+(b.esc|0)*.15,{pre:`«${b.e}»`});if(w){b.done='w';const t=eff({fame:R(80,160),pw:.03});lg(`💥 ไม่มีใครคิดว่าศึกปิดภาคจะจบตั้งแต่กลางภาค ${E(b.n)}ล้มลงด้วยท่าเดียว${t}`,'myth');snd('win')}else{const t=eff({hp:-R(15,30)});lg(`🩸 ${E(b.n)}ปัดท่าคุณเหมือนปัดฝุ่น "กลับไปฝึกมาใหม่ ข้าจะรอ"${t}`,'bad');S._hum=(S._hum|0)+1}}},
   {_my:1,t:'😶 ทนไว้ก่อน',s:'จำหน้าไว้ · ศึกปิดภาคแรงขึ้น',f(){S._hum=(S._hum|0)+1;try{M.gain(2,'อดทน')}catch(e){}lg(`😶 คุณก้มหน้าหลบไป ${E(b.n)}หัวเราะไล่หลัง เสียงนั้นจะดังอยู่ในหัวคุณอีกหลายปี`,'epic')}},
   {_my:1,t:'🧠 วางแผนหลอกล่อ',s:'ใช้ปัญญา',f(){const ok=Math.random()<.35+Math.min(.4,(S.int|0)/600);if(ok){b.weak=1;const t=eff({int:3});lg(`🧠 คุณปล่อยข่าวลวงจน${E(b.n)}เสียกำลังคนไปครึ่งหนึ่ง ศึกปิดภาคจะง่ายขึ้น${t}`,'epic')}else lg(`🧠 แผนของคุณถูกจับได้ ${E(b.n)}ส่งกระดาษมาแผ่นเดียว "ไร้เดียงสา"`,'')}}])}
 function finale(){const d=DH(),b=d.boss;if(!b)return;
  choice(`🔥 ศึกปิด${E(arcN(d.arc))}`,`${b.ic} <b>${E(b.n)}</b> «${E(b.e)}» มายืนรอที่ ${pk(['ยอดเขาหลังสำนัก','ลานกลางเมืองที่ฝนกำลังตก','ซากวัดร้างใต้แสงจันทร์','ริมหน้าผาที่ลมแรงจนยืนแทบไม่อยู่'])} ${b.esc?'ครั้งนี้เขาไม่ได้ยิ้มเหมือนครั้งก่อน':'"ถึงเวลาจบเรื่องของเราแล้ว"'}`,[
   {_my:1,t:'⚔️ ศึกตัดสิน',s:'ทุกอย่างที่มี',f(){const f=1.05+(b.esc|0)*.18-(b.weak?.2:0);const w=M.duel(b.n,f,{pre:`ศึกปิดภาค · ${b.n}`,big:1});
    try{M.stat('arc',w?'win':'lose')}catch(e){}
-   if(w){b.done='w';const t=eff({fame:R(120,260),pw:.07});lg(`🏁 <b>${E(b.n)}</b>ล้มลงพร้อมเรื่องราวทั้ง${E(arcN(d.arc))} ${pk(['ฟ้าที่มืดมาหลายวันเปิดออกพอดี','ลมหยุดพัดไปชั่วขณะ','ใบไม้ร่วงลงมาพร้อมกันทั้งต้น'])}${t}`,'myth');d.hl.push(`ศึกปิด${arcN(d.arc)}: ชนะ ${b.n}`);snd('win');setTimeout(()=>{arcCard(d.arc,1);setTimeout(()=>arcTick(),2700)},800)}
+   if(w){b.done='w';const t=eff({fame:R(120,260),pw:.04});lg(`🏁 <b>${E(b.n)}</b>ล้มลงพร้อมเรื่องราวทั้ง${E(arcN(d.arc))} ${pk(['ฟ้าที่มืดมาหลายวันเปิดออกพอดี','ลมหยุดพัดไปชั่วขณะ','ใบไม้ร่วงลงมาพร้อมกันทั้งต้น'])}${t}`,'myth');d.hl.push(`ศึกปิด${arcN(d.arc)}: ชนะ ${b.n}`);snd('win');setTimeout(()=>{arcCard(d.arc,1);setTimeout(()=>arcTick(),2700)},800)}
    else{b.done='e';const t=eff({hp:-R(20,40)});lg(`🌫️ คุณแพ้…แต่${E(b.n)}ก็บาดเจ็บหนักจนต้องหนีหายไป เรื่องของคุณกับเขายังไม่จบ${t}`,'bad');setTimeout(()=>arcTick(),2200)}}},
   {_my:1,t:'🚪 ปล่อยเขาไป',s:'เรื่องยังไม่จบ',f(){b.done='e';lg(`🚪 คุณหันหลังเดินจากไป ${E(b.n)}ตะโกนไล่หลัง "เจ้าจะเสียใจ!"`,'');setTimeout(()=>arcTick(),1500)}}])}
 // ---------- 👁️ ร่างตื่น ----------
@@ -86,8 +86,8 @@ function res(v){if(!TR)return;TR.done=1;clearTimeout(TR.to);TR.sc+=v;const s=$('
  try{drum(0,.4);if(v===2)pluck(PN[7],.05,.2);navigator.vibrate&&navigator.vibrate(v?40:[80,40,80])}catch(e){}TR.i++;setTimeout(bolt,650)}
 function trSkip(){if(!TR)return;clearTimeout(TR.to);const sc=TR.sc+Math.round((9-TR.i)*1);TR=null;tribEnd(sc)}
 function tribEnd(sc,q){const was=TR;TR=null;try{M.stat('trib',sc>=15?'hi':sc>=9?'mid':'lo')}catch(e){}if(!q)try{closeM()}catch(e){}
- if(sc>=15){if(!q)cine({ic:'🌩️',pre:'ผ่านทัณฑ์สวรรค์',big:'ร่างอัสนี',sub:'สายฟ้าสายสุดท้ายถูกร่างกายคุณกลืนลงไป เส้นปราณทุกเส้นส่องแสงสีม่วง',k:'dom',ms:3000});const t=eff({pw:.12,hp:20});S.tribPrep=3;lg(`🌩️ <b>ผ่านทัณฑ์สวรรค์อย่างสมบูรณ์</b> (${sc}/18) ฟ้ายอมรับคุณแล้ว${t}`,'myth');DH().hl.push('ผ่านทัณฑ์สวรรค์ '+sc+'/18')}
- else if(sc>=9){const t=eff({pw:.05});S.tribPrep=Math.min(3,(S.tribPrep|0)+1);lg(`⚡ คุณรอดจากทัณฑ์สวรรค์มาได้ (${sc}/18) ผิวไหม้เกรียมแต่รากฐานมั่นขึ้น${t}`,'epic')}
+ if(sc>=15){if(!q)cine({ic:'🌩️',pre:'ผ่านทัณฑ์สวรรค์',big:'ร่างอัสนี',sub:'สายฟ้าสายสุดท้ายถูกร่างกายคุณกลืนลงไป เส้นปราณทุกเส้นส่องแสงสีม่วง',k:'dom',ms:3000});const t=eff({pw:.06,hp:20});S.tribPrep=3;lg(`🌩️ <b>ผ่านทัณฑ์สวรรค์อย่างสมบูรณ์</b> (${sc}/18) ฟ้ายอมรับคุณแล้ว${t}`,'myth');DH().hl.push('ผ่านทัณฑ์สวรรค์ '+sc+'/18')}
+ else if(sc>=9){const t=eff({pw:.02});S.tribPrep=Math.min(3,(S.tribPrep|0)+1);lg(`⚡ คุณรอดจากทัณฑ์สวรรค์มาได้ (${sc}/18) ผิวไหม้เกรียมแต่รากฐานมั่นขึ้น${t}`,'epic')}
  else{const t=eff({hp:-Math.round((S.maxHp||100)*.25),pw:-.03});lg(`💥 สายฟ้าหลายสายทะลวงร่างคุณ (${sc}/18) รอดมาได้อย่างหวุดหวิด${t}`,'bad')}
  try{render()}catch(e){}}
 // ---------- 🎬 เพลงเปิด ----------
@@ -123,7 +123,7 @@ H.on('death','dh',()=>{try{edPrep();edBtn()}catch(e){}});
 M.onRealm((r0,r1)=>{try{if(['xian','god'].includes(M.W())&&r1>=2)setTimeout(()=>tribStart(r1),1200)}catch(e){}});
 // ปุ่มเมนูย้ายไปอยู่ในหน้า 🌟 ชีวิตนี้ (w/now.js)
 setInterval(aura,4000);
-window._dh={snd,motif,op,edOpen,edPrep,tap,trSkip,trib:tribStart,arc:arcTick,mid,finale,awake,title,opT(){LSs('murim_dhop',opOn()?0:1);try{toast('🎞️ ฉากเปิดแบบอนิเมะ: '+(opOn()?'เปิด':'ปิด'))}catch(e){}try{closeM()}catch(e){}}};
+window._dh={snd,motif,op,edOpen,edPrep,edShare(){if(EDD&&window._scard)window._scard.ed(EDD)},tap,trSkip,trib:tribStart,arc:arcTick,mid,finale,awake,title,opT(){LSs('murim_dhop',opOn()?0:1);try{toast('🎞️ ฉากเปิดแบบอนิเมะ: '+(opOn()?'เปิด':'ปิด'))}catch(e){}try{closeM()}catch(e){}}};
 // ---------- CSS ----------
 const css=document.createElement('style');css.textContent=`
 #ava.dhAur{box-shadow:0 0 0 2px var(--dhc,#ffd36e),0 0 14px 3px var(--dhc,#ffd36e);border-radius:6px}

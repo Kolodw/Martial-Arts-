@@ -193,3 +193,5 @@ LS `murim_cpn` {nm lv xp mem bond tr lives[] dead} · ในชีวิต `S._
   - will.js เพิ่ม `_myth.duelFx` (ตัวคูณก่อนดวล) · `_myth.saveFx` (กันแพ้ในศึก o.big)
 - `now.js` 🌟 หน้า "ชีวิตนี้" (โหลดใน BLOCK 347) ปุ่มเดียวในเมนู ☰ แทนปุ่มของชุดลึก+เบียว/อนิเมชัน + "รอให้ทำ" · ⚙️ LS murim_cine (full/short/off · will.js cnext) murim_evf (ความถี่ `_myth.fq()`) murim_dhop · 🧹 murim_fc ซ่อนบรรทัด `<!--fc:tm|cw|rk|bd|dm|gx-->` · 💡 `_myth.tip()` ป้ายแนะนำครั้งแรก LS murim_tips · 📊 `_myth.stat(e,k)` → api `mys` (การ์ดผู้ดูแล › ระบบเล่นต่อ)
 - rank.js เซฟแบบย่อ S._rk.C (ดัชนีคำ) แทนรายชื่อ 100 คนเต็ม · demon.js ความทรงจำ ≤18 รายการ
+- `scard.js` 📸 การ์ดแชร์ 720×1000 (ท่าไม้ตาย · แชมป์ทัวร์ · เครดิตตอนจบ) `_scard.make(o)` · ปุ่มแทรกด้วย MutationObserver (โหลดใน BLOCK 347)
+- `en2.js` 🌐 คำแปลอังกฤษของชุดใหม่ ธ.ค. (โหลดจาก now.js เมื่อ LANG==='en' · ใส่เฉพาะคำที่ยังไม่มี)

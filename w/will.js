@@ -18,7 +18,9 @@ const strip=t=>String(t||'').replace(/<[^>]+>/g,'');
 const LSg=(k,d)=>{try{const v=LS.get(k,d);return v==null?d:v}catch(e){return d}},LSs=(k,v)=>{try{LS.set(k,v)}catch(e){}};
 const alive=()=>{try{return !!(S&&S.alive)}catch(e){return false}};
 const busy=()=>{try{return !!(choice._cur||modalOpen)}catch(e){return true}};
-const eff=e=>{try{return window._story&&window._story.eff?window._story.eff(e):''}catch(x){return''}};
+// ⚖️ เพดานพลังจากชุดนี้: ผลรวม pw (เปอร์เซ็นต์) ที่ให้ผ่าน _myth.eff ต่อชีวิต ≤ +100% (S._mpw) · ส่วนเกินไม่ให้
+const MPW_CAP=1;
+const eff=e=>{try{if(e&&e.pw>0&&S){const acc=+S._mpw||0,p=Math.max(0,Math.min(e.pw,MPW_CAP-acc));S._mpw=+(acc+p).toFixed(3);e=Object.assign({},e,{pw:p});if(!p)delete e.pw}return window._story&&window._story.eff?window._story.eff(e):''}catch(x){return''}};
 const lg=(h,c)=>{try{log(h,c||'')}catch(e){}};
 const isl=(ic,h,t,ms)=>{try{island({big:1,ic,h,t,kind:'rainbow',ms:ms||5000})}catch(e){try{toast(ic+' '+h)}catch(x){}}};
 function W(){try{if(!S)return'murim';if(S.beastMode&&!S.beastMode.human)return'beast';if(S.mw){if(S.mw.fan)return'fan';if(S.mw.fog)return'fog';if(S.mw.sky)return'sky';return'mw'}if(S.ch==='soul')return'soul';if(S.xt)return'god';if(S.xian)return'xian'}catch(e){}return'murim'}
@@ -38,10 +40,10 @@ function cnext(){const o=CQ.shift();if(!o){CON=0;return}const cm=LSg('murim_cine
  let done=0;const fin=()=>{if(done)return;done=1;el.classList.add('mcOut');setTimeout(()=>{el.remove();cnext()},380)};el.onclick=fin;setTimeout(fin,o.ms||3000)}
 // ---------- 🔥 ปณิธาน ----------
 const PATHS={
- ken:{ic:'🗡️',n:'กระบี่ไร้พ่าย',d:'ไม่ถอยให้ใคร ทุกการประลองคือหินลับคม',k:/ดาบ|กระบี่|ฝึก|ประลอง|ท้า|ดวล|สู้|ลับคม|ไม่ถอย/,a:/หนี|ยอมแพ้|ก้มหัว|ขอชีวิต|ถอย/,dm:'อาณาเขตหมื่นกระบี่',dmx:'กระบี่นับหมื่นเล่มลอยนิ่งกลางอากาศ ปลายทุกเล่มหันไปทางเดียวกัน',col:'#9fd3ff',fx:{pw:.03},fxt:'⚡ พลัง +3%'},
- fire:{ic:'🔥',n:'เพลิงพิโรธ',d:'แค้นต้องชำระ คนที่ทำร้ายเราต้องจ่ายสิบเท่า',k:/แค้น|ล้างแค้น|ตอบโต้|เอาคืน|บุก|โกรธ|เผา|ชำระ/,a:/ให้อภัย|ปล่อยไป|ยอมความ|ลืม/,dm:'แดนเพลิงพิโรธ',dmx:'พื้นดินแตกระแหง ไฟสีเลือดลุกจากรอยแยกทุกทิศ อากาศร้อนจนหายใจไม่ออก',col:'#ff8a5c',fx:{pw:.03,hp:3},fxt:'⚡ +3% · ❤️ +3'},
+ ken:{ic:'🗡️',n:'กระบี่ไร้พ่าย',d:'ไม่ถอยให้ใคร ทุกการประลองคือหินลับคม',k:/ดาบ|กระบี่|ฝึก|ประลอง|ท้า|ดวล|สู้|ลับคม|ไม่ถอย/,a:/หนี|ยอมแพ้|ก้มหัว|ขอชีวิต|ถอย/,dm:'อาณาเขตหมื่นกระบี่',dmx:'กระบี่นับหมื่นเล่มลอยนิ่งกลางอากาศ ปลายทุกเล่มหันไปทางเดียวกัน',col:'#9fd3ff',fx:{pw:.02},fxt:'⚡ พลัง +2%'},
+ fire:{ic:'🔥',n:'เพลิงพิโรธ',d:'แค้นต้องชำระ คนที่ทำร้ายเราต้องจ่ายสิบเท่า',k:/แค้น|ล้างแค้น|ตอบโต้|เอาคืน|บุก|โกรธ|เผา|ชำระ/,a:/ให้อภัย|ปล่อยไป|ยอมความ|ลืม/,dm:'แดนเพลิงพิโรธ',dmx:'พื้นดินแตกระแหง ไฟสีเลือดลุกจากรอยแยกทุกทิศ อากาศร้อนจนหายใจไม่ออก',col:'#ff8a5c',fx:{pw:.02,hp:3},fxt:'⚡ +2% · ❤️ +3'},
  mercy:{ic:'🪷',n:'ใจพุทธะ',d:'แข็งแกร่งเพื่อจะได้ไม่ต้องฆ่าใคร',k:/ช่วย|ให้อภัย|รักษา|แบ่ง|ปล่อย|เมตตา|ไว้ชีวิต|ปกป้อง/,a:/ฆ่า|ปล้น|ทรมาน|สังหาร|ลอบ/,dm:'อาณาเขตบัวพันกลีบ',dmx:'ดอกบัวสีทองบานออกใต้เท้า เสียงสวดดังมาจากที่ใดที่หนึ่ง ศัตรูวางอาวุธลงโดยไม่รู้ตัว',col:'#ffd98a',fx:{karma:4,hp:4},fxt:'☯ กรรม +4 · ❤️ +4'},
- slay:{ic:'🩸',n:'วิถีสังหาร',d:'ศัตรูที่ยังหายใจคือภัยในวันหน้า',k:/ฆ่า|สังหาร|ปล้น|ลอบ|ตัดหัว|ล้าง|กวาดล้าง|ไม่ไว้ชีวิต/,a:/ช่วย|ปล่อย|ให้อภัย|ไว้ชีวิต|เมตตา/,dm:'ทุ่งศพไร้เสียง',dmx:'เสียงทุกอย่างหายไป หมอกสีแดงคลุมพื้น ศัตรูได้ยินแค่เสียงหัวใจตัวเองที่เต้นช้าลงเรื่อยๆ',col:'#ff5a6e',fx:{pw:.04,karma:-2},fxt:'⚡ +4% · ☯ −2'},
+ slay:{ic:'🩸',n:'วิถีสังหาร',d:'ศัตรูที่ยังหายใจคือภัยในวันหน้า',k:/ฆ่า|สังหาร|ปล้น|ลอบ|ตัดหัว|ล้าง|กวาดล้าง|ไม่ไว้ชีวิต/,a:/ช่วย|ปล่อย|ให้อภัย|ไว้ชีวิต|เมตตา/,dm:'ทุ่งศพไร้เสียง',dmx:'เสียงทุกอย่างหายไป หมอกสีแดงคลุมพื้น ศัตรูได้ยินแค่เสียงหัวใจตัวเองที่เต้นช้าลงเรื่อยๆ',col:'#ff5a6e',fx:{pw:.025,karma:-2},fxt:'⚡ +2.5% · ☯ −2'},
  free:{ic:'🍃',n:'คนพเนจรไร้พันธะ',d:'ไม่มีสำนักใดผูกใจ ไม่มีบัลลังก์ใดน่านั่ง',k:/เดินทาง|ออกเดิน|ปฏิเสธ|อิสระ|ท่อง|พเนจร|จากไป|ไม่รับ/,a:/สาบานรับใช้|เข้าร่วม|รับตำแหน่ง|ยอมรับใช้|ผูกมัด/,dm:'อาณาเขตลมไร้ทิศ',dmx:'ลมพัดมาจากทุกทิศพร้อมกัน ศัตรูมองไม่เห็นว่าคุณอยู่ตรงไหน ทั้งที่คุณยืนอยู่ตรงหน้า',col:'#9be8b4',fx:{pw:.02,cha:2},fxt:'⚡ +2% · 💬 +2'},
  guard:{ic:'🛡️',n:'ผู้พิทักษ์',d:'ตราบใดที่ยังยืนอยู่ จะไม่มีใครแตะคนข้างหลังได้',k:/ปกป้อง|คุ้มกัน|รับแทน|บัง|ครอบครัว|ศิษย์|ลูก|ช่วยชาวบ้าน|เฝ้า/,a:/ทิ้ง|หักหลัง|ปล่อยให้ตาย|หนีเอาตัวรอด/,dm:'กำแพงไร้ทลาย',dmx:'ม่านแสงทรงโดมครอบทุกคนข้างหลังคุณ อาวุธที่ฟันลงมาแตกเป็นผงก่อนถึงตัว',col:'#b9c6ff',fx:{hp:6,fame:4},fxt:'❤️ +6 · ⭐ +4'}};
 const STG=[0,8,18,30,44,60,76,92,110,130];const stOf=v=>{let s=0;for(let i=1;i<STG.length;i++)if(v>=STG[i])s=i;return s};
@@ -77,7 +79,7 @@ const MOOD={ken:['ไร้พ่าย','ผ่าฟ้า','หมื่น�
 const VERB=['ร่ำไห้ใต้','ผ่า','กลืน','ฉีก','ลอยเหนือ','หลับใต้','สะท้าน','เย้ยหยัน','ตัด','เรียก'];
 function genName(L){const w=WL(),f=pk(FORM[W()]||FORM.murim),m=pk(MOOD[w.p||'']),im=L.map(i=>(IMG.find(x=>x[0]===i.k)||[0,0,i.k])[2]);
  const T=[()=>`${f}${pk(VERB)}${im[0]}`,()=>`${f}${m}${im[0]}`,()=>`${im[0]}${m}${f}`,()=>`${f}${im[0]}${im[1]?'ผสาน'+im[1]:''}`,()=>`${f}${pk(VERB)}${im[0]}${im[1]?' · '+im[1]+m:''}`];let n='';for(let k=0;k<6;k++){n=pk(T)().replace(/\s+/g,' ').trim();if(n.length<=26)break}if(n.length>26)n=T[1]();return n}
-function sigPow(L){const w=WL(),st=stOf(w.v),r=Math.min(4,1+Math.floor(st/3)+(L.length>=3?1:0)),base=(typeof ART_TIER!=='undefined'?ART_TIER[r].b:[25,80,220,600,1600][r]);
+function sigPow(L){const w=WL(),st=stOf(w.v),r=Math.min(4,1+Math.floor(st/3)+(L.length>=3?1:0),1+Math.ceil(RI()/2)),base=(typeof ART_TIER!=='undefined'?ART_TIER[r].b:[25,80,220,600,1600][r]);
  const q=L.reduce((a,i)=>a+(i.c||1),0);return{r,b:Math.round(base*(.75+q*.15)*(1+st*.06))}}
 let SEL=[],NM='',PH='';
 function sigMake(){const w=WL();if(SEL.length<2||(w.sig|0)>=3)return;const L=SEL.map(i=>w.ins[i]).filter(Boolean);if(L.length<2)return;

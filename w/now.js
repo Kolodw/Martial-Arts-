@@ -1,5 +1,5 @@
 // ============================================================
-// /w/now.js 🌟 หน้า "ชีวิตนี้" + ⚙️ ตั้งค่าความอลังการ + 🧹 กรองบันทึก + 💡 ป้ายแนะนำครั้งแรก (BLOCK 348 · รอ window._myth)
+// /w/now.js 🌟 หน้า "ชีวิตนี้" + ⚙️ ตั้งค่าความอลังการ + 🧹 กรองบันทึก + 💡 ป้ายแนะนำครั้งแรก (โหลดใน BLOCK 347 · รอ window._myth)
 //  ปุ่มเดียวในเมนู ☰ แทนปุ่มของ will/body/rank/dh/team/tourn/godx · บอกจำนวน "รอให้ทำ"
 //  สรุป: ปณิธาน/ท่า · ภาค+ตัวร้าย+เบาะแสหลังม่าน · ทีม · บัญชีฟ้าดิน · กายพิเศษ (ปลดผนึก) · อาวุธคู่ชีพ · ทัวร์ค้าง · ศาลเจ้า · ลิงก์ บ้านตระกูล/ปฏิทิน/ต้นตระกูล
 //  ⚙️ LS murim_cine full|short|off (ฉากเต็มจอ ใน will.js cnext) · murim_evf 0.5|1|1.6 (ความถี่เหตุการณ์ชุดนี้ _myth.fq) · murim_dhop (ฉากเปิด)
@@ -7,8 +7,10 @@
 //  💡 _myth.tip(คีย์,ไอคอน,หัว,ข้อความ) ขึ้นป้ายครั้งเดียวต่อเครื่อง (LS murim_tips)
 // ============================================================
 try{(()=>{const M=window._myth;if(!M||window._now)return;
+try{if(typeof LANG!=='undefined'&&LANG==='en')wLoad('en2').then(()=>{try{i18nTree(document.body)}catch(e){}},()=>{})}catch(e){}
 const {E,N,alive,CN,LSg,LSs}=M;
 const $=id=>document.getElementById(id);
+const T=(th,en)=>{try{return LANG==='en'?en:th}catch(e){return th}};
 // ---------- 💡 ป้ายแนะนำ ----------
 M.tip=(k,ic,h,t)=>{try{const T=LSg('murim_tips',{})||{};if(T[k])return;T[k]=1;LSs('murim_tips',T);setTimeout(()=>{try{island({big:1,ic,h:'💡 '+h,t,kind:'info',ms:9000})}catch(e){}},900)}catch(e){}};
 // ---------- 🧹 กรองบันทึก ----------
@@ -37,9 +39,9 @@ function open(tab){if(!S)return;TAB=tab||TAB;const td=todo();let b='';
   b+=`<div class="nwQ">${window._idl?`<button onclick="closeM();setTimeout(()=>_idl.hub('home'),120)">🏡 บ้านตระกูล</button>`:''}${window.calOpen?`<button onclick="closeM();setTimeout(()=>calOpen('ev'),120)">📅 ปฏิทิน</button>`:''}${window.treeOpen?`<button onclick="closeM();setTimeout(treeOpen,120)">🌳 ต้นตระกูล</button>`:''}</div>`}
  else{const cm=LSg('murim_cine','full'),fq=+LSg('murim_evf',1),fc=FC(),op=LSg('murim_dhop',1)!==0;
   const seg=(k,cur,L)=>`<div class="nwSg">${L.map(([v,t])=>`<button class="${String(cur)===String(v)?'on':''}" onclick="_now.set('${k}','${v}')">${t}</button>`).join('')}</div>`;
-  b=`<h4>🎬 ฉากเต็มจอ (ตะโกนชื่อท่า อาณาเขต ฯลฯ)</h4>${seg('cine',cm,[['full','เต็ม'],['short','สั้น'],['off','ปิด']])}
-  <h4>🎞️ ฉากเปิดต้นชีวิต</h4>${seg('op',op?1:0,[[1,'เปิด'],[0,'ปิด']])}
-  <h4>🎲 ความถี่เหตุการณ์ชุดใหม่ (สหาย ตัวร้าย ผู้ล่ากาย ทัวร์ ฯลฯ)</h4>${seg('evf',fq,[[0.5,'น้อย'],[1,'ปกติ'],[1.6,'มาก']])}
+  b=`<h4>🎬 ฉากเต็มจอ (ตะโกนชื่อท่า อาณาเขต ฯลฯ)</h4>${seg('cine',cm,[['full',T('เต็มจอ','Full')],['short',T('สั้น','Short')],['off',T('ไม่แสดง','Off')]])}
+  <h4>🎞️ ฉากเปิดต้นชีวิต</h4>${seg('op',op?1:0,[[1,T('แสดง','On')],[0,T('ไม่แสดง','Off')]])}
+  <h4>🎲 ความถี่เหตุการณ์ชุดใหม่ (สหาย ตัวร้าย ผู้ล่ากาย ทัวร์ ฯลฯ)</h4>${seg('evf',fq,[[0.5,T('ห่างๆ','Low')],[1,T('ปกติ','Normal')],[1.6,T('ถี่','High')]])}
   <h4>🧹 แสดงในบันทึก</h4><div class="nwFc">${Object.keys(FCN).map(k=>`<button class="${fc[k]===0?'':'on'}" onclick="_now.fc('${k}')">${FCN[k][0]} ${FCN[k][1]}</button>`).join('')}</div>
   <button class="gbtn" style="width:100%;margin-top:8px" onclick="_now.tipsReset()">💡 แสดงป้ายแนะนำทั้งหมดอีกครั้ง</button>`}
  modal(`<button class="xbtn" onclick="closeM()">✕</button><div class="nwW"><h3>🌟 ชีวิตนี้</h3><div class="nwTb">${[['sum','📋 สรุป'],['set','⚙️ ตั้งค่า']].map(([k,n])=>`<button class="${TAB===k?'on':''}" onclick="_now.open('${k}')">${n}</button>`).join('')}</div>${b}</div>`,'now')}
