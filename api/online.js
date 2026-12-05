@@ -3631,6 +3631,22 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       return res.json({ ok: 1, m });
     }
     // 📊 ช่องทางผู้เล่น (w/hook.js · ไม่ระบุตัวตน): นับรวมรายวัน (เวลาไทย) · ส่งได้ไม่เกิน 30 ครั้ง/เครื่อง/วัน · fnlget = แอดมินดู 14 วัน
+    // 🌏 เป้าหมายร่วมทั้งเซิร์ฟ (w/season.js): นับชีวิตที่จบในสัปดาห์ (เวลาไทย เริ่มวันจันทร์) · ส่งได้ไม่เกิน 120 ครั้ง/เครื่อง/สัปดาห์
+    if (a === 'cg' || a === 'cgget') {
+      const d0 = new Date(now + 7 * 3600e3), wd = (d0.getUTCDay() + 6) % 7;
+      const wk = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate() - wd)).toISOString().slice(0, 10), K = 'cg:' + wk;
+      if (a === 'cg') {
+        const who = okId(id) ? String(id) : 'ip:' + String(ip || '').slice(0, 40);
+        const rl = 'cgr:' + who + ':' + wk, [n] = await pipe([['INCR', rl], ['EXPIRE', rl, 86400 * 8]]);
+        if (+n > 120) return res.json({ ok: 0 });
+        const w = String(b.w || '').replace(/[^a-z]/g, '').slice(0, 8) || 'x', age = Math.max(0, Math.min(150, Math.floor(+b.age || 0)));
+        await pipe([['HINCRBY', K, 'n', 1], ['HINCRBY', K, 'w:' + w, 1], ['HINCRBY', K, 'a', age], ['EXPIRE', K, 86400 * 21]]);
+        return res.json({ ok: 1 });
+      }
+      const h = await cmd('HGETALL', K), o = {};
+      if (Array.isArray(h)) { for (let j = 0; j + 1 < h.length; j += 2) o[h[j]] = +h[j + 1] } else for (const k in (h || {})) o[k] = +h[k];
+      return res.json({ wk, h: o });
+    }
     if (a === 'fnl' || a === 'fnlget') {
       const dayOf = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
       if (a === 'fnl') {

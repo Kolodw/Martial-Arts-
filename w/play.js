@@ -24,7 +24,7 @@ const BU={murim:1500,xian:1500,loop:1500,god:1500,sky:600,soul:3000,fan:90,fog:4
 const CUR=w=>({mw:'บาท',fan:'เหรียญทอง',fog:'เหรียญเงิน',sky:'เหรียญ',soul:'เหรียญทอง'}[w]||'ตำลึง');
 const PW=()=>{const w=WK();if(w==='fan'){const K=S.mw.fan;return Math.max(1,+K.pw||1)}return Math.max(1,+S.power||1)};
 // ---------- รางวัล (ปรับตามโลก) ----------
-function rw(o){const w=WK(),t=[];o=o||{};
+function rw(o){const w=WK(),t=[];o=o||{};P._rw=1;
  if(o.m){const base=Math.max(BU[w]||0,(S.money||0)*.04),v=Math.round(base*o.m);if(v&&BU[w]){S.money=Math.max(0,(S.money||0)+v);t.push((v>0?'💰 +':'💸 −')+F(Math.abs(v))+' '+CUR(w))}}
  if(o.p){if(w==='fan'){const K=S.mw.fan,d=Math.max(1,Math.round(Math.max((+K.pw||1)*Math.abs(o.p)/100,Math.abs(o.p)*.5)))*Math.sign(o.p);K.pw=Math.max(1,(+K.pw||1)+d);t.push('⚔️ พลัง '+(d>0?'+':'')+d)}else if(w!=='mw'){const d=Math.max(1,Math.round((+S.power||1)*Math.abs(o.p)/100))*Math.sign(o.p);S.power=Math.max(1,(+S.power||1)+d);t.push('⚔️ พลัง '+(d>0?'+':'')+F(d))}}
  if(o.f){S.fame=Math.max(0,(S.fame||0)+o.f);t.push('🌟 ชื่อเสียง '+(o.f>0?'+':'')+o.f)}
@@ -44,7 +44,7 @@ P.b=i=>{const f=H[i];if(f){try{f()}catch(e){console.error('play btn',e);try{clos
 function show(o){H=[];const bt=(o.btns||[]).map((b,i)=>{H.push(b.f);return `<button class="opt plB ${b.cls||''}" ${b.dis?'disabled':''} onclick="_pl.b(${i})">${b.t}${b.s?`<small>${b.s}</small>`:''}</button>`}).join('');
  const x=o.noX?'':`<button class="xbtn" onclick="${o.onX?'_pl.b('+(H.push(o.onX)-1)+')':'closeM()'}">✕</button>`;
  modal(`${x}<div class="plW ${o.cls||''}"><div class="plH"><i>${o.ic||'🎮'}</i><div><b>${o.t}</b>${o.sub?`<small>${o.sub}</small>`:''}</div></div>${o.body?`<div class="plBd">${o.body}</div>`:''}<div class="plBs">${bt}</div></div>`,'play')}
-P.show=show;const done=()=>{try{closeM()}catch(e){}try{render()}catch(e){}try{saveGame()}catch(e){}};
+P.show=show;const done=()=>{if(P._rw){P._rw=0;try{window.dispatchEvent(new Event('pl:done'))}catch(e){}}try{closeM()}catch(e){}try{render()}catch(e){}try{saveGame()}catch(e){}};
 const bar=(v,m,c)=>`<div class="plBar"><span style="width:${cl(v/m*100,0,100)}%;background:${c||'#e65'}"></span><em>${Math.max(0,Math.round(v))}/${m}</em></div>`;
 const hearts=(n,m,a,b)=>`<span class="plHt">${a.repeat(Math.max(0,n))}${b.repeat(Math.max(0,m-n))}</span>`;
 // ---------- ⚔️ ดวลอ่านท่าทาง (ใช้ร่วม) ----------
@@ -337,7 +337,7 @@ function openPlay(){const w=WK();const L=ACT.filter(a=>a.w.includes(w));const st
  const rv=st.rv?`<p class="tag2">⚔️ คู่ปรับ: <b>${E(st.rv.n)}</b> · ชนะ ${st.rv.W} แพ้ ${st.rv.L}${st.rv.end?' · จบเรื่องแล้ว':''}</p>`:'';
  let lg='';try{const g=+(localStorage.getItem(LGN)||0);if(g)lg=`<p class="tag2">🧬 สายมรดกต่อเนื่อง ${g} ชาติ</p>`}catch(e){}
  show({ic:'🎮',t:'กิจกรรม',sub:'เลือกเล่นเองได้ · ระหว่างเล่นเวลาหยุด',body:rv+lg+(L.length?'':'<p>โลกนี้ยังไม่มีกิจกรรมให้เรียกเล่นเอง แต่คู่ปรับและมรดกข้ามชาติจะมาหาคุณเอง</p>'),
-  btns:L.map(a=>{const m=a.menu()||{};return{t:`${a.ic} ${a.n}`,s:m.s||'',dis:!!m.dis,f:()=>{if(m.go)m.go()}}}).concat([{t:'ปิด',f:done}])})}
+  btns:(typeof window.ssnOpen==='function'?[{t:'🗓️ ฤดูกาล · ภารกิจประจำสัปดาห์',s:'ทุกคนได้ภารกิจชุดเดียวกัน · ทำครบได้สุ่มเกิดเพิ่ม',f:()=>{try{window.ssnOpen()}catch(e){}}}]:[]).concat(L.map(a=>{const m=a.menu()||{};return{t:`${a.ic} ${a.n}`,s:m.s||'',dis:!!m.dis,f:()=>{if(m.go)m.go()}}})).concat([{t:'ปิด',f:done}])})}
 window.openPlay=openPlay;
 // ---------- เกิดเองรายปี ----------
 function yearly(){const st=ST();if(st.yr===S.age)return;st.yr=S.age;const w=WK();if(!w||AUTO())return;
