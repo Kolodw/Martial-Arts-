@@ -2,8 +2,8 @@
 //  1) 🏷️ จำว่าชาติก่อนเลือกอะไร: ป้ายใต้ตัวเลือกของเหตุการณ์ที่เคยเจอ "ชาติก่อน: เลือกข้อนี้ → ชื่อเสียง +3" (LS murim_qpk · ปิดได้ murim_qpkOn=0)
 //     ผลที่จำ = ส่วนต่างค่าที่ nv.js วัดรอบ choiceRun (window._qolPick) · เก็บในเครื่องนี้เท่านั้น
 //  2) 📌 ค่าบนแถบบน: เลือก 2 ค่า (พลัง เงิน กรรม ชื่อเสียง พลังชีวิต) วางใต้ชื่อ · ตัวเลขเป็น .px ให้ fx.js หมุนได้ (LS murim_qpin)
-//  3) ⭐ เก็บบรรทัดที่ชอบ: กดค้างบรรทัดในบันทึก 0.55 วิ → S.qBm · ดูได้ในเมนู และติดไปในสารบัญนิยายตอนจบชีวิต (mh.js)
-//  4) 🔁 ทำต่อเมื่อกลับมาเล่น: เปิดเกมกลับมาเจอชีวิตที่ค้าง → ป้ายสรุปอายุ บทล่าสุด สิ่งที่ค้าง + ปุ่มไปหน้า 🗺️ เส้นทางชีวิตที่มีอยู่แล้ว
+//  3) ⭐ เก็บบรรทัดที่ชอบ: กดค้างบรรทัดในบันทึก 0.55 วิ → S.qBm · ดูได้ในเมนู และใส่ใน "ฉากจำ" ของเครดิตเพลงปิด (dh.js S._dh.hl)
+//  4) 🔁 ทำต่อเมื่อกลับมาเล่น: เปิดเกมกลับมาเจอชีวิตที่ค้าง → ป้ายสรุปอายุ ชื่อเรื่องชีวิต (dh) สิ่งที่ค้าง + ปุ่มไปหน้า 🗺️ เส้นทางชีวิตที่มีอยู่แล้ว
 //  ไม่ห่อฟังก์ชันกลาง (H.filter choice / H.on menu/life/death) · ไม่แตะกติกา
 try{(()=>{if(window._qol)return;
 const D=document,$i=id=>D.getElementById(id);
@@ -47,7 +47,7 @@ let lpT=null,lpEl=null,lpX=0,lpY=0;
 D.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#feed .bub');if(!b||e.button>0)return;lpEl=b;lpX=e.clientX;lpY=e.clientY;clearTimeout(lpT);
  lpT=setTimeout(()=>{const el=lpEl;lpEl=null;if(!el||!live())return;const t=strip(el.textContent).slice(0,140);if(!t)return;const L=bm();const i=L.findIndex(x=>x.t===t);
   if(i>=0){L.splice(i,1);el.classList.remove('qBmOn');try{toast('เอาออกจากฉากที่เก็บแล้ว')}catch(x){}}
-  else{if(L.length>=30)L.shift();L.push({a:(S.age|0),t});el.classList.add('qBmOn');try{toast('⭐ เก็บฉากนี้แล้ว · ดูได้ในเมนู')}catch(x){}try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}}
+  else{if(L.length>=30)L.shift();L.push({a:(S.age|0),t});toHl(t);el.classList.add('qBmOn');try{toast('⭐ เก็บฉากนี้แล้ว · ดูได้ในเมนู')}catch(x){}try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}}
   el._qBmJust=Date.now()},550)},true);
 ['pointerup','pointercancel'].forEach(ev=>D.addEventListener(ev,()=>{clearTimeout(lpT);lpEl=null},true));
 D.addEventListener('pointermove',e=>{if(lpEl&&(Math.abs(e.clientX-lpX)>8||Math.abs(e.clientY-lpY)>8)){clearTimeout(lpT);lpEl=null}},true);
@@ -55,9 +55,8 @@ D.addEventListener('pointermove',e=>{if(lpEl&&(Math.abs(e.clientX-lpX)>8||Math.a
 D.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#feed .bub');if(b&&b._qBmJust&&Date.now()-b._qBmJust<700){e.stopImmediatePropagation();e.preventDefault()}},true);
 D.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#feed .bub'))e.preventDefault()},true);
 function bmOpen(){const L=bm();try{modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>⭐ ฉากที่เก็บไว้</h3><p class="tag2">กดค้างบรรทัดในบันทึกเพื่อเก็บ/เอาออก · ชีวิตนี้ ${L.length}/30</p>${L.length?`<div class="qBmL">${L.slice().reverse().map(x=>`<div><small>อายุ ${x.a}</small>${E(x.t)}</div>`).join('')}</div>`:'<p class="tag2">ยังไม่ได้เก็บฉากไหน</p>'}`,'qbm')}catch(e){}}
-// ติดไปกับสารบัญนิยายตอนจบชีวิต (mh.js เก็บ murim_mhLast)
-H.on('death','qol-bm',()=>{try{const L=(S&&S.qBm)||[];if(!L.length)return;setTimeout(()=>{try{const r=LSg('murim_mhLast',null);if(r&&r.nm===String(S.name||'ไร้นาม')){r.bm=L.slice(-12);LSs('murim_mhLast',r)}}catch(e){}},300)}catch(e){}});
-
+// ติดไปกับเครดิตเพลงปิดของชุดอนิเมชัน (dh.js · S._dh.hl = ฉากจำ) — ใส่ตอนเก็บ เพื่อให้เครดิตตอนจบมีฉากที่ผู้เล่นเลือกเอง
+const toHl=t=>{try{if(S&&S._dh&&Array.isArray(S._dh.hl)){const x='⭐ '+t.slice(0,68);if(!S._dh.hl.includes(x)){S._dh.hl.push(x);if(S._dh.hl.length>14)S._dh.hl.shift()}}}catch(e){}};
 // ---------- 4) ทำต่อเมื่อกลับมาเล่น ----------
 let shown=false;
 function resume(){if(shown)return;try{if(!live()||!$i('game')||!$i('game').classList.contains('on'))return;shown=true;
@@ -68,8 +67,8 @@ function resume(){if(shown)return;try{if(!live()||!$i('game')||!$i('game').class
  try{const f=S.edf||{};if(f.zxIn&&!f.zxRev)items.push('🏮 เรื่องลูกเขยแต่งเข้าบ้านยังไม่จบ')}catch(e){}
  try{const L=S.mw&&S.mw.ml;if(L&&L.got===1&&!L.dead)items.push(`🥽 แว่นยุทธภพ · เข้าไปแล้ว ${L.n|0} ครั้ง`)}catch(e){}
  try{if(choice._cur||(choice._q&&choice._q.length))items.push('📜 มีเหตุการณ์รอให้ตัดสินใจ')}catch(e){}
- const ch=(S.mhC||[]).slice(-1)[0];
- const t=`อายุ ${S.age|0}${ch?` · บทล่าสุด: ${ch.t}`:''}${items.length?'<br>'+items.slice(0,3).join('<br>'):''}`;
+ const arc=(()=>{try{return S._dh&&S._dh.ttl?String(S._dh.ttl):''}catch(e){return''}})();
+ const t=`อายุ ${S.age|0}${arc?` · ${E(arc)}`:''}${items.length?'<br>'+items.slice(0,3).join('<br>'):''}`;
  window.island&&island({big:1,ic:'🔁',h:`ยินดีต้อนรับกลับ ${E(String(S.name||'').split(' ')[0])}`,t,ms:7000,act:{t:'🗺️ เส้นทางชีวิต',f:()=>{try{openRoadmap()}catch(e){}}}})}catch(e){}}
 setTimeout(function rs(){if(!shown){resume();if(!shown)setTimeout(rs,2000)}},3500);
 setInterval(()=>{try{if(live())LSs('murim_qLast',Date.now())}catch(e){}},60000);
