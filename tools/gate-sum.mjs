@@ -1,0 +1,14 @@
+// สรุปผลบอต (tools/gate.sh) · exit 1 ถ้ามี error JS หรือปีค้างนอกมินิเกม
+import fs from 'fs';
+const KNOWN = /btut|store|tut/; // หน้าต่างแนะนำ/ร้านที่บอตปิดวนได้ (ยังไม่ถือว่าพัง · ควรตรวจด้วยคน)
+const MG = /duel|play|c2mg|mhmg|qigame|mg2|chmg|skymg|fogmg|mgx|hrtOv|mgd|broll/;
+let bad = 0; const rows = [];
+for (const f of process.argv.slice(2)) { let r; try { r = JSON.parse(fs.readFileSync(f, 'utf8')) } catch { rows.push(`⚠️ อ่าน ${f} ไม่ได้`); bad++; continue }
+  const errs = (r.errors || []).filter(([t]) => !/^c:Failed to load resource|404|BOT /.test(t));
+  const mk = s => String((s.state && s.state.mk) || s.mk || ''); const all = r.stucks || [];
+  const known = all.filter(s => KNOWN.test(mk(s))); const st = all.filter(s => !MG.test(mk(s)) && !KNOWN.test(mk(s)));
+  const rep = (r.repeats || []).flat().filter(x => x && x[1] > 3);
+  const ok = !errs.length && !st.length; if (!ok) bad++;
+  rows.push(`${ok ? '✅' : '❌'} ${r.world.padEnd(6)} ปี ${String(r.years).padStart(4)} · ชีวิต ${r.lives} · error ${errs.length} · ค้าง ${st.length}${known.length ? ` · หน้าต่างวน(รู้แล้ว) ${known.map(mk).join(',')}` : ''}${rep.length ? ` · ซ้ำ>3: ${rep.slice(0, 2).map(x => x[0].slice(0, 18) + '×' + x[1]).join(', ')}` : ''}`);
+  errs.slice(0, 3).forEach(([t, n]) => rows.push(`     ↳ ${n}× ${t.slice(0, 140)}`)); st.slice(0, 2).forEach(s => rows.push(`     ↳ ค้างอายุ ${s.age} ${JSON.stringify(s.state || s).slice(0, 140)}`)) }
+console.log(rows.join('\n')); console.log(bad ? `\n🛑 บอตไม่ผ่าน ${bad} โลก` : '\n✅ บอตผ่านทุกโลก'); process.exit(bad ? 1 : 0);

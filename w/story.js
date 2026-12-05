@@ -164,7 +164,7 @@ function arcStep(){if(!S||!S.alive||!S._arcs)return;try{if(choice._cur||modalOpe
 // =====================================================================
 const NOSEQ=/^🧵|📝|ด่านที่|สำนักต่างๆ เปิดรับศิษย์|ศิษย์พี่จากต่างสำนัก|โอกาสสุดท้ายก่อนเป็นผู้ใหญ่|ภารกิจประจำวัน|สอบ|บทสอน|มินิเกม|ทายผล|^🌌|ก้าวพ้น|ทิ้งอะไรไว้|ข้างกายมาทั้งชีวิต|สร้างมากับมือ|รออยู่หน้าประตู|Before the Gate|Ascendant|Leave Behind|Beside You|Sect You Built|Shadow at the Gate|Steps of Light|^🍃|^🔁|^🎲|^✉️|ช่วงเวลาเงียบ|Quiet Moment|Someone Who Remembers|Debt Not Yet|No One Expects/;
 const ESC=['คราวนี้เดิมพันสูงกว่าครั้งก่อน','มีคนจำได้ว่าคุณเคยตัดสินใจเรื่องนี้มาแล้ว','ข่าวเรื่องครั้งก่อนยังลือกันไม่หาย','ทุกคนรอดูว่าคุณจะทำเหมือนเดิมไหม','สถานการณ์เหมือนเดิม… แต่คุณไม่ใช่คนเดิมแล้ว'];
-{const _c=choice;choice=function(title,text,opts){try{if(S&&Array.isArray(opts)&&opts.length){const key=norm(title).replace(/^[^\wก-๙]+/,'').slice(0,40);S._sq=S._sq||{};const rec=S._sq[key];
+H.filter('choice','story-seq',a=>{let {title,text,opts}=a;try{if(S&&Array.isArray(opts)&&opts.length){const key=norm(title).replace(/^[^\wก-๙]+/,'').slice(0,40);S._sq=S._sq||{};const rec=S._sq[key];
   if(!NOSEQ.test(strip(title))){
    if(rec&&rec.a!==(S.age|0)){const n=rec.n+1;title=`${title} <span class="tag2">ครั้งที่ ${n}</span>`;
     text=`<div class="tag2" style="margin-bottom:6px">🔁 ${(S.age|0)-rec.a} ปีก่อนคุณเคยเจอเรื่องนี้ และเลือก「${E(rec.p||'?')}」 · ${rp(ESC)}</div>`+text;
@@ -173,7 +173,7 @@ const ESC=['คราวนี้เดิมพันสูงกว่าค�
    if(!rec&&opts.some(o=>o.s)&&Math.random()<.25){text=`<span class="tag2">🤫 เรื่องนี้ไม่มีใครบอกผลล่วงหน้า</span><br>`+text;
     opts=opts.map(o=>{if(!o.s||/xsGold/.test(o.t||''))return o;const risky=/ตาย|เสี่ยง|บาดเจ็บ|อันตราย/.test(strip(o.s));const of=o.f;return Object.assign({},o,{s:risky?'⚠️ มีความเสี่ยง':'❓ ผลไม่แน่นอน',f(){of.apply(this,arguments);try{if(Math.random()<.35){S._echo=S._echo||[];if(S._echo.length<8)S._echo.push({at:(S.age|0)+rnd(2,9),t:strip(title).slice(0,40),p:strip(o.t).slice(0,40),a:S.age|0})}}catch(e){}}})})}
    const ti=strip(title);opts=opts.map(o=>{const of=o.f;return Object.assign({},o,{f(){try{const r=S._sq[key]||{n:0};r.n=(r.n||0)+1;r.a=S.age|0;r.p=strip(o.t).replace(/↩ ครั้งก่อนเลือกทางนี้/,'').trim().slice(0,50);S._sq[key]=r;const ks=Object.keys(S._sq);if(ks.length>300)delete S._sq[ks[0]]}catch(e){}return of.apply(this,arguments)}})})}}}catch(e){console.error('story seq',e)}
-  return _c.call(this,title,text,opts)}}
+  return {title,text,opts}});
 // ยิ่งเจอบ่อย ยิ่งเว้นห่าง (เฉพาะกองเหตุการณ์สุ่มหลัก)
 if(typeof randomEvent==='function'){const _r=randomEvent;randomEvent=function(){const before=S&&S.evCd?Object.assign({},S.evCd):null;const r=_r.apply(this,arguments);try{if(before&&S&&S.evCd){S._evn=S._evn||{};for(const k in S.evCd){if(S.evCd[k]!==before[k]&&S.evCd[k]===S.age){const n=S._evn[k]=(S._evn[k]||0)+1;if(n>=2)S.evCd[k]=S.age+Math.min(25,4*(n-1))}}}}catch(e){}return r}}
 function echoStep(){if(!S||!S._echo||!S._echo.length)return;const due=S._echo.filter(e=>S.age>=e.at);if(!due.length)return;S._echo=S._echo.filter(e=>S.age<e.at);const e=due[0];
@@ -184,16 +184,16 @@ function echoStep(){if(!S||!S._echo||!S._echo.length)return;const due=S._echo.fi
 const RKEY=[[/เควสง่ายแค่นี้ยังทำไม่ได้/,'nag',6],[/ฝึกกายทั้งปี/,'body',6],[/ปีนี้ ตั้งใจเรียน/,'study',5],[/ทหารใหม่.*ขึ้นกำแพง/,'recruit',8]];
 const ROUT=[/สรุปปี/,/ฝึกกายทั้งปี/,/ปีนี้ ตั้งใจเรียน/,/รับจ้างรายวันทั่วไป/,/ค่าครองชีพทั้งปี/,/ใช้ชีวิตตามฐานะ/,/รายได้จากโฆษณา/,/สรุปแผนปี/,/พอร์ตลงทุนปีนี้/,/ส่งงานอัตโนมัติ/,/ทั้งปีได้ราว/,/📌 เควส「/];
 const css=document.createElement('style');css.textContent=`#feed .bub.rt{font-size:12px;opacity:.72;padding-top:5px!important;padding-bottom:5px!important}`;document.head.appendChild(css);
-if(typeof addFeed==='function'){const _a=addFeed;addFeed=function(type,html,cls){try{if(S&&type!=='year'){const p=strip(html);
-  const met=p.match(/อุกกาบาต.*?อีก\s*([\d,]+)\s*ปี|อีก\s*([\d,]+)\s*ปี.*อุกกาบาต/);if(met){const n=+(String(met[1]||met[2]).replace(/,/g,''));if(!(n<=3||n===5||n===10||n%25===0))return}
-  const sp=RKEY.find(x=>x[0].test(p));const rt=!!sp||ROUT.some(r=>r.test(p))||cls==='sum';if(rt){const k=sp?sp[1]:norm(p).slice(0,44),gap=sp?sp[2]:4;S._fd=S._fd||{};const l=S._fd[k];if(l!=null&&S.age-l<gap&&S.age>=l)return;S._fd[k]=S.age|0;const ks=Object.keys(S._fd);if(ks.length>250)delete S._fd[ks[0]];
-   const r=_a.apply(this,arguments);try{const f=document.getElementById('feed');const e=f&&f.lastElementChild;if(e&&e.classList.contains('bub'))e.classList.add('rt')}catch(e){}return r}}}catch(e){}return _a.apply(this,arguments)}}
+H.filter('feed','story-routine',a=>{const {type,html,cls}=a;try{if(S&&type!=='year'){const p=strip(html);
+  const met=p.match(/อุกกาบาต.*?อีก\s*([\d,]+)\s*ปี|อีก\s*([\d,]+)\s*ปี.*อุกกาบาต/);if(met){const n=+(String(met[1]||met[2]).replace(/,/g,''));if(!(n<=3||n===5||n===10||n%25===0))return null}
+  const sp=RKEY.find(x=>x[0].test(p));const rt=!!sp||ROUT.some(r=>r.test(p))||cls==='sum';if(rt){const k=sp?sp[1]:norm(p).slice(0,44),gap=sp?sp[2]:4;S._fd=S._fd||{};const l=S._fd[k];if(l!=null&&S.age-l<gap&&S.age>=l)return null;S._fd[k]=S.age|0;const ks=Object.keys(S._fd);if(ks.length>250)delete S._fd[ks[0]];
+   setTimeout(()=>{try{const f=document.getElementById('feed');const e=f&&f.lastElementChild;if(e&&e.classList.contains('bub')&&strip(e.innerHTML).slice(0,20)===p.slice(0,20))e.classList.add('rt')}catch(e){}},0)}}}catch(e){}return a});
 // =====================================================================
 // ติดตั้ง: เริ่มชีวิต → สุ่มเส้นเรื่อง · ทุกปี → เดินเส้นเรื่อง + ผลย้อนหลัง
 // =====================================================================
-if(typeof passYear==='function'){const _p=passYear;passYear=function(){const r=_p.apply(this,arguments);try{if(S&&S.alive){if(!S._arcs)arcInit();else arcMore();echoStep();setTimeout(arcStep,350)}}catch(e){console.error('story',e)}return r}}
+H.on('year','story-arcs',()=>{if(!S._arcs)arcInit();else arcMore();echoStep();setTimeout(arcStep,350)});
 // ตัวเลือกอื่นเพิ่งจบ → ถ้ามีเส้นเรื่องถึงคิว ให้เล่นต่อทันที (ไม่อดเพราะปีนั้นมีเหตุการณ์อื่น)
-if(typeof choiceRun==='function'){const _cr=choiceRun;choiceRun=function(){const r=_cr.apply(this,arguments);try{setTimeout(()=>{try{if(S&&S.alive&&S._arcs&&!choice._cur&&!modalOpen)arcStep()}catch(e){}},450)}catch(e){}return r}}
+H.on('picked','story-arcs-next',()=>{setTimeout(()=>{try{if(S&&S.alive&&S._arcs&&!choice._cur&&!modalOpen)arcStep()}catch(e){}},450)});
 window._story={ARCS,arcInit,arcStep,W};
 try{wReady('story')}catch(e){}
 })();

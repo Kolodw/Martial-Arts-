@@ -42978,3 +42978,29 @@ html body.ux2.ux2.ux2 #game .crow #autoBtn .cbL{display:block!important;margin:1
 html body.ux2.ux2.ux2 #game .crow #autoBtn.on{box-shadow:0 0 0 2px #3aa86a,0 0 12px #3aa86a88!important}`;document.head.appendChild(st);
  const lb=()=>{try{const b=document.getElementById('autoBtn');if(b&&!b.querySelector('.cbL'))b.insertAdjacentHTML('beforeend','<span class="cbL">ออโต้</span>')}catch(e){}};
  const _rn=render;render=function(){const r=_rn.apply(this,arguments);lb();return r};for(const k in _rn)try{render[k]=_rn[k]}catch(e){}window.render=render;lb()})()}catch(e){console.error('block333',e)}
+
+// ============================================================
+// BLOCK 334: 🪝 H — จุดเกาะเหตุการณ์กลาง (แผนอัปเกรดขั้น 0 · docs/rework-plan.md)
+//  ต่อจากนี้ระบบใหม่ "ห้ามห่อ" ฟังก์ชันกลางเพิ่ม (passYear/render/openMenu/startLife/endGame/choice/addFeed/…)
+//  ให้ลงทะเบียนที่นี่แทน:  H.on('year','ชื่อระบบ',fn)   ·   H.filter('choice','ชื่อระบบ',args=>args)
+//  เหตุการณ์: life(เริ่มชีวิต) · year(จบปี) · choice(ก่อนแสดงตัวเลือก · filter) · picked(เลือกแล้ว {title,opt}) · feed(ก่อนลงบันทึก · filter คืน null = ไม่ลง) · death(ชีวิตจบ)
+//  ทุกตัวรันใน try/catch แยกกัน ตัวหนึ่งพังไม่ลากตัวอื่น · ดูรายการ: H.list() · ปิดชั่วคราว: H.off('ชื่อระบบ')
+// ============================================================
+try{(()=>{
+const L={},F={},OFF=new Set(),ERR={};
+const add=(m,ev,name,fn,o)=>{(m[ev]=m[ev]||[]).push({name,fn,p:(o&&o.p)||0});m[ev].sort((a,b)=>a.p-b.p)};
+const run=(name,f)=>{if(OFF.has(name))return;try{return f()}catch(e){ERR[name]=(ERR[name]||0)+1;if(ERR[name]<=3)console.error('H:'+name,e)}};
+const H=window.H={
+ on(ev,name,fn,o){add(L,ev,name,fn,o);return H},filter(ev,name,fn,o){add(F,ev,name,fn,o);return H},
+ emit(ev,a){for(const h of(L[ev]||[]))run(h.name,()=>h.fn(a))},
+ apply(ev,v){for(const h of(F[ev]||[])){if(v==null)break;const r=run(h.name,()=>h.fn(v));if(r!==undefined)v=r}return v},
+ off(name){OFF.add(name)},onAgain(name){OFF.delete(name)},
+ list(){const o={};for(const m of[L,F])for(const ev in m)for(const h of m[ev])(o[ev]=o[ev]||[]).push(h.name+(OFF.has(h.name)?' (ปิด)':'')+(ERR[h.name]?` ⚠️${ERR[h.name]}`:''));return o}};
+// ห่อฟังก์ชันกลาง "ครั้งเดียว" ที่นี่ แล้วกระจายให้ทุกระบบ
+{const _f=passYear;passYear=function(){const r=_f.apply(this,arguments);try{if(S&&S.alive)H.emit('year',S)}catch(e){}return r}}
+{const _f=startLife;startLife=function(){const r=_f.apply(this,arguments);try{if(S)H.emit('life',S)}catch(e){}return r}}
+{const _f=endGame;endGame=function(){const r=_f.apply(this,arguments);try{H.emit('death',S)}catch(e){}return r}}
+{const _f=choice;choice=function(title,text,opts){let a={title,text,opts};try{if((F.choice||[]).length)a=H.apply('choice',a)||a}catch(e){}return _f.call(this,a.title,a.text,a.opts)}}
+{const _f=choiceRun;choiceRun=function(i){const c=choice._cur;const r=_f.apply(this,arguments);try{if(c&&c.opts&&c.opts[i])H.emit('picked',{title:c.title,opt:c.opts[i],i})}catch(e){}return r}}
+{const _f=addFeed;addFeed=function(type,html,cls){if((F.feed||[]).length){let a={type,html,cls};try{a=H.apply('feed',a)}catch(e){}if(a==null)return;return _f.call(this,a.type,a.html,a.cls)}return _f.apply(this,arguments)}}
+})()}catch(e){console.error('block334',e)}

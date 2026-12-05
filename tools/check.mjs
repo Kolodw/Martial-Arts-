@@ -1,0 +1,40 @@
+// ✅ ด่านตรวจก่อนขึ้นเว็บ (แผนอัปเกรดขั้น 0 · docs/rework-plan.md) · ไม่ต้องติดตั้งอะไรเพิ่ม
+// ใช้:  node tools/check.mjs            ตรวจทั้งหมด (ผิด = exit 1)
+//       node tools/check.mjs --next     บอกเลข BLOCK ถัดไปที่ว่าง
+//       node tools/check.mjs --baseline อัปเดตเพดานจำนวนตัวห่อ (ใช้เฉพาะตอน "ลด" ตัวห่อลงได้แล้ว)
+// ตรวจ: ไวยากรณ์ app.js / w/*.js / api/*.js · เครื่องหมายชนกันของ git · ตัวห่อฟังก์ชันกลางเพิ่มเกินเพดาน · เลข BLOCK ซ้ำ · ขนาดไฟล์หลักโตผิดปกติ
+import fs from 'fs'; import path from 'path'; import { execFileSync } from 'child_process';
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'); process.chdir(ROOT);
+const BASE = 'tools/baseline.json'; const arg = process.argv[2] || '';
+const files = ['app.js', ...fs.readdirSync('w').filter(f => f.endsWith('.js')).map(f => 'w/' + f)];
+const api = fs.existsSync('api') ? fs.readdirSync('api').filter(f => f.endsWith('.js')).map(f => 'api/' + f) : [];
+const src = Object.fromEntries(files.map(f => [f, fs.readFileSync(f, 'utf8')]));
+// ฟังก์ชันกลางที่ห้ามห่อเพิ่ม → ใช้ H.on / H.filter (BLOCK 334) แทน
+const CORE = ['passYear', 'render', 'openMenu', 'startLife', 'endGame', 'choice', 'choiceRun', 'addFeed', 'log', 'modal', 'closeM', 'checkDeath', 'mwYear', 'randomEvent', 'loadGame', 'saveGame'];
+const RX = /(?:const|let|var)\s+[\w$]+\s*=\s*(?:window\.)?([\w$]+)\s*;\s*(?:window\.)?\1\s*=\s*(?:async\s+)?function/g;
+function wraps() { const c = {}; for (const f of files) { let m; RX.lastIndex = 0; while ((m = RX.exec(src[f]))) c[m[1]] = (c[m[1]] || 0) + 1 } return c }
+const blocks = () => { const n = []; for (const m of src['app.js'].matchAll(/^\/\/ BLOCK (\d+)\b/gm)) n.push(+m[1]); return n };
+if (arg === '--next') { console.log(Math.max(0, ...blocks()) + 1); process.exit(0) }
+const W = wraps(); const tot = Object.values(W).reduce((a, b) => a + b, 0);
+const size = fs.statSync('app.js').size;
+if (arg === '--baseline') { const b = { date: new Date().toISOString().slice(0, 10), total: tot, core: Object.fromEntries(CORE.map(k => [k, W[k] || 0])), appBytes: size, maxBlock: Math.max(...blocks()) }; fs.writeFileSync(BASE, JSON.stringify(b, null, 1) + '\n'); console.log('บันทึกเพดานใหม่', b); process.exit(0) }
+const base = fs.existsSync(BASE) ? JSON.parse(fs.readFileSync(BASE, 'utf8')) : null;
+const bad = [], warn = [];
+// 1) ไวยากรณ์
+for (const f of files) { try { new Function(src[f]) } catch (e) { bad.push(`❌ ไวยากรณ์พัง ${f}: ${e.message}`) } }
+for (const f of api) { try { execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' }) } catch (e) { bad.push(`❌ ไวยากรณ์พัง ${f}: ${String(e.stderr || e.message).split('\n').slice(0, 4).join(' ')}`) } }
+// 2) เครื่องหมายชนกันของ git
+for (const f of [...files, ...api, 'index.html']) { if (!fs.existsSync(f)) continue; const s = src[f] ?? fs.readFileSync(f, 'utf8'); const m = s.match(/^(<{7}|>{7}) /m); if (m) bad.push(`❌ มีเครื่องหมายชนกันของ git ค้างใน ${f}`) }
+// 3) ตัวห่อฟังก์ชันกลางห้ามเพิ่ม
+if (base) { for (const k of CORE) { const now = W[k] || 0, was = base.core[k] || 0; if (now > was) bad.push(`❌ ห่อ ${k} เพิ่ม ${was} → ${now} · ใช้ H.on/H.filter แทน (ดู BLOCK 334)`); else if (now < was) warn.push(`🎉 ตัวห่อ ${k} ลดลง ${was} → ${now} · รัน --baseline เพื่อล็อกเพดานใหม่`) } }
+else warn.push('ยังไม่มี tools/baseline.json · รัน node tools/check.mjs --baseline');
+// 4) เลข BLOCK ซ้ำ (เตือน: ของเก่าซ้ำอยู่แล้ว เช็คเฉพาะเลขที่ใหม่กว่าเพดาน)
+const bl = blocks(); const seen = {}; bl.forEach(n => seen[n] = (seen[n] || 0) + 1);
+const dupNew = Object.keys(seen).filter(n => seen[n] > 1 && (!base || +n >= (base.maxBlock || 0)));
+if (dupNew.length) bad.push(`❌ เลข BLOCK ซ้ำ: ${dupNew.join(', ')} · ขอเลขใหม่ด้วย node tools/check.mjs --next`);
+// 5) ขนาดไฟล์หลัก
+if (base && size > base.appBytes + 300 * 1024) warn.push(`⚠️ app.js โตขึ้น ${((size - base.appBytes) / 1024).toFixed(0)} KB จากเพดาน · ระบบใหม่ควรอยู่ใน /w/`);
+console.log(`📏 app.js ${(size / 1048576).toFixed(2)} MB · ตัวห่อทั้งหมด ${tot}${base ? ` (เพดาน ${base.total})` : ''} · passYear ${W.passYear || 0} · render ${W.render || 0} · openMenu ${W.openMenu || 0} · BLOCK ล่าสุด ${Math.max(...bl)}`);
+warn.forEach(x => console.log(x)); bad.forEach(x => console.log(x));
+console.log(bad.length ? `\n🛑 ไม่ผ่าน ${bad.length} ข้อ — แก้ก่อนขึ้นเว็บ` : '\n✅ ผ่าน');
+process.exit(bad.length ? 1 : 0);
