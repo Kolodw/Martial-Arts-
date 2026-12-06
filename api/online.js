@@ -1737,13 +1737,14 @@ module.exports = async (req, res) => {
     //  ระดับผู้สนับสนุนอ่านจาก vip:<id> ที่เซิร์ฟเวอร์ (vipTier) → กำหนดโควตาการสร้างเท่านั้น ไม่มีผลกับรางวัล/คะแนน/ค่าเข้าเล่น
     if (/^pv(new|get|ls|play|res|like|del|rep)$/.test(a)) {
       const TTL = 86400 * 180, cd = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8);
-      const PVB = ['murim', 'xian'], PVF = ['poison', 'trade', 'love', 'demon', 'blade', 'sect'], PVS0 = ['orphan', 'inn', 'disc'], PVS1 = ['demon', 'noble', 'hunter'];
-      const PVR = ['hunted', 'frail', 'poor', 'genius', 'hot'], PVRR = ['curse', 'memory'];
+      const PVB = ['murim', 'xian'], PVF = ['poison', 'trade', 'love', 'demon', 'blade', 'sect', 'ghost', 'beast', 'court', 'treasure', 'sea'], PVS0 = ['orphan', 'inn', 'disc'], PVS1 = ['demon', 'noble', 'hunter'];
+      const PVE = ['none', 'war', 'plague', 'golden', 'fall', 'dark'], PVG = ['power', 'villain', 'rich', 'long', 'fame', 'saint'], PVVT = ['cruel', 'cunning', 'hypo', 'mad', 'grief'], PVVR = ['stranger', 'senior', 'fiance', 'foster', 'blood'], PVD = ['easy', 'normal', 'hard'];
+      const PVR = ['hunted', 'frail', 'poor', 'genius', 'hot', 'oath', 'rival', 'luck'], PVRR = ['curse', 'memory'];
       const PVC = ['#c8553d', '#d4a017', '#3f8f6b', '#3b6ea8', '#7a4fb3', '#a83b6e', '#5a5a5a', '#1f7a8c'];
-      const LIM = [{ sl: 1, f: 1, r: 1 }, { sl: 3, f: 2, r: 2 }, { sl: 5, f: 3, r: 3 }, { sl: 10, f: 3, r: 3 }];
+      const LIM = [{ sl: 1, f: 1, r: 1, c: 4 }, { sl: 3, f: 2, r: 2, c: 8 }, { sl: 5, f: 3, r: 3, c: 8 }, { sl: 10, f: 4, r: 4, c: 8 }];
       const c = cd(b.c), key = 'pv:' + c;
       const stat = async cs => { if (!cs.length) return []; const r = await pipe(cs.map(x => ['HMGET', 'pvs:' + x, 'pl', 'fin', 'lk'])); return (r || []).map(v => { v = Array.isArray(v) ? v : (v && v.result) || []; return { pl: +v[0] || 0, fin: +v[1] || 0, lk: +v[2] || 0 } }) };
-      const pub = (P, s) => ({ c: P.c, n: P.n, d: P.d, b: P.b, f: P.f, r: P.r, st: P.st, bg: P.bg || '', col: P.col, tr: P.tr | 0, un: P.un, t: P.t, pl: s ? s.pl : 0, fin: s ? s.fin : 0, lk: s ? s.lk : 0 });
+      const pub = (P, s) => ({ c: P.c, n: P.n, d: P.d, b: P.b, f: P.f, r: P.r, st: P.st, bg: P.bg || '', col: P.col, tr: P.tr | 0, un: P.un, t: P.t, e: P.e || 'none', g: P.g || 'power', df: P.df || 'normal', m: P.m || '', a: P.a || '', v: P.v || null, pl: s ? s.pl : 0, fin: s ? s.fin : 0, lk: s ? s.lk : 0 });
       const wk = 'pvz:hot:' + week();
       if (a === 'pvls') {
         const k = String(b.k || 'hot');
@@ -1768,7 +1769,11 @@ module.exports = async (req, res) => {
         const f = arr(b.f, PVF, L0.f); if (!f.length) return res.json({ ok: 0, err: 'focus' });
         const r = arr(b.r, PVR.concat(tr >= 3 ? PVRR : []), L0.r);
         const st = (PVS0.concat(tr >= 1 ? PVS1 : [])).includes(b.st) ? b.st : 'orphan';
-        const col = PVC.includes(b.col) ? b.col : PVC[0], bg = tr >= 2 ? clean(b.bg, 80) : '', un = clean(b.un, 24) || 'นิรนาม';
+        const col = PVC.slice(0, L0.c).includes(b.col) ? b.col : PVC[0], bg = tr >= 2 ? clean(b.bg, 80) : '', un = clean(b.un, 24) || 'นิรนาม';
+        const e = PVE.includes(b.e) ? b.e : 'none', df = tr >= 2 && PVD.includes(b.df) ? b.df : 'normal', m = tr >= 1 ? clean(b.m, 20) : '', a2 = tr >= 1 ? clean(b.a, 20) : '';
+        const v0 = b.v && typeof b.v === 'object' ? b.v : {}, vn = clean(v0.n, 20);
+        const v = vn ? { n: vn, ep: tr >= 1 ? clean(v0.ep, 20) : '', tr: PVVT.includes(v0.tr) ? v0.tr : 'cruel', rel: tr >= 1 && PVVR.includes(v0.rel) ? v0.rel : 'stranger' } : null;
+        let g = PVG.includes(b.g) ? b.g : 'power'; if (g === 'villain' && !v) g = 'power';
         let P0 = c ? jp(await cmd('GET', key)) : null;
         if (P0 && P0.u !== id) return res.json({ ok: 0, err: 'own' });
         if (!P0) {
@@ -1779,7 +1784,7 @@ module.exports = async (req, res) => {
         let code = P0 ? P0.c : '';
         for (let k = 0; k < 4 && !code; k++) { const t = Math.random().toString(36).slice(2, 8); if (t.length === 6 && !(await cmd('EXISTS', 'pv:' + t))) code = t }
         if (!code) return res.json({ ok: 0 });
-        const P = Object.assign({}, P0 || {}, { c: code, n, d, b: base, f, r, st, bg, col, tr, un, u: id, t: P0 ? P0.t : now, e: now });
+        const P = Object.assign({}, P0 || {}, { c: code, n, d, b: base, f, r, st, bg, col, tr, un, e, g, df, m, a: a2, v, u: id, t: P0 ? P0.t : now, ed: now });
         await pipe([['SET', 'pv:' + code, JSON.stringify(P), 'EX', TTL], ['SADD', 'pvm:' + id, code], ['EXPIRE', 'pvm:' + id, TTL]].concat(P0 ? [] : [['ZADD', 'pvz:new', now, code], ['HSET', 'pvs:' + code, 'pl', 0], ['EXPIRE', 'pvs:' + code, TTL]]));
         return res.json({ ok: 1, c: code, P: pub(P) });
       }
@@ -1809,7 +1814,7 @@ module.exports = async (req, res) => {
         if (await cmd('SADD', 'pvlk:' + c, id)) await pipe([['HINCRBY', 'pvs:' + c, 'lk', 1], ['ZINCRBY', wk, 3, c], ['EXPIRE', wk, 86400 * 21], ['ZINCRBY', 'pvz:all', 3, c], ['EXPIRE', 'pvlk:' + c, TTL]]);
         return res.json({ ok: 1, lk: 1 });
       }
-      const R0 = x => ({ n: clean(x.n, 24) || 'นิรนาม', a: Math.max(0, Math.min(9999, Math.round(+x.a || 0))), ep: clean(x.ep, 30), sc: Math.max(0, Math.min(1e9, Math.round(+x.sc || 0))), c: clean(x.cz, 60), t: now, me: okId(id) ? id.slice(0, 6) : '' });
+      const R0 = x => ({ n: clean(x.n, 24) || 'นิรนาม', a: Math.max(0, Math.min(9999, Math.round(+x.a || 0))), ep: clean(x.ep, 30), sc: Math.max(0, Math.min(1e12, Math.round(+x.sc || 0))), ok: Math.max(0, Math.min(2, Math.round(+x.ok || 0))), c: clean(x.cz, 60), t: now, me: okId(id) ? id.slice(0, 6) : '' });
       let mineR = null, rank = 0;
       if (a === 'pvres') {
         if (req.method !== 'POST' || !okId(id)) return res.status(400).json({ err: 'id' });
@@ -1830,7 +1835,7 @@ module.exports = async (req, res) => {
       const me6 = okId(id) ? id.slice(0, 6) : '#';
       const ex = okId(id) ? (await pipe([['SISMEMBER', 'pvlk:' + c, id], ['EXISTS', 'pvrd:' + c + ':' + id]])) || [] : [];
       const v = x => +(x && typeof x === 'object' ? x.result : x) || 0;
-      return res.json({ ok: 1, P: Object.assign(pub(P, s0), P.u === id ? { mine: 1 } : {}), top: L.slice(0, 20).map(x => ({ n: x.n, a: x.a, ep: x.ep, sc: x.sc, c: x.c, me: x.me === me6 ? 1 : 0 })), cnt: L.length, rank, liked: v(ex[0]), done: v(ex[1]) });
+      return res.json({ ok: 1, P: Object.assign(pub(P, s0), P.u === id ? { mine: 1 } : {}), top: L.slice(0, 20).map(x => ({ n: x.n, a: x.a, ep: x.ep, sc: x.sc, ok: x.ok || 0, c: x.c, me: x.me === me6 ? 1 : 0 })), cnt: L.length, rank, liked: v(ex[0]), done: v(ex[1]) });
     }
     if (a === 'fn') { // 📊 ตัวนับจุดที่ผู้เล่นไปถึง (ไม่เก็บตัวตน · นับรวมต่อวัน · key เดียวต่อวัน)
       const k = String(b.k || ''); if (!/^(open|born|a16|a40|end1|d2|d7|hint|simple|wkc|wkcok|lives2|lgc)$/.test(k)) return res.json({ ok: 0 });

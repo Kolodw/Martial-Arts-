@@ -23,7 +23,19 @@ const FOC={poison:{ic:'☠️',n:'พิษและหมอยา',d:'หม�
  love:{ic:'💔',n:'รักต้องห้าม',d:'ศิษย์สำนักศัตรู นัดลับริมลำธาร จดหมายห้าสิบสองฉบับ'},
  demon:{ic:'😈',n:'พรรคมาร',d:'ทูตหน้ากากเงิน พิธีใต้ภูเขาโลหิต สำนักธรรมะมาไล่ล่า'},
  blade:{ic:'🗡️',n:'ดาบและการประลอง',d:'ดาบสนิมในบ่อน้ำ ศึกล้างแค้นร้อยปี ธงนิ้วแห้งริมท่าเรือ'},
- sect:{ic:'🏯',n:'การเมืองสำนัก',d:'ผู้อาวุโสชิงตัว เจ้าสำนักถูกวางยา สภาเจ็ดสำนัก'}};
+ sect:{ic:'🏯',n:'การเมืองสำนัก',d:'ผู้อาวุโสชิงตัว เจ้าสำนักถูกวางยา สภาเจ็ดสำนัก'},
+ ghost:{ic:'👻',n:'ผีและอาถรรพ์',d:'เด็กหญิงที่บ่อน้ำร้าง โรงเตี๊ยมที่ไม่มีเงา กระจกส่องวันตาย'},
+ beast:{ic:'🐉',n:'สัตว์อสูร',d:'ลูกอสูรในรังที่ไหม้ อสูรกินเมือง เพื่อนเกล็ดเงินที่แก่ลง'},
+ court:{ic:'👑',n:'ราชสำนัก',d:'องค์ชายปลอมตัว ศึกชิงบัลลังก์ ชาถ้วยสุดท้ายกับไทเฮา'},
+ treasure:{ic:'🗺️',n:'ล่าสมบัติ',d:'แผนที่ในท้องปลา หุ้นส่วนที่ยิ้มไม่ถึงตา ห้องทองใต้ภูเขา'},
+ sea:{ic:'🏴‍☠️',n:'โจรทะเล',d:'เรือใบดำกลางดึก เรือรบหลวงไล่ล่า สัตว์ใต้ทะเลลึก'}};
+const ERA={none:{ic:'🌤️',n:'ไม่กำหนด',d:'ยุคปกติของโลกนั้น'},war:{ic:'⚔️',n:'สงครามแผ่นดิน',d:'เกณฑ์ทหาร เมืองแตก เสบียงถูกปล้น'},plague:{ic:'🦠',n:'โรคระบาด',d:'ไข้ดำลามทั่วแผ่นดิน หมู่บ้านว่างเปล่า'},
+ golden:{ic:'🎆',n:'ยุคทอง',d:'บ้านเมืองสงบ ตลาดคึกคัก งานประลองทุกเดือน'},fall:{ic:'🏚️',n:'ราชวงศ์ล่มสลาย',d:'ขันทีครองวัง โจรครองถนน ชาวบ้านต้องการผู้นำ'},dark:{ic:'🌑',n:'มารครองยุทธภพ',d:'พรรคมารชนะศึกใหญ่ สำนักธรรมะแตกพ่าย'}};
+const GOAL={power:{ic:'⚡',n:'กลายเป็นยอดฝีมือ',d:'อันดับตามแต้มชีวิต'},villain:{ic:'👹',n:'ปราบตัวร้าย',d:'ล้มหรือกลับใจตัวร้ายให้ได้ ยิ่งเร็วยิ่งอันดับสูง'},rich:{ic:'💰',n:'รวยที่สุด',d:'อันดับตามเงินสูงสุดที่เคยมี'},
+ long:{ic:'🐢',n:'อยู่ให้ยืนที่สุด',d:'อันดับตามอายุ'},fame:{ic:'⭐',n:'ชื่อก้องแผ่นดิน',d:'อันดับตามชื่อเสียงสูงสุด'},saint:{ic:'☯',n:'คนดีที่สุด',d:'อันดับตามกรรมดีตอนจบชีวิต'}};
+const VTR={cruel:{ic:'🩸',n:'โหดเหี้ยม'},cunning:{ic:'🦊',n:'เจ้าเล่ห์'},hypo:{ic:'🎭',n:'ทรงธรรมจอมปลอม'},mad:{ic:'🌀',n:'บ้าคลั่งวิชา'},grief:{ic:'🥀',n:'แค้นเพราะสูญเสีย'}};
+const VREL={stranger:{n:'คนแปลกหน้า'},senior:{n:'ศิษย์พี่'},fiance:{n:'คู่หมั้นเก่า'},foster:{n:'ผู้มีพระคุณ'},blood:{n:'พี่น้องร่วมสายเลือด'}};
+const DIFF={easy:{n:'ง่าย',d:'พลังชีวิต +20% · ศึกกับตัวร้ายง่ายขึ้น'},normal:{n:'ปกติ',d:''},hard:{n:'โหด',d:'พลังชีวิต −20% · ศึกยากขึ้น · ยุคร้ายแรงขึ้น'}};
 const STA={orphan:{ic:'🏚️',n:'เด็กวัด',d:'ถูกฝากไว้กับหลวงพ่อข้างวัดตั้งแต่ยังเล็ก พร้อมกล่องไม้ที่ห้ามเปิด',t:0,e:{karma:3}},
  inn:{ic:'🏮',n:'เด็กโรงเตี๊ยม',d:'โตมากับเสียงจอกเหล้าและข่าวลือของนักเดินทาง',t:0,e:{mp:.4,cha:2}},
  disc:{ic:'🗡️',n:'ศิษย์สำนักเล็ก',d:'ถูกส่งไปฝากตัวกับสำนักที่มีศิษย์แค่เจ็ดคนกับหลังคารั่วหนึ่งหลัง',t:0,e:{pw:.05,fame:2}},
@@ -35,10 +47,13 @@ const RUL={hunted:{ic:'🩸',n:'ถูกตามล่า',d:'นักล่�
  poor:{ic:'🪙',n:'จนตลอดกาล',d:'เงินเกิน 3,000 เมื่อไร ปีนั้นจะมีเหตุให้เสียไปเกือบครึ่ง'},
  genius:{ic:'🧠',n:'อัจฉริยะขี้โรค',d:'ปัญญา +8 แต่พลังชีวิตสูงสุดเหลือ 85%'},
  hot:{ic:'🔥',n:'เลือดร้อน',d:'มีเรื่องชกต่อยบ่อย ชื่อเสียงเริ่มต้น +3'},
+ oath:{ic:'🤞',n:'สาบานไม่ฆ่า',d:'ทุกครั้งที่ต้องฆ่า จะมีทางเลือกที่ยากกว่าเสมอ'},
+ rival:{ic:'⚡',n:'คู่ปรับตลอดกาล',d:'มีคนแข่งกับคุณทุกเรื่องตั้งแต่เด็กจนแก่'},
+ luck:{ic:'🐈‍⬛',n:'ดวงซวย',d:'ชะตาเล่นตลกทุกไม่กี่ปี บางทีก็พลิกเป็นโชค'},
  curse:{ic:'🌕',n:'คำสาปจันทร์เลือด',d:'คืนจันทร์แดงเส้นลมปราณเดือด ฆ่าหรือเลี้ยงคุณก็ได้',rare:1},
  memory:{ic:'🔁',n:'จำชาติก่อนได้',d:'ฝันถึงชาติก่อน ปัญญา +6 ตั้งแต่เกิด',rare:1}};
 const COLS=['#c8553d','#d4a017','#3f8f6b','#3b6ea8','#7a4fb3','#a83b6e','#5a5a5a','#1f7a8c'];
-const LIM=[{sl:1,f:1,r:1,c:4},{sl:3,f:2,r:2,c:8},{sl:5,f:3,r:3,c:8},{sl:10,f:3,r:3,c:8}];
+const LIM=[{sl:1,f:1,r:1,c:4},{sl:3,f:2,r:2,c:8},{sl:5,f:3,r:3,c:8},{sl:10,f:4,r:4,c:8}];
 const TN=['ฟรี','🏮 ผู้สนับสนุน','🏯 ผู้สนับสนุนพิเศษ','👑 ผู้ก่อตั้ง'];
 
 // ---------------------------------------------------------------- หน้าตา
@@ -49,8 +64,14 @@ function cover(P,big){const b=BASE[P.b]||BASE.murim,s=STA[P.st];
   <div class="pvCvT"><span class="pvB">${b.ic} ${b.n}</span>${P.tr>=3?'<span class="pvFd">👑</span>':''}</div>
   <b class="pvN">${E(P.n||'ภพไร้นาม')}</b>${P.d?`<i class="pvD">${E(P.d)}</i>`:''}
   <div class="pvChs">${chips(P,big)}</div>
-  ${big&&s?`<div class="pvSt">${s.ic} ชะตาเริ่มต้น<b>${s.n}</b></div>`:''}${big&&P.bg?`<div class="pvBg">“${E(P.bg)}”</div>`:''}
+  <div class="pvChs">${P.e&&ERA[P.e]&&P.e!=='none'?`<span class="pvCh pvE">${ERA[P.e].ic} ${ERA[P.e].n}</span>`:''}${GOAL[P.g]?`<span class="pvCh pvG">🎯 ${GOAL[P.g].n}</span>`:''}${P.df&&P.df!=='normal'&&DIFF[P.df]?`<span class="pvCh pvR">${P.df==='hard'?'💀':'🌱'} ${DIFF[P.df].n}</span>`:''}</div>
+  ${P.v&&P.v.n?`<div class="pvV">👹 <b>${E(P.v.n)}</b>${P.v.ep?` 「${E(P.v.ep)}」`:''} <small>${VTR[P.v.tr]?VTR[P.v.tr].ic+' '+VTR[P.v.tr].n:''}${big&&VREL[P.v.rel]&&P.v.rel!=='stranger'?' · '+VREL[P.v.rel].n+'ของคุณ':''}</small></div>`:''}
+  ${big&&s?`<div class="pvSt">${s.ic} ชะตาเริ่มต้น<b>${s.n}</b></div>`:''}${big&&(P.m||P.a)?`<div class="pvSt">${P.m?`🧓 อาจารย์ <b>${E(P.m)}</b>`:''}${P.m&&P.a?' · ':''}${P.a?`🤝 คนสำคัญ <b>${E(P.a)}</b>`:''}</div>`:''}${big&&P.bg?`<div class="pvBg">“${E(P.bg)}”</div>`:''}
   <div class="pvMeta"><span>โดย ${P.tr>=1?'🏮 ':''}${E(P.un||'นิรนาม')}</span><span>▶ ${fmt(P.pl)} · 🏁 ${fmt(P.fin)} · ❤️ ${fmt(P.lk)}</span></div></div>`}
+function scTxt(g,x){const sc=+x.sc||0;
+ if(g==='villain')return x.ok?`✅ ${x.ok===2?'ทำให้ตัวร้ายกลับใจ':'ปราบตัวร้าย'}ที่อายุ ${fmt(Math.max(0,200-Math.round((sc-1e6)/1000)))} ปี`:`❌ ยังไม่สำเร็จ · อยู่ได้ ${fmt(x.a)} ปี`;
+ if(g==='rich')return`💰 ${fmt(sc)} · อายุ ${fmt(x.a)} ปี`;if(g==='long')return`🐢 ${fmt(x.a)} ปี`;if(g==='fame')return`⭐ ${fmt(sc)} · อายุ ${fmt(x.a)} ปี`;
+ if(g==='saint')return`☯ กรรม ${fmt(sc-1e5)} · อายุ ${fmt(x.a)} ปี`;return`${fmt(x.a)} ปี · ${fmt(sc)} แต้ม`}
 function shell(inner){modal(`<button class="xbtn" onclick="closeM()">✕</button><div class="pvW">${inner}</div>`)}
 const busyT=t=>`<div class="pvEmpty">${t}</div>`;
 
@@ -72,58 +93,84 @@ let cur=null;
 async function view(c){shell(busyT('กำลังเปิดภพ…'));let j=null;try{j=await api('pvget',{c})}catch(e){}
  if(!j||!j.ok){shell(`<h3>🏯 ภพของผู้เล่น</h3>${busyT(j&&j.hid?'ภพนี้ถูกซ่อนเพราะมีคนรายงาน':'ไม่พบภพนี้ อาจถูกลบหรือหมดอายุแล้ว')}<button type="button" class="pvGo" onclick="_pv.home()">กลับหน้ารวม</button>`);return}
  cur=j;const P=j.P;
- const top=j.top.length?`<ol class="pvTop">${j.top.slice(0,10).map(x=>`<li class="${x.me?'me':''}"><b>${E(x.n)}</b>${x.ep?` <small>${E(x.ep)}</small>`:''}<span>${fmt(x.a)} ปี · ${fmt(x.sc)} แต้ม</span>${x.c?`<em>${E(x.c)}</em>`:''}</li>`).join('')}</ol>`:'<p class="pvSub">ยังไม่มีใครเล่นจบ คนแรกจะได้ชื่ออยู่บนสุด และกลายเป็นศิลาจารึกให้คนต่อๆ ไปเจอ</p>';
+ const top=j.top.length?`<ol class="pvTop">${j.top.slice(0,10).map(x=>`<li class="${x.me?'me':''}"><b>${E(x.n)}</b>${x.ep?` <small>${E(x.ep)}</small>`:''}<span>${scTxt(P.g,x)}</span>${x.c?`<em>${E(x.c)}</em>`:''}</li>`).join('')}</ol>`:'<p class="pvSub">ยังไม่มีใครเล่นจบ คนแรกจะได้ชื่ออยู่บนสุด และกลายเป็นศิลาจารึกให้คนต่อๆ ไปเจอ</p>';
+ const era=P.e&&ERA[P.e]&&P.e!=='none'?`<li>${ERA[P.e].ic} <b>ยุค${ERA[P.e].n}</b> — ${ERA[P.e].d}</li>`:'';
+ const gl=GOAL[P.g]?`<li>🎯 <b>เป้าหมาย: ${GOAL[P.g].n}</b> — ${GOAL[P.g].d}</li>`:'';
+ const vl=P.v&&P.v.n?`<li>👹 <b>ตัวร้าย ${E(P.v.n)}</b> — จะโผล่ในชีวิตคุณหลายครั้ง แต่ละครั้งคุณเลือกได้ว่าจะเป็นศัตรู เพื่อน หรือเข้าใจเขา ตอนจบจึงไม่เหมือนกัน</li>`:'';
  const rules=(P.r||[]).map(k=>RUL[k]?`<li>${RUL[k].ic} <b>${RUL[k].n}</b> — ${RUL[k].d}</li>`:'').join('');
  const foc=(P.f||[]).map(k=>FOC[k]?`<li>${FOC[k].ic} <b>${FOC[k].n}</b> — ${FOC[k].d}</li>`:'').join('');
  shell(`<button type="button" class="pvBack" onclick="_pv.home()">‹ หน้ารวม</button>${cover(P,1)}
-  <ul class="pvRl">${foc}${rules}</ul>
+  <ul class="pvRl">${gl}${vl}${era}${foc}${rules}</ul>
   <div class="pvAct"><button type="button" class="pvGo" onclick="_pv.play()">▶ เกิดในภพนี้</button><button type="button" onclick="_pv.share()">🔗 แชร์ลิงก์</button></div>
-  <h4>🏆 คนที่ไปได้ไกลที่สุด <small>(${fmt(j.cnt)} คนเล่นจบ)</small></h4>${top}
+  <h4>🏆 ${GOAL[P.g]&&P.g!=='power'?'อันดับ: '+GOAL[P.g].n:'คนที่ไปได้ไกลที่สุด'} <small>(${fmt(j.cnt)} คนเล่นจบ)</small></h4>${top}
   <div class="pvFoot">${P.mine?`<button type="button" onclick="_pv.make('${E(P.c)}')">✏️ แก้ไข</button><button type="button" onclick="_pv.del()">🗑️ ลบภพ</button>`:`${j.done&&!j.liked?`<button type="button" onclick="_pv.like()">❤️ ถูกใจภพนี้</button>`:j.liked?'<span>❤️ คุณถูกใจแล้ว</span>':'<span class="pvSub">เล่นจบแล้วกดถูกใจได้</span>'}<button type="button" class="pvRep" onclick="_pv.rep()">🚩 รายงาน</button>`}</div>`)}
 
 // ---------------------------------------------------------------- สร้าง/แก้ไข
 let F=null;
-function make(c){const t=tier(),L0=LIM[t];
- if(c&&cur&&cur.P&&cur.P.c===c){const P=cur.P;F={c,n:P.n,d:P.d,b:P.b,f:P.f.slice(),r:P.r.slice(),st:P.st,bg:P.bg,col:P.col}}
- else F={c:'',n:'',d:'',b:'murim',f:[],r:[],st:'orphan',bg:'',col:COLS[0]};
+function make(c){
+ if(c&&cur&&cur.P&&cur.P.c===c){const P=cur.P;F={c,n:P.n,d:P.d,b:P.b,f:P.f.slice(),r:P.r.slice(),st:P.st,bg:P.bg,col:P.col,e:P.e||'none',g:P.g||'power',df:P.df||'normal',m:P.m||'',a:P.a||'',v:Object.assign({n:'',ep:'',tr:'cruel',rel:'stranger'},P.v||{})}}
+ else F={c:'',n:'',d:'',b:'murim',f:[],r:[],st:'orphan',bg:'',col:COLS[0],e:'none',g:'power',df:'normal',m:'',a:'',v:{n:'',ep:'',tr:'cruel',rel:'stranger'}};
  draw()}
+// 🎲 สุ่มทั้งภพ (ในสิทธิ์ของระดับตัวเอง) — ไว้ให้คนที่คิดไม่ออก หรืออยากลองอะไรแปลกๆ
+const VN=['เยี่ยนหลัว','ไป๋อู๋ซิน','ม่อเทียนจวิน','หลิงเซวี่ย','ฉินอู๋ซาง','ซือหม่าเหยียน','เฟิงหลิ่ว','หานซื่อ'],VE=['จอมมารพันหน้า','กระบี่ไร้เงา','ผู้กลืนดวงดาว','บุปผาพิษ','ราชันย์โลหิต','ผู้พิพากษาสวรรค์'];
+const MN=['เฒ่าหลี่ขาเป๋','แม่ชีหลิว','ปู่เฉียนตาบอด','อาจารย์ซูเมาเหล้า'],AN=['เสี่ยวหยู','อาเหลียง','ซินเอ๋อร์','หมิงจู'];
+function rnd(){const t=tier(),L0=LIM[t],pk=(o,n,ok)=>{const k=Object.keys(o).filter(x=>!ok||ok(x));const r=[];while(r.length<n&&k.length)r.push(k.splice(Math.floor(Math.random()*k.length),1)[0]);return r};
+ F.b=rp(Object.keys(BASE));F.f=pk(FOC,Math.min(L0.f,1+Math.floor(Math.random()*L0.f)));F.r=pk(RUL,Math.floor(Math.random()*(L0.r+1)),k=>!RUL[k].rare||t>=3);
+ F.st=rp(Object.keys(STA).filter(k=>STA[k].t<=t));F.e=rp(Object.keys(ERA));F.col=COLS[Math.floor(Math.random()*L0.c)];
+ F.v={n:rp(VN),ep:t>=1?rp(VE):'',tr:rp(Object.keys(VTR)),rel:t>=1?rp(Object.keys(VREL)):'stranger'};F.g=rp(Object.keys(GOAL));
+ if(t>=1){F.m=Math.random()<.6?rp(MN):'';F.a=Math.random()<.6?rp(AN):''}if(t>=2)F.df=rp(Object.keys(DIFF));
+ if(!F.n)F.n=`${FOC[F.f[0]].n}${F.e!=='none'?' · '+ERA[F.e].n:''}`.slice(0,24);draw();toast('🎲 สุ่มแล้ว ปรับต่อได้ทุกข้อ')}
 function lockMsg(need){return`<span class="pvLk" role="button" tabindex="0" onclick="event.stopPropagation();_pv.lock(${need})">🔒 ${TN[need]}</span>`}
 function draw(){const t=tier(),L0=LIM[t];
  const prev={...F,un:(LSg('murim_pname','')||'คุณ'),tr:t,pl:0,fin:0,lk:0,n:F.n||'ชื่อภพของคุณ'};
- const opt=(grp,k,o,on,lock,extra)=>`<button type="button" class="pvOp${on?' on':''}${lock?' lk':''}" onclick="_pv.pick('${grp}','${k}')"><b>${o.ic} ${o.n}</b><small>${o.d||''}</small>${lock?lockMsg(lock):''}${extra||''}</button>`;
- const focs=Object.entries(FOC).map(([k,o])=>opt('f',k,o,F.f.includes(k),0)).join('');
- const stas=Object.entries(STA).map(([k,o])=>opt('st',k,o,F.st===k,o.t>t?o.t:0)).join('');
- const ruls=Object.entries(RUL).map(([k,o])=>opt('r',k,o,F.r.includes(k),o.rare&&t<3?3:0)).join('');
+ const opt=(grp,k,o,on,lock)=>`<button type="button" class="pvOp${on?' on':''}${lock?' lk':''}" onclick="_pv.pick('${grp}','${k}')"><b>${o.ic||''} ${o.n}</b>${o.d?`<small>${o.d}</small>`:''}${lock?lockMsg(lock):''}</button>`;
+ const ops=(grp,O,sel,lk)=>Object.entries(O).map(([k,o])=>opt(grp,k,o,typeof sel==='function'?sel(k):sel===k,lk?lk(k,o):0)).join('');
+ const inp=(k,ml,ph,v,need)=>need>t?lockMsg(need):`<input maxlength="${ml}" placeholder="${ph}" value="${E(v)}" oninput="_pv.txt('${k}',this.value)">`;
  const cols=COLS.map((c,i)=>`<button type="button" class="pvCol${F.col===c?' on':''}" style="background:${c}" aria-label="สี ${i+1}" onclick="_pv.pick('col','${c}')">${i>=L0.c?'🔒':''}</button>`).join('');
  shell(`<button type="button" class="pvBack" onclick="_pv.home()">‹ หน้ารวม</button><h3>${F.c?'✏️ แก้ไขภพ':'➕ สร้างภพ'}</h3>
   <p class="pvSub">ระดับของคุณ: <b>${TN[t]}</b> · ภพพร้อมกัน ${L0.sl} · แนวเน้น ${L0.f} · กฎ ${L0.r}${t<3?` · <a href="#" onclick="event.preventDefault();_pv.lock(${t+1})">ดูสิทธิ์ระดับถัดไป</a>`:''}</p>
+  <button type="button" class="pvRnd" onclick="_pv.rnd()">🎲 สุ่มทั้งภพให้ แล้วค่อยปรับ</button>
   <div class="pvPrev">${cover(prev,1)}</div>
-  <h4>1. โลกฐาน</h4><div class="pvOps pv2">${Object.entries(BASE).map(([k,o])=>opt('b',k,{ic:o.ic,n:o.n,d:k==='murim'?'สำนัก กระบี่ ยุทธภพ':'บำเพ็ญเพียร ทะลวงขั้น สวรรค์'},F.b===k,0)).join('')}</div>
-  <h4>2. แนวเน้น <small>${F.f.length}/${L0.f}</small></h4><p class="pvSub">เหตุการณ์ชุดเฉพาะของแนวนี้จะออกตลอดชีวิต มีเส้นเรื่องหลายตอน</p><div class="pvOps">${focs}</div>
-  <h4>3. ชะตาเริ่มต้น</h4><div class="pvOps">${stas}</div>
-  <h4>4. กฎพิเศษ <small>${F.r.length}/${L0.r}</small></h4><div class="pvOps">${ruls}</div>
-  <h4>5. ชื่อและปก</h4>
-  <label class="pvLb">ชื่อภพ<input id="pvNm" maxlength="24" placeholder="ยุทธภพที่ทุกจอกเหล้ามีพิษ" value="${E(F.n)}" oninput="_pv.txt('n',this.value)"></label>
-  <label class="pvLb">คำโปรย<input id="pvDs" maxlength="70" placeholder="ไว้ใจได้แค่หมอเฒ่าตาบอดหลังตลาด" value="${E(F.d)}" oninput="_pv.txt('d',this.value)"></label>
-  <label class="pvLb${t<2?' lk':''}">ภูมิหลังตัวละคร (ขึ้นตอนเริ่มชีวิต)${t<2?lockMsg(2):`<input id="pvBg" maxlength="80" placeholder="เกิดในคืนที่จันทร์แดงทั้งดวง" value="${E(F.bg)}" oninput="_pv.txt('bg',this.value)">`}</label>
+  <h4>1. โลกฐาน</h4><div class="pvOps">${ops('b',{murim:{ic:'⚔️',n:'ยุทธภพ',d:'สำนัก กระบี่ ยุทธภพ'},xian:{ic:'☁️',n:'โลกเซียน',d:'บำเพ็ญเพียร ทะลวงขั้น สวรรค์'}},F.b)}</div>
+  <h4>2. แนวเน้น <small>${F.f.length}/${L0.f}</small></h4><p class="pvSub">เหตุการณ์ชุดเฉพาะของแนวนี้จะออกตลอดชีวิต หลายเรื่องแตกเป็นหลายตอนตามที่เลือก</p><div class="pvOps">${ops('f',FOC,k=>F.f.includes(k))}</div>
+  <h4>3. ยุคของภพ</h4><div class="pvOps">${ops('e',ERA,F.e)}</div>
+  <h4>4. ชะตาเริ่มต้น</h4><div class="pvOps">${ops('st',STA,F.st,(k,o)=>o.t>t?o.t:0)}</div>
+  <h4>5. 👹 ตัวร้ายประจำภพ</h4><p class="pvSub">โผล่ 4 ช่วงของชีวิต คนเล่นเลือกได้ว่าจะเป็นศัตรู เพื่อน หรือเข้าใจเขา ตอนจบจึงต่างกัน (เว้นชื่อว่าง = ไม่มีตัวร้าย)</p>
+  <label class="pvLb">ชื่อตัวร้าย${inp('vn',20,'ม่อเทียนจวิน',F.v.n,0)}</label>
+  <label class="pvLb">ฉายา${inp('ve',20,'จอมมารพันหน้า',F.v.ep,1)}</label>
+  <div class="pvOps">${ops('vt',VTR,F.v.tr)}</div>
+  <p class="pvSub" style="margin-top:8px">เขาเป็นอะไรกับคุณ${t<1?' '+lockMsg(1):''}</p>${t>=1?`<div class="pvOps">${ops('vr',VREL,F.v.rel)}</div>`:''}
+  <h4>6. ตัวละครของคุณ</h4>
+  <label class="pvLb">🧓 อาจารย์${inp('m',20,'เฒ่าหลี่ขาเป๋',F.m,1)}</label>
+  <label class="pvLb">🤝 คนสำคัญ (เพื่อน/คนรัก)${inp('a',20,'เสี่ยวหยู',F.a,1)}</label>
+  <h4>7. 🎯 เป้าหมายของภพ</h4><p class="pvSub">อันดับในภพนี้นับตามเป้าหมาย</p><div class="pvOps">${ops('g',GOAL,F.g)}</div>
+  <h4>8. กฎพิเศษ <small>${F.r.length}/${L0.r}</small></h4><div class="pvOps">${ops('r',RUL,k=>F.r.includes(k),(k,o)=>o.rare&&t<3?3:0)}</div>
+  <h4>9. ความยาก</h4><div class="pvOps">${ops('df',DIFF,F.df,k=>k!=='normal'&&t<2?2:0)}</div>
+  <h4>10. ชื่อและปก</h4>
+  <label class="pvLb">ชื่อภพ${inp('n',24,'ยุทธภพที่ทุกจอกเหล้ามีพิษ',F.n,0)}</label>
+  <label class="pvLb">คำโปรย${inp('d',70,'ไว้ใจได้แค่หมอเฒ่าตาบอดหลังตลาด',F.d,0)}</label>
+  <label class="pvLb${t<2?' lk':''}">ภูมิหลังตัวละคร (ขึ้นตอนเริ่มชีวิต)${inp('bg',80,'เกิดในคืนที่จันทร์แดงทั้งดวง',F.bg,2)}</label>
   <div class="pvCols">${cols}</div>
   <div id="pvErr" class="pvErr"></div>
   <div class="pvAct"><button type="button" class="pvGo" onclick="_pv.save()">${F.c?'💾 บันทึก':'🏯 เปิดภพ'}</button></div>`)}
 function pick(g,k){const t=tier(),L0=LIM[t];
- if(g==='b')F.b=k;
+ if(g==='b')F.b=k;else if(g==='e')F.e=k;else if(g==='vt')F.v.tr=k;else if(g==='vr')F.v.rel=k;
+ else if(g==='g'){if(k==='villain'&&!(F.v.n||'').trim()){toast('ตั้งชื่อตัวร้ายในข้อ 5 ก่อน');return}F.g=k}
+ else if(g==='df'){if(k!=='normal'&&t<2)return lock(2);F.df=k}
  else if(g==='st'){if((STA[k]||{}).t>t)return lock(STA[k].t);F.st=k}
  else if(g==='col'){if(COLS.indexOf(k)>=L0.c)return lock(1);F.col=k}
  else{const A=F[g],M=g==='f'?L0.f:L0.r,o=(g==='f'?FOC:RUL)[k];if(!o)return;if(o.rare&&t<3)return lock(3);
   const i=A.indexOf(k);if(i>=0)A.splice(i,1);else{if(A.length>=M){if(M===1){A.length=0}else{toast(`เลือกได้ ${M} อย่าง${t<3?' · ระดับถัดไปเลือกได้มากขึ้น':''}`);return}}A.push(k)}}
- const sy=(D.querySelector('#modal')||{}).scrollTop;draw();try{const m=D.querySelector('#modal');if(m&&sy)m.scrollTop=sy}catch(e){}}
-function txt(k,v){F[k]=v;const p=D.querySelector('.pvPrev');if(p){const t=tier();p.innerHTML=cover({...F,un:(LSg('murim_pname','')||'คุณ'),tr:t,pl:0,fin:0,lk:0,n:F.n||'ชื่อภพของคุณ'},1)}}
+ const m=D.querySelector('#modal'),sy=m?m.scrollTop:0;draw();try{const m2=D.querySelector('#modal');if(m2&&sy)m2.scrollTop=sy}catch(e){}}
+function txt(k,v){if(k==='vn'){F.v.n=v;if(!v.trim()&&F.g==='villain')F.g='power'}else if(k==='ve')F.v.ep=v;else F[k]=v;
+ const p=D.querySelector('.pvPrev');if(p){const t=tier();p.innerHTML=cover({...F,un:(LSg('murim_pname','')||'คุณ'),tr:t,pl:0,fin:0,lk:0,n:F.n||'ชื่อภพของคุณ'},1)}}
 function lock(n){modal(`<button class="xbtn" onclick="closeM()">✕</button><div class="pvW"><h3>🔒 สิทธิ์สร้างภพของ${TN[n]}</h3>
-  <ul class="pvRl">${[1,2,3].map(i=>`<li${i===n?' class="on"':''}><b>${TN[i]}</b> — ภพพร้อมกัน ${LIM[i].sl} · แนวเน้น ${LIM[i].f} · กฎ ${LIM[i].r}${i>=1?' · จุดเริ่มทุกแบบ · สีปกครบ':''}${i>=2?' · เขียนภูมิหลังเอง':''}${i>=3?' · กฎหายาก · 👑 บนปก':''}</li>`).join('')}</ul>
+  <ul class="pvRl">${[1,2,3].map(i=>`<li${i===n?' class="on"':''}><b>${TN[i]}</b> — ภพพร้อมกัน ${LIM[i].sl} · แนวเน้น ${LIM[i].f} · กฎ ${LIM[i].r}${i>=1?' · ชะตาเริ่มต้นทุกแบบ · ฉายาและความสัมพันธ์ของตัวร้าย · ตั้งชื่ออาจารย์/คนสำคัญ · สีปกครบ':''}${i>=2?' · เลือกความยาก · เขียนภูมิหลังเอง':''}${i>=3?' · กฎหายาก · 👑 บนปก':''}</li>`).join('')}</ul>
   <p class="pvSub">ได้แค่ความอิสระในการสร้าง คนเล่นทุกภพได้รางวัลและคะแนนเท่ากันหมด</p>
   <div class="pvAct"><button type="button" class="pvGo" onclick="closeM();try{vipMenu()}catch(e){}">🏮 ดูผู้สนับสนุน</button>${F?'<button type="button" onclick="_pv.back()">กลับไปสร้าง</button>':''}</div></div>`)}
 async function save(){const er=$i('pvErr');const set=t=>{if(er)er.textContent=t};
  if((F.n||'').trim().length<2)return set('ตั้งชื่อภพอย่างน้อย 2 ตัวอักษร');if(!F.f.length)return set('เลือกแนวเน้นอย่างน้อย 1 แนว');
- set('กำลังเปิดภพ…');let j=null;try{j=await api('pvnew',{c:F.c,n:F.n.trim(),d:(F.d||'').trim(),b:F.b,f:F.f,r:F.r,st:F.st,bg:(F.bg||'').trim(),col:F.col,un:LSg('murim_pname','')||''})}catch(e){}
+ set('กำลังเปิดภพ…');let j=null;try{j=await api('pvnew',{c:F.c,n:F.n.trim(),d:(F.d||'').trim(),b:F.b,f:F.f,r:F.r,st:F.st,bg:(F.bg||'').trim(),col:F.col,un:LSg('murim_pname','')||'',e:F.e,g:F.g,df:F.df,m:(F.m||'').trim(),a:(F.a||'').trim(),v:{n:(F.v.n||'').trim(),ep:(F.v.ep||'').trim(),tr:F.v.tr,rel:F.v.rel}})}catch(e){}
  if(!j||!j.ok){return set(j&&j.err==='slot'?`ภพของคุณเต็มโควตาแล้ว (${j.sl} ภพ) ลบภพเก่าในแท็บ "ของฉัน" ก่อน`:j&&j.err==='name'?'ชื่อนี้ใช้ไม่ได้ ลองชื่ออื่น':j&&j.rate?'ช้าลงหน่อย รอสักครู่แล้วกดอีกครั้ง':'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง')}
  const link=location.origin+'/?pv='+j.c;
  shell(`<h3>🏯 ภพเปิดแล้ว</h3>${cover(Object.assign({},j.P,{tr:j.P.tr}),1)}
@@ -140,15 +187,16 @@ async function del(){if(!cur)return;if(!confirm(`ลบภพ「${cur.P.n}」? �
 // ---------------------------------------------------------------- เล่น
 function play(){if(!cur)return;const P=cur.P;
  const g=(cur.top||[]).filter(x=>!x.me).slice(0,8).map(x=>({n:x.n,a:x.a,ep:x.ep,c:x.c}));
- LSs('murim_pvGo',{at:Date.now(),c:P.c,n:P.n,b:P.b,f:P.f,r:P.r,st:P.st,bg:P.bg,un:P.un,col:P.col,g,mine:P.mine?1:0});
+ LSs('murim_pvGo',{at:Date.now(),c:P.c,n:P.n,b:P.b,f:P.f,r:P.r,st:P.st,bg:P.bg,un:P.un,col:P.col,gh:g,mine:P.mine?1:0,e:P.e||'none',goal:P.g||'power',df:P.df||'normal',m:P.m||'',a:P.a||'',v:P.v&&P.v.n?P.v:null});
  try{closeM()}catch(e){}
  // ชีวิตที่ค้างอยู่ไม่หาย: ชีวิตใหม่ลงช่องเซฟว่าง (freeSlot) เหมือนกดเกิดใหม่ตามปกติ
  setTimeout(()=>{try{if(typeof CFG!=='undefined'){window._pvChm=CFG.chm;CFG.chm=0}wpSel(P.b==='xian'?'xian':'murim');qStart()}catch(e){console.error('pv play',e);toast('เริ่มชีวิตไม่สำเร็จ ลองใหม่อีกครั้ง')}},120)}
 // เริ่มชีวิต: ใส่จุดเริ่ม กฎ ธงเหตุการณ์ (ชีวิตปกติไม่โดนอะไรเลย)
 H.on('life','pv',s=>{const G=LSg('murim_pvGo',null);try{if(window._pvChm!=null&&typeof CFG!=='undefined'){CFG.chm=window._pvChm;window._pvChm=null}}catch(e){}
  if(!G)return;LSs('murim_pvGo',null);if(Date.now()-G.at>120000||!S)return;
- S.pvK={c:G.c,n:G.n,b:G.b,f:G.f,r:G.r,st:G.st,un:G.un,g:G.g||[],gm:{},gp:{},mine:G.mine};
- S.edf=S.edf||{};(G.f||[]).forEach(k=>S.edf['pv_'+k]=1);(G.r||[]).forEach(k=>S.edf['pvr_'+k]=1);S.edf['pvs_'+G.st]=1;
+ S.pvK={c:G.c,n:G.n,b:G.b,f:G.f,r:G.r,st:G.st,un:G.un,g:G.gh||[],gm:{},gp:{},mine:G.mine,e:G.e||'none',goal:G.goal||'power',df:G.df||'normal',m:G.m||'',a:G.a||'',v:G.v||null,vs:{st:0,p:'',pw:0},mx:0,fx:0,r0:(()=>{try{return realmIdx()}catch(e){return 0}})()};
+ S.edf=S.edf||{};(G.f||[]).forEach(k=>S.edf['pv_'+k]=1);(G.r||[]).forEach(k=>S.edf['pvr_'+k]=1);S.edf['pvs_'+G.st]=1;if(G.e&&G.e!=='none')S.edf['pve_'+G.e]=1;if(G.m)S.edf.pvc_M=1;if(G.a)S.edf.pvc_A=1;
+ wn(S.pvK);
  const st=STA[G.st];let fx='';
  setTimeout(()=>{try{if(!S||!S.pvK)return;
   fx+=st?eff(st.e):'';
@@ -156,9 +204,13 @@ H.on('life','pv',s=>{const G=LSg('murim_pvGo',null);try{if(window._pvChm!=null&&
   if(G.r.includes('genius')){S.maxHp=Math.max(30,Math.round(S.maxHp*.85));fx+=eff({int:8})}
   if(G.r.includes('hot'))fx+=eff({fame:3});
   if(G.r.includes('memory'))fx+=eff({int:6});
+  if(G.df==='easy')S.maxHp=Math.round(S.maxHp*1.2);if(G.df==='hard')S.maxHp=Math.max(30,Math.round(S.maxHp*.8));
   S.hp=Math.min(S.hp,S.maxHp);
   log(`🏯 <b>ภพ「${E(G.n)}」</b> · ภพของ ${E(G.un||'นิรนาม')} — ${(G.f||[]).map(k=>FOC[k]?FOC[k].ic+' '+FOC[k].n:'').join(' · ')}`,'myth');
   log(`${st?st.ic:''} ชะตาในภพนี้: <b>${st?st.n:''}</b> — ${st?st.d:''}${G.bg?`<br>✍️ ${E(G.bg)}`:''}${fx}`,'epic');
+  if(G.e&&ERA[G.e]&&G.e!=='none')log(`${ERA[G.e].ic} <b>ยุค${ERA[G.e].n}</b> — ${ERA[G.e].d}`,'sum');
+  if(GOAL[G.goal])log(`🎯 เป้าหมายของภพนี้: <b>${GOAL[G.goal].n}</b> — ${GOAL[G.goal].d}${G.df&&G.df!=='normal'?` · ความยาก${DIFF[G.df].n}`:''}`,'sum');
+  if(G.v&&G.v.n)log(`👹 ในภพนี้มีคนชื่อ <b>${E(G.v.n)}</b>${G.v.ep?` 「${E(G.v.ep)}」`:''} ที่ชะตาผูกไว้กับคุณ คุณยังไม่รู้ว่าเขาจะเป็นอะไรในชีวิตคุณ`,'sum');
   if(G.r.length)log(`📜 กฎของภพนี้: ${G.r.map(k=>RUL[k]?RUL[k].ic+' '+RUL[k].n:'').join(' · ')}`,'sum');
   if(S.pvK.g.length)log(`🪦 มีคน ${S.pvK.g.length} คนเคยใช้ชีวิตในภพนี้มาก่อนคุณ ร่องรอยของพวกเขายังอยู่`,'sum');
   try{island({ic:'🏯',h:'ภพของผู้เล่น',t:`${G.n} · โดย ${G.un||'นิรนาม'}`,big:1})}catch(e){}
@@ -166,11 +218,14 @@ H.on('life','pv',s=>{const G=LSg('murim_pvGo',null);try{if(window._pvChm!=null&&
   try{render()}catch(e){}}catch(e){console.error('pv life',e)}},400)});
 // ทุกปี: กฎรายปี + คนรุ่นก่อน
 H.on('year','pv',()=>{const K=S&&S.pvK;if(!K||!S.alive)return;const a=S.age|0;
+ try{const m=typeof S.money==='number'?S.money:0;if(m>(K.mx||0))K.mx=m;if((+S.fame||0)>(K.fx||0))K.fx=+S.fame||0}catch(e){}
+ try{eraYear(K,a)}catch(e){}
  try{if(K.r.includes('poor')){const m=typeof S.money==='number'?S.money:0;if(m>3000&&(K.pp==null||a-K.pp>=2)){K.pp=a;const d=Math.round(m*.45);S.money-=d;log(`🪙 ${rp(['บ้านไฟไหม้ทั้งที่ไม่มีใครจุดไฟ','ญาติห่างๆ โผล่มายืมเงินแล้วหายไป','คนส่งของหอบเงินหนีกลางทาง','เจ้าหน้าที่มาเก็บภาษีย้อนหลังที่ไม่มีใครเคยได้ยิน'])} <small style="opacity:.8">(💰 -${fmt(d)} · กฎ: จนตลอดกาล)</small>`,'sum')}}}catch(e){}
  // แซงอายุคนรุ่นก่อน
  try{for(const g of K.g){if(!K.gp[g.n]&&a>g.a&&g.a>=5){K.gp[g.n]=1;log(`🏆 คุณมีชีวิตยืนยาวกว่า <b>${E(g.n)}</b>${g.ep?` 「${E(g.ep)}」`:''} แล้ว (เขาอยู่ได้ ${fmt(g.a)} ปี)`,'sum');break}}}catch(e){}
  // ศิลาจารึกของคนรุ่นก่อน (ปีละไม่เกิน 1 · ไม่ทับเหตุการณ์อื่น)
- setTimeout(()=>{try{if(!S||!S.alive||!S.pvK||choice._cur||modalOpen)return;if(a<10||Math.random()>.13)return;ghost()}catch(e){console.error('pv ghost',e)}},1600)});
+ setTimeout(()=>{try{if(!S||!S.alive||!S.pvK||choice._cur||modalOpen)return;if(villain(K,a))return;if(a<10||Math.random()>.13)return;ghost()}catch(e){console.error('pv ghost',e)}},1600)});
+H.on('life','pv-wn',()=>{if(!(S&&S.pvK))wn(null)});
 function ghost(){const K=S&&S.pvK;if(!K)return;const a=S.age|0;{const left=K.g.filter(g=>!K.gm[g.n]);if(!left.length)return;
   const g=rp(left);K.gm[g.n]=1;const older=a<g.a;
   choice(`🪦 ศิลาจารึกของ ${g.n}`,`ข้างทางมีศิลาก้อนหนึ่งจมดินอยู่ครึ่งหนึ่ง สลักชื่อ “${E(g.n)}”${g.ep?` ฉายา「${E(g.ep)}」`:''} อยู่ในภพนี้ได้ ${fmt(g.a)} ปี${g.c?` · ${E(g.c)}`:''}<br>${older?'คนรุ่นก่อนที่ไปได้ไกลกว่าคุณตอนนี้':'คุณผ่านอายุของเขามาแล้ว'} ใต้ศิลามีกล่องไม้ผุๆ ฝังอยู่`,[
@@ -178,10 +233,90 @@ function ghost(){const K=S&&S.pvK;if(!K)return;const a=S.age|0;{const left=K.g.f
    {t:'📖 เปิดกล่องอ่านบันทึกที่เขาทิ้งไว้',s:'เรียนจากความผิดพลาดของเขา',f(){log(`📖 บันทึกของ ${E(g.n)} เขียนถึงวันสุดท้ายของเขา${g.c?` (${E(g.c)})`:''} คุณจำไว้ทุกบรรทัด${eff({int:3})}`,'sum')}},
    {t:'⛏️ ขุดหาของที่ฝังไว้ด้วย',s:'ไม่ให้เกียรติคนตาย',f(){const ok=Math.random()<.5;log(ok?`⛏️ ใต้กล่องมีถุงเงินกับยาเม็ดเก่าที่ยังใช้ได้${eff({mp:.3,pw:.02,karma:-4})}`:`⛏️ ขุดลงไปเจอแต่กระดูก คืนนั้นคุณฝันถึงคนชื่อ ${E(g.n)} ยืนมองอยู่ปลายเตียง${eff({karma:-5,hp:-8})}`,ok?'sum':'')}}])}}
 
+// ---------------------------------------------------------------- ชื่อที่ผู้สร้างตั้ง → ตัวแทนในเหตุการณ์ ({pvM} {pvA} {pvV})
+function wn(K){try{const W=X().WN;if(!W)return;for(const w of['murim','xian']){if(!W[w])continue;W[w].pvM=K&&K.m?K.m:'อาจารย์';W[w].pvA=K&&K.a?K.a:'เพื่อนเก่า';W[w].pvV=K&&K.v?K.v.n:'คนแปลกหน้า'}}catch(e){}}
+// ---------------------------------------------------------------- 🌍 ยุค: ผลเล็กๆ รายปี (เหตุการณ์ใหญ่อยู่ใน evp-pv2.js)
+function eraYear(K,a){const hard=K.df==='hard'?1.5:1,e=K.e;if(!e||e==='none'||a<6)return;
+ const R=Math.random();
+ if(e==='war'&&R<.08*hard){const m=typeof S.money==='number'?S.money:0,d=Math.round(m*.12*hard);if(d>0){S.money-=d;log(`⚔️ ทหารผ่านมาเกณฑ์เสบียง <small style="opacity:.8">(💰 -${fmt(d)} · ยุคสงคราม)</small>`,'sum')}}
+ else if(e==='plague'&&R<.07*hard)log(`🦠 ไข้ดำเวียนมาอีกระลอก คนในซอยหายไปอีกสองหลัง${eff({hp:-Math.round(6*hard)})}`,'sum');
+ else if(e==='golden'&&R<.1)log(`🎆 ปีนี้ข้าวดี ตลาดคึกคัก ทุกคนยิ้มง่าย${eff({mp:.08,cha:1})}`,'sum');
+ else if(e==='fall'&&R<.08*hard){const m=typeof S.money==='number'?S.money:0,d=Math.round(m*.1*hard);if(d>0){S.money-=d;log(`🏚️ ขันทีขึ้นภาษีอีกรอบ ไม่มีใครกล้าถามว่าเอาไปทำอะไร <small style="opacity:.8">(💰 -${fmt(d)})</small>`,'sum')}}
+ else if(e==='dark'&&R<.07*hard)log(`🌑 คนของพรรคมารเดินตรวจตลาด ทุกคนก้มหน้าหลบ${eff({karma:-1,fame:-1})}`,'sum')}
+// ---------------------------------------------------------------- 👹 ตัวร้ายประจำภพ: 4 ช่วงชีวิต · ทางแยก foe/friend/cold/pity/dark · ตอนจบหลายแบบ
+const VI={ // ประโยคบอกนิสัยในฉากแรก
+ cruel:'แววตาที่ไม่กะพริบเลยเวลามีคนเจ็บ',cunning:'รอยยิ้มที่มาก่อนคำพูดเสมอ',hypo:'คำพูดเรื่องคุณธรรมที่สวยเกินไป',mad:'นิ้วที่สั่นอยู่ตลอดเวลาเหมือนกำลังร่ายวิชาในหัว',grief:'ความเศร้าที่ลึกเกินอายุ'};
+const VD={ // สิ่งที่ตัวร้ายทำในช่วงที่ 2
+ cruel:'{V}เผาหมู่บ้านทั้งหมู่บ้านเพราะหัวหน้าหมู่บ้านไม่ยอมคุกเข่า ไฟลุกสามวันสามคืน',
+ cunning:'{V}ใส่ร้ายคนดีคนหนึ่งจนถูกประหารกลางตลาด แล้วยึดทุกอย่างของเขาด้วยเอกสารที่ถูกต้องทุกฉบับ',
+ hypo:'{V}ได้เป็นผู้นำพันธมิตรฝ่ายธรรมะ แล้วประกาศกวาดล้าง "พวกนอกรีต" ซึ่งก็คือทุกคนที่ขวางทางเขา',
+ mad:'{V}ฝึกวิชาต้องห้ามจนคลั่ง ดูดพลังคนในสำนักตัวเองไปสามสิบคน',
+ grief:'{V}ฆ่าคนทั้งตระกูลที่เขาเชื่อว่าทำให้คนรักของเขาตาย รวมถึงคนที่ไม่รู้เรื่องอะไรเลย'};
+const VM={ // แรงจูงใจที่เปิดเผยในทาง pity
+ cruel:'ตอนเด็ก{V}ถูกขังในกรงหมาสามปี "ความกลัวคือสิ่งเดียวที่ทำให้คนไม่ทำร้ายเจ้า"',
+ cunning:'{V}เคยซื่อสัตย์ จนพ่อที่ซื่อสัตย์ที่สุดในเมืองตายอย่างยากจน "ความซื่อมันไม่มีราคา"',
+ hypo:'{V}เชื่อในคุณธรรมจริงๆ แค่เชื่อว่าคนที่ไม่เห็นด้วยไม่ใช่คน',
+ mad:'{V}แค่อยากรู้ว่ายอดเขาของวิชาหน้าตาเป็นยังไง และไม่เคยมีใครบอกให้หยุด',
+ grief:'คนรักของ{V}ตายในอ้อมแขนเขา และไม่มีใครถูกลงโทษ'};
+const VR0={ // ฉากเจอครั้งแรกตามความสัมพันธ์
+ stranger:'เด็กแปลกหน้าคนหนึ่งแย่งข้าวปั้นจากขอทานชราตรงหน้าคุณ แล้วหันมาสบตาคุณเหมือนท้าว่าจะทำอะไร เขาบอกชื่อว่า{V}',
+ senior:'{V}ศิษย์พี่คนเก่งที่สุดในสำนัก ต้อนรับคุณวันแรกด้วยการเตะถังน้ำให้คว่ำใส่เท้า "ข้าจะดูว่าเจ้าอยู่ได้กี่วัน"',
+ fiance:'ผู้ใหญ่พาคุณไปพบ{V} คู่หมั้นที่ตกลงกันไว้ตั้งแต่เกิด {V}มองคุณเหมือนมองของที่ซื้อมาผิด',
+ foster:'{V}คือคนที่ช่วยครอบครัวคุณตอนลำบาก ทุกคนในบ้านเรียกเขาว่าผู้มีพระคุณ วันนี้เขาลูบหัวคุณแล้วกระซิบ "วันหนึ่งเจ้าต้องตอบแทนข้า"',
+ blood:'{V}คือพี่น้องร่วมสายเลือดที่โตมาด้วยกัน วันนี้{V}ผลักคุณตกบ่อน้ำแล้วยืนมองอยู่ข้างบน รอดูว่าคุณจะขึ้นมาได้ไหม'};
+function vn(K){const v=K.v;return E(v.n)+(v.ep?`「${E(v.ep)}」`:'')}
+function vt(t,K){return String(t).replace(/\{V\}/g,E(K.v.n))}
+function vch(K,base){const g=(()=>{try{return(realmIdx()-(K.r0||0))*.15}catch(e){return 0}})();return Math.max(.1,Math.min(.9,base+g-(K.vs.pw||0)*.08+(K.df==='easy'?.1:K.df==='hard'?-.1:0)))}
+function vset(K,p){if(p)K.vs.p=p}
+function villain(K,a){if(!K.v||!K.v.n)return false;const V=K.vs,tr=K.v.tr||'cruel';
+ const due=(st,lo,hi)=>V.st===st&&a>=lo&&(a>=hi||Math.random()<.3);
+ if(due(0,10,20)){V.st=1;
+  choice(`👹 ${K.v.n}`,`${vt(VR0[K.v.rel]||VR0.stranger,K)}<br>สิ่งที่คุณจำได้จากวันนั้นคือ${VI[tr]}`,[
+   {t:'✊ ไม่ยอมแพ้ ขวางหน้าไว้',s:'เริ่มเป็นศัตรู',f(){vset(K,'foe');log(`✊ คุณไม่หลบตา ${vn(K)}ยิ้มมุมปาก "จำหน้าข้าไว้"${eff({fame:3,hp:-5})}`,'epic')}},
+   {t:'🤝 ยื่นมือให้',s:'ลองเป็นเพื่อน',f(){vset(K,'friend');log(`🤝 ${vn(K)}มองมือคุณนานเหมือนไม่เคยมีใครยื่นให้ แล้วจับมันไว้${eff({cha:2})}`,'epic')}},
+   {t:'🚶 เมินแล้วเดินผ่าน',s:'ไม่ยุ่งเกี่ยว',f(){vset(K,'cold');log(`🚶 คุณเดินผ่านไปเหมือนไม่เห็น ${vn(K)}จำคุณได้ แต่คุณลืมเขาไปในไม่กี่วัน${eff({int:1})}`,'sum')}}]);return true}
+ if(due(1,18,35)){V.st=2;const deed=vt(VD[tr],K);const o=[];
+  o.push({t:'⚔️ ขัดขวางเขา',s:'ศึกครั้งแรก',f(){const ok=Math.random()<vch(K,.45);vset(K,'foe');if(ok){V.hum=1;log(`⚔️ คุณขวาง${vn(K)}ไว้ได้ต่อหน้าทุกคน เขาถอยไปพร้อมรอยแผลที่แก้มกับความแค้นที่ไม่มีวันลืม${eff({fame:25,pw:.03})}`,'epic')}else{V.pw++;log(`🩸 ${vn(K)}เหนือกว่าที่คิด เขาเหยียบมือคุณกับพื้นแล้วกระซิบ "ยังไม่ถึงเวลาของเจ้า"${eff({hp:-25,fame:-5})}`,'')}}});
+  if(V.p==='friend')o.push({t:'🖤 ช่วยเขา',s:'เพื่อนคือเพื่อน',f(){vset(K,'dark');V.pw++;log(`🖤 คุณยืนข้าง${vn(K)} ในคืนที่ทุกคนเกลียดเขา เขาจะไม่ลืมเรื่องนี้ และคุณก็เช่นกัน${eff({pw:.06,karma:-8,mp:.3})}`,'epic')}});
+  o.push({t:'🗣️ ไปหาเขาเพื่อถามว่าทำไม',s:'อยากเข้าใจ',f(){vset(K,'pity');log(`🗣️ ${vt(VM[tr],K)} คุณกลับมาพร้อมคำตอบที่หนักกว่าที่คิด${eff({int:4,karma:2})}`,'epic')}});
+  o.push({t:'🚪 ปล่อยไป ไม่ใช่เรื่องของเรา',f(){V.pw++;vset(K,V.p==='friend'?'friend':'cold');log(`🚪 คุณปิดประตูบ้าน ข่าวเรื่อง${vn(K)}ดังขึ้นทุกปี พร้อมกับอำนาจของเขา${eff({karma:-3})}`,'sum')}});
+  choice(`👹 ${K.v.n} ${a} ปีต่อมา`,`${deed}<br>${V.p==='friend'?`${vn(K)}มาหาคุณเป็นคนแรก "เจ้าเป็นคนเดียวที่ข้าไว้ใจ"`:V.p==='foe'?'เขายังจำหน้าคุณได้':'ทั้งยุทธภพพูดถึงชื่อนี้'}`,o);return true}
+ if(due(2,30,50)){V.st=3;const who=K.m?{n:K.m,r:'อาจารย์'}:K.a?{n:K.a,r:'คนสำคัญ'}:null;
+  if(V.p==='dark'){choice(`👹 คำขอของ ${K.v.n}`,`${vn(K)}ยื่นมีดให้คุณ "${who?`${E(who.n)} รู้ความลับของเรา`:'ผู้อาวุโสของสำนักธรรมะรู้ความลับของเรา'} ถ้าเจ้ายังเป็นพวกข้า คืนนี้จัดการซะ"`,[
+    {t:'🗡️ ทำตาม',f(){V.pw++;V.lost=who?who.n:'';log(`🗡️ คุณกลับมาตอนรุ่งสาง มือยังสั่น ${vn(K)}รินเหล้าให้คุณเป็นครั้งแรก${eff({pw:.08,karma:-15})}`,'')}},
+    {t:'🔪 แทงมีดคืนใส่เขาแทน',s:'หักหลังกันตรงนี้',f(){const ok=Math.random()<vch(K,.4);vset(K,'foe');if(ok){V.pw=Math.max(0,V.pw-1);log(`🔪 มีดเฉียดหัวใจ${vn(K)}ไปครึ่งนิ้ว เขาหนีไปได้ แต่ไม่มีวันหายดี${eff({karma:8,fame:20})}`,'epic')}else log(`🩸 เขาจับข้อมือคุณได้ก่อน "ข้ารู้อยู่แล้ว"${eff({hp:-35,karma:5})}`,'')}},
+    {t:'🌫️ หนีไปเตือน' + (who?who.r:'เขา'),f(){vset(K,'foe');log(`🌫️ คุณขี่ม้าทั้งคืนไปเตือน${who?E(who.n):'ผู้อาวุโส'} ตั้งแต่คืนนั้นคุณกับ${vn(K)}เป็นศัตรูกันจนตาย${eff({karma:6})}`,'epic')}}]);return true}
+  if(V.p==='pity'){choice(`👹 ${K.v.n} มาหาคุณกลางดึก`,`${vn(K)}นั่งลงหน้าบ้านคุณโดยไม่ถืออาวุธ "เจ้าเป็นคนเดียวที่เคยถามว่าทำไม" เขาว่า "ข้าเหนื่อยแล้ว แต่ข้าหยุดไม่เป็น"`,[
+    {t:'🍵 ชวนเข้ามาคุยจนเช้า',s:'อาจหยุดเขาได้',f(){V.soft=(V.soft||0)+1;log(`🍵 คุยกันจนไก่ขัน ไม่มีคำสัญญาอะไร แต่${vn(K)}เดินจากไปช้ากว่าที่เดินมา${eff({karma:5,cha:2})}`,'epic')}},
+    {t:'⚔️ "งั้นข้าจะหยุดเจ้าเอง"',f(){vset(K,'foe');log(`⚔️ เขาพยักหน้าเหมือนรอคำนี้อยู่ "ดี อย่างน้อยก็มีคนหยุด"${eff({fame:5})}`,'epic')}}]);return true}
+  if(who){choice(`👹 ${K.v.n} มาเอาคืน`,`${vn(K)}จับตัว${E(who.n)} ${who.r}ของคุณไว้ที่ศาลร้างบนเขา ส่งจดหมายมาว่า "มาคนเดียว"`,[
+    {t:'🏃 ไปคนเดียวตามนัด',s:'อาจไม่รอดทั้งคู่',f(){const ok=Math.random()<vch(K,.5);if(ok){log(`🏃 คุณฝ่าเข้าไปพาตัว${E(who.n)}ออกมาได้ ${vn(K)}ยืนมองจากหลังคาศาล "ครั้งหน้าข้าจะไม่พลาด"${eff({fame:30,hp:-15})}`,'epic')}else{V.lost=who.n;V.pw++;log(`🕯️ คุณไปถึงช้ากว่าเวลาครึ่งก้านธูป ${E(who.n)}จากไปแล้ว ${vn(K)}ทิ้งไว้แค่รอยเท้าบนเลือด${eff({hp:-20,pw:.05})}`,'')}}},
+    {t:'🤝 ยอมแลกกับสิ่งที่เขาต้องการ',f(){V.pw++;log(`🤝 คุณยอมคุกเข่าต่อหน้า${vn(K)} ${E(who.n)}ปลอดภัย แต่ทั้งยุทธภพรู้ว่าคุณคุกเข่าให้ใคร${eff({fame:-25,karma:5})}`,'')}},
+    {t:'🕵️ ซุ่มวางแผนก่อนบุก',s:'ช้าแต่แน่',f(){const ok=Math.random()<vch(K,.55)+.05;if(ok)log(`🕵️ คุณเข้าทางหลังศาลระหว่างที่${vn(K)}รอคุณอยู่หน้าประตู ${E(who.n)}ออกมาได้โดยไม่มีใครเห็น${eff({int:4,fame:15})}`,'epic');else{V.lost=who.n;log(`🕯️ แผนรอบคอบเกินไป ช้าเกินไป ${E(who.n)}ไม่รอดถึงเช้า${eff({hp:-10})}`,'')}}}]);return true}
+  choice(`👹 ${K.v.n} ขึ้นสู่อำนาจ`,`${vn(K)}${V.pw>=2?'ยึดครองทั้งแผ่นดิน':'มีลูกน้องนับพัน'} ข่าวว่าเขากำลังตามหาคนที่เคยขวางทางเขา`,[
+   {t:'🏯 รวบรวมพันธมิตร',f(){V.ally=1;log(`🏯 คุณใช้เวลาหลายปีรวบรวมคนที่${vn(K)}เคยทำร้าย${eff({cha:4,fame:10})}`,'epic')}},
+   {t:'🗡️ ฝึกหนักเตรียมศึก',f(){log(`🗡️ คุณขึ้นเขาไปฝึกคนเดียวเจ็ดปี${eff({pw:.08})}`,'epic')}}]);return true}
+ if(due(3,40,75)){V.st=4;finale(K,a);return true}
+ return false}
+function finale(K,a){const V=K.vs,p=V.p;
+ const done=(k,txt,e)=>{V.d=k;V.da=a;log(txt+eff(e),'myth');try{island({ic:'👹',h:k==='kill'?'ปราบตัวร้ายแล้ว':k==='redeem'?'ตัวร้ายกลับใจ':k==='rule'?'คุณกลายเป็นตัวร้ายคนใหม่':'ตัวร้ายชนะ',t:K.v.n,big:1})}catch(e){}};
+ const lost=V.lost?`<br>ชื่อ${E(V.lost)}ยังติดอยู่ในใจคุณ`:'';
+ if(p==='dark'){choice(`👹 บัลลังก์ของ ${K.v.n}`,`${vn(K)}ครองทุกอย่างแล้ว คืนนี้เขาเชิญคุณขึ้นยอดหอ "ครึ่งหนึ่งของแผ่นดินเป็นของเจ้า แค่คุกเข่าเรียกข้าว่าเจ้านาย"${lost}`,[
+   {t:'👑 ฆ่าเขาแล้วนั่งแทน',s:'กลายเป็นตัวร้ายคนใหม่',f(){const ok=Math.random()<vch(K,.4);if(ok)done('rule',`👑 ${vn(K)}ล้มลงบนบัลลังก์ของตัวเอง คุณนั่งลงแทน เบาะยังอุ่นอยู่ ยุทธภพไม่รู้ว่าควรดีใจหรือกลัวกว่าเดิม`,{pw:.1,fame:200,karma:-20});else{V.d='lose';V.da=a;log(`🩸 ${vn(K)}อ่านคุณออกตั้งแต่ก้าวแรก "สอนเจ้ามาทั้งชีวิต คิดว่าข้าไม่รู้หรือ"${eff({hp:-60})}`,'')}}},
+   {t:'🙇 คุกเข่า',f(){V.d='serve';V.da=a;log(`🙇 คุณได้ครึ่งแผ่นดินจริงอย่างที่สัญญา และไม่เคยนอนหลับสนิทอีกเลย${eff({mp:1,karma:-10,fame:50})}`,'myth')}},
+   {t:'🔥 จุดไฟเผาหอทั้งหอ',s:'จบทุกอย่างพร้อมกัน',f(){done('kill',`🔥 ไฟกลืนหอทั้งหอ คุณกระโดดลงแม่น้ำออกมาคนเดียว ไม่มีใครเห็นศพ${vn(K)} แต่ไม่มีใครเห็นเขาอีกเลย`,{hp:-30,karma:10,fame:100})}}]);return}
+ const o=[{t:'⚔️ สู้จนกว่าจะมีคนตาย',s:'ศึกสุดท้าย',f(){const ok=Math.random()<vch(K,.45+(V.hum?.05:0)+(V.ally?.1:0));if(ok)done('kill',`⚔️ ${vn(K)}ล้มลงบนยอดเขาหลังศึกที่กินเวลาตั้งแต่เที่ยงจนค่ำ เขาหัวเราะก่อนสิ้นใจ "ในที่สุดก็มีคนทำได้"`,{fame:150,pw:.08});else{V.d='lose';V.da=a;log(`🩸 คุณแพ้ ${vn(K)}ไม่ฆ่า เขาปล่อยให้คุณมีชีวิตอยู่กับความพ่ายแพ้ "นี่คือการลงโทษที่หนักที่สุด"${eff({hp:-55,fame:-30})}`,'')}}}];
+ if(p==='pity'||V.soft)o.push({t:'🕊️ วางดาบลง แล้วยื่นมือให้',s:V.soft?'เขาเคยคุยกับคุณจนเช้า':'อาจได้ผล หรืออาจตาย',f(){const ok=Math.random()<Math.min(.85,.35+(V.soft||0)*.25+(p==='pity'?.1:0));if(ok)done('redeem',`🕊️ ${vn(K)}มองมือคุณนานเหมือนวันแรกที่เจอกัน แล้วดาบในมือเขาก็ร่วงลงพื้น ปีต่อมาเขาบวชเป็นพระอยู่วัดบนเขา ทุกปีส่งชาใบแรกของฤดูมาให้คุณ`,{karma:20,fame:80});else{V.d='lose';V.da=a;log(`🩸 ดาบของ${vn(K)}เร็วกว่าความหวังของคุณ${eff({hp:-50})}`,'')}}});
+ o.push({t:'🏃 ถอย รอวันที่พร้อมกว่า',f(){V.st=3;log(`🏃 คุณถอยกลับ ${vn(K)}ไม่ตาม ศึกนี้ยังไม่จบ${eff({int:2})}`,'sum')}});
+ choice(`👹 ศึกสุดท้ายกับ ${K.v.n}`,`ทุกอย่างมาถึงจุดนี้ ${vn(K)}ยืนรออยู่บนยอดเขา ${V.pw>=2?'พลังของเขาตอนนี้น่ากลัวกว่าวันแรกหลายเท่า':'เขาแก่ลงเหมือนคุณ'}${lost}`,o)}
 // ---------------------------------------------------------------- จบชีวิต → อันดับ
 let endJ=null,endIv=0;
-function me(){let sc=0,ep='';try{sc=typeof lifeScore==='function'?+lifeScore()||0:0}catch(e){}try{ep=typeof epithet==='function'?String(epithet()||'').replace(/<[^>]+>/g,''):''}catch(e){}
- return{n:String(S.name||'นิรนาม').slice(0,24),a:S.age|0,ep:ep.slice(0,30),sc:Math.round(sc),cz:String(S.deathCause||'').replace(/<[^>]+>/g,'').slice(0,60)}}
+function me(){let sc=0,ep='',ok=0;try{sc=typeof lifeScore==='function'?+lifeScore()||0:0}catch(e){}try{ep=typeof epithet==='function'?String(epithet()||'').replace(/<[^>]+>/g,''):''}catch(e){}
+ const K=S.pvK||{},g=K.goal||'power',V=K.vs||{};
+ if(g==='villain'){if(V.d==='kill'||V.d==='redeem'||V.d==='rule'){ok=V.d==='redeem'?2:1;sc=1e6+(200-(V.da|0))*1000}else sc=Math.min(99999,sc)}
+ else if(g==='rich')sc=Math.max(K.mx||0,typeof S.money==='number'?S.money:0);else if(g==='long')sc=(S.age|0)*1000+Math.min(999,Math.round(sc/1000));
+ else if(g==='fame')sc=Math.max(K.fx||0,+S.fame||0);else if(g==='saint')sc=1e5+Math.round(+S.karma||0);
+ return{n:String(S.name||'นิรนาม').slice(0,24),a:S.age|0,ep:ep.slice(0,30),sc:Math.max(0,Math.round(sc)),ok,cz:String(S.deathCause||'').replace(/<[^>]+>/g,'').slice(0,60)}}
 H.on('death','pv',()=>{const K=S&&S.pvK;if(!K)return;endJ=null;const R=me();const k0=K;
  api('pvres',Object.assign({c:K.c},R)).then(j=>{if(j&&j.ok){endJ={j,K:k0,R};cur=j;endBox()}}).catch(()=>{});
  clearInterval(endIv);let n=0;endIv=setInterval(()=>{try{endBox()}catch(e){}if(++n>100)clearInterval(endIv)},800)});
@@ -190,6 +325,7 @@ function endBox(){if(!endJ)return;const e=$i('end');if(!e||!e.offsetParent)retur
  const passed=(K.g||[]).filter(g=>R.a>g.a).length;
  b.innerHTML=`<div class="pvEB" style="--pvc:${COLS.includes(P.col)?P.col:COLS[0]}"><small>🏯 จบชีวิตในภพ</small><b>${E(P.n)}</b>
   <div class="pvRk">${j.rank?`อันดับ <em>${j.rank}</em> จาก ${fmt(j.cnt)} คน`:'บันทึกผลแล้ว'}${passed?` · อยู่ได้นานกว่าคนรุ่นก่อน ${passed} คน`:''}</div>
+  ${GOAL[K.goal]?`<div class="pvGl">🎯 ${GOAL[K.goal].n}: ${scTxt(K.goal,R)}</div>`:''}${K.v&&K.v.n?`<div class="pvGl">👹 ${E(K.v.n)} — ${{kill:'ถูกคุณปราบ',redeem:'กลับใจเพราะคุณ',rule:'ถูกคุณแทนที่',serve:'คุณรับใช้เขาจนวันสุดท้าย',lose:'ชนะคุณ'}[(K.vs||{}).d]||'ศึกระหว่างคุณสองคนยังไม่จบ'}</div>`:''}
   <div class="pvAct">${!P.mine&&!j.liked?`<button type="button" onclick="_pv.likeEnd(this)">❤️ ถูกใจภพนี้</button>`:''}<button type="button" class="pvGo" onclick="_pv.again()">🔁 เกิดในภพนี้อีกรอบ</button><button type="button" onclick="_pv.view('${E(P.c)}')">🏆 อันดับ</button></div></div>`;
  e.insertBefore(b,e.firstChild)}
 async function likeEnd(btn){if(!endJ)return;try{const j=await api('pvlike',{c:endJ.j.P.c});if(j&&j.ok){btn.textContent='❤️ ถูกใจแล้ว';btn.disabled=true}}catch(e){}}
@@ -267,12 +403,16 @@ const st=D.createElement('style');st.id='pvCss';st.textContent=`
 .pvW .pvErr{min-height:18px;font-size:12.5px;color:#ffb4a0}
 .pvW .pvPrev{padding:4px 0 8px}
 .pvW .pvLink{display:flex;gap:6px;margin:10px 0}.pvW .pvLink input{flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid #ffffff2a;background:#0005;color:inherit;font:inherit;font-size:12.5px}
+.pvW .pvV{margin-top:8px;font-size:13px}.pvW .pvV small{opacity:.75}
+.pvW .pvCh.pvE{border-color:#9fd0ff55}.pvW .pvCh.pvG{border-color:#f2c46d66;color:#f6dc9c}
+.pvW .pvRnd{width:100%;margin:4px 0 10px;padding:10px;border-radius:12px;border:1px dashed #f2c46d88;background:#f2c46d12;color:#f2c46d;font:inherit;font-size:13.5px;cursor:pointer}
+#pvEndBox .pvGl{font-size:12.5px;margin-top:4px;opacity:.9}
 #pvEndBox{margin:0 0 12px}
 #pvEndBox .pvEB{padding:12px 14px;border-radius:14px;background:linear-gradient(160deg,color-mix(in srgb,var(--pvc) 50%,#120c10),#120c10 90%);border:1px solid color-mix(in srgb,var(--pvc) 60%,transparent)}
 #pvEndBox .pvEB small{display:block;opacity:.75;font-size:11.5px}#pvEndBox .pvEB>b{display:block;font-size:17px;margin:2px 0}
 #pvEndBox .pvRk{font-size:13px}#pvEndBox .pvRk em{font-style:normal;font-size:18px;font-weight:800;color:#f2c46d}
 #pvEndBox .pvAct{margin:10px 0 0}
 `;D.head.appendChild(st);
-window._pv={_ghost:ghost,back:()=>draw(),home,view,make,pick,txt,lock,save,copy,share,like,rep,del,play,likeEnd,again};
+window._pv={_ghost:ghost,_vil:()=>villain(S.pvK,S.age|0),rnd,back:()=>draw(),home,view,make,pick,txt,lock,save,copy,share,like,rep,del,play,likeEnd,again};
 })()}catch(e){console.error('pv.js',e)}
 try{wReady('pv')}catch(e){}
