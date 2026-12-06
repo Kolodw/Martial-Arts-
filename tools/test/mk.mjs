@@ -1,0 +1,57 @@
+// 🧪 ทดสอบ api ตลาด (mk*) + error 10 อันดับ แบบไม่ต้องมี redis จริง (ใช้ tools/test/fakeredis.mjs)
+// ใช้: node tools/test/mk.mjs   (check.mjs เรียกให้เอง) · ผ่าน = exit 0
+import { startFake } from './fakeredis.mjs';
+import { createRequire } from 'module';
+import path from 'path'; import { fileURLToPath } from 'url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const port = 16390 + Math.floor(Math.random() * 500);
+const srv = await startFake(port);
+process.env.VALKEY_URL = 'redis://127.0.0.1:' + port; process.env.ADMIN_KEY2 = 'admk'; process.env.VAPID_PUB = '';
+const _log = console.log; console.log = () => {}; // เงียบข้อความตอนเริ่มของ online.js
+const Hd = createRequire(import.meta.url)(path.join(root, 'api/online.js'));
+const call = (a, body, q) => new Promise(r => { const qs = new URLSearchParams(Object.assign({ a }, q || {})).toString();
+  const req = { method: body ? 'POST' : 'GET', url: '/api/online?' + qs, headers: { 'x-forwarded-for': '1.2.' + Math.floor(Math.random() * 250) + '.4', 'content-type': 'application/json' }, body: body || undefined, socket: { remoteAddress: '1.2.3.4' } };
+  let st = 200; const res = { status(s) { st = s; return res }, setHeader() {}, json(j) { r({ st, j }) }, send(t) { r({ st, t: String(t) }) }, end(t) { r({ st, t }) } };
+  Hd(req, res).catch(e => r({ err: String(e) })) });
+let fail = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fail++; _log('  ❌ ' + m) } };
+const A = 'aaa111', B = 'bbb222', P = (id, o) => Object.assign({ id, pn: id }, o || {});
+// เริ่ม + เหรียญตั้งต้น
+let r = await call('mkget', P(A)); ok(r.j && r.j.ok && r.j.c === 30, 'mkget ให้เหรียญเริ่มต้น 30: ' + JSON.stringify(r.j).slice(0, 80));
+r = await call('mkget', null, { id: A }); ok(r.j && /^(m|method)$/.test(r.j.err), 'GET ต้องถูกปฏิเสธ');
+// ได้ของตอนจบชีวิต + กันซ้ำ + โควตาวัน
+for (let i = 0; i < 4; i++) { r = await call('mkmint', P(A, { lid: 'a' + i, age: 95, w: 'murim', n: 'หลินเฟิง', wp: 'กระบี่หยก', mv: 'กระบี่สะท้านฟ้า' })); ok(r.j.ok && r.j.earn === 41, 'mint ครั้งที่ ' + i) }
+r = await call('mkmint', P(A, { lid: 'a9', age: 95 })); ok(r.j.err === 'day', 'mint เกินวันละ 4 ต้องถูกปฏิเสธ');
+r = await call('mkmint', P(B, { lid: 'a0', age: 95 })); ok(r.j.err === 'dup', 'ชีวิตเดิม (lid ซ้ำ) รับซ้ำไม่ได้');
+r = await call('mkget', P(A)); const inv = r.j.inv || []; ok(inv.length >= 4, 'ได้ของตกทอดเข้าถุง');
+const it = inv.find(x => x.t !== 'cs');
+// ขาย: ราคาเกินเพดาน / ปกติ
+r = await call('mksell', P(A, { i: it.i, pr: 99999 })); ok(r.j.err === 'pr', 'ราคาเกินเพดานต้องถูกปฏิเสธ');
+r = await call('mksell', P(A, { i: it.i, pr: 20 })); ok(r.j.ok, 'วางขายได้');
+r = await call('mksell', P(B, { i: it.i, pr: 20 })); ok(r.j.err === 'item', 'ขายของคนอื่นไม่ได้');
+// ซื้อ: บัญชีใหม่ / ของตัวเอง / ปกติ / ซ้ำ
+r = await call('mkbuy', P(B, { i: it.i })); ok(r.j.err === 'new', 'บัญชีที่ยังไม่จบ 3 ชีวิตซื้อไม่ได้');
+for (let i = 0; i < 3; i++) await call('mkmint', P(B, { lid: 'b' + i, age: 30 }));
+r = await call('mkbuy', P(A, { i: it.i })); ok(r.j.err === 'self', 'ซื้อของตัวเองไม่ได้');
+const cA0 = (await call('mkget', P(A))).j.c;
+r = await call('mkbuy', P(B, { i: it.i })); ok(r.j.ok && r.j.it.o === B && r.j.it.tr === 1, 'ซื้อสำเร็จ ของเปลี่ยนเจ้าของ');
+r = await call('mkbuy', P(B, { i: it.i })); ok(r.j.err === 'gone' || r.j.err === 'busy', 'ซื้อซ้ำไม่ได้');
+const g = (await call('mkget', P(A))).j; ok(g.c === cA0 + 18, 'ผู้ขายได้เงินหลังหัก 10% (' + (g.c - cA0) + ')'); ok(g.news.some(x => /ซื้อ/.test(x.m)), 'ผู้ขายได้ข่าว');
+// ใช้ + จารึกประวัติ
+r = await call('mkuse', P(B, { i: it.i })); ok(r.j.ok, 'ติดตัวชาติหน้าได้');
+r = await call('mkhist', P(B, { i: it.i, age: 70, n: 'บี', w: 'xian' })); ok(r.j.ok && r.j.it.h.length === 2, 'จารึกประวัติเพิ่ม 1 บรรทัด');
+r = await call('mkhist', P(B, { i: it.i, age: 70 })); ok(r.j.err === 'item', 'จารึกซ้ำโดยไม่ได้ติดตัวไม่ได้');
+// วิญญาณ + ข่าวต้องมาจากคนจ้างจริง
+r = await call('mknews', P(B, { o: A, k: 'sac', g: 'x' })); ok(r.j.err === 'nohire', 'ส่งข่าวโดยไม่ได้จ้างไม่ได้');
+await call('mkgset', P(A, { n: 'หลินเฟิง', a: 95, k: 'sage', pr: 10 }));
+r = await call('mkgls', P(B)); ok(r.j.L.length === 1, 'เห็นวิญญาณในรายการ');
+r = await call('mkghire', P(B, { o: A })); ok(r.j.ok, 'จ้างวิญญาณได้');
+r = await call('mknews', P(B, { o: A, k: 'sac', g: 'หลินเฟิง' })); ok(r.j.ok, 'คนจ้างส่งข่าวได้');
+r = await call('mkghire', P(A, { o: A })); ok(r.j.err === 'self', 'จ้างวิญญาณตัวเองไม่ได้');
+// พ่อค้าเร่: ตลาดของน้อย → มีของ NPC
+r = await call('mkls', P(B)); ok(r.j.L.filter(x => x.sn && /พ่อค้าเร่/.test(x.sn)).length >= 1, 'พ่อค้าเร่วางของเมื่อตลาดโล่ง');
+// error 10 อันดับ
+for (let i = 0; i < 3; i++) await call('jserr', { id: 'zz00' + i + 'aa', m: 'TypeError: test', l: 1, c: 2, v: 't' });
+r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อันดับ/.test(r.t) && /3 ครั้ง/.test(r.t), 'หน้าผู้ดูแลมี error 10 อันดับ');
+console.log = _log;
+console.log(fail ? `❌ ทดสอบตลาด/เซิร์ฟเวอร์ไม่ผ่าน ${fail}/${n}` : `✅ ทดสอบตลาด/เซิร์ฟเวอร์ ${n} ข้อผ่าน`);
+srv.close(); process.exit(fail ? 1 : 0);

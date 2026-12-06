@@ -2104,6 +2104,10 @@ module.exports = async (req, res) => {
       const [lives, bl, done, rv, jl] = await pipe([['GET', 'lives'], ['LRANGE', 'bugs2', 0, 49], ['SMEMBERS', 'bugdone'], ['HLEN', 'reviews'], ['LRANGE', 'jserr', 0, 199]]);
       const jsg = {}; (jl || []).forEach(v => { try { const x = JSON.parse(v), k = x.m + '|' + x.l; if (!jsg[k]) jsg[k] = { n: 0, users: new Set(), last: x, vers: new Set() }; const g = jsg[k]; g.n++; g.users.add(x.u); g.vers.add(x.v); if (x.t > g.last.t) g.last = x } catch {} });
       const jsRows = Object.values(jsg).sort((g1, g2) => g2.last.t - g1.last.t), jsTop = jsRows.slice(0, 25);
+      let js7 = []; try { const days = Array.from({ length: 7 }, (_, i) => new Date(now + 7 * 3600e3 - i * 864e5).toISOString().slice(0, 10)); const hs = await pipe(days.map(d => ['HGETALL', 'jsec:' + d])); const tot = {};
+        hs.forEach(h => { if (Array.isArray(h)) { for (let i = 0; i + 1 < h.length; i += 2) tot[h[i]] = (tot[h[i]] || 0) + (+h[i + 1] || 0) } else if (h) for (const k in h) tot[k] = (tot[k] || 0) + (+h[k] || 0) });
+        const top = Object.entries(tot).sort((x, y) => y[1] - x[1]).slice(0, 10); if (top.length) { const [sm, ...us] = await pipe([['HMGET', 'jses', ...top.map(x => x[0])], ...top.map(x => ['SCARD', 'jseu:' + x[0]])]);
+          js7 = top.map((x, i) => ({ n: x[1], u: +us[i] || 0, last: jp((sm || [])[i]) || { m: '?', t: 0 } })).filter(g => g.last) } } catch { }
       const jsNoise = g => /iabjs:|Java object is gone|chrome-extension:|moz-extension:|safari-extension:|^Script error\.?$/i.test(String(g.last.m || '') + ' ' + String(g.last.s || ''));
       const jsText = g => { const L = g.last, X = L.x || {}; return [`ข้อความ: ${L.m}`, `จำนวน: ${g.n} ครั้ง · ${g.users.size} คน · เวอร์ชัน v${[...g.vers].join(', v')}`, `ล่าสุด: ${new Date(L.t).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' })} · ${L.d || '-'}${L.l ? ' · บรรทัด ' + L.l + ':' + L.c : ''}`, `ตอนเกิด: หน้า ${X.sc || '-'}${X.md ? ' · หน้าต่าง ' + X.md : ''}${X.ch ? ' · เหตุการณ์ ' + X.ch : ''}${X.ag ? ' · อายุ ' + X.ag + ' · ' + (X.fo || '') + ' · ' + (X.w || '') : ''}`, L.s ? `stack: ${L.s}` : ''].filter(Boolean).join('\n') };
       const ds = new Set(done || []), bugs = (bl || []).map(jp).filter(Boolean);
@@ -2222,6 +2226,7 @@ ${srcHtml}
 ${secHtml}
 ${acHtml}
 ${afHtml}
+${js7.length ? `<h2>🔥 error 10 อันดับ (7 วันล่าสุด) <small style="font-weight:normal;color:#aaa">· นับทุกครั้ง แก้จากบนลงล่าง</small></h2><p><button class="cpb" onclick="cpTop(this)">📋 ก็อปปี้ 10 อันดับไปให้ Claude แก้</button></p>${js7.map((g, i) => `<div class="pl" style="border-left:4px solid ${jsNoise(g) ? '#777' : '#ff8a3d'}"><div class="plh"><b style="color:${jsNoise(g) ? '#aaa' : '#ffb27a'}">#${i + 1} ${e(g.last.m)}</b><small>${g.n} ครั้ง · ${g.u} คน</small></div>${jsNoise(g) ? '<div><small style="color:#e8c86a">🔕 น่าจะมาจากเบราว์เซอร์/ส่วนขยาย</small></div>' : ''}<div><small>ล่าสุด ${new Date(g.last.t || 0).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' })} · v${e(g.last.v || '')}${g.last.l ? ' · บรรทัด ' + g.last.l + ':' + g.last.c : ''}${g.last.x && g.last.x.ch ? ' · เหตุการณ์ ' + e(g.last.x.ch) : ''}</small></div>${g.last.s ? `<div><small style="color:#888;word-break:break-all">${e(String(g.last.s).slice(0, 220))}</small></div>` : ''}</div>`).join('')}<script>const TOP_TX=${JSON.stringify(js7.filter(g => !jsNoise(g)).map(g => jsText(Object.assign({ users: new Set(Array(g.u).fill(0).map((_, k) => k)), vers: new Set([g.last.v]) }, g)))).replace(/</g, '\\u003c')};function cpTop(b){const t='ช่วยแก้ error 10 อันดับของเกมให้หน่อย (นับ 7 วัน จากหน้าผู้ดูแล)\\n\\n'+TOP_TX.map((x,k)=>'#'+(k+1)+'\\n'+x).join('\\n\\n');try{navigator.clipboard.writeText(t).then(()=>{b.textContent='✅ ก็อปปี้แล้ว'})}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();b.textContent='✅ ก็อปปี้แล้ว'}}</script>` : ''}
 <h2>🐞 error จากเครื่องผู้เล่น <small style="font-weight:normal;color:#aaa">· 200 ครั้งล่าสุด จัดกลุ่มตามข้อความ</small></h2>${jsTop.length ? `<p><button class="cpb" onclick="cpErr(-1,this)">📋 ก็อปปี้ error ทั้งหมดไปให้ Claude แก้</button> <small>(ไม่รวมอันที่มาจากเบราว์เซอร์)</small></p>` : ''}${jsTop.map((g, gi) => `<div class="pl" style="border-left:4px solid ${jsNoise(g) ? '#777' : '#ff6b6b'}"><div class="plh"><b style="color:${jsNoise(g) ? '#aaa' : '#ff9b9b'}">${e(g.last.m)}</b><small>${g.n} ครั้ง · ${g.users.size} คน · v${e([...g.vers].join(', v'))}</small></div>${jsNoise(g) ? '<div><small style="color:#e8c86a">🔕 มาจากเบราว์เซอร์ในแอปหรือส่วนขยาย ไม่ใช่บัคของเกม</small></div>' : ''}<div><small>ล่าสุด ${new Date(g.last.t).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' })} · ${e(g.last.d)}${g.last.l ? ' · บรรทัด ' + g.last.l + ':' + g.last.c : ''} · หน้า ${e(g.last.x.sc)}${g.last.x.md ? ' · หน้าต่าง ' + e(g.last.x.md) : ''}${g.last.x.ch ? ' · เหตุการณ์ ' + e(g.last.x.ch) : ''}${g.last.x.ag ? ' · อายุ ' + g.last.x.ag + ' · ' + e(g.last.x.fo) + ' · ' + e(g.last.x.w) : ''}</small></div>${g.last.s ? `<div><small style="color:#aaa;word-break:break-all">${e(g.last.s)}</small></div>` : ''}<div style="margin-top:6px"><button class="cpb" onclick="cpErr(${gi},this)">📋 ก็อปปี้ให้ Claude</button></div></div>`).join('') || '<p><small>ยังไม่มี error</small></p>'}
 <script>const ERR_TX=${JSON.stringify(jsTop.map(g => ({ t: jsText(g), n: jsNoise(g) ? 1 : 0 }))).replace(/</g, '\\u003c')};
 function cpErr(i,b){const t=i<0?'ช่วยแก้ error ของเกมเหล่านี้ให้หน่อย (จากหน้าผู้ดูแล)\\n\\n'+ERR_TX.filter(x=>!x.n).map((x,k)=>'#'+(k+1)+'\\n'+x.t).join('\\n\\n'):'ช่วยแก้ error นี้ของเกมให้หน่อย\\n\\n'+ERR_TX[i].t;const ok=()=>{const o=b.textContent;b.textContent='✅ ก็อปปี้แล้ว — วางในแชทกับ Claude ได้เลย';setTimeout(()=>b.textContent=o,2500)};
@@ -3872,7 +3877,10 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       const T = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').slice(0, n), x = b.x && typeof b.x === 'object' ? b.x : {};
       const ua = String(req.headers['user-agent'] || '');
       const ev = { t: now, u: id.slice(0, 4), m: T(b.m, 200), s: T(b.s, 400), l: +b.l || 0, c: +b.c || 0, v: T(b.v, 8), d: /Mobi|Android|iPhone|iPad/i.test(ua) ? 'มือถือ' : 'คอม', x: { sc: T(x.sc, 12), md: T(x.md, 16), ch: T(x.ch, 40), ag: +x.ag || 0, fo: T(x.fo, 12), w: T(x.w, 1), al: x.al ? 1 : 0 } };
-      await pipe([['LPUSH', 'jserr', JSON.stringify(ev)], ['LTRIM', 'jserr', 0, 199]]);
+      // 🔥 นับสะสมรายวันตามลายเซ็น (ข้อความ+บรรทัด) → หน้าผู้ดูแลจัด 10 อันดับ 7 วัน (รายการ 200 ล่าสุดหมุนเร็วเกินจะเห็นภาพรวม)
+      const sig = crypto.createHash('sha1').update(ev.m + '|' + ev.l + '|' + ev.c).digest('hex').slice(0, 10), dk = new Date(now + 7 * 3600e3).toISOString().slice(0, 10);
+      await pipe([['LPUSH', 'jserr', JSON.stringify(ev)], ['LTRIM', 'jserr', 0, 199], ['HINCRBY', 'jsec:' + dk, sig, 1], ['EXPIRE', 'jsec:' + dk, 86400 * 15], ['HSET', 'jses', sig, JSON.stringify(ev)], ['SADD', 'jseu:' + sig, ev.u], ['EXPIRE', 'jseu:' + sig, 86400 * 15]]);
+      try { if (Math.random() < .02) { const ks = (await cmd('HKEYS', 'jses')) || []; if (ks.length > 600) await cmd('HDEL', 'jses', ...ks.slice(0, ks.length - 400)) } } catch { }
       return res.json({ ok: 1 });
     }
     if (a === 'annvote') {
@@ -4009,6 +4017,7 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
         const ids = ((await cmd('SMEMBERS', IK)) || []).slice(0, 40), its = ids.length ? await pipe(ids.map(i => ['GET', 'mki:' + i])) : [];
         const inv = its.map(jp).filter(x => x && x.o === who);
         const [c, nw, g, bl, eq, mt] = await pipe([['GET', CK], ['LRANGE', 'mkn:' + who, 0, 29], ['HGET', 'mkg', who], ['HGET', 'mkb', who], ['GET', 'mkeq:' + who], ['GET', 'mkmt:' + who]]);
+        try { const L3 = []; if (g) L3.push(['ZADD', 'mkgZ', 'XX', now, who]); if (bl) L3.push(['ZADD', 'mkbZ', 'XX', now, who]); if (L3.length) await pipe(L3) } catch { } // ยังเล่นอยู่ = ป้ายยังสด
         return res.json({ ok: 1, c: +c || 0, inv, news: (nw || []).map(jp).filter(Boolean), g: jp(g), bl: jp(bl), eq: eq || '', mt: +mt || 0 });
       }
       if (a === 'mkmint') { // ตอนจบชีวิต: ได้เหรียญ + ของตกทอด (เซิร์ฟเวอร์สุ่มเอง · วันละ 4 ชีวิต)
@@ -4126,7 +4135,10 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
         return res.json({ ok: 1, g });
       }
       if (a === 'mkgls' || a === 'mkbls') {
-        const H = a === 'mkgls' ? 'mkg' : 'mkb', Z = H + 'Z', ids = (await cmd('ZREVRANGE', Z, 0, 39)) || [];
+        const H = a === 'mkgls' ? 'mkg' : 'mkb', Z = H + 'Z';
+        // 🧹 ป้ายที่ไม่ได้อัปเดตเกิน 30 วัน = เจ้าของหายไปแล้ว → เก็บออก (ทีละ 20 ต่อครั้ง)
+        try { const old = (await cmd('ZRANGEBYSCORE', Z, 0, now - 30 * 864e5, 'LIMIT', 0, 20)) || []; if (old.length) await pipe([['ZREM', Z, ...old], ['HDEL', H, ...old]]) } catch { }
+        const ids = (await cmd('ZREVRANGE', Z, 0, 39)) || [];
         if (!ids.length) return res.json({ ok: 1, L: [] });
         const vs = (await cmd('HMGET', H, ...ids)) || [];
         return res.json({ ok: 1, L: vs.map(jp).filter(Boolean).map(x => Object.assign(x, { me: x.o === who ? 1 : 0, o: x.o === who ? who : x.o })) });

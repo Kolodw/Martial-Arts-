@@ -3,6 +3,7 @@
 //  _scard.make({k,ic,pre,big,sub,lines[],foot}) → ภาพ 720×1000 สไตล์ภาพหมึก (ตัวอักษรใหญ่ + เส้นฟันทแยง + ตราประทับแดง) → แชร์ไฟล์/ดาวน์โหลด
 //  ทางเข้า: ✍️ ท่าไม้ตาย (ปุ่มใต้แต่ละท่าในหน้า will) · 🏆 แชมป์ทัวร์ (หน้าทัวร์ตอนชนะ) · 🎞️ เครดิตตอนจบ (ปุ่มในหน้าเครดิต)
 // ============================================================
+var MOH=f=>{const H=window._moh||(window._moh=(()=>{const F=[];let t=0;const run=()=>{t=0;for(const g of F){try{g()}catch(e){}}};let mo=null;const hook=()=>{const m=document.getElementById('modal');if(m&&m!==mo){mo=m;ob.observe(m,{childList:true,subtree:true})}};const ob=new MutationObserver(()=>{hook();if(!t)t=setTimeout(run,0)});const st=()=>{try{ob.observe(document.body,{childList:true});hook()}catch(e){}};if(document.body)st();else document.addEventListener('DOMContentLoaded',st);return{on:g=>F.push(g),n:()=>F.length}})());H.on(f)}; // 👁️ ตัวเฝ้าหน้าต่างรวมตัวเดียว (แทนตัวเฝ้าแยกของแต่ละระบบ · now/tree/gdmap/scard)
 try{(()=>{const M=window._myth;if(!M||window._scard)return;
 const {E}=M;
 const SEG=(()=>{try{return new Intl.Segmenter('th',{granularity:'word'})}catch(e){return null}})();
@@ -34,10 +35,10 @@ function sig(i){try{const a=M.sigs()[i];if(!a)return;const w=M.wl(),P=M.PATHS[w.
 function champ(){try{const t={murim:'ศึกชิงเจ้ายุทธภพ',xian:'ศึกประลองเจ็ดนิกาย',god:'ศึกเทพสวรรค์'}[M.W()]||'ศึกชิงเจ้ายุทธภพ';make({k:'gold',ic:'🏆',pre:t,big:'แชมป์',sub:(S.name||'')+' · อายุ '+(S.age|0)+' ปี',lines:M.sigs().slice(0,2).map(a=>'ท่าไม้ตาย「'+a.n+'」')})}catch(e){}}
 function ed(D){try{make({k:'ink',ic:'🎞️',pre:'จบบริบูรณ์',big:D.ttl,sub:'นำแสดงโดย '+D.n+' ('+D.a+' ปี)',lines:(D.hl||[]).slice(-3).concat(['เพลงปิด「'+D.song+'」']),foot:D.n})}catch(e){}}
 // แทรกปุ่มเมื่อหน้าต่างเหล่านั้นเปิด (ไม่ห่อฟังก์ชัน)
-new MutationObserver(()=>{try{const m=document.getElementById('modal');if(!m)return;const k=m.dataset.k;
+MOH(()=>{try{const m=document.getElementById('modal');if(!m)return;const k=m.dataset.k;
  if(k==='will'){m.querySelectorAll('.wlSg').forEach((el,i)=>{if(!el.querySelector('.scBtn'))el.insertAdjacentHTML('beforeend',`<button class="scBtn" onclick="_scard.sig(${i})">📸 การ์ดแชร์</button>`)})}
- if(k==='trn'&&S&&S._trn&&S._trn.win&&!m.querySelector('.scBtn')){const w=m.querySelector('.tnW');if(w)w.insertAdjacentHTML('beforeend','<button class="pbtn scBtn" style="width:100%" onclick="_scard.champ()">📸 แชร์การ์ดแชมป์</button>')}}catch(e){}}).observe(document.getElementById('modal')||document.body,{childList:true,subtree:true});
-new MutationObserver(()=>{try{const e=document.getElementById('dhED');if(e&&!e.querySelector('.scBtn')&&window._dh){const b=document.createElement('button');b.className='edX scBtn';b.style.right='96px';b.textContent='📸 แชร์';b.onclick=()=>{try{_dh.edShare()}catch(x){}};e.appendChild(b)}}catch(x){}}).observe(document.body,{childList:true});
+ if(k==='trn'&&S&&S._trn&&S._trn.win&&!m.querySelector('.scBtn')){const w=m.querySelector('.tnW');if(w)w.insertAdjacentHTML('beforeend','<button class="pbtn scBtn" style="width:100%" onclick="_scard.champ()">📸 แชร์การ์ดแชมป์</button>')}}catch(e){}});
+MOH(()=>{try{const e=document.getElementById('dhED');if(e&&!e.querySelector('.scBtn')&&window._dh){const b=document.createElement('button');b.className='edX scBtn';b.style.right='96px';b.textContent='📸 แชร์';b.onclick=()=>{try{_dh.edShare()}catch(x){}};e.appendChild(b)}}catch(x){}});
 window._scard={make,sig,champ,ed};
 const css=document.createElement('style');css.textContent=`
 #modal[data-k="will"] .scBtn{margin-top:5px;padding:4px 9px;font-size:.78em;border-radius:8px;border:1px solid #e9b94988;background:#e9b9491a;color:inherit;min-height:0}

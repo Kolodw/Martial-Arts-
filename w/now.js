@@ -6,6 +6,7 @@
 //  🧹 LS murim_fc {tm,rk,bd,cw,dm,gx}=0 ซ่อนบรรทัดที่ขึ้นต้นด้วย <!--fc:xx--> (H.filter feed)
 //  💡 _myth.tip(คีย์,ไอคอน,หัว,ข้อความ) ขึ้นป้ายครั้งเดียวต่อเครื่อง (LS murim_tips)
 // ============================================================
+var MOH=f=>{const H=window._moh||(window._moh=(()=>{const F=[];let t=0;const run=()=>{t=0;for(const g of F){try{g()}catch(e){}}};let mo=null;const hook=()=>{const m=document.getElementById('modal');if(m&&m!==mo){mo=m;ob.observe(m,{childList:true,subtree:true})}};const ob=new MutationObserver(()=>{hook();if(!t)t=setTimeout(run,0)});const st=()=>{try{ob.observe(document.body,{childList:true});hook()}catch(e){}};if(document.body)st();else document.addEventListener('DOMContentLoaded',st);return{on:g=>F.push(g),n:()=>F.length}})());H.on(f)}; // 👁️ ตัวเฝ้าหน้าต่างรวมตัวเดียว (แทนตัวเฝ้าแยกของแต่ละระบบ · now/tree/gdmap/scard)
 try{(()=>{const M=window._myth;if(!M||window._now)return;
 try{if(typeof LANG!=='undefined'&&LANG==='en')wLoad('en2').then(()=>{try{i18nTree(document.body)}catch(e){}},()=>{})}catch(e){}
 const {E,N,alive,CN,LSg,LSs}=M;
@@ -43,7 +44,7 @@ function open(tab){TAB=tab||TAB;if(!S||!S.alive)TAB='set';const td=todo();let b=
   <h4>🎞️ ฉากเปิดต้นชีวิต</h4>${seg('op',op?1:0,[[1,T('แสดง','On')],[0,T('ไม่แสดง','Off')]])}
   <h4>🎲 ความถี่เหตุการณ์ชุดใหม่ (สหาย ตัวร้าย ผู้ล่ากาย ทัวร์ ฯลฯ)</h4>${seg('evf',fq,[[0.5,T('ห่างๆ','Low')],[1,T('ปกติ','Normal')],[1.6,T('ถี่','High')]])}
   <h4>🧹 แสดงในบันทึก</h4><div class="nwFc">${Object.keys(FCN).map(k=>`<button class="${fc[k]===0?'':'on'}" onclick="_now.fc('${k}')">${FCN[k][0]} ${FCN[k][1]}</button>`).join('')}</div>
-  <button class="gbtn" style="width:100%;margin-top:8px" onclick="_now.tipsReset()">💡 แสดงป้ายแนะนำทั้งหมดอีกครั้ง</button>`}
+  <button class="gbtn" style="width:100%;margin-top:8px" onclick="_now.tipsReset()">💡 แสดงป้ายแนะนำทั้งหมดอีกครั้ง</button>${window._lsg?_lsg.card():''}`}
  modal(`<button class="xbtn" onclick="closeM()">✕</button><div class="nwW"><h3>🌟 ชีวิตนี้</h3><div class="nwTb">${[['sum','📋 สรุป'],['set','⚙️ ตั้งค่า']].map(([k,n])=>`<button class="${TAB===k?'on':''}" onclick="_now.open('${k}')">${n}</button>`).join('')}</div>${b}</div>`,'now')}
 function set(k,v){if(k==='cine')LSs('murim_cine',v);if(k==='evf')LSs('murim_evf',+v);if(k==='op')LSs('murim_dhop',+v);open('set')}
 function fc(k){const o=FC();o[k]=o[k]===0?1:0;LSs('murim_fc',o);open('set')}
@@ -70,7 +71,7 @@ function xgo(i){const b=XB[i];if(!b)return;const sn=xSeen();if(!sn[b[2]]){sn[b[2
 H.on('life','now-unl',()=>{try{const n=nLives(),was=+LSg('murim_xunl',-1);if(was<0){LSs('murim_xunl',n);return}if(n<=was)return;LSs('murim_xunl',n);
  const fresh=XB.filter(b=>b[5]>was&&b[5]<=n&&window[b[2]]);if(!fresh.length)return;
  setTimeout(()=>{try{island({big:1,ic:'🔓',h:T('ปลดล็อกระบบใหม่','New unlock')+': '+fresh.map(b=>b[0]+' '+T(b[1],b[4])).join(' · '),t:T('เปิดดูได้ที่ 🌟 ระบบเสริม หน้าแรก หรือเมนู ☰','Open from 🌟 Extras'),kind:'rainbow',ms:5500})}catch(e){try{toast('🔓 '+fresh.map(b=>b[1]).join(' · '))}catch(x){}}},4200)}catch(e){}});
-new MutationObserver(()=>{try{const m=document.getElementById('modal');if(!m||m.dataset.k!=='tmenu'||m.querySelector('.nwTB'))return;const g=m.querySelector('.tmgrid,.mgrid');if(!g)return;g.insertAdjacentHTML('beforeend',g.classList.contains('tmgrid')?'<button class="cb nwTB" onclick="closeM();setTimeout(()=>_now.extra(),120)" title="'+T('ฤดูกาล · บ้านตระกูล · ปฏิทิน · ต้นตระกูล','Season · Home · Calendar · Tree')+'"><i>🌟</i>'+T('ระบบเสริม','Extras')+'</button>':'<button class="opt nwTB" onclick="closeM();setTimeout(()=>_now.extra(),120)">🌟 '+T('ระบบเสริม','Extras')+'<small>'+T('ฤดูกาล · บ้านตระกูล · ปฏิทิน · ต้นตระกูล','Season · Home · Calendar · Tree')+'</small></button>')}catch(e){}}).observe(document.getElementById('modal')||document.body,{childList:true});
+MOH(()=>{try{const m=document.getElementById('modal');if(!m||m.dataset.k!=='tmenu'||m.querySelector('.nwTB'))return;const g=m.querySelector('.tmgrid,.mgrid');if(!g)return;g.insertAdjacentHTML('beforeend',g.classList.contains('tmgrid')?'<button class="cb nwTB" onclick="closeM();setTimeout(()=>_now.extra(),120)" title="'+T('ฤดูกาล · บ้านตระกูล · ปฏิทิน · ต้นตระกูล','Season · Home · Calendar · Tree')+'"><i>🌟</i>'+T('ระบบเสริม','Extras')+'</button>':'<button class="opt nwTB" onclick="closeM();setTimeout(()=>_now.extra(),120)">🌟 '+T('ระบบเสริม','Extras')+'<small>'+T('ฤดูกาล · บ้านตระกูล · ปฏิทิน · ต้นตระกูล','Season · Home · Calendar · Tree')+'</small></button>')}catch(e){}});
 const css=document.createElement('style');css.textContent=`
 #modal[data-k="nwx"] .nwXG{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #modal[data-k="nwx"] .nwXC{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 10px 9px;border-radius:12px;border:1px solid rgba(255,220,150,.22);background:linear-gradient(160deg,rgba(255,215,120,.10),rgba(255,255,255,.03));color:inherit;font:inherit;cursor:pointer;min-height:86px}

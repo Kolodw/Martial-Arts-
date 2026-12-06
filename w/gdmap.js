@@ -3,6 +3,7 @@
 //  9 แคว้น · แคว้นที่ i เป็นของกลุ่มที่ยึดดินแดนสะสม (ter) มากเป็นอันดับ i · ศึกสัปดาห์นี้เรียงจากแต้มสัปดาห์ (sc)
 //  ทางเข้า: 🌟 ระบบเสริม · ปุ่มในแท็บ 🚩 สงคราม ของหน้ากลุ่ม (meta.js) — แทรกด้วย MutationObserver
 // ============================================================
+var MOH=f=>{const H=window._moh||(window._moh=(()=>{const F=[];let t=0;const run=()=>{t=0;for(const g of F){try{g()}catch(e){}}};let mo=null;const hook=()=>{const m=document.getElementById('modal');if(m&&m!==mo){mo=m;ob.observe(m,{childList:true,subtree:true})}};const ob=new MutationObserver(()=>{hook();if(!t)t=setTimeout(run,0)});const st=()=>{try{ob.observe(document.body,{childList:true});hook()}catch(e){}};if(document.body)st();else document.addEventListener('DOMContentLoaded',st);return{on:g=>F.push(g),n:()=>F.length}})());H.on(f)}; // 👁️ ตัวเฝ้าหน้าต่างรวมตัวเดียว (แทนตัวเฝ้าแยกของแต่ละระบบ · now/tree/gdmap/scard)
 (function(){if(window._gdmap)return;
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N=n=>{try{return(+n||0).toLocaleString()}catch(e){return String(n)}};
@@ -34,7 +35,7 @@ function draw(){const m=$('modal');if(!m||m.dataset.k!=='gdmap')return;
  ${typeof openGuild==='function'||window.gdOpen?`<button class="pbtn" style="width:100%" onclick="closeM();setTimeout(()=>{try{(window.gdOpen||openGuild)()}catch(e){}},120)">🏯 ไปหน้ากลุ่มของฉัน</button>`:''}`,'gdmap')}
 window._gdmap={open,sel(i){SEL=SEL===i?-1:i;draw()}};
 // ปุ่มในแท็บสงครามของหน้ากลุ่ม
-new MutationObserver(()=>{try{const m=$('modal');if(!m)return;const w=m.querySelector('.gdSm');if(!w||m.querySelector('.gmBtn')||!/ดินแดนที่ยึดได้/.test(w.textContent||''))return;w.insertAdjacentHTML('afterend','<button class="pbtn gmBtn" style="width:100%;margin:6px 0" onclick="_gdmap.open()">🗺️ ดูแผนที่ศึกชิงแดนทั้งแผ่นดิน</button>')}catch(e){}}).observe($('modal')||document.body,{childList:true,subtree:true});
+MOH(()=>{try{const m=$('modal');if(!m)return;const w=m.querySelector('.gdSm');if(!w||m.querySelector('.gmBtn')||!/ดินแดนที่ยึดได้/.test(w.textContent||''))return;w.insertAdjacentHTML('afterend','<button class="pbtn gmBtn" style="width:100%;margin:6px 0" onclick="_gdmap.open()">🗺️ ดูแผนที่ศึกชิงแดนทั้งแผ่นดิน</button>')}catch(e){}});
 const css=document.createElement('style');css.textContent=`
 #modal[data-k="gdmap"] .gmMap{border-radius:12px;overflow:hidden;border:1px solid rgba(255,230,180,.25);box-shadow:inset 0 0 30px rgba(0,0,0,.5)}
 #modal[data-k="gdmap"] .gmMap svg{display:block;width:100%;height:auto}

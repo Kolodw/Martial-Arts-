@@ -32,7 +32,8 @@ const TOT=()=>{try{return Math.max(1,total())}catch(e){return Math.max(1,(S&&S.p
 // ---------- 🎬 ฉากเต็มจอ ----------
 let CQ=[],CON=0;
 function cine(o){CQ.push(o);if(!CON)cnext()}
-const FQ=()=>{const v=+LSg('murim_evf',1);return v>0&&v<3?v:1};
+// ชีวิตแรก (ยังไม่มีหลุมศพ) ลดความถี่ระบบชุดใหม่ลงครึ่ง ให้คนใหม่จับเรื่องหลักทันก่อน · ตั้งค่าเองเป็น 'ถี่' ไว้ = ไม่ลด
+const FQ=()=>{const v=+LSg('murim_evf',1),f=v>0&&v<3?v:1;try{if(f<=1&&!(LSg('murim_graves',[])||[]).length)return f*.5}catch(e){}return f};
 const TIP=(k,ic,h,t)=>{try{window._myth.tip&&window._myth.tip(k,ic,h,t)}catch(e){}};
 function cnext(){const o=CQ.shift();if(!o){CON=0;return}let cm=LSg('murim_cine','full');if(cm==='full'&&window.liteOn&&liteOn())cm='short';if(cm==='off'){cnext();return}if(cm==='short')o.ms=Math.min(o.ms||3000,1300);CON=1;let el=$('mythCine');if(el)el.remove();el=document.createElement('div');el.id='mythCine';el.className='mcK'+(o.k||'gold');
  el.innerHTML=`<div class="mcBg"></div><div class="mcSl"></div><div class="mcIn"><div class="mcIc">${o.ic||'⚡'}</div>${o.pre?`<div class="mcPre">${E(o.pre)}</div>`:''}<div class="mcBig">${E(o.big||'')}</div>${o.sub?`<div class="mcSub">${o.sub}</div>`:''}</div><div class="mcTap">แตะเพื่อไปต่อ</div>`;

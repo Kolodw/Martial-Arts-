@@ -5,6 +5,7 @@
 //  แตะผล = การ์ดรายละเอียด (ฉายา สาเหตุ อายุ ขั้น วันที่) + 📖 อ่านชีวิต (openLifeView ถ้ามี lid)
 //  ทางเข้า: `treeOpen()` · ปุ่มบนสุดของ 🪦 สุสานบรรพชน · เมนูหน้าแรก · เมนู ☰ (H menu)
 // ============================================================
+var MOH=f=>{const H=window._moh||(window._moh=(()=>{const F=[];let t=0;const run=()=>{t=0;for(const g of F){try{g()}catch(e){}}};let mo=null;const hook=()=>{const m=document.getElementById('modal');if(m&&m!==mo){mo=m;ob.observe(m,{childList:true,subtree:true})}};const ob=new MutationObserver(()=>{hook();if(!t)t=setTimeout(run,0)});const st=()=>{try{ob.observe(document.body,{childList:true});hook()}catch(e){}};if(document.body)st();else document.addEventListener('DOMContentLoaded',st);return{on:g=>F.push(g),n:()=>F.length}})());H.on(f)}; // 👁️ ตัวเฝ้าหน้าต่างรวมตัวเดียว (แทนตัวเฝ้าแยกของแต่ละระบบ · now/tree/gdmap/scard)
 try{(()=>{if(window.treeOpen)return;
 const $=id=>document.getElementById(id);
 const E=s=>{try{return esc(String(s==null?'':s))}catch(e){return String(s)}};
@@ -51,7 +52,7 @@ function bind(){const b=$('trBox');if(!b)return;b.onclick=e=>{const n=e.target.c
 window.treeOpen=treeOpen;
 // ---------- ทางเข้า ----------
 const BTN=`<button class="opt trMB" onclick="closeM();setTimeout(treeOpen,120)">🌳 ต้นตระกูลข้ามชาติ<small>ทุกชีวิตที่ผ่านมาบนต้นไม้ต้นเดียว</small></button>`;
-new MutationObserver(()=>{try{const m=$('modal');if(!m||m.querySelector('.trGB'))return;const h=m.querySelector('h3');if(h&&/^🪦 สุสาน/.test(h.textContent||''))h.insertAdjacentHTML('afterend',`<button class="pbtn trGB" style="width:100%;margin:4px 0 8px" onclick="treeOpen()">🌳 ดูเป็นต้นตระกูล</button>`)}catch(e){}}).observe($('modal')||document.body,{childList:true});
+MOH(()=>{try{const m=$('modal');if(!m||m.querySelector('.trGB'))return;const h=m.querySelector('h3');if(h&&/^🪦 สุสาน/.test(h.textContent||''))h.insertAdjacentHTML('afterend',`<button class="pbtn trGB" style="width:100%;margin:4px 0 8px" onclick="treeOpen()">🌳 ดูเป็นต้นตระกูล</button>`)}catch(e){}});
 try{H.on('menu','tree',m=>{try{const g=m.querySelector('.mgrid');if(g&&!g.querySelector('.trMB'))g.insertAdjacentHTML('beforeend',BTN)}catch(e){}})}catch(e){}
 // ปุ่มเมนูหน้าแรกย้ายไปรวมที่ 🌟 ระบบเสริม (w/now.js · ไม่ห่อ openTitleMenu แล้ว)
 // ---------- CSS ----------

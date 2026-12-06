@@ -12,7 +12,7 @@ const $=id=>document.getElementById(id);
 const vis=e=>{if(!e)return false;if(e.offsetParent===null&&getComputedStyle(e).position!=='fixed')return false;const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth};
 const note=(k,t)=>{G.n[k]++;G.log.push(t+' @'+new Date().toLocaleTimeString());if(G.log.length>20)G.log.shift();try{console.warn('🛟 guard:',t)}catch(e){}};
 let hid=0,pend=0;const seen=new Map();
-const OV=[['#dsOv',25000,()=>{try{if(typeof dsEnd==='function')dsEnd()}catch(e){}}],['#rvCine',14000,null],['#fx2L .fx2Big',9000,null]];
+const OV=[['#dsOv',25000,()=>{try{if(typeof dsEnd==='function')dsEnd()}catch(e){}}],['#rvCine',14000,null],['#fx2L .fx2Big',9000,null],['#nsFx',14000,null]];
 function tick(){try{
  if(document.hidden)return;
  // 2) ฉากเต็มจอค้าง

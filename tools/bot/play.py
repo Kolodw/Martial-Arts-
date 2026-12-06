@@ -63,6 +63,9 @@ def main():
         if st.get('mk') in ('duel','play','c2mg','mhmg','qigame','mg','mg2','mgame') and same_mk>12:
           rep.setdefault('interactive',collections.Counter())[st.get('mk')]+=1
           pg.evaluate("()=>{try{const b=[...document.querySelectorAll('#modal button,#mgRdy button,#mgRdy')].find(b=>b.offsetParent&&/อัตโนมัติ|ออโต้|auto|ยอมแพ้|ข้าม/i.test(b.textContent||''));if(b)b.click();else closeM()}catch(e){}}");same_mk=0;last_change=time.time();continue
+        if same_mk==12 and st.get('mo') and not st.get('cur'):
+          # หน้าต่างที่ไม่ใช่เหตุการณ์ (ร้าน/ข้อมูล) เปิดนานเกิน → กดปิดเหมือนคนจริง (เดิมบอตกดปุ่มข้างในวนจนนับเป็นค้าง)
+          pg.evaluate("()=>{try{const x=document.querySelector('#modal .xbtn');if(x&&x.offsetParent)x.click();else closeM()}catch(e){}}");pg.wait_for_timeout(400);continue
         if same_mk>25:
           rep['stucks'].append({'kind':'modal-loop','age':st.get('age'),'mk':st.get('mk'),'cur':st.get('cur'),'w':st.get('w')});pg.evaluate("()=>{try{closeM();choice._cur=null}catch(e){}}");same_mk=0
         else:

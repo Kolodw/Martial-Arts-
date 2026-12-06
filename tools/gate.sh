@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # ✅ ด่านตรวจเต็มก่อนขึ้นเว็บ (แผนอัปเกรดขั้น 0): ตรวจโค้ด + บอตเล่นจริงทุกโลก
-# ใช้:  bash tools/gate.sh              (ค่าเริ่มต้น 6 โลก โลกละ 60 วิ · พร้อมกัน 2 โลก ≈ 4 นาที + มินิเกม)
+# ใช้:  bash tools/gate.sh              (ค่าเริ่มต้น 6 โลก โลกละ 60 วิ · พร้อมกัน 2 โลก ≈ 5 นาที + มินิเกมพร้อมกันทุกโลก ≈ 4 นาที)
+#       MG=0 bash tools/gate.sh       (ข้ามเช็คมินิเกม · ใช้ตอนไม่ได้แตะมินิเกม)
 #       SEC=30 WORLDS="murim sky" PAR=2 bash tools/gate.sh
 # ผ่าน = ไม่มีข้อผิดพลาด JS · ไม่มีปีค้าง (ยกเว้นค้างในมินิเกมที่บอตเล่นไม่เป็น) · โค้ดผ่าน tools/check.mjs
 set -u; cd "$(dirname "$0")/.."
@@ -15,6 +16,11 @@ for w in ${WORLDS:-murim xian mw soul beast sky}; do
   n=$((n+1)); if [ $((n % ${PAR:-2})) -eq 0 ]; then wait; fi
 done
 wait
-echo "== มินิเกม: ปุ่มกดถึงจริง (tools/bot/mgcheck.py)"
-BOT_URL="http://localhost:$PORT/index.html" python3 tools/bot/mgcheck.py murim sky fog mw 2>&1 | grep -v agent-proxy || MGFAIL=1
+# มินิเกม: แยกโลกละโปรเซสรันพร้อมกัน (ส่วนใหญ่เป็นเวลารอ · เดิมรันต่อกันทีละโลก ~8–10 นาที) · MG=0 = ข้าม (เช่นแก้แค่ข้อความ)
+if [ "${MG:-1}" != "0" ]; then
+  echo "== มินิเกม: ปุ่มกดถึงจริง (tools/bot/mgcheck.py · พร้อมกันทุกโลก)"
+  for w in ${MGW:-murim sky fog mw}; do ( BOT_URL="http://localhost:$PORT/index.html" timeout 420 python3 tools/bot/mgcheck.py "$w" > "/tmp/gate_mg_$w.txt" 2>&1 || echo "FAIL" >> "/tmp/gate_mg_$w.txt" ) & done
+  wait
+  for w in ${MGW:-murim sky fog mw}; do grep -v agent-proxy "/tmp/gate_mg_$w.txt" | tail -2; grep -q "FAIL\|Traceback\|ถูกทับ [1-9]\|error [1-9]" "/tmp/gate_mg_$w.txt" && MGFAIL=1; done
+fi
 node tools/gate-sum.mjs /tmp/gate_*.json && [ -z "${MGFAIL:-}" ]
