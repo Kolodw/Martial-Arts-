@@ -93,93 +93,8 @@ const CHANGELOG=[
    '🔮 <b>แฟนตาซีเพิ่มเติม</b> — เกิดเป็นสัตว์ในต่างโลก · แรงก์นักผจญภัย F–SSS · ห้องวิจัยเวท หอคอยไร้ที่สิ้นสุด สัญญาภูต · ฉากพิกเซล 34 ฉากตามเหตุการณ์ · ตู้เสื้อผ้าแฟนตาซี 300 ชุด · โลกที่มีชีวิต (แผลเป็น ความเครียด กองไฟ ชื่อเสียงฝ่าย ตีอาวุธ ฤดูกาล) และเสียงบรรยากาศ',
    '👾 <b>เกิดเป็นมอนสเตอร์</b> — ภาพพิกเซล 50 สายพันธุ์ × 3 ร่าง · ได้ร่างมนุษย์และแปลงร่างได้ เข้าเมืองและกิลด์ได้ · หน้าเกิดมีระดับสายพันธุ์ 4 ขั้น (สามัญ หายาก หายากมาก ตำนาน) บอก "1 ใน X" พร้อมอนิเมชันไข่โยก ร้าว แตก · 🏆 ทำเนียบแฟนตาซีแยก 3 โลก รายสัปดาห์และรายเดือน ได้ฉายาและกรอบวงเวท',
    '📱 <b>หน้าตาใหม่</b> — ธีม "นิยาย" เป็นค่าเริ่มต้น · หน้าแรกมือถือแบบใหม่: การ์ดตัวละครบอกค่าสถานะและเหตุการณ์ล่าสุด ปุ่มเล่นต่อบอกอายุถัดไป เลือกโลกและกดเกิดได้ในจอแรก · พื้นหลังหน้าแรกแฟนตาซี 3 ฉาก × เช้า กลางวัน เย็น กลางคืน · หน้าเล่นมือถือฉากเต็มจอ แตะเกาะลอยดูค่าสถานะ · เมนูใหม่หน้าเดียว มีช่องค้นหาและปักหมุด (บนคอมมีแถบหมวดด้านซ้าย) · 🐣 ปุ่มเกิดใหม่ที่มุมฉากและในเมนู · หน้าเกิดยุคปัจจุบันบอก "1 ใน X" ทุกแถว',
-   '🛠️ <b>แก้บั๊ก</b> — ยาโลหิตได้พลัง +0 ตอนพลังขั้นนั้นเต็ม (ตอนนี้ได้พลังชีวิตสูงสุดเพิ่มแทน) · คีย์บอร์ดเด้งปิดเองตอนพิมพ์ค้นหาในเมนู · ฟีดเด้งขึ้นลงบนมือถือ · ตายตอนอายุน้อยแต่ขึ้นว่า "วัยชรา" · โลกแฟนตาซีโผล่ระบบยุคปัจจุบันและเลเวลขึ้น NaN · ปุ่มเกิดกับปุ่มความเร็วสลับที่กระพริบ · มินิเกมกดค้างง่ายขึ้น · บทสอนปุ่มเริ่มที่ขั้นแรกเสมอ']},
-  {v:'23.0',d:'28 พ.ย. 2026',l:['🔮 <b>หมวดใหม่: แฟนตาซี 3 โลก</b> — ⚔️ <b>ต่างโลก</b> ถูกอัญเชิญมาพร้อมเพื่อนทั้งห้อง ลูกแก้วบอกว่าเป็นผู้กล้าหรือสกิลขยะ หรือหลงมิติมาคนเดียวไม่มีใครประเมิน · 🔮 <b>โลกเวทมนตร์</b> และ 🏰 <b>โลกแห่งอะคาเดมี่</b> เริ่มจากทารก มีพิธีวัดพรสวรรค์ (พลังล้น ไม่มีพรสวรรค์ ประหลาด)',
-   '🎴 <b>ชะตาตอนเกิดแฟนตาซี 500 แบบ</b> — ชาติกำเนิด เผ่าพันธุ์ ธาตุ มานา พรสวรรค์ 3 ช่อง คำสาป ภูตพันธสัญญา ของติดตัว ความลับ · คอมโบลับ 12 คู่ · ชะตาพิเศษ 16 แบบ (ไร้มานา ราชากลับชาติ ปีศาจในร่าง ย้อนเวลา ฯลฯ) · หน้าต่างสถานะ Lv HP MP แตะดูได้ทุกชิ้น',
-   '🗺️ <b>ผจญภัยเต็มระบบ</b> — กิลด์และกระดานเควสต์ F–S · ดันเจี้ยนเลือกทาง · แผนที่ 8 ภูมิภาคพร้อมบอส · สมุดมอนสเตอร์ 96 ตัว · ของดรอป ตีบวก ร้านค้า · อาชีพเลื่อนขั้น · ปาร์ตี้ · สัตว์อสูรวิวัฒนาการ · ฐานของตัวเอง',
-   '🏰 <b>ชีวิตในอะคาเดมี่</b> — ปฏิทินโรงเรียน ชมรม 8 ชมรม อาจารย์ 6 คนที่มีความลับ คะแนนหอ ฝ่ายการเมืองและการหมั้น · เพื่อนร่วมห้อง 29 คน นิสัยผู้กล้า 11 แบบ มีข่าวและงานเลี้ยงรุ่น',
-   '👑 <b>เรื่องใหญ่แฟนตาซี</b> — จอมมารกลับชาติ (ฝั่งดีหรือชั่ว) · ทัวร์นาเมนต์ 8 คน แทงพนันหรือล้มมวยได้ · ปกครองแคว้น 4 ฝ่ายและรัฐประหาร · ล่ามังกรข้ามปี · ทายาทรุ่นต่อไป · ฉากจบกว่า 70 แบบ รวมฉากจบลับ',
-   '🧩 <b>มินิเกมเวทมนตร์ 12 แบบ</b> — หยุดเข็มวงเวท จำรูน อ่านท่าทาง ดวลเวทธาตุ ปรุงยา ดันเจี้ยนสุ่มห้อง เต้นรำตามจังหวะ จำตราตระกูล และอีกมาก · ปรับมินิเกมกดรัวให้ง่ายขึ้น',
-   '👾 <b>ห้องสีขาว</b> — ชีวิตยุคปัจจุบันอาจได้เจอเทพ เลือกสกิลจาก 10,040 แบบ แล้วไปต่างโลกหรือเกิดใหม่ · เกิดเป็นมอนสเตอร์ได้ 50 สายพันธุ์ กลืนกินเพื่อเรียนสกิล วิวัฒนาการ 3 ขั้น · ระวังเทพเจ้าเล่ห์ และแก้แค้นเทพได้',
-   '🌉 <b>ทำเนียบนครม่านหมอก</b> รายสัปดาห์และรายเดือน อันดับ 1–3 ได้ฉายาและกรอบทองเหลือง (เฟืองหมุน ท่อไอน้ำ หมวกทรงสูง) สุ่มชุดใหม่ทุกรอบ · 🏆 <b>หน้าเลือกทำเนียบใหม่</b> แบ่งหมวดเหมือนหน้าเลือกโลก มีทำเนียบที่ฉันติดอันดับ และช่องค้นหา',
-   '🌏 <b>หน้าเลือกโลกแบบหมวด</b> — ตะวันออก · ยุคปัจจุบัน · อนาคตและลึกลับ · แฟนตาซี · ทุกโลกมีภาพพิกเซลขยับได้ (เพิ่มฉากแฟนตาซี 3 ฉากและนครม่านหมอก) · หน้าแรกเปลี่ยนสีตามโลกที่เลือก ใช้ได้ทุกธีม · 🎮 <b>ธีมใหม่ "แผงเกม"</b> สไตล์ HUD',
-   '💔 <b>ขอหย่า/เลิกกันได้ทุกโลก</b> — กดได้ที่เมนูหรือหน้าผู้คน แบ่งทรัพย์ เลือกว่าลูกอยู่กับใคร มีค่าเลี้ยงดู อดีตคู่ที่แค้นอาจกลับมาเอาคืน คนที่จากกันดีๆ อาจกลับมาขอคืนดี',
-   '🧵 <b>ด้ายชะตาข้ามชาติ</b> — ปฏิเสธฉากจบได้ · บัลลังก์ด้ายกาล เขียนบทนำของชีวิตถัดไปเอง · พบคนจากชาติก่อน · รอยแยกกาลและฉากจบจริง 3 แบบ · 🐾 <b>สัตว์คู่ใจข้ามชาติ</b> ตามคุณไปทุกชาติในร่างของแต่ละโลก อาจลืมคุณได้ · 📜 ตำนานชาติก่อน 9 เรื่องที่แตกทางได้',
-   '🌌 <b>จักรวาลเดียวกัน</b> — ตัวละครของผู้เล่นจริงโผล่ในชีวิตของคนอื่น · เจ้าของได้รับเสียงสะท้อนกลับ แก้แค้นหรือตอบแทนข้ามจักรวาล · ปูมจักรวาลบันทึกวีรกรรมของผู้เล่น · 👥 ผูกชะตาเพื่อนและทายชีวิตเพื่อน · 🗳️ ยุคประจำสัปดาห์ที่ทุกคนโหวตร่วมกัน · 🎧 ฟังนิยายเป็นเสียงอ่าน',
-   '⭕ <b>จิตวิญญาณยุทธ์ภาค 2</b> — ขีดจำกัดปีวงแหวน วงแหวนข้ามขีด บัลลังก์เทพ วิหารเทพ สหายแสนปี · 🧬 <b>ทะลุฟ้าดารา: ร่างแยกต่างเผ่า</b> 3 แบบ + ร่างลับ พิธีหลอมร่าง · ⚔️ <b>ลานหมื่นเงาภาค 2</b> กฎประจำวัน คู่อาฆาต ประกาศจับ · 🏛️ ภพเทพ: สภาเทพแก้ทางตันได้ ปุ่มฝึกเป็นงานของเทพจริง',
-   '💥 <b>ปลดปล่อยพลังได้ทุกโลก</b> พร้อมเอฟเฟกต์พิกเซล (ยุคปัจจุบันวัดพลังหมัดเป็นกิโล ทุบกำแพง ยกรถ) · 🎭 เรื่องใหม่ทุกโลก 25 เรื่อง + คนแปลกหน้าที่มีความจริงซ่อน · 🚫 กันเหตุการณ์ซ้ำทุกโลก · 📖 เนื้อเรื่องระบบมีบท 2–4',
-   '🏯 <b>หอชะตา</b> — งานวันนี้ 3 งานข้ามโลก + งานลับ หีบรายวัน · พาสปอร์ตโลก Lv1–10 ได้ชุดของแต่ละโลก · ห้องในหอผลิตของตอนไม่อยู่ · 📅 <b>วันนี้ทำอะไรดี</b> รวมทุกอย่างของวันในหน้าเดียว · ชะตาประจำวันมีวันโลกแฟนตาซี',
-   '👘 <b>ตู้เสื้อผ้า</b> ชุดพิกเซลกว่า 230 ชุดทุกโลก ทรงชุดเฉพาะโลก ชุดรบและปีกทะลุฟ้าดารา · หน้าตาตัวละครเพิ่ม 20 แบบ (สีผิว ตา ปาก) · 🖥️ จอคอมจัดหน้าใหม่ทุกหน้า · 📱 มือถือหน้าจอแบบใหม่ ปุ่มความเร็วอยู่แถบล่าง · 🛍️ ร้านค้าโฉมใหม่ · ตัวเลขพลังแบบ K/M/B',
-   '⚡ <b>เปิดเกมเร็วขึ้นและลื่นขึ้น</b> — โหลดเฉพาะโลกที่เล่น · ลดอาการกระตุกตอนสลับโลก · ระบบไม่เลือกแทนผู้เล่นอีกนอกจากเปิดออโต้หรือชะตาตัดสินแทนเอง · ออโต้ไม่พาย้ายโลกเอง',
-   '🛠️ <b>แก้บั๊ก</b> — กระเป๋าเปิดไม่ได้ · มินิเกมหายหรือค้างหน้าว่าง · ตัวละครค้างปลายเกม (กดก้าวข้าม/จบชีวิตไม่ได้) · ชื่อคู่ชีวิตขึ้น [object Object] · สัตว์อสูรข้ามรอยแยกแล้วจบชีวิตไม่ได้ · วงล้อแดนเทพบอกรางวัลผิด']},
-  {v:'22.3',d:'25 พ.ย. 2026',l:['🎨 <b>ไอคอนภาพพิกเซลใหม่ทั้งเกม</b> — ไอคอนกว่า 700 แบบวาดใหม่ในสไตล์เดียวกัน ทั้งของในกระเป๋า อาวุธ เมนู ปุ่ม และอิโมจิในเนื้อเรื่อง หลายตัวขยับได้ (หัวใจเต้น ไฟลุก ธงสะบัด ใบไม้ปลิว) · ปิดได้ในโหมดประหยัด',
-   '🐉 <b>บอสมีภาพแล้ว</b> — อสูรร้ายประจำสัปดาห์ 7 ตัว และบอสโลก 14 ตัว ยืนหายใจ ชาร์จออร่า ออกท่า และเจ็บเมื่อถูกตี · 🏳️ ตรากลุ่มแบบภาพ 100 แบบ',
-   '🧭 <b>เส้นทางชะตา</b> — สะสมแต้มข้ามชาติไปปลดล็อกขั้นใหม่ · ภารกิจชาติให้เลือก 1 ใน 3 · แชร์ผลชะตาประจำวันพร้อมลิงก์ท้าเพื่อน · 🌟 ดาวเหนือนิรันดร์ที่ปลายแดนเทพ',
-   '🤖 <b>ออโต้ฉลาดขึ้น</b> — รอให้อ่านตามความยาวข้อความ แตะหน้าตัวเลือกแล้วออโต้รอให้เลือกเอง เหตุการณ์ใหม่ต่อคิวไม่เด้งทับ เลี่ยงตัวเลือกเสี่ยง หยุดเมื่อเงินลดพร้อมสรุป · ⏱️ ตัวเลือกจับเวลามีปุ่มหยุดนับ และเวลา 45/60 วิ',
-   '🆘 <b>ตัวช่วยใหม่</b> — “ทำไมไปต่อไม่ได้” บอกเป้าหมายที่ขาดและแก้เกมค้างให้ · แจ้งบั๊กแนบข้อมูลให้เอง · ร้านแนะนำของคุ้ม',
-   '🔑 <b>สลับบัญชี Google แล้วสำนักและแต้มลานหมื่นเงาตามไปด้วย</b> — ถ้าเคยหายไปแล้ว กด “ขอกู้สำนัก/แต้มลาน” ในกล่องบัญชี Google · 💬 ยศผู้สนับสนุนใน Discord 5 ขั้นตามยอดสะสม',
-   '⚖️ ของชุบชีวิต (ขนหงส์ การ์ดคืนชีพ วิญญาณสำรอง) ใช้รวมกันได้ชาติละครั้ง',
-   '🛠️ <b>แก้บั๊ก</b> — แดนเทพค่าบำรุงหักจนล้มละลาย (คืนให้ 70% แล้ว) · ของพลังรวมถาวร % ได้ผลจริง · ชนะสัตว์แล้วไม่มีวงแหวนให้ดูดซับ · ทะลุฟ้าดาราค้างขั้น · อาชีพไม่มีงานใหม่ · ยุคปัจจุบันเรียน ป.ตรี/โท/ปวส. ไม่ได้ · ซื้อของในฟ้า/ร้านระบบ AI ไม่ติด · แต้มเส้นทางชะตาติดลบ · ไอคอนกะพริบ · ลื่นขึ้นบนมือถือ']},
-  {v:'22.2.login',d:'24 พ.ย. 2026',l:['💬 <b>ผูกบัญชี Discord</b> — เข้าโปรไฟล์ แล้วกด “🎮 ผูก Discord” ผู้ที่เติม VIP จะได้ยศในเซิร์ฟเวอร์ Discord ของเกมอัตโนมัติ (VIP · VIP+ · VIP MAX) ต่ออายุหรืออัปเกรดแล้วยศปรับให้เอง และถอดให้เมื่อสิทธิ์หมด ยกเลิกการผูกได้ทุกเมื่อ',
-   '🌐 <b>หน้าชุมชนผู้เล่น</b> — มีทั้ง Discord และกลุ่มเฟสบุ๊กในที่เดียว กดเข้าร่วมหรือคัดลอกลิงก์ได้ทันที · ปุ่มหน้าแรกเปลี่ยนเป็น “💬 ชุมชน”']},
-  {v:'22.2',d:'23 พ.ย. 2026',l:['🌉 <b>นครม่านหมอก: พรสวรรค์ 130 แบบ + ปณิธาน 70 ข้อ</b> — สุ่มตอนเกิด ล็อกพรสวรรค์ที่ชอบได้ 2 ช่อง แต่ละพรสวรรค์มีทั้งข้อดีและข้อเสีย ปณิธานมีเป้าหมายให้ทำทั้งชีวิต ทำได้รับรางวัล ทำพังมีผลตามมา · มีปุ่มสุ่มเพิ่มและสุ่มรัวแบบเดียวกับยุทธภพ',
-   '✨ <b>อนิเมชันเปิดพรสวรรค์ใหม่ทุกโลก</b> — ยิ่งหายากยิ่งอลังการ ของหายากที่สุดเปิดเป็นใบสุดท้าย แต่ละโลกมีลูกเล่นและคำบรรยายของตัวเอง พรสวรรค์ที่เข้ากันจะมีเส้นเชื่อมโยงให้เห็น · แตะเพื่อข้ามได้',
-   '🎰 <b>ตัวเลข "1 ใน N" แบบใหม่</b> — ตัวเลขหมุนเหมือนสล็อตก่อนหยุด ยิ่งหายากยิ่งมีฉากพิเศษ ฟ้าสั่น ดาวตก และบันทึกสถิติชะตาที่หายากที่สุดของคุณในแต่ละโลก',
-   '📅 <b>ชะตาประจำวันรองรับหลายโลก</b> — นครม่านหมอก ทะลุฟ้าดารา และสัตว์อสูร หมุนเวียนเข้ามาเป็นโลกประจำวัน มีเหตุการณ์และเป้าหมายเฉพาะโลก (เช่น ไขคดีให้ได้มากที่สุด)',
-   '📋 <b>ภารกิจใหม่</b> — ภารกิจรายวัน รายสัปดาห์ และตำนานของนครม่านหมอก ทะลุฟ้าดารา โลกวิญญาณ และสัตว์อสูร พร้อมรางวัลตั๋วทอง',
-   '🐾 <b>สัตว์อสูร 3.0</b> — ชีวิตแบ่ง 6 ช่วงวัย สิ่งที่ทำได้เปลี่ยนตามอายุ เลือกวิถีชีวิต (อยู่เป็นฝูง สันโดษ ร่อนเร่ หรือใช้ชีวิตชายขอบ) มีคู่ครอง ลูก ศัตรูคู่อาฆาตที่อาจกลายเป็นเพื่อนหรือคู่ปรับ และตอนจบชีวิต 4 แบบ',
-   '⚖️ <b>ปรับสมดุลของวิเศษ</b> — 🃏 การ์ดคืนชีพ 600 แต้ม ชาติละ 1 ใบ ฟื้นด้วยพลังชีวิตครึ่งหนึ่ง และใช้กับการแก่ตายไม่ได้ · 📜 ยันต์คุ้มกายเป็นระดับอีปิค รอดตายได้แต่ยังนับว่าแพ้ กันทัณฑ์สวรรค์ไม่ได้ ใช้ได้ชาติละ 2 ครั้ง · 🪶 ขนหงส์เพลิงเป็นระดับมิสติก ฟื้นได้ชาติละครั้ง แลกด้วยพลังชีวิตสูงสุดและอายุขัย',
-   '⚖️ ยาอายุวัฒนะของระบบชาติละ 3 ขวด ราคาขึ้นทุกครั้ง · ยาทะลวงขั้นของระบบราคาขึ้นทุกครั้ง · ของที่เพิ่มพรสวรรค์ถาวรได้ผลชาติละ 2 ครั้ง ครั้งต่อไปเปลี่ยนเป็นพลังยุทธ์ · ผลไม้อายุวัฒนะให้อายุขัยตามโลก (ยุทธภพ +20 · เซียน +80 · แดนเทพ +800) ยาอายุวัฒนะลดลงครึ่งหนึ่ง · แก่นอสูรโบราณแรงขึ้น ยาเม็ดเก้ารอบสวรรค์ลดลง · ยาทะลวงขั้นแพงขึ้น และใช้กับทัณฑ์สวรรค์ได้เมื่อกดใช้เองก่อนเท่านั้น · ยาต่อชีวิตในยุคปัจจุบันชาติละ 5 ขวด ราคาขึ้นทุกครั้ง']},
-  {v:'22.0',d:'23 พ.ย. 2026',l:['🌉 <b>โลกใหม่: นครม่านหมอก</b> — เมืองไอน้ำใต้หมอกที่ไม่เคยจาง เริ่มจากคนธรรมดา ฝันที่ไม่ใช่ของตัวเองพาไปสู่ <b>8 เส้นทางพลัง</b> (ผู้อ่านเถ้า ผู้ไขธรณี ช่างกลวิญญาณ นักเล่าเรื่องเท็จ ผู้แบกหนี้ ผู้เดินหมอก ผู้ตีระฆังเงียบ ผู้กินฝัน) ไต่ <b>ธรณี 1–9</b> ด้วยชิ้นความจริงจากคดี + เครื่องสังเวย + พิธีข้ามธรณี',
-   '⚓ <b>หลักยึด</b> — ใช้พลังยิ่งมาก ตัวตนยิ่งเลือน ฟื้นได้จากครอบครัว ชีวิตธรรมดา บ้าน และห้องสารภาพบาป · หลักยึดต่ำเสี่ยงถูกกลืนเป็นเงาร้าง',
-   '🔎 <b>คดีสืบสวน 14 เรื่อง</b> — คนร้ายสุ่มใหม่ทุกครั้ง เก็บเบาะแส (มีเบาะแสหลอก) แล้วชี้ตัวเอง ชี้ผิดมีผลตามมา · 🗝️ วัตถุลึกลับ 16 ชิ้น มีพลังและผลข้างเคียง · 🏛️ 6 องค์กรที่ไม่มีฝ่ายไหนดีล้วน · 📓 สมุดคดี + 📚 สารานุกรม · ตอนจบ 3 แบบที่ธรณีที่เก้า',
-   '📚 <b>เรื่องราวมังฮวาชุดใหญ่</b> — ฮันเตอร์ หอคอย โลกเกม ผู้ได้รับระบบ ยุทธภพ เซียน และฉบับไทย (ลูกเจ้าสัว ละครแก้แค้น) · ชุดใหม่: วังหลัง เจ็ดวันก่อนสิ้นโลก สัญญากับผี ทั้งห้องถูกส่งไปต่างโลก จำลองชีวิต กลุ่มไลน์ผู้ฝึกตน แม่ครัวทรราช ฯลฯ พร้อมมินิเกม',
-   '🌍 <b>ชะตาโลกประจำชีวิต</b> — เรื่องใหญ่ของแต่ละโลกมีลางเตือนและทางลับจากตัวเลือกเดิม · 🧠 ศัตรูเรียนรู้ทางที่คุณเลือกบ่อย · 🎭 คนรอบตัวมีวาระซ่อน · 🔀 ชีวิตพลิกกลางทาง · 🗺️ แผนผังรอบของผู้ย้อนกาล · 🌌 วันสิ้นกัลป์ในแดนเทพ',
-   '🌠 <b>ทะลุฟ้าดาราขยายใหญ่</b> — 🏯 หอนักรบ (คู่แข่ง 6 คน) · 🧗 ด่านทะลวงชั้น · 🧭 สำรวจลึกห้องต่อห้อง · 🏛️ หกฝ่ายในนคร · 🎬 ตอนจบใหม่',
-   '💰 <b>เงินไม่เฟ้ออีกต่อไป (ทุกโลก)</b> — ยิ่งเก็บเงินไว้มาก ค่าดูแลทรัพย์ยิ่งสูง · มีค่าครองชีพ หนี้ และล้มละลายได้จริง · ยิ่งรวยยิ่งเจอเรื่อง (ไฟไหม้ ถูกเรียกส่วย ข้อเสนอลงทุนที่อาจเป็นการหลอก ญาติขอยืมเงิน วิกฤตใหญ่) · มีของใหญ่ให้ทุ่มเงิน (วิชา อายุขัย กิจการ บริจาค ยอดฝีมือสอน)',
-   '🧭 <b>ภารกิจทางแยก</b> — เลือกได้หลายวิธี (บุกตรงๆ / จ่ายเงิน / ใช้ไหวพริบ / ขอเวลา) · มีกำหนดเวลา · ต่อเนื่อง 3 ขั้น · หักมุม (ซุ่มโจมตี ผู้ว่าจ้างคือตัวร้าย) · งานสกปรกขัดกับสำนัก · รางวัลเน้นพลัง วิชา อายุขัย',
-   '⚖️ <b>บาลาน</b> — ⚔️ ผู้ท้าชิงช่วงท้ายชีวิต ไม่ไร้ศัตรูอีกต่อไป · 📋 กระดานเมืองยากตามขั้นพลัง · 💼 ลงทุนคาราวานไม่ปั๊มเงิน · 🏬 ร้านสมบัติราคาตามรายได้ · 💰 เควสเศรษฐีนับเงินที่หาได้ · 🏮 มรดกเงินมีเพดาน · 📉 ผู้ติดตามยุคปัจจุบันมีขึ้นมีลง · 🤖 ออโต้เลือกอย่างมีเหตุผลขึ้น',
-   '🛡️ <b>กลุ่มผู้เล่น</b> — เลเวลกลุ่ม 1–10 ปลดล็อกทีละขั้น · เลือกแนวกลุ่มได้ 6 แนว (สำนัก นิกาย กิลด์ ค่ายผู้รอดชีวิต กิลด์ฮันเตอร์ สำนักไสยเวท) · ภารกิจรายสัปดาห์ (แก้ภารกิจไม่ขึ้นแล้ว) · บอสบุก · ตำแหน่งและประกาศ',
-   '🪷 <b>ลอยกระทงโฉมใหม่</b> — ฉากสายน้ำพิกเซลเคลื่อนไหว ลื่นขึ้นมาก · กระทงแยกแบบตามโลก · ลอยอิสระทั่วผิวน้ำไม่ทับกัน · คำอธิษฐานลอยเหนือกระทง',
-   '⭕ <b>จิตวิญญาณยุทธ์</b> — ทุกดวงจิตปลุกร่างแท้ได้แล้ว (ด่านทะเลสาบเงาดวงจิตหลังระดับ 100) พร้อมคำใบ้ในแต่ละดวงดาว',
-   '🖐️ <b>ใช้ง่ายขึ้น</b> — ตอนหยุดเกมหรือเลื่อนอ่านข้อความเก่า ตัวเลือกไม่เด้งบังแล้ว · ส่วนหัวโหมดเต็มจอบนมือถือไม่กินที่ · ค่าสถานะย่อตัวเลขให้พอดีช่อง · ค้นหาเมนูแบบใหม่ · เมนูแสดงครบทุกปุ่ม · ไอคอนพิกเซลเพิ่ม 32 ตัว',
-   '🔧 <b>แก้บั๊ก</b> — ออโต้ไม่ตอบคำถามในโหมดให้ชะตาเล่นแทน · ทะลุฟ้าดาราไม่มีเควสยุคปัจจุบันโผล่ · PvP พลังสูงมากเล่นได้แล้ว · ดันเจี้ยนค้าง · หน้าแรกบน iPhone ไม่มีปุ่มเกิด']},
-  {v:'21.7',d:'22 พ.ย. 2026',l:['🪷 <b>อีเวนต์ลอยกระทงข้ามภพ 2569</b> (ถึง 30 พ.ย.) — เลือกชีวิตที่จบไปแล้วมาลอยเป็นกระทงลงสายน้ำที่ทุกคนเห็น วันละ 3 ใบ พร้อมคำอธิษฐาน · แตะกระทงคนอื่นเพื่อ 🙏 อธิษฐานร่วม หรือ 📖 ดูชีวิตนั้น · 🏆 กระทงแห่งปี',
-   '🎁 <b>รางวัลลอยกระทง</b> — ฉายา「ผู้ส่งดวงใจไปกับสายน้ำ」(ลอยครบ 5) · กรอบโคมยี่เป็ง (ลอยครบ 10) · กรอบบัวบูชา (อธิษฐานร่วม 20) · กรอบกระทงทองคำ (อันดับ 1–3 กระทงแห่งปี) · มีครบ 3 กรอบได้กรอบลอยกระทงครบชุด · ทุกกรอบขยับได้',
-   '🏙️ <b>กรอบและฉายาแรงก์โลกยุคปัจจุบันชุดใหม่</b> — แต่ละโลกมีรูปทรงไม่ซ้ำกัน พร้อมอนิเมชันใหม่ทั้งหมด',
-   '🏰 <b>ดันเจี้ยนในยุทธภพเซียน</b> — บอกโอกาสชนะก่อนเลือก · มีคำอธิบายและกล่องของที่ได้ · เตือนก่อนเสี่ยง · ปุ่ม ⏩ เดินอัตโนมัติ · ปิดหน้าต่างกลางทางแล้วจบดันเจี้ยนอย่างถูกต้อง',
-   '🪪 <b>หน้าตัวละครของฉัน</b> — การ์ดอยู่กลางจอ พร้อมกล่องบอกความหายาก “1 ใน …” ไว้แคปอวด',
-   '📖 <b>สรุปชีวิตในทำเนียบ</b> — บอกว่าเป็นชีวิตในโลกไหน และมีสถิติแยกของแต่ละโลก',
-   '🔔 <b>แจ้งเตือนเรียงคิว</b> — ของรางวัล/ผลประมูล/กล่องแจ้งเตือนขึ้นทีละอัน ไม่ทับเหตุการณ์ · ผลประมูลที่ดูแล้วไม่เด้งซ้ำ',
-   '📜 <b>ปุ่ม “กลับไปตอบ”</b> — ย่อหน้าเหตุการณ์แล้วกดกลับมาตอบได้เสมอ ทั้งมือถือและคอม · คอมแสดงเหตุการณ์ข้างคอลัมน์ ไม่บังเกม',
-   '🪟 <b>หน้าต่างใช้ง่ายขึ้น</b> — แตะพื้นหลังเพื่อปิด · ✕ ทุกหน้าต่าง · กล่องช่วยเหลือไม่เด้งซ้ำ · กดรัวไม่เปิดซ้อน · รองรับโหมดลดการเคลื่อนไหวของเครื่อง',
-   '⚡ <b>ลื่นขึ้นทั้งเว็บ</b> — ลดอาการกระตุกบนมือถือและคอม โดยกรอบ ฉายา และภาพยังสวยเหมือนเดิม · เพิ่ม <b>โหมดลื่น</b> ในตั้งค่ากราฟิก สำหรับเครื่องที่ยังหน่วง']},
-  {v:'21.5',d:'21 พ.ย. 2026',l:['📱 <b>ผู้ได้รับระบบ (ยุคปัจจุบัน โลกปกติ)</b> — 22 ระบบ เช่น เศรษฐีพันล้าน นักกีฬาเหรียญทอง ปลดล็อกสมอง หมอเทวดา ซุปเปอร์สตาร์ ไวรัล นักสืบเงา · 4 ขั้น ต่ำ/กลาง/สูง/เทพ สอบเลื่อนขั้นด้วยมินิเกม · ทางแยก 3 เส้นทาง · ตอนจบ 4 แบบ · ได้ระบบได้ทุกช่วงอายุ',
-   '📓 <b>ระบบเบียว</b> (แถบความอาย · สกิลชื่อใหญ่ผลธรรมดา) และ <b>📖 ประตูหน้ากระดาษ</b> ดึงพลังจากโลกในนิยาย ยิ่งใช้คนยิ่งแตกตื่น ถึงจุดหนึ่งโลกเปลี่ยนไปตลอดกาล',
-   '✨ <b>ระบบโฉมใหม่</b> — ฉากติดตั้งแอปตอนได้ระบบ + หน้าอธิบายแล้วพาเข้าหน้าระบบ · การ์ดระบบเหนือบันทึก แตะเปิดได้ · แจ้งเตือนเด้งแบบมือถือ · ฉาก LEVEL UP และเลื่อนขั้น · เช็กลิสต์ภารกิจ 3 ข้อทุกปี (ข้อจำกัดเวลาพลาดโดนช็อต ⚡) · เควสวัยเรียน · 🪙 แต้มระบบแลกของในร้านค้า · 🎁 กล่องสุ่มทุกเลเวลอัป · ผู้ใช้ระบบในรัศมี 5 กม. ท้าดวลได้ · หอเกียรติยศระบบ · 🎫 ตั๋วเรียกระบบ · มีโอกาสได้ระบบตั้งแต่หน้าสุ่มเกิด และตอนชีวิตพัง',
-   '🌀 <b>รอยแยกข้ามโลก</b> — คนจากโลกหนึ่งหลุดไปอีกโลก (ยุทธภพ ↔ ยุคปัจจุบัน ซอมบี้ วิญญาณยุทธ์ ทะลุฟ้าดารา) แปลงพลังข้ามโลก กลับบ้านได้ถ้าหาสมอเจอ · ฝันข้ามโลก · หมู่บ้านทั้งหมู่บ้านข้ามไปโลกซอมบี้ · เวลาสองฝั่งเดินไม่เท่ากัน · องค์กรคุมรอยแยก · รอยแยกประจำสัปดาห์',
-   '🌱 <b>ชะตาไม่เป็นเส้นตรงทุกโลก</b> — เรื่องเล็กๆ ตอนเด็ก (ขอทานน้อย หมาบาดเจ็บ จดหมาย คำสัญญา ฯลฯ) ย้อนกลับมาให้ผลอีกหลายสิบปีต่อมา · คนจากชาติก่อนของคุณเองกลับมาพบ · ศาลยมโลกเรียกชาติก่อนจริงของคุณเป็นพยาน',
-   '🏯 <b>สำนักผู้เล่นจริง</b> — ตั้ง/เข้าสำนัก แชทในสำนัก แข่งคะแนนสำนักรายสัปดาห์ · 🌍 เป้าหมายทั้งเว็บ ช่วยกันทำแล้วทุกคนได้พรตอนเริ่มชีวิต · ของขวัญต้อนรับเมื่อกลับมาเล่นหลังหายไป · ติดตั้งเกมลงหน้าจอได้',
-   '🧭 <b>จบชีวิตแล้วมีกล่อง "ชีวิตหน้าลองอะไรดี"</b> และ 🖼️ <b>การ์ดเรื่องสั้นแนวตั้ง</b> แชร์/บันทึกรูปได้',
-   '⭕ <b>วิญญาณยุทธ์ 145 ตัว</b> — ธรรมดา นิสัย 8 แบบ · แปลก 7 ตระกูล · ล้ำค่า 20 ตัวมีกติกาเฉพาะและจุดแตกสาย · <b>ดวงจิตตำนาน 5 ตัว มีได้ทีละคนทั้งเว็บ</b> · วิญญาณยุทธ์พูดได้ ท่าลับเมื่อผูกพันสูง ท่าคอมโบ · วงแหวนโตตามอายุ 10 ดาวหลังเลเวล 100 ชุดวงแหวน วงแหวนร้าว',
-   '✨ <b>พรสวรรค์ยุคปัจจุบัน 100 แบบ 5 ระดับ + จุดอ่อน 20 แบบ</b> · 🎒 กระเป๋าและร้านค้าครบทุกโลกยุคปัจจุบัน · กรอบและฉายาทำเนียบออกแบบเฉพาะทั้ง 9 โลก',
-   '📚 เพิ่มเนื้อหาผู้ย้อนกาล 30 เหตุการณ์ · ทวีปจิตวิญญาณยุทธ์ 25 เหตุการณ์ · คู่มือและสารานุกรมหมวดใหม่ (วิญญาณยุทธ์ · รอยแยก)',
-   '🎲 <b>สุ่มเกิดเท่ากันทุกโลก</b> — ยุคปัจจุบันและทะลุฟ้าดาราสุ่มฟรี 5 ครั้ง (ผู้สนับสนุน 30/60/100) หมดแล้วใช้ตั๋วทอง ตั๋วฟรี หรือกรรมต่อได้ · ล็อกชะตาด้วยตั๋วล็อกได้ 2 อย่างทั้งสองโลก · ผลสุ่มจำไว้แม้ออกจากหน้า',
-   '☯️ <b>โลกเทพ</b> — สวิตช์ ✋ กดทะลวงเอง / 🔁 อัตโนมัติ เลือกจังหวะรับทัณฑ์สวรรค์เองได้ · ⏳ ของเพิ่มอายุขัยมีผลจริงทุกโลก',
-   '📱 <b>ไอแพด/แท็บเล็ต และจอคอม</b> — แตะปุ่มง่ายขึ้น ไม่ซูมเวลาแตะรัว ปุ่มไม่เด้งหนีนิ้ว · จอเตี้ยแถบปุ่มไม่หลุดใต้จอ · ปุ่มย้อนกลับทุกหน้าต่าง (และปุ่ม back ของมือถือ) · แชทลื่นขึ้น',
-   '🔧 แก้ทะลุฟ้าดาราค้างขั้น 19→20 · แก้ทำเนียบยุคปัจจุบันไม่มีชื่อขึ้น · แก้ยุคปัจจุบันกดสุ่มเกิดไม่ได้ · แก้พยานชาติก่อนขึ้นซ้ำ · แก้ปีค้างตอนหน้าดวลถูกบัง · พลังไม่ตันตอนสุดโลก · เหตุการณ์ที่ไม่สมเหตุสมผลกับอายุ',
-   '🎁 ของชดเชยตั๋วทอง 10 ใบ กดรับที่หน้าเกม ได้ถึง 21 ธ.ค. 2026']},
-  {v:'21.2',d:'21 พ.ย. 2026',l:['🏙️ <b>ทำเนียบยุคปัจจุบัน 9 โลก</b> — ฮันเตอร์ · ใต้ดิน · ผีไทย · วนลูป · ซอมบี้ · หอคอย · ระบบเกม · เกตชนะ · วันสิ้นโลก แยกทำเนียบของใครของมัน แข่งเฉพาะคนในโลกเดียวกัน · คะแนนเฉลี่ยทุกด้านทั้งชีวิต · รายวัน/สัปดาห์/เดือน',
-   '📱 <b>ฉายาและกรอบสไตล์ติดเทรนด์</b> — อันดับ 1–3 ของแต่ละโลกได้ฉายาชุดใหม่ทุกรอบ เช่น「ราชาแห่งเกตมิติ」「ตัวตึงตลาดมืด」「ผู้หยุดอุกกาบาตล้างโลก」 ป้ายแบบโพสต์มาแรงมีเครื่องหมาย ✓ · อันดับรายเดือนได้กรอบประจำโลก ไอคอนแอปเรืองแสง เมืองยามค่ำ ป้าย LIVE หัวใจลอย และลายประจำโลก',
-   '🖼️ <b>ภาพพิกเซลประจำทุกโลก</b> — 20 ฉากแทนอิโมจิ ขยับได้ · เห็นบนการ์ดเลือกโลกหน้าแรก ปุ่มเลือกทำเนียบ แบนเนอร์หัวทำเนียบ สมุดโลก (โลกที่ยังไม่เคยไปเป็นเงามืด ❓) และตอนเข้าโลกยุคปัจจุบันครั้งแรก',
-   '🏆 <b>หน้าทำเนียบใหม่</b> — ปุ่มเดียวเลือกทุกทำเนียบ (แบ่งหมวด: เส้นทางหลัก · โหมดท้าทาย · โลกใหม่ · ยุคปัจจุบัน) · หน้าภาพรวมอันดับ 1 ทุกทำเนียบ · ดูทีละ 10 อันดับ · แถบอันดับของฉันติดล่าง · รางวัลและกติกาย่อไว้ในปุ่ม ℹ️ · เปิดเร็วขึ้น',
-   '🌠 ทำเนียบทะลุฟ้าดาราและจิตวิญญาณยุทธ์เรียงตามคะแนนเฉลี่ยทั้งชีวิตแบบโหมดปกติ · แก้ชีวิตทะลุฟ้าดาราไม่ขึ้นทำเนียบ',
-   '🐉 <b>บอสโลกเลือด 10 ล้าน</b> — ทั้งเว็บช่วยกันตี · บอสไม่หนีจนกว่าจะล้ม · ตีแรงขึ้น 3,000–20,000 ต่อครั้ง · ตีได้วันละ 5 ครั้ง · ตั้งแต่วันที่ 4 บอสอ่อนแรง ความเสียหาย +50% ทุกวัน (สูงสุด ×5)',
-   '🎮 <b>มินิเกมใหม่ 10 เกม</b> — ฝ่าชั่วโมงเร่งด่วน · แบ่งของหลังเกต · เฝ้ายามกลางคืน · ไล่ผีด้วยกระจก · ต่อรองค่าคุ้มครอง · จับวินาทีจุดเปลี่ยน · ดวลดวงจิต · หลอมกระดูกวิญญาณ · ขับยานหลบอุกกาบาต · แฮ็กระบบต่างดาว · พร้อมเหตุการณ์ใหม่ทุกโลกยุคปัจจุบัน วิญญาณยุทธ์ และทะลุฟ้าดารา · เทศกาลตามวันจริง เช่น ลอยกระทง สงกรานต์',
-   '🧭 <b>นำทางผู้เล่น</b> — บอกเป้าหมายถัดไปให้ตรงกับโลกที่อยู่ · แถบ 💡 คำใบ้ กดแล้วไปทำได้ทันที · บทนำทะลุฟ้าดาราครั้งแรก',
-   '⭕ ทวีปจิตวิญญาณยุทธ์อยู่ในทวีปจนจบชีวิต ไม่ข้ามไปโลกเซียน/โลกเทพ',
-   '⚡ <b>เปิดเกมเร็วขึ้น</b> — มีแถบโหลดบอกความคืบหน้า · เปิดครั้งถัดไปแทบทันที · มีอัปเดตใหม่จะขึ้นปุ่ม 🆕 ให้แตะโหลด',
-   '🔧 แก้ดูการ์ดตัวละครตัวเองไม่ได้ · แก้หน้าเหตุการณ์ทะลุฟ้าดาราซ้อนกัน · แก้ปุ่มสมุดตำนานเปิดไม่ได้']}
+   '🛠️ <b>แก้บั๊ก</b> — ยาโลหิตได้พลัง +0 ตอนพลังขั้นนั้นเต็ม (ตอนนี้ได้พลังชีวิตสูงสุดเพิ่มแทน) · คีย์บอร์ดเด้งปิดเองตอนพิมพ์ค้นหาในเมนู · ฟีดเด้งขึ้นลงบนมือถือ · ตายตอนอายุน้อยแต่ขึ้นว่า "วัยชรา" · โลกแฟนตาซีโผล่ระบบยุคปัจจุบันและเลเวลขึ้น NaN · ปุ่มเกิดกับปุ่มความเร็วสลับที่กระพริบ · มินิเกมกดค้างง่ายขึ้น · บทสอนปุ่มเริ่มที่ขั้นแรกเสมอ']}
+ /* รุ่นเก่ากว่านี้อยู่ที่ /w/upd.js */
  /* รุ่นเก่ากว่านี้อยู่ที่ /w/upd.js */
  /* รุ่นเก่ากว่านี้อยู่ที่ /w/upd.js */];
 function openUpdate(){
@@ -39852,152 +39767,8 @@ try{setTimeout(()=>{try{const go=()=>wLoad('hrt').then(()=>wLoad('wld2'));go().c
 // BLOCK 209: 📖 โหลด /w/xw.js — เส้นเรื่องแบบนิยายทุกโลก (คำสาบานผูกมัด · อีกคนในตัวฉัน · รู้วันตาย · คำทำนายกำกวม · ต้นเรื่องแบบนิยาย · ทำเนียบฟ้า · ร้านตอนวางมือ · หลายตัวตน) ต่อจาก wld2.js
 try{setTimeout(()=>{try{const go=()=>wLoad('hrt').then(()=>wLoad('wld2')).then(()=>wLoad('xw')).then(()=>wLoad('mx')).then(()=>wLoad('xl')).then(()=>wLoad('xp')).then(()=>wLoad('xt_data')).then(()=>wLoad('xt')).then(()=>wLoad('xa')).then(()=>wLoad('xs'));go().catch(()=>setTimeout(()=>go().catch(()=>{}),6000))}catch(e){}},4600)}catch(e){console.error('block209',e)}
 
-// BLOCK 210: 🌕 หน้าแรกคืนลอยกระทง 2569 — แสดงอัตโนมัติ 24 พ.ย. 00:00 ถึง 25 พ.ย. 06:00 (เวลาไทย) · นับถอยหลังตั้งแต่ 23 พ.ย. 23:30
-//  ฉากพิกเซลเต็มจอ: ฟ้า ดาว พระจันทร์เต็มดวงค่อยๆ ขึ้น เจดีย์ริมฝั่ง โคมลอย พลุ หิ่งห้อย แม่น้ำ เงาจันทร์ กระทงจริงของผู้เล่นทั้งเว็บ (api krtl) พร้อมคำอธิษฐาน
-//  แตะน้ำ = วงคลื่น · แตะฟ้า = พลุ · แตะโคม = โคมพุ่งขึ้น · เที่ยงคืนพอดี = โคมลอยพร้อมกัน + พลุ · ทดสอบด้วย ?loy=1 (ฉากปกติ) หรือ ?loy=cd (นับถอยหลัง 8 วิ)
-//  ปิดแล้วมีปุ่ม 🌕 ที่หน้าแรกให้เปิดซ้ำ · ไม่แตะเซฟ
-try{(()=>{
-const Q=(()=>{try{return new URLSearchParams(location.search).get('loy')}catch(e){return null}})();
-const A=Date.UTC(2026,10,23,17,0,0),B=Date.UTC(2026,10,24,23,0,0),C0=Date.UTC(2026,10,23,16,30,0);
-const T0=Date.now(),MID=Q==='cd'?T0+8000:A;
-const now=()=>Date.now();
-const inDay=()=>Q==='1'||(now()>=A&&now()<B)||(Q==='cd'&&now()>=MID);
-const inCd=()=>Q==='cd'?now()<MID:(now()>=C0&&now()<A);
-if(!inDay()&&!inCd())return;
-const EN=()=>{try{return LANG==='en'}catch(e){return false}};
-const L=(th,en)=>EN()?en:th;
-const RM=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
-const LOW=(navigator.hardwareConcurrency||4)<=4||RM;
-const rnd=Math.random,R=(a,b)=>a+rnd()*(b-a),Ri=(a,b)=>Math.floor(R(a,b+1)),esc2=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-// ---------- CSS ----------
-const st=document.createElement('style');st.textContent=`
-#loyX{position:fixed;inset:0;z-index:2147483000;background:#060820;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;opacity:0;transition:opacity .9s ease}
-#loyX.on{opacity:1}#loyX.out{opacity:0;transition:opacity .7s ease}
-#loyC{position:absolute;inset:0;width:100%;height:100%;display:block}
-#loyUI{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;pointer-events:none;padding:0 18px;text-align:center}
-#loyUI .lySp{flex:0 0 calc(31% + 6px)}
-#loyUI h1{margin:0;font-size:clamp(30px,9vw,46px);line-height:1.15;font-weight:800;letter-spacing:.5px;background:linear-gradient(100deg,#fff6d0 0%,#ffd36a 30%,#fff3c0 45%,#ffb43a 60%,#ffe9a8 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #3a1a00) drop-shadow(0 0 14px #ffb84a88);animation:loyShine 5s linear infinite,loyUp 1.1s cubic-bezier(.2,.9,.25,1) .5s both}
-#loyUI .lyS1{margin-top:6px;color:#ffe9b8;font-size:14px;letter-spacing:.4px;opacity:.95;animation:loyUp 1s ease .85s both;text-shadow:0 1px 6px #000c}
-#loyUI .lyS2{margin-top:10px;color:#ffd9ec;font-size:15px;font-style:italic;animation:loyUp 1s ease 1.15s both;text-shadow:0 1px 8px #000d}
-#loyUI .lyCnt{margin-top:8px;font-size:12.5px;color:#cfe0ff;opacity:.9;animation:loyUp 1s ease 1.4s both;text-shadow:0 1px 6px #000c}
-#loyUI .lyOrn{font-size:18px;letter-spacing:10px;color:#ffd36a;opacity:.85;animation:loyUp 1s ease .3s both;text-shadow:0 0 10px #ffb84a}
-#loyUI .lyBt{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px;align-items:center;padding:0 22px;pointer-events:auto;animation:loyUp 1s ease 1.7s both}
-#loyUI .lyB1{width:min(360px,100%);border:0;border-radius:16px;padding:15px 10px;font:inherit;font-size:18px;font-weight:800;color:#3a1600;background:linear-gradient(#ffe9a0,#ffbf47 55%,#f29a20);box-shadow:0 0 0 2px #ffe9b8 inset,0 6px 0 #a85a10,0 10px 30px #ffb84a77;position:relative;overflow:hidden;cursor:pointer}
-#loyUI .lyB1:after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#ffffffaa,transparent);animation:loySweep 3.2s ease-in-out 2.4s infinite}
-#loyUI .lyB1:active{transform:translateY(3px);box-shadow:0 0 0 2px #ffe9b8 inset,0 3px 0 #a85a10}
-#loyUI .lyRow{display:flex;gap:8px;width:min(360px,100%)}
-#loyUI .lyB2{flex:1;border:1px solid #ffd36a88;border-radius:13px;padding:11px 6px;font:inherit;font-size:14.5px;color:#ffeccb;background:#140f3acc;backdrop-filter:blur(4px);cursor:pointer}
-#loyUI .lyB2.on{background:#3a2a10dd;border-color:#ffd36a}
-#loyUI .lyHint{font-size:11.5px;color:#b8c4ff;opacity:.75}
-#loyUI .lyCd{margin-top:14px;font-size:clamp(44px,15vw,72px);font-weight:800;color:#fff3c4;letter-spacing:2px;text-shadow:0 0 18px #ffd36a,0 3px 0 #5a3000;font-variant-numeric:tabular-nums;animation:loyPulse 1s ease-in-out infinite}
-#loyUI.cdm h1{font-size:clamp(24px,7.4vw,36px)}#loyUI.cdm .lyCnt{animation-delay:.6s;opacity:1;font-size:13px}#loyUI .lyCdl{color:#ffe9b8;font-size:14px;margin-top:4px}
-#loyUI .lyFlash{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#fff8dc,#ffd36a55 40%,transparent 70%);opacity:0;pointer-events:none}
-#loyUI .lyFlash.go{animation:loyFlash 1.6s ease-out both}
-#loyCl{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:38px;height:38px;border-radius:50%;border:1px solid #ffd36a88;background:#140f3acc;color:#ffeccb;font-size:17px;pointer-events:auto;cursor:pointer;z-index:2}
-#loyChip{display:block;margin:8px auto 0;border:1px solid #ffd36a;border-radius:99px;padding:6px 14px;font:inherit;font-size:13.5px;color:#3a1600;background:linear-gradient(#ffe9a0,#ffbf47);box-shadow:0 0 14px #ffb84a88;cursor:pointer;animation:loyBob 2.6s ease-in-out infinite}
-@keyframes loyShine{to{background-position:-250% 0}}
-@keyframes loyUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-@keyframes loySweep{0%{left:-60%}55%,100%{left:130%}}
-@keyframes loyPulse{50%{transform:scale(1.05)}}
-@keyframes loyFlash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
-@keyframes loyBob{50%{transform:translateY(-3px)}}
-@media (prefers-reduced-motion:reduce){#loyUI h1,#loyChip,#loyUI .lyB1:after,#loyUI .lyCd{animation:none}}`;
-document.head.appendChild(st);
-// ---------- ข้อมูลกระทงจริง ----------
-const KC={w0:['#3f8a3a','#6fbf5a','#f7a8c4'],w1:['#3ab8a0','#9ff0dc','#ffffff'],mn:['#c88a4a','#e8b878','#ffe08a'],o:['#2a4a3a','#4a7a5a','#c8f0e0'],k:['#3a3a8a','#7a7aff','#c8b0ff'],l:['#8a4a2a','#e8a04a','#ff8a5a']};
-let REAL=[],TOT=0;
-async function loadReal(){try{if(typeof api!=='function')return;const j=await api('krtl');if(j&&Array.isArray(j.L))REAL=j.L.filter(x=>x&&x.n).slice(0,40);TOT=+(j&&j.tot)||0;const c=document.querySelector('#loyUI .lyCnt');if(c&&TOT)c.textContent=L(`🪷 คืนนี้มีกระทงลอยอยู่ในสายน้ำแล้ว ${TOT.toLocaleString()} ใบ จากผู้เล่นทั้งเว็บ`,`🪷 ${TOT.toLocaleString()} krathongs are already on the river from players across the site`);seedReal()}catch(e){}}
-// ---------- ฉาก ----------
-let cv,cx,Wd,Ht,P,DPR,run=0,raf=0,t0=0,lastT=0,stars=[],lan=[],kr=[],rip=[],fw=[],ff=[],sp=[],moonK=0,boom=0;
-const Wl=180;let Hl=320;const HOR=()=>Hl*.66;
-function fit(){DPR=Math.min(2,window.devicePixelRatio||1);Wd=innerWidth;Ht=innerHeight;cv.width=Math.round(Wd*DPR);cv.height=Math.round(Ht*DPR);P=Wd/Wl;Hl=Ht/P;cx.setTransform(DPR,0,0,DPR,0,0);cx.imageSmoothingEnabled=false;
- stars=[];const n=LOW?55:95;for(let i=0;i<n;i++)stars.push({x:R(0,Wl),y:R(0,HOR()*.92),s:rnd()<.12?2:1,p:R(0,6.3),v:R(.6,2.2)});
- ff=[];for(let i=0;i<(LOW?8:16);i++)ff.push({x:R(0,Wl),y:R(HOR()-10,HOR()+4),p:R(0,6.3),vx:R(-.1,.1)})}
-const px=(x,y,w,h,c)=>{cx.fillStyle=c;cx.fillRect(Math.round(x*P),Math.round(y*P),Math.ceil(w*P),Math.ceil(h*P))};
-const glow=(x,y,r,c,a)=>{const g=cx.createRadialGradient(x*P,y*P,0,x*P,y*P,r*P);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');cx.globalAlpha=a;cx.fillStyle=g;cx.beginPath();cx.arc(x*P,y*P,r*P,0,6.2832);cx.fill();cx.globalAlpha=1};
-function spawnLan(burst,x0,y0){const far=rnd();lan.push({x:x0!=null?x0:R(8,Wl-8),y:y0!=null?y0:R(HOR()-2,HOR()+18),vy:-(burst?R(.18,.32):R(.07,.16)),ph:R(0,6.3),sw:R(.15,.45),s:far<.5?1.3:far<.85?1.9:2.6,a:0,life:0,fast:0})}
-function spawnKr(o){const lane=rnd();const y=HOR()+8+lane*(Hl-HOR()-26);const s=1+lane*1.15;const r=o||null;kr.push({x:R(-40,Wl),y,s,v:R(.03,.07)*(.7+lane*.6),ph:R(0,6.3),c:KC[(r&&r.w)||pickK()]||KC.w0,n:r?r.n:'',x2:r?r.x:'',fl:R(0,6.3)});kr.sort((a,b)=>a.y-b.y)}
-const pickK=()=>['w0','w0','w0','w1','mn','o','k','l'][Ri(0,7)];
-function seedReal(){if(!REAL.length)return;const take=REAL.slice(0,LOW?10:16);kr=kr.filter(k=>!k.n).slice(0,4);take.forEach(r=>spawnKr(r))}
-function firework(x,y,big){const n=big?(LOW?40:70):(LOW?22:36);const hue=['#ffd36a','#ff8ac0','#9ff0ff','#c8b0ff','#ffb04a','#ffffff'][Ri(0,5)];for(let i=0;i<n;i++){const a=i/n*6.283+R(-.1,.1),v=R(.35,big?1.3:.9);fw.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:R(50,90),c:rnd()<.2?'#ffffff':hue})}}
-function chedi(x,base,h,c){const w=h*.55;px(x-w/2,base-h*.28,w,h*.28,c);px(x-w*.36,base-h*.42,w*.72,h*.16,c);px(x-w*.22,base-h*.62,w*.44,h*.22,c);px(x-w*.1,base-h*.88,w*.2,h*.28,c);px(x-.5,base-h-3,1,4,c)}
-function palm(x,base,h,c){px(x,base-h,1,h,c);for(let i=-3;i<=3;i++)px(x+i,base-h-Math.abs(i)*.6+(Math.abs(i)>2?1:0),1,1,c);px(x-4,base-h+1,2,1,c);px(x+3,base-h+1,2,1,c)}
-function draw(ts){if(!run)return;raf=requestAnimationFrame(draw);if(document.hidden)return;const t=(ts-t0)/1000,dt=Math.min(.05,(ts-(lastT||ts))/1000)*60;lastT=ts;
- const hor=HOR();
- // ฟ้า
- const g=cx.createLinearGradient(0,0,0,hor*P);g.addColorStop(0,'#050720');g.addColorStop(.55,'#120f45');g.addColorStop(1,'#3a1d58');cx.fillStyle=g;cx.fillRect(0,0,Wd,hor*P+1);
- stars.forEach(s=>{const a=.35+.65*(.5+.5*Math.sin(t*s.v+s.p));cx.globalAlpha=a;px(s.x,s.y,s.s,s.s,s.s>1?'#fff6d0':'#cfd8ff')});cx.globalAlpha=1;
- // พระจันทร์ขึ้น
- moonK=Math.min(cdHold?.035:1,moonK+(boom?.02:.006)*dt);const e=1-Math.pow(1-moonK,3);const mR=Math.min(26,Wl*.15),mx=Wl*.5,my=hor-6+(hor*.3-(hor-6))*e;
- glow(mx,my,mR*(3.2+.25*Math.sin(t*.8)),'rgba(255,214,120,0.55)',.55*e+.1);glow(mx,my,mR*1.7,'rgba(255,245,205,0.8)',.5*e+.1);
- cx.fillStyle='#fff3c4';cx.beginPath();cx.arc(mx*P,my*P,mR*P,0,6.283);cx.fill();
- [[-.35,-.25,.22],[.3,.1,.16],[-.1,.38,.12],[.42,-.38,.1],[-.5,.2,.08]].forEach(c=>{cx.fillStyle='#f1dfa0';cx.beginPath();cx.arc((mx+c[0]*mR)*P,(my+c[1]*mR)*P,c[2]*mR*P,0,6.283);cx.fill()});
- // พลุ
- for(let i=fw.length-1;i>=0;i--){const f=fw[i];f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=.012*dt;f.vx*=.985;f.l-=dt;if(f.l<=0){fw.splice(i,1);continue}cx.globalAlpha=Math.min(1,f.l/40);px(f.x,f.y,1,1,f.c);cx.globalAlpha=1}
- if(!RM&&rnd()<(boom?.08:.006)*dt)firework(R(20,Wl-20),R(hor*.12,hor*.5),boom&&rnd()<.4);
- // ฝั่งไกล: ต้นไม้ เจดีย์
- px(0,hor-4,Wl,5,'#0b0c2a');chedi(Wl*.2,hor-2,26,'#0b0c2a');chedi(Wl*.31,hor-2,16,'#0b0c2a');chedi(Wl*.82,hor-2,20,'#0b0c2a');palm(Wl*.08,hor-2,14,'#0b0c2a');palm(Wl*.68,hor-2,12,'#0b0c2a');palm(Wl*.93,hor-2,16,'#0b0c2a');
- for(let i=0;i<14;i++){const x=(i*13.7)%Wl;px(x,hor-5-((i*7)%4),9,3,'#0b0c2a')}
- // แม่น้ำ
- const w2=cx.createLinearGradient(0,hor*P,0,Ht);w2.addColorStop(0,'#1a1650');w2.addColorStop(.4,'#0d0f38');w2.addColorStop(1,'#05061c');cx.fillStyle=w2;cx.fillRect(0,hor*P,Wd,Ht-hor*P);
- // เงาจันทร์บนน้ำ
- for(let y=hor+1;y<Hl;y+=2){const k=(y-hor)/(Hl-hor);const wv=mR*(.6+k*1.4)*(.55+.45*Math.sin(t*2.2+y*.9));cx.globalAlpha=(.55-k*.4)*(.6+.4*Math.sin(t*3+y))*e;px(mx-wv/2+Math.sin(t*1.3+y*.5)*2,y,wv,1,k<.3?'#fff3c4':'#ffd36a')}cx.globalAlpha=1;
- // ริ้วน้ำ
- for(let i=0;i<(LOW?18:30);i++){const y=hor+3+((i*37)%(Hl-hor-3));const x=((i*53+t*6*(1+(i%3)))%(Wl+20))-10;cx.globalAlpha=.25;px(x,y,R(4,9),1,'#5a6ac8')}cx.globalAlpha=1;
- // วงคลื่น
- for(let i=rip.length-1;i>=0;i--){const r=rip[i];r.r+=.35*dt;r.a-=.012*dt;if(r.a<=0){rip.splice(i,1);continue}cx.strokeStyle=`rgba(200,220,255,${r.a})`;cx.lineWidth=Math.max(1,P*.6);cx.beginPath();cx.ellipse(r.x*P,r.y*P,r.r*P,r.r*.32*P,0,0,6.283);cx.stroke()}
- // โคมลอย (หลังกระทง)
- if(lan.length<(LOW?14:26)&&rnd()<.03*dt)spawnLan();
- for(let i=lan.length-1;i>=0;i--){const l=lan[i];l.life+=dt;l.a=Math.min(1,l.a+.01*dt);l.y+=l.vy*dt*(l.fast?3:1);l.x+=Math.sin(t*.7+l.ph)*l.sw*.08*dt;const sc=l.s*(1-.45*Math.max(0,(hor-l.y)/hor));const fade=l.y<hor*.15?Math.max(0,l.y/(hor*.15)):1;if(l.y<-6||fade<=0){lan.splice(i,1);continue}
-  const fl=.75+.25*Math.sin(t*9+l.ph);cx.globalAlpha=l.a*fade;glow(l.x,l.y,8.5*sc,'rgba(255,170,70,0.9)',.62*l.a*fade*fl);px(l.x-1.5*sc,l.y-2*sc,3*sc,4*sc,'#ff9a3a');px(l.x-1*sc,l.y-1.5*sc,2*sc,2.6*sc,'#ffd36a');px(l.x-.5*sc,l.y+1.4*sc,1*sc,.8*sc,'#fff3c4');cx.globalAlpha=1}
- // กระทง
- if(kr.length<(LOW?9:15)&&rnd()<.01*dt)spawnKr(REAL.length&&rnd()<.6?REAL[Ri(0,REAL.length-1)]:null);
- cx.textAlign='center';
- for(let i=kr.length-1;i>=0;i--){const k=kr[i];k.x+=k.v*dt;if(k.x>Wl+30){kr.splice(i,1);continue}const by=k.y+Math.sin(t*1.6+k.ph)*.8*k.s,s=k.s;
-  rip.forEach(r=>{const d=Math.hypot(r.x-k.x,(r.y-k.y)*3);if(d<r.r+4&&d>r.r-4)k.ph+=.05});
-  cx.globalAlpha=.35;px(k.x-6*s,by+2.2*s,12*s,1,'#ffd36a');cx.globalAlpha=1;
-  glow(k.x,by-4*s,10*s,'rgba(255,190,90,0.85)',.35+.1*Math.sin(t*7+k.fl));
-  px(k.x-6*s,by,12*s,2*s,k.c[0]);px(k.x-5*s,by-1*s,10*s,1.2*s,k.c[1]);
-  [-4,-2,0,2,4].forEach((o,j)=>{const h=(j===2?3:2.2)*s;px(k.x+o*s-.8*s,by-1*s-h,1.6*s,h,k.c[2]);px(k.x+o*s-.4*s,by-1*s-h,.8*s,.8*s,'#ffffff')});
-  px(k.x-.5*s,by-6*s,1*s,3.4*s,'#fff8e8');const fh=1.6+.7*Math.sin(t*14+k.fl);px(k.x-.6*s,by-6*s-fh*s,1.2*s,fh*s,'#ffd36a');px(k.x-.3*s,by-6*s-fh*.6*s,.6*s,fh*.5*s,'#ffffff');
-  px(k.x+2.5*s,by-6.5*s,.5*s,3.5*s,'#c87a4a');px(k.x+3.4*s,by-6*s,.5*s,3*s,'#c87a4a');
-  if(k.n&&s>1){const a=Math.min(1,Math.min(k.x+20,Wl+30-k.x)/20);cx.globalAlpha=Math.max(0,a)*.95;cx.font=`${Math.round(9+s*1.5)}px sans-serif`;cx.fillStyle='#ffe9b8';cx.shadowColor='#000';cx.shadowBlur=4;cx.fillText(k.n.slice(0,18),k.x*P,(by-11*s)*P);if(k.x2){cx.font=`italic ${Math.round(8+s*1.3)}px sans-serif`;cx.fillStyle='#ffd0e8';cx.fillText('“'+k.x2.slice(0,26)+(k.x2.length>26?'…':'')+'”',k.x*P,(by-11*s)*P-14)}cx.shadowBlur=0;cx.globalAlpha=1}}
- // หิ่งห้อย
- ff.forEach(f=>{f.x+=f.vx*dt+Math.sin(t+f.p)*.03*dt;if(f.x<0)f.x=Wl;if(f.x>Wl)f.x=0;const a=.5+.5*Math.sin(t*2+f.p);cx.globalAlpha=a;glow(f.x,f.y+Math.sin(t*.8+f.p)*2,3,'rgba(200,255,140,0.9)',a*.6);px(f.x,f.y+Math.sin(t*.8+f.p)*2,1,1,'#e8ffb0');cx.globalAlpha=1});
- // ประกาย
- for(let i=sp.length-1;i>=0;i--){const s=sp[i];s.y+=s.vy*dt;s.l-=dt;if(s.l<=0){sp.splice(i,1);continue}cx.globalAlpha=s.l/40;px(s.x,s.y,1,1,'#fff3c4');cx.globalAlpha=1}
- if(boom)boom=Math.max(0,boom-dt/60)}
-function tap(e){const r=cv.getBoundingClientRect();const x=(e.clientX-r.left)/P,y=(e.clientY-r.top)/P;
- const l=lan.find(l=>Math.abs(l.x-x)<5&&Math.abs(l.y-y)<6);if(l){l.fast=1;for(let i=0;i<10;i++)sp.push({x:l.x+R(-2,2),y:l.y,vy:R(-.4,-.1),l:R(25,45)});return}
- if(y>HOR()){rip.push({x,y,r:1,a:.8});if(rnd()<.35)spawnLan(1,x,y)}else firework(x,y,0)}
-// ---------- หน้าจอ ----------
-let el=null,cdIv=0,cdHold=0;
-function open(auto){if(el)return;el=document.createElement('div');el.id='loyX';el.innerHTML=`<canvas id="loyC"></canvas><button id="loyCl" aria-label="close">✕</button><div id="loyUI"><div class="lySp"></div><div class="lyOrn">✦ 🪷 ✦</div><h1></h1><div class="lyS1"></div><div class="lyS2"></div><div class="lyCnt"></div><div class="lyFlash"></div><div class="lyBt"></div></div>`;document.body.appendChild(el);
- cv=el.querySelector('#loyC');cx=cv.getContext('2d');fit();addEventListener('resize',fit);cv.addEventListener('pointerdown',tap);el.querySelector('#loyCl').onclick=close;
- for(let i=0;i<(LOW?6:10);i++){spawnLan();lan[lan.length-1].y=R(HOR()*.25,HOR());lan[lan.length-1].a=1}for(let i=0;i<(LOW?5:8);i++)spawnKr(null);
- run=1;t0=performance.now();lastT=0;raf=requestAnimationFrame(draw);requestAnimationFrame(()=>el.classList.add('on'));
- if(inCd())countdown();else reveal(false);loadReal()}
-function reveal(midnight){const U=el.querySelector('#loyUI');U.classList.remove('cdm');cdHold=0;U.querySelector('h1').textContent=L('สุขสันต์วันลอยกระทง','Happy Loy Krathong');U.querySelector('.lyS1').textContent=L('คืนวันเพ็ญเดือนสิบสอง · ๒๔ พฤศจิกายน ๒๕๖๙','Full moon of the twelfth month · 24 November 2026');U.querySelector('.lyS2').textContent=L('ขอให้สิ่งไม่ดีลอยไปกับสายน้ำ','May everything bad drift away with the river');U.querySelector('.lyCnt').textContent=TOT?U.querySelector('.lyCnt').textContent:L('แตะน้ำ แตะฟ้า หรือแตะโคมลอยดูสิ','Tap the water, the sky, or a lantern');
- const mus=(()=>{try{return LS.get('murim_track','')==='lotus'&&bgmOn}catch(e){return false}})();
- U.querySelector('.lyBt').innerHTML=`<button class="lyB1" id="loyGo">🪷 ${L('ลอยกระทงข้ามภพ','Float a krathong across lives')}</button><div class="lyRow"><button class="lyB2" id="loyIn">🌙 ${L('เข้าสู่เกม','Enter the game')}</button><button class="lyB2 ${mus?'on':''}" id="loyMu">🎵 ${L('เพลงลอยกระทง','Lotus music')}</button></div><div class="lyHint">${L('ปิดแล้วเปิดใหม่ได้จากปุ่ม 🌕 ที่หน้าแรก','Reopen anytime from the 🌕 button on the home screen')}</div>`;
- U.querySelector('#loyGo').onclick=()=>{close();setTimeout(()=>{try{openKrt('river')}catch(e){}},350)};U.querySelector('#loyIn').onclick=close;
- U.querySelector('#loyMu').onclick=e=>{try{LS.set('murim_track','lotus');LS.set('murim_trkpick',Date.now());if(typeof stopBgm==='function')stopBgm();bgmOn=true;LS.set('murim_bgm',true);setTimeout(()=>{try{startBgm()}catch(x){}},80);e.currentTarget.classList.add('on')}catch(x){}};
- ['h1','.lyS1','.lyS2','.lyCnt','.lyBt','.lyOrn'].forEach(s=>{const n=U.querySelector(s);if(n){n.style.animation='none';void n.offsetWidth;n.style.animation=''}});
- if(midnight){boom=6;moonK=Math.max(.6,moonK);U.querySelector('.lyFlash').classList.add('go');for(let i=0;i<(LOW?18:34);i++)setTimeout(()=>spawnLan(1,R(10,Wl-10),R(HOR(),Hl)),i*70);for(let i=0;i<6;i++)setTimeout(()=>firework(R(25,Wl-25),R(HOR()*.12,HOR()*.45),1),300+i*420);try{navigator.vibrate&&navigator.vibrate([60,80,60])}catch(e){}}}
-function countdown(){const U=el.querySelector('#loyUI');U.querySelector('h1').textContent=L('ใกล้ถึงคืนลอยกระทง','Loy Krathong is almost here');U.querySelector('.lyS1').textContent=L('คืนวันเพ็ญเดือนสิบสอง','Full moon of the twelfth month');U.classList.add('cdm');U.querySelector('.lyS2').textContent='';U.querySelector('.lyCnt').innerHTML=`<div class="lyCd" id="loyCd">--:--</div><div class="lyCdl">${L('จนถึงเที่ยงคืน','until midnight')}</div>`;cdHold=1;
- U.querySelector('.lyBt').innerHTML=`<div class="lyRow"><button class="lyB2" id="loyIn">🌙 ${L('เข้าสู่เกมก่อน','Enter the game for now')}</button></div>`;U.querySelector('#loyIn').onclick=close;moonK=.0;
- const tick=()=>{const ms=MID-now();if(ms<=0){clearInterval(cdIv);cdIv=0;reveal(true);return}const s=Math.ceil(ms/1000),m=Math.floor(s/60);const d=el.querySelector('#loyCd');if(d)d.textContent=`${String(Math.floor(m/60)).padStart(2,'0')!=='00'?String(Math.floor(m/60)).padStart(2,'0')+':':''}${String(m%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;if(s<=10&&d)d.style.color=s%2?'#ffd36a':'#fff3c4'};tick();cdIv=setInterval(tick,250)}
-function close(){if(!el)return;try{LS.set('murim_loy26',Date.now())}catch(e){}el.classList.add('out');const e2=el;setTimeout(()=>{run=0;cancelAnimationFrame(raf);clearInterval(cdIv);cdIv=0;removeEventListener('resize',fit);e2.remove();if(el===e2)el=null;lan=[];kr=[];fw=[];rip=[];sp=[]},720);chip()}
-window.loyOpen=()=>open(false);
-// ปุ่ม 🌕 ที่หน้าแรก
-function chip(){try{const t=document.getElementById('title');if(!t||document.getElementById('loyChip'))return;const b=document.createElement('button');b.id='loyChip';b.textContent=inCd()?L('🌕 นับถอยหลังสู่คืนลอยกระทง','🌕 Countdown to Loy Krathong'):L('🌕 คืนลอยกระทง แตะเพื่อดูสายน้ำ','🌕 Loy Krathong night — see the river');b.onclick=()=>open(false);const big=t.querySelector('.big');if(big)big.insertAdjacentElement('afterend',b);else t.prepend(b)}catch(e){}}
-// เปิดเอง: ครั้งแรกของวันบนเครื่องนี้ (ช่วงนับถอยหลังเปิดทุกครั้ง) · เฉพาะตอนอยู่หน้าแรก
-const seen=()=>{try{const v=+LS.get('murim_loy26',0);return v&&v>=A&&!Q}catch(e){return false}};
-const boot=()=>{const t=document.getElementById('title');const onT=t&&t.classList.contains('on');chip();if(onT&&(inCd()||!seen()))setTimeout(()=>{if(document.getElementById('title').classList.contains('on')&&!(typeof S!=='undefined'&&S&&S.alive&&!document.getElementById('title').classList.contains('on')))open(true)},700)};
-if(document.readyState==='complete')setTimeout(boot,1200);else addEventListener('load',()=>setTimeout(boot,1200));
-// ถ้าเปิดค้างไว้ข้ามเที่ยงคืนโดยไม่ได้อยู่ในหน้าจอนับถอยหลัง ให้เด้งฉากเที่ยงคืนเมื่ออยู่หน้าแรก
-if(inCd()&&Q!=='cd'){const iv=setInterval(()=>{if(now()>=A){clearInterval(iv);const t=document.getElementById('title');const c=document.getElementById('loyChip');if(c)c.textContent=L('🌕 คืนลอยกระทง แตะเพื่อดูสายน้ำ','🌕 Loy Krathong night — see the river');if(!el&&t&&t.classList.contains('on'))open(true)}},1000)}
-})()}catch(e){console.error('block210',e)}
+// BLOCK 210: 🌕 หน้าแรกคืนลอยกระทง 2569 (หมดช่วงแล้ว) — ย้ายไป /w/loy210.js โหลดเฉพาะ ?loy=1 / ?loy=cd
+try{if(/[?&]loy=/.test(location.search))wLoad('loy210').catch(()=>{})}catch(e){}
 // ===================== กันโหมดท้าทาย (นรก/อเวจี/ชีวิตสั้น/รากขยะ) หลุดเข้าโลกที่ไม่มีความท้าทาย =====================
 try{(()=>{const BAD={hell:1,short:1,junk:1};
  const fix=()=>{try{if(!S||!S.alive||!S.mw||!BAD[S.ch])return;S.ch='normal';if(S.flags){delete S.flags.abyss;delete S.flags.chHell;delete S.flags.chShort;delete S.flags.chJunk}if(S.hell)S.hell=null}catch(e){}};
@@ -42948,7 +42719,7 @@ try{setTimeout(()=>{try{const L=()=>['body','demon','rank'].forEach(n=>wLoad(n).
 // ============================================================
 // BLOCK 347: 🎞️ ชุดอนิเมชันจีน — เพลงเปิด/ปิด · ภาค+ตัวร้ายประจำภาค · ร่างตื่น · ร่างธรรม · ทัณฑ์สวรรค์เล่นได้ (dh) · ทีมพระเอก+ผู้อยู่หลังม่าน (team) · ศึกชิงเจ้ายุทธภพ (tourn) · ศาลเจ้า/สงครามเทพ (godx) · 🌟 หน้าชีวิตนี้+ตั้งค่า (now) — รอ will.js ก่อน
 // ============================================================
-try{let n=0;const iv=setInterval(()=>{try{if(++n>60){clearInterval(iv);return}if(!window._myth)return;clearInterval(iv);['dh','team','tourn','godx','now','scard','mkt'].forEach(f=>wLoad(f).catch(()=>{}))}catch(e){clearInterval(iv)}},500)}catch(e){console.error('block347',e)}
+try{let n=0;const iv=setInterval(()=>{try{if(++n>60){clearInterval(iv);return}if(!window._myth)return;clearInterval(iv);['dh','team','tourn','godx','now','scard','mkt','gdmap','vow'].forEach(f=>wLoad(f).catch(()=>{}))}catch(e){clearInterval(iv)}},500)}catch(e){console.error('block347',e)}
 // BLOCK 348: 🧰 ความสะดวก (จำตัวเลือกชาติก่อน · ค่าบนแถบบน · เก็บฉากที่ชอบ · ทำต่อเมื่อกลับมา) — โหลด /w/qol.js
 try{setTimeout(()=>{try{wLoad('qol').catch(()=>setTimeout(()=>{try{wLoad('qol').catch(()=>{})}catch(e){}},5000))}catch(e){}},1000)}catch(e){console.error('block348',e)}
 // ============================================================

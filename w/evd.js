@@ -19,16 +19,19 @@ const W=()=>{try{return X.W?X.W():'murim'}catch(e){return'murim'}};
 const P={},ALL=[],BYID={};
 const EVD=window.EVD={pack(name,list){P[name]=list;for(const e of list){if(!e||!e.id||BYID[e.id])continue;BYID[e.id]=e;ALL.push(e)}},list:()=>ALL.map(e=>e.id),get:id=>BYID[id],run:id=>fire(BYID[id],true)};
 // ชุดที่โหลดตามโลก (ชื่อไฟล์ w/evp-<ชื่อ>.js) · '*' = ทุกโลก
-const FILES={'*':['evp-any','evp-nx','evp-fate'],beast:['evp-beast','evp-wx'],xian:['evp-xian','evp-zx','evp-slap','evp-pv'],murim:['evp-zx','evp-slap','evp-pv'],mw:['evp-mlg','evp-zx','evp-wx'],sky:['evp-wx'],soul:['evp-wx']};
+const FILES={'*':['evp-any','evp-nx','evp-fate','evp-late'],beast:['evp-beast','evp-wx'],xian:['evp-xian','evp-zx','evp-slap','evp-pv'],murim:['evp-zx','evp-slap','evp-pv'],mw:['evp-mlg','evp-zx','evp-wx','evp-w2'],sky:['evp-wx','evp-w2'],soul:['evp-wx','evp-w2']};
 const loaded=new Set();function need(){const w=W();for(const f of(FILES['*']||[]).concat(FILES[w]||[])){if(loaded.has(f))continue;loaded.add(f);try{wLoad(f).catch(()=>loaded.delete(f))}catch(e){loaded.delete(f)}}}
 // ---------- ข้อความ ----------
-function tx(s,ctx){const w=W();const N=(X.WN&&X.WN[w])||{};return String(s||'').replace(/\{(\w+)\}/g,(m,k)=>ctx[k]!=null?E(ctx[k]):N[k]!=null?N[k]:m)}
+// แฟนตาซี/หมอก ถูกนับเป็น 'mw' → ใช้คำเฉพาะโลกจากธง wk_fan/wk_fog (ตั้งโดย will.js)
+const WX={fan:{cur:'เหรียญทอง',law:'อัศวินรักษาเมือง',home:'หมู่บ้าน',pw:'มานา',sect:'กิลด์',big:'ผู้กล้าระดับ S'},fog:{cur:'ปอนด์',law:'ผู้ตรวจการ',home:'ตรอกบ้าน',pw:'พลังเหนือธรรมชาติ',sect:'สมาคม',big:'คนดังของเมือง'}},NX={fan:['ลีออน','เอเรีย','ไคล์','ซีเลีย','โรวัน'],fog:['อาเธอร์ เกรย์','เอเลนอร์ ไวต์','ฮิวโก้ เบลค','ไอรีน มอส']};
+const sub=()=>{try{const f=(S&&S.edf)||{};return f.wk_fan?'fan':f.wk_fog?'fog':''}catch(e){return''}};
+function tx(s,ctx){const w=W(),u=w==='mw'?sub():'';const N=(u&&WX[u])||(X.WN&&X.WN[w])||{};return String(s||'').replace(/\{(\w+)\}/g,(m,k)=>ctx[k]!=null?E(ctx[k]):N[k]!=null?N[k]:m)}
 function fx(){S.edf=S.edf||{};return S.edf}
 function ok(e){if(!e||e.root)return false;const w=W();if(e.w!=='*'&&!(e.w||[]).includes(w))return false;const a=S.age|0;if(e.age&&(a<e.age[0]||a>e.age[1]))return false;
  const f=fx();if(e.need&&!f[e.need])return false;if(e.not&&f[e.not])return false;const l=(S.edcd||{})[e.id];if(l!=null&&(e.once||a-l<(e.cd==null?25:e.cd)))return false;return true}
 // ---------- แสดงเหตุการณ์ ----------
 function fire(e,force,ctx){if(!e||!S||!S.alive)return false;try{if(!force&&(choice._cur||modalOpen))return false}catch(x){}
- ctx=Object.assign({},ctx||{});if(ctx.r0==null){try{ctx.r0=realmIdx()}catch(x){ctx.r0=0}}if(!ctx.npc){const nm=(X.NAMES&&X.NAMES[W()])||['คนแปลกหน้า'];ctx.npc=rp(nm)}
+ ctx=Object.assign({},ctx||{});if(ctx.r0==null){try{ctx.r0=realmIdx()}catch(x){ctx.r0=0}}if(!ctx.npc){const u=W()==='mw'?sub():'';const nm=(u&&NX[u])||(X.NAMES&&X.NAMES[W()])||['คนแปลกหน้า'];ctx.npc=rp(nm)}
  S.edcd=S.edcd||{};S.edcd[e.id]=S.age|0;
  const opts=e.o.map(o=>({t:tx(o.t,ctx),s:o.s?tx(o.s,ctx):undefined,f(){let fxT='',lg=o.log;
    if(o.chance){let pc=o.chance[0];if(o.grow){try{const r0=ctx.r0!=null?ctx.r0:realmIdx();pc=Math.max(.12,Math.min(.95,pc+(realmIdx()-r0)*.22+(X.grow?X.grow():0)))}catch(x){}}const okk=Math.random()<pc;fxT=eff(okk?o.chance[1]:o.chance[2]);lg=(okk?o.chance[3]:o.chance[4])||lg;ctx.ok=okk?1:0}else fxT=eff(o.e);
@@ -44,7 +47,9 @@ H.on('year','evd',()=>{need();if(!S||!S.alive)return;setTimeout(()=>{try{if(choi
   // 1) ภาคต่อที่ถึงคิว (ตรงเวลา ไม่สุ่ม)
   const q=S.edq||[];const i=q.findIndex(x=>(S.age|0)>=x.at);if(i>=0){const it=q.splice(i,1)[0];const e=BYID[it.id];if(e&&fire(e,false,it.ctx))return;if(e)q.push(Object.assign(it,{at:(S.age|0)+1}));return}
   // 2) สุ่มเรื่องใหม่ไม่เกิน 1 เรื่องต่อปี
-  const c=ALL.filter(ok);if(!c.length)return;const tot=c.reduce((a,e)=>a+(e.p||.05),0);if(Math.random()>Math.min(.45,tot))return;let r=Math.random()*tot;for(const e of c){r-=(e.p||.05);if(r<=0){fire(e);return}}}catch(x){console.error('evd',x)}},700)});
+  const c=ALL.filter(ok);if(!c.length)return;const tot=c.reduce((a,e)=>a+(e.p||.05),0);if(Math.random()>Math.min(.45,tot))return;
+  // กันเรื่องซ้ำข้ามชีวิต: น้ำหนักตามจำนวนครั้งที่เคยเจอ (ใช้ตัวนับเดียวกับเหตุการณ์หลัก murim_evseen) · เรื่องที่ไม่เคยเจอได้เปรียบ
+  const wt=e=>{const b=e.p||.05;try{return typeof evW==='function'?evW('ed:'+e.id,b):b}catch(x){return b}};const T2=c.reduce((a,e)=>a+wt(e),0);let r=Math.random()*T2;for(const e of c){r-=wt(e);if(r<=0){try{if(typeof newTag==='function')newTag('ed:'+e.id);if(typeof evMark==='function')evMark('ed:'+e.id)}catch(x){}fire(e);return}}}catch(x){console.error('evd',x)}},700)});
 H.on('life','evd-load',()=>setTimeout(need,300));
 need();
 try{wReady('evd')}catch(e){}

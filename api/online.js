@@ -4034,7 +4034,17 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       }
       if (a === 'mkls') { // รายการขาย (คืนของที่ค้างเกิน 3 วันให้เจ้าของทีละนิด)
         const old = (await cmd('ZRANGEBYSCORE', 'mkL', 0, now - 3 * 864e5, 'LIMIT', 0, 8)) || [];
-        for (const iid of old) { try { const it = await getI(iid); await pipe([['ZREM', 'mkL', iid], ['HDEL', 'mkLp', iid]]); if (it && it.st === 'list') { it.st = 'inv'; await putI(it); await cmd('SADD', 'mkinv:' + it.o, iid); await news(it.o, `📦 ${it.n} ขายไม่ออกใน 3 วัน คืนเข้าถุงแล้ว`) } } catch { } }
+        for (const iid of old) { try { const it = await getI(iid); await pipe([['ZREM', 'mkL', iid], ['HDEL', 'mkLp', iid]]); if (it && it.st === 'list' && it.o === 'npc') await cmd('DEL', 'mki:' + iid); else if (it && it.st === 'list') { it.st = 'inv'; await putI(it); await cmd('SADD', 'mkinv:' + it.o, iid); await news(it.o, `📦 ${it.n} ขายไม่ออกใน 3 วัน คืนเข้าถุงแล้ว`) } } catch { } }
+        // 🧓 พ่อค้าเร่: ตลาดมีของน้อยกว่า 8 ชิ้น → วางของตำนานจาก NPC (ชั่วโมงละครั้ง · เงินที่ซื้อหายออกจากระบบ)
+        try { const n0 = +(await cmd('ZCARD', 'mkL')) || 0; if (n0 < 8 && (await cmd('SET', 'mkseed:' + Math.floor(now / 36e5), 1, 'NX', 'EX', 7200)) === 'OK') {
+          const NPC = [['wp', '⚔️', 'กระบี่หักแห่งเขาคุนหลุน', ['เซียวเฟิง', 'ศิษย์ไร้นาม', 'พ่อค้าเร่']], ['wp', '🗡️', 'มีดสั้นเงาจันทร์', ['หลิวอวิ๋น', 'นักฆ่าหน้ากากเงิน']], ['bk', '📕', 'ตำราลายมือของปรมาจารย์ตาบอด', ['ปรมาจารย์ตาบอด', 'เด็กเลี้ยงแกะ', 'เจ้าสำนักรุ่นที่ 3']], ['mv', '📜', 'คัมภีร์ ฝ่ามือพันพุทธ', ['หลวงจีนไร้ชื่อ', 'โจรกลับใจ']], ['wp', '🏹', 'คันธนูพรานเฒ่า', ['พรานเฒ่าแห่งป่าเหนือ', 'หลานสาวพราน']], ['bk', '📗', 'บันทึกเดินทางหมื่นลี้', ['นักเดินทางพเนจร', 'พ่อค้าผ้าไหม', 'ทหารหนีทัพ']], ['mv', '📜', 'คัมภีร์ กระบี่ล่องลม', ['จอมกระบี่ไร้เงา']], ['wp', '🪭', 'พัดเหล็กของกุนซือ', ['กุนซือเจ้าเล่ห์', 'นางรำในวัง']], ['cl', '🗺️', 'แผนที่ถ้ำสมบัติ', ['พ่อค้าเร่']], ['cl', '🎭', 'เบาะแสผู้อยู่หลังม่าน', ['นักสืบหาย']], ['cs', '🏷️', 'ผู้ซื้อของจากพ่อค้าเร่', ['พ่อค้าเร่']]];
+          const CLK = { 'แผนที่ถ้ำสมบัติ': 'tr', 'เบาะแสผู้อยู่หลังม่าน': 'vl' }, L2 = [];
+          for (let k = 0; k < 8 - n0; k++) { const x = NPC[Math.floor(Math.random() * NPC.length)], tier = x[0] === 'cl' || x[0] === 'cs' ? 1 : Math.random() < .2 ? 3 : 2, v = x[0] === 'cl' ? 15 : x[0] === 'cs' ? 25 : [20, 50, 120][tier - 1];
+            const it = { i: crypto.randomBytes(5).toString('hex'), t: x[0], ic: x[1], n: x[2], tier, w: 'murim', v, o: 'npc', tr: 0, st: 'list', t0: now, h: x[3].map((n, j) => ({ n, a: 40 + Math.floor(Math.random() * 50), w: 'murim', t: now - (x[3].length - j) * 864e5 * 365 })) };
+            if (x[0] === 'cl') it.k = CLK[x[2]] || 'tr';
+            const pr = Math.max(5, Math.round(v * (1.5 + Math.random())));
+            L2.push(['SET', 'mki:' + it.i, JSON.stringify(it), 'EX', 86400 * 30], ['ZADD', 'mkL', now - k, it.i], ['HSET', 'mkLp', it.i, JSON.stringify({ pr, s: 'npc', sn: '🧓 พ่อค้าเร่', t: now })]) }
+          if (L2.length) await pipe(L2) } } catch { }
         const ids = (await cmd('ZREVRANGE', 'mkL', 0, 59)) || []; if (!ids.length) return res.json({ ok: 1, L: [] });
         const [ps, its] = await Promise.all([cmd('HMGET', 'mkLp', ...ids), pipe(ids.map(i => ['GET', 'mki:' + i]))]);
         const L = ids.map((i, k) => { const p = jp(ps[k]), it = jp(its[k]); return p && it ? Object.assign({}, it, { pr: p.pr, sn: p.sn, me: p.s === who ? 1 : 0, lt: p.t }) : null }).filter(Boolean);
@@ -4070,8 +4080,8 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
           if (!(await pay(p.pr))) return res.json({ err: 'coin' });
           const net = Math.floor(p.pr * (1 - FEE));
           it.o = who; it.st = 'inv'; it.tr = (it.tr | 0) + 1; await putI(it);
-          await pipe([['ZREM', 'mkL', iid], ['HDEL', 'mkLp', iid], ['SADD', IK, iid], ['INCRBY', 'mkc:' + p.s, net], ['HINCRBY', 'mkstat:' + d, 'sold', 1], ['HINCRBY', 'mkstat:' + d, 'vol', p.pr], ['EXPIRE', 'mkstat:' + d, 86400 * 30]]);
-          await news(p.s, `💰 ${nm} ซื้อ ${it.ic} ${it.n} ไปแล้ว +${net} ตำลึง`);
+          await pipe([['ZREM', 'mkL', iid], ['HDEL', 'mkLp', iid], ['SADD', IK, iid], ...(p.s === 'npc' ? [] : [['INCRBY', 'mkc:' + p.s, net]]), ['HINCRBY', 'mkstat:' + d, 'sold', 1], ['HINCRBY', 'mkstat:' + d, 'vol', p.pr], ['EXPIRE', 'mkstat:' + d, 86400 * 30]]);
+          if (p.s !== 'npc') await news(p.s, `💰 ${nm} ซื้อ ${it.ic} ${it.n} ไปแล้ว +${net} ตำลึง`);
           return res.json({ ok: 1, it, c: await coins() });
         } finally { try { await cmd('DEL', 'mkbl:' + iid) } catch { } }
       }

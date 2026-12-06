@@ -48,14 +48,38 @@ function open(tab){TAB=tab||TAB;if(!S||!S.alive)TAB='set';const td=todo();let b=
 function set(k,v){if(k==='cine')LSs('murim_cine',v);if(k==='evf')LSs('murim_evf',+v);if(k==='op')LSs('murim_dhop',+v);open('set')}
 function fc(k){const o=FC();o[k]=o[k]===0?1:0;LSs('murim_fc',o);open('set')}
 H.on('menu','now',m=>{try{if(!alive())return;const g=m.querySelector('.mgrid');if(!g||g.querySelector('.nwMB'))return;const td=todo();
- g.insertAdjacentHTML('afterbegin',`<button class="opt nwMB" onclick="closeM();setTimeout(()=>_now.open('sum'),120)">🌟 ชีวิตนี้${td.length?` <b class="nwBd">${td.length}</b>`:''}<small>${td.length?E(td.slice(0,2).join(' · ')):'ปณิธาน ท่าไม้ตาย ทีม ภาค บัญชี ตั้งค่า'}</small></button>`)}catch(e){}});
-window._now={open,set,fc,todo,extra,tipsReset(){LSs('murim_tips',{});try{toast('💡 ป้ายแนะนำจะขึ้นใหม่เมื่อเจอแต่ละระบบ')}catch(e){}}};
+ g.insertAdjacentHTML('afterbegin',`<button class="opt nwMB" onclick="closeM();setTimeout(()=>_now.open('sum'),120)">🌟 ชีวิตนี้${td.length?` <b class="nwBd">${td.length}</b>`:''}<small>${td.length?E(td.slice(0,2).join(' · ')):'ปณิธาน ท่าไม้ตาย ทีม ภาค บัญชี ตั้งค่า'}</small></button>`+(nLives()>=1?`<button class="opt nwMX" onclick="closeM();setTimeout(()=>_now.extra(),120)">🌟 ระบบเสริม<small>บ้านตระกูล · ตลาด · ฤดูกาล · ปฏิทิน · แผนที่ศึก</small></button>`:''))}catch(e){}});
+window._now={open,set,fc,todo,extra,xgo,tipsReset(){LSs('murim_tips',{});try{toast('💡 ป้ายแนะนำจะขึ้นใหม่เมื่อเจอแต่ละระบบ')}catch(e){}}};
 
 // ---------- 🌟 ระบบเสริม (เมนูหน้าแรก · แทนปุ่มแยกของ season/idle/cal/tree ที่เคยห่อ openTitleMenu) ----------
-function extra(){const B=[['🗓️','ฤดูกาล · ภารกิจสัปดาห์','ssnOpen',"ssnOpen()",'Season · Weekly missions'],['🏡','บ้านตระกูล · ต้นไม้ชะตา · เดินทาง','_idl',"_idl.hub('home')",'Family Home · Fate Tree · Travel'],['📅','ปฏิทินกิจกรรม · ทัวร์มินิเกมรายวัน','calOpen',"calOpen('ev')",'Event Calendar · Daily Tournament'],['🌳','ต้นตระกูลข้ามชาติ','treeOpen',"treeOpen()",'Family Tree Across Lives'],['🏮','ตลาดยุทธภพ · ของตกทอด · วิญญาณรับจ้าง · สายเลือด','_mkt',"_mkt.open('mk')",'Market · Relics · Ghosts · Bloodlines'],['⚙️','ตั้งค่าฉาก/ความถี่/บันทึก','_now',"_now.open('set')",'Scenes / Frequency / Log settings']];
- modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>🌟 ${T('ระบบเสริม','Extras')}</h3>${B.filter(b=>window[b[2]]).map(b=>`<button class="opt" onclick="closeM();setTimeout(()=>{${b[3]}},120)">${b[0]} ${T(b[1],b[4])}</button>`).join('')}`,'nwx')}
+// 🌟 ระบบเสริม: ปลดทีละขั้นตามจำนวนชีวิตที่จบ (คนใหม่ไม่โดนเทใส่ทีเดียว) · ปลดใหม่แจ้งตอนเริ่มชีวิต · ป้าย "ใหม่" จนกว่าจะกดเข้า
+//  [ไอคอน, ชื่อ, ตัวแปรที่ต้องมี, คำสั่ง, ชื่ออังกฤษ, ปลดเมื่อจบครบกี่ชีวิต, คำอธิบาย, คำอธิบายอังกฤษ]
+const XB=[['🏡','บ้านตระกูล','_idl',"_idl.hub('home')",'Family Home',1,'ชีวิตเดินต่อตอนปิดเกม · ต้นไม้ชะตา · ส่งคนเดินทาง','Idle life · fate tree · travel'],
+ ['🌳','ต้นตระกูลข้ามชาติ','treeOpen',"treeOpen()",'Family Tree',1,'ทุกชีวิตที่จบต่อกันเป็นต้นไม้','Every life joined as one tree'],
+ ['🏮','ตลาดยุทธภพ','_mkt',"_mkt.open('mk')",'Jianghu Market',2,'ของตกทอด · วิญญาณรับจ้าง · สายเลือด','Relics · ghosts · bloodlines'],
+ ['🗓️','ฤดูกาล','ssnOpen',"ssnOpen()",'Season',3,'ภารกิจสัปดาห์ · เป้าหมายร่วมทั้งเซิร์ฟ','Weekly missions · server goal'],
+ ['📅','ปฏิทิน · ทัวร์รายวัน','calOpen',"calOpen('ev')",'Calendar · Daily Cup',3,'เทศกาล · ทัวร์มินิเกมแข่งทั้งเว็บ','Festivals · daily minigame cup'],
+ ['🗺️','แผนที่ศึกชิงแดน','_gdmap',"_gdmap.open()",'War Map',5,'สำนักไหนครองแคว้นไหน · ศึกสัปดาห์นี้','Who rules which region'],
+ ['⚙️','ตั้งค่าฉาก · ความถี่','_now',"_now.open('set')",'Scene settings',0,'ฉากเต็มจอ · ความถี่เหตุการณ์ · กรองบันทึก','Cutscenes · event rate · log filter']];
+const nLives=()=>{try{return(LS.get('murim_graves',[])||[]).length}catch(e){return 0}};
+const xSeen=()=>LSg('murim_xseen',{})||{};
+function extra(){const n=nLives(),sn=xSeen();
+ modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>🌟 ${T('ระบบเสริม','Extras')}</h3><p class="tag2" style="margin:-4px 0 8px">${T('จบชีวิตแล้ว','Lives finished')} <b>${n}</b> ${T('ชีวิต · ระบบใหม่ปลดเพิ่มตามจำนวนชีวิต','· more unlock as you play')}</p><div class="nwXG">${XB.filter(b=>window[b[2]]).map((b,i)=>{const lk=n<b[5],nw=!lk&&b[5]>0&&!sn[b[2]];
+  return `<button class="nwXC${lk?' lk':''}" ${lk?`onclick="toast('🔒 ${T('ปลดเมื่อจบครบ','Unlocks after')} ${b[5]} ${T('ชีวิต','lives')}')"`:`onclick="_now.xgo(${XB.indexOf(b)})"`}><i>${lk?'🔒':b[0]}</i><b>${T(b[1],b[4])}</b><small>${lk?T('จบชีวิตครบ '+b[5]+' ชีวิตเพื่อปลด','Finish '+b[5]+' lives'):T(b[6],b[7])}</small>${nw?'<em>'+T('ใหม่','NEW')+'</em>':''}</button>`}).join('')}</div>`,'nwx')}
+function xgo(i){const b=XB[i];if(!b)return;const sn=xSeen();if(!sn[b[2]]){sn[b[2]]=1;LSs('murim_xseen',sn)}closeM();setTimeout(()=>{try{(new Function(b[3]))()}catch(e){console.error('xgo',e)}},120)}
+H.on('life','now-unl',()=>{try{const n=nLives(),was=+LSg('murim_xunl',-1);if(was<0){LSs('murim_xunl',n);return}if(n<=was)return;LSs('murim_xunl',n);
+ const fresh=XB.filter(b=>b[5]>was&&b[5]<=n&&window[b[2]]);if(!fresh.length)return;
+ setTimeout(()=>{try{island({big:1,ic:'🔓',h:T('ปลดล็อกระบบใหม่','New unlock')+': '+fresh.map(b=>b[0]+' '+T(b[1],b[4])).join(' · '),t:T('เปิดดูได้ที่ 🌟 ระบบเสริม หน้าแรก หรือเมนู ☰','Open from 🌟 Extras'),kind:'rainbow',ms:5500})}catch(e){try{toast('🔓 '+fresh.map(b=>b[1]).join(' · '))}catch(x){}}},4200)}catch(e){}});
 new MutationObserver(()=>{try{const m=document.getElementById('modal');if(!m||m.dataset.k!=='tmenu'||m.querySelector('.nwTB'))return;const g=m.querySelector('.tmgrid,.mgrid');if(!g)return;g.insertAdjacentHTML('beforeend',g.classList.contains('tmgrid')?'<button class="cb nwTB" onclick="closeM();setTimeout(()=>_now.extra(),120)" title="'+T('ฤดูกาล · บ้านตระกูล · ปฏิทิน · ต้นตระกูล','Season · Home · Calendar · Tree')+'"><i>🌟</i>'+T('ระบบเสริม','Extras')+'</button>':'<button class="opt nwTB" onclick="closeM();setTimeout(()=>_now.extra(),120)">🌟 '+T('ระบบเสริม','Extras')+'<small>'+T('ฤดูกาล · บ้านตระกูล · ปฏิทิน · ต้นตระกูล','Season · Home · Calendar · Tree')+'</small></button>')}catch(e){}}).observe(document.getElementById('modal')||document.body,{childList:true});
 const css=document.createElement('style');css.textContent=`
+#modal[data-k="nwx"] .nwXG{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#modal[data-k="nwx"] .nwXC{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 10px 9px;border-radius:12px;border:1px solid rgba(255,220,150,.22);background:linear-gradient(160deg,rgba(255,215,120,.10),rgba(255,255,255,.03));color:inherit;font:inherit;cursor:pointer;min-height:86px}
+#modal[data-k="nwx"] .nwXC i{font-style:normal;font-size:24px;line-height:1}
+#modal[data-k="nwx"] .nwXC b{font-size:14px}
+#modal[data-k="nwx"] .nwXC small{font-size:11.5px;opacity:.72;line-height:1.35}
+#modal[data-k="nwx"] .nwXC.lk{filter:grayscale(1);opacity:.55;border-style:dashed}
+#modal[data-k="nwx"] .nwXC em{position:absolute;top:6px;right:8px;font-style:normal;font-size:10px;font-weight:700;padding:1px 6px;border-radius:8px;background:#ff6b4a;color:#fff}
+#modal[data-k="nwx"] .nwXC:active{transform:scale(.98)}
 #modal[data-k="now"] .nwW{display:flex;flex-direction:column;gap:7px}#modal[data-k="now"] h3{margin:0;padding-right:30px}#modal[data-k="now"] h4{margin:8px 0 2px;font-size:.9em}
 #modal[data-k="now"] .nwTb,#modal[data-k="now"] .nwSg{display:flex;gap:4px}#modal[data-k="now"] .nwTb button,#modal[data-k="now"] .nwSg button{flex:1;padding:7px 6px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:inherit;font-size:.85em;min-height:0}
 #modal[data-k="now"] .nwTb button.on,#modal[data-k="now"] .nwSg button.on{background:#e9b949;color:#221;border-color:#e9b949;font-weight:700}
