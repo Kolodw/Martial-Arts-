@@ -9,11 +9,11 @@
 // ============================================================
 (function(){
 if(window._guard)return;
-const G={n:{choice:0,pend:0,ov:0,year:0},log:[]};window._guard=G;
+const G={n:{choice:0,pend:0,ov:0,year:0,mask:0,duel:0},log:[]};window._guard=G;
 const $=id=>document.getElementById(id);
 const vis=e=>{if(!e)return false;if(e.offsetParent===null&&getComputedStyle(e).position!=='fixed')return false;const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth};
 const note=(k,t)=>{G.n[k]++;G.log.push(t+' @'+new Date().toLocaleTimeString());if(G.log.length>20)G.log.shift();try{console.warn('🛟 guard:',t)}catch(e){}};
-let hid=0,pend=0;const seen=new Map();
+let hid=0,pend=0,mh=0,dh=0;const seen=new Map();
 const OV=[['#dsOv',25000,()=>{try{if(typeof dsEnd==='function')dsEnd()}catch(e){}}],['#rvCine',14000,null],['#fx2L .fx2Big',9000,null],['#nsFx',14000,null]];
 let yA=null,yT=0,yK=0;
 const T_=f=>{try{return f()}catch(e){return undefined}};
@@ -43,6 +43,11 @@ function tick(){try{
   if(now-s.t>max){if(!s.k){s.k=1;try{e.click()}catch(x){}}else if(now-s.t>max+2500){try{end?end():0}catch(x){}try{if(e.isConnected)e.remove()}catch(x){}seen.delete(sel);note('ov',sel+' ค้าง '+Math.round((now-s.t)/1000)+' วิ → เอาออก')}}}
  // 3) ปีไม่เดิน
  try{yearChk(now)}catch(e){}
+ // 4) หน้าต่างอื่น (ฉากลับ/วันสำคัญ/ดวล) เปิดค้างแต่ #mask ไม่ขึ้น และไม่ได้รอข้อความทยอยขึ้น → ผู้เล่นเห็นจอเปล่า เวลาหยุด → โชว์หน้าต่างให้
+ try{const mk=$('mask'),k=T_(()=>$('modal').dataset.k)||'';
+  if(T_(()=>S&&S.alive)&&modalOpen&&mk&&!mk.classList.contains('on')&&!T_(()=>choice._cur)&&k&&!(T_(()=>pendModal)&&T_(()=>revealQ.length))){if(++mh>=2){mh=0;note('mask','หน้าต่าง "'+k+'" เปิดอยู่แต่มองไม่เห็น → แสดงให้');T_(()=>{pendModal=false});mk.classList.add('on')}}else mh=0;
+  // ดวลค้าง: DU ยังอยู่แต่ไม่มีหน้าต่างเลย (ถูกปิดกลางดวล) → ปีไม่เดินเงียบๆ (ตัวกันปีค้างข้ามเพราะ DU) → เปิดดวลกลับมา
+  if(T_(()=>S&&S.alive&&DU)&&!modalOpen&&!T_(()=>choice._cur)){if(++dh>=2){dh=0;note('duel','ดวลค้างไม่มีหน้าต่าง → เปิดกลับมา');T_(()=>{if(DU._end){const cb=window._dcb,w=DU._w;DU=null;cb&&cb(w);render();checkDeath()}else drawDuel()})}}else dh=0}catch(e){}
  // 1) เหตุการณ์ค้างแต่มองไม่เห็น
  const g=$('game');if(typeof S==='undefined'||!S||!S.alive||!g||!g.classList.contains('on')||typeof choice!=='function'||!choice._cur||(typeof auto!=='undefined'&&auto)){hid=0;pend=0;return}
  const fsOv=document.querySelector('#dsOv,#rvCine,#recap,#mgRdy');if(fsOv){hid=0;pend=0;return}

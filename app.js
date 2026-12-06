@@ -33495,7 +33495,7 @@ wSlot('mwx141',["openQuests"]);
 
 // ---------- 🎮 ระหว่างเล่นมินิเกม: หน้าต่าง/ป้ายแจ้งเตือนอื่นทุกชนิดรอคิว แล้วขึ้นทีละอันหลังมินิเกมจบ (กันหน้าต่างอื่นทับจนมินิเกมจบเอง) ----------
 try{(()=>{const busy=()=>{try{return window._mgBusy&&window._mgBusy()}catch(e){return false}};
-const Q=[];let me=null;window._mgQ=x=>{Q.push(x);me=S};
+const Q=[];let me=null;window._mgQ=x=>{Q.push(x);me=S};window._mgQn=()=>Q.length;
 {const _py=passYear;passYear=function(){if(Q.length&&S===me&&S&&S.alive)return;return _py.apply(this,arguments)}}
 const flush=()=>{try{if(!Q.length||busy())return;if(me&&S!==me){Q.length=0;return}while(Q.length&&Q[0][0]==='i'){const x=Q.shift();try{island(x[1])}catch(e){}}if(Q.length&&!modalOpen&&!choice._cur&&!(typeof DU!=='undefined'&&DU)){const x=Q.shift();try{if(x[0]==='m')modal(x[1],x[2]);else if(x[0]==='c')choice(...x[1]);else if(x[0]==='d')duel(...x[1])}catch(e){console.error('mgQ run',e)}}}catch(e){}};
 {const _cm=closeM;closeM=function(){const r=_cm.apply(this,arguments);if(Q.length)setTimeout(flush,0);return r}}
@@ -34528,7 +34528,7 @@ body.desk #deskC #feed{min-height:30vh!important}
 try{(()=>{
 const nat=()=>{try{return !!(S&&S.alive&&S.mw&&S.mw.native)}catch(e){return false}};
 // 1) ถือปีไว้ระหว่างที่เหตุการณ์วัยเด็กยังรอขึ้น (กันกรอเร็วแล้วเรื่องอนุบาลไปโผล่ตอน 12 ขวบ)
-{const _py=passYear;passYear=function(){try{if(S&&S.mw&&S.mw.kid&&(window._kPend|0)>0){if(Date.now()-(window._kPendT||0)<20000)return;window._kPend=0}}catch(e){}return _py.apply(this,arguments)}}
+{const _py=passYear;passYear=function(){try{if(S&&S.mw&&S.mw.kid&&(window._kPend|0)>0){if(Date.now()-(window._kPendT||0)<6000)return;window._kPend=0}}catch(e){}return _py.apply(this,arguments)}}
 // 1b) เหตุการณ์ที่ถูกนัดให้ขึ้นภายหลัง (หน่วง 0.3–2.5 วิ) ระหว่างผ่านปี — รอให้ขึ้นก่อนค่อยผ่านปีถัดไป (กันกรอเร็วแล้วเรื่องไปกองโผล่ทีเดียวหลายปีหลัง)
 {let inPY=0,pend=0,pendT=0;const _st=window.setTimeout;
  window.setTimeout=function(fn,ms){if(inPY&&typeof fn==='function'&&ms>=250&&ms<=2500&&/choice\(|\.go\(|kRun\(|fire\(|Open\(\)/.test(String(fn))){pend++;pendT=Date.now();const f=fn;let done=0;const w=function(){if(!done){done=1;pend=Math.max(0,pend-1)}return f.apply(this,arguments)};arguments[0]=w}return _st.apply(this,arguments)};
