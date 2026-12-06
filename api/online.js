@@ -1,34 +1,8 @@
 // ระบบออนไลน์ของ "1 ในยุทธภพ" — Vercel Function + Redis
 // ฐานข้อมูลหลัก: ถ้ามี VALKEY_URL (rediss://user:pass@host:port จาก Aiven) จะใช้ Valkey ผ่าน TCP/TLS
-// (Upstash REST ปิดแล้ว 6 ธ.ค. 2026 — ดูบรรทัดถัดไป · ต้องมี VALKEY_URL)
-// 🛑 ปิด Upstash แล้ว (6 ธ.ค. 2026 · บิลจ่ายตามใช้แพง): ไม่ต่อ Upstash อีก แม้ยังมีค่า KV_REST_* ค้างอยู่ใน Cloudflare/Vercel
-//    ไม่มี VALKEY_URL = ระบบออนไลน์ใช้ไม่ได้ (ไม่แอบกลับไปใช้ Upstash) · เปิดกลับชั่วคราวเฉพาะตอนจำเป็นจริง: ตั้ง UPSTASH_ENABLE=1
-const UP_ON = process.env.UPSTASH_ENABLE === '1';
-const UP_URL = UP_ON ? (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '') : '';
-const UP_TOKEN = UP_ON ? (process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '') : '';
+// ใช้ Valkey (Aiven) อย่างเดียว · ต้องตั้ง VALKEY_URL — Upstash ถอดออกแล้ว 6 ธ.ค. 2026
 const VK_URL = process.env.VALKEY_URL || '';
 const USE_VK = !!VK_URL;
-const URL_ = USE_VK ? VK_URL : UP_URL;
-const TOKEN = USE_VK ? 'vk' : UP_TOKEN;
-
-// ---------- Upstash REST ----------
-async function upCmd(...args) {
-  if (!UP_URL) throw new Error('db: ไม่ได้ตั้ง VALKEY_URL (Upstash ปิดแล้ว)');
-  const r = await fetch(UP_URL, { method: 'POST', headers: { Authorization: `Bearer ${UP_TOKEN}` }, body: JSON.stringify(args) });
-  const j = await r.json();
-  if (j.error) throw new Error(j.error);
-  return j.result;
-}
-async function upPipe(list) {
-  if (!list.length) return [];
-  if (!UP_URL) throw new Error('db: ไม่ได้ตั้ง VALKEY_URL (Upstash ปิดแล้ว)');
-  const r = await fetch(UP_URL + '/pipeline', { method: 'POST', headers: { Authorization: `Bearer ${UP_TOKEN}` }, body: JSON.stringify(list) });
-  const j = await r.json();
-  if (!Array.isArray(j)) throw new Error((j && j.error) || 'kv');
-  const bad = j.find(x => x && x.error && /max requests limit|max daily request/i.test(x.error));
-  if (bad) throw new Error(bad.error);
-  return j.map(x => x.result);
-}
 
 // ---------- Valkey/Redis (RESP2) แบบไม่ต้องลงแพ็กเกจเพิ่ม ----------
 const net = require('net'), tls = require('tls');
@@ -129,8 +103,7 @@ const vkReset = () => { const V = vkCtx(), s = V.sock || V.cur; vkDrop(undefined
 const vkRun = fn => VKS.run(vkNew(), fn);
 const nvSum = (lid, d, now) => { try { const D = typeof d === 'string' ? JSON.parse(d) : d; if (!D) return null; const ev = Array.isArray(D.key) ? D.key.length : 0; return JSON.stringify({ l: lid, n: String(D.n || 'นิรนาม').slice(0, 24), e: String(D.ep || '').slice(0, 40), a: +D.age || 0, x: D.x ? 1 : 0, c: String(D.cause || '').slice(0, 40), v: ev, t: now }) } catch { return null } };
 const jp = x => { try { const v = JSON.parse(x); return v && typeof v === 'object' ? v : null } catch { return null } };
-const cmd = USE_VK ? vkCmd : upCmd;
-const pipe = USE_VK ? vkPipe : upPipe;
+const cmd = vkCmd, pipe = vkPipe;
 
 // ===== ทำเนียบรายวัน (v15.3): แยก 4 หมวด · คะแนนจากค่าเฉลี่ยทุกด้าน · รางวัลอันดับ 1–3 =====
 const BD_CATS = ['m', 'x', 'g', 'b', 'c', 'r', 'ch', 'cs', 'cj', 'cl', 'ck', 'cn', 'cu', 'co', 'cp', 'cz', 'ct', 'ce', 'cq', 'cy', 'cv', 'cf', 'ci', 'cw', 'cd']; // แฟนตาซี (รายสัปดาห์/เดือน): ci ⚔️ ต่างโลก · cw 🔮 โลกเวทมนตร์ · cd 🏰 อะคาเดมี่ · cf = 🌉 นครม่านหมอก (รายสัปดาห์/เดือน) · c = ทำเนียบท้าทายรวม (เลิกใช้แล้ว) · ch นรก · cs ชีวิตสั้น · cj รากขยะ · r ผู้ย้อนกาล
@@ -687,53 +660,6 @@ function uaMeta(req, now) {
   const org = String(req.headers['origin'] || req.headers['referer'] || '').replace(/^https?:\/\//, '').split('/')[0].slice(0, 60);
   return { d: /Mobi|Android|iPhone|iPad/i.test(ua) ? 'มือถือ' : 'คอม', b: /bot|crawl|spider|headless|preview|facebookexternalhit/i.test(ua) ? 'บอท' : /Line\//.test(ua) ? 'LINE' : /FBAN|FBAV/.test(ua) ? 'Facebook' : /Edg\//.test(ua) ? 'Edge' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : /Firefox\//.test(ua) ? 'Firefox' : 'อื่นๆ', o: org || 'ไม่ระบุ', v: String(qOf(req).v || '').slice(0, 8), c: String(req.headers['cf-ipcountry'] || req.headers['x-vercel-ip-country'] || '?').slice(0, 3), t: now };
 }
-// ย้ายข้อมูลเก่าจาก Upstash -> Valkey ทีละชุด (ไม่ทับของใหม่ ทำซ้ำได้)
-async function migStep(cur) {
-  const cur0 = String(cur || '0').replace(/[^0-9]/g, '') || '0';
-  const r = await upCmd('SCAN', cur0, 'COUNT', 150);
-  const next = String(r[0]), keys = r[1] || [];
-  let copied = 0, skipped = 0; const errs = [];
-  if (keys.length) {
-    const meta = await upPipe(keys.flatMap(k => [['TYPE', k], ['PTTL', k]]));
-    const reads = keys.map((k, i) => { const t = meta[i * 2]; return t === 'string' ? ['GET', k] : t === 'list' ? ['LRANGE', k, 0, -1] : t === 'hash' ? ['HGETALL', k] : t === 'set' ? ['SMEMBERS', k] : t === 'zset' ? ['ZRANGE', k, 0, -1, 'WITHSCORES'] : ['EXISTS', k] });
-    const vals = await upPipe(reads);
-    const ex = await vkPipe(keys.map(k => ['EXISTS', k])), dn = await vkPipe(keys.map(k => ['SISMEMBER', 'mig:done', k]));
-    for (let i = 0; i < keys.length; i++) {
-      const k = keys[i], t = meta[i * 2], ttl = +meta[i * 2 + 1], v = vals[i], has = +ex[i] > 0, ops = [];
-      if (+dn[i] > 0) { skipped++; continue }
-      try {
-        if (t === 'string') { if (!has) ops.push(['SET', k, v]); else if (/^-?\d+$/.test(String(v)) && /^(lives|trk|bv)/.test(k)) ops.push(['INCRBY', k, v]); else { skipped++; continue } }
-        else if (t === 'list') { if (!v || !v.length) { skipped++; continue } ops.push(['RPUSH', k, ...v]) }
-        else if (t === 'hash') { if (!v || !v.length) { skipped++; continue } for (let j = 0; j < v.length; j += 2) ops.push(['HSETNX', k, v[j], v[j + 1]]) }
-        else if (t === 'set') { if (!v || !v.length) { skipped++; continue } ops.push(['SADD', k, ...v]) }
-        else if (t === 'zset') { if (!v || !v.length) { skipped++; continue } const a2 = []; for (let j = 0; j < v.length; j += 2) a2.push(v[j + 1], v[j]); ops.push(['ZADD', k, 'NX', ...a2]) }
-        else { skipped++; continue }
-        if (ttl > 0) ops.push(['PEXPIRE', k, ttl]);
-        ops.push(['SADD', 'mig:done', k]);
-        await vkPipe(ops); copied++;
-      } catch (x) { errs.push(k + ': ' + String(x.message).slice(0, 80)) }
-    }
-  }
-  return { done: next === '0' ? 1 : 0, next, copied, skipped, errs: errs.slice(0, 10) };
-}
-// ย้ายอัตโนมัติ: ทุกครั้งที่มีคน ping จะลองย้ายต่อ 1 ชุด (ล็อกกันชนกัน, Upstash เต็มโควตาจะรอ 15 นาทีแล้วลองใหม่)
-let MIG_T = 0;
-async function autoMig() {
-  if (!USE_VK || !UP_URL || Date.now() - MIG_T < 20e3) return;
-  MIG_T = Date.now();
-  try {
-    const [st, wait] = await vkPipe([['GET', 'mig:cur'], ['EXISTS', 'mig:wait']]);
-    if (st === 'done' || +wait > 0) return;
-    if ((await vkCmd('SET', 'mig:lock', '1', 'NX', 'EX', 25)) !== 'OK') return;
-    try {
-      const r = await migStep(st || '0');
-      await vkPipe([['SET', 'mig:cur', r.done ? 'done' : r.next], ['HINCRBY', 'mig:stat', 'copied', r.copied], ['HINCRBY', 'mig:stat', 'steps', 1], ['HSET', 'mig:stat', 't', Date.now()], ['HSET', 'mig:stat', 'err', '']]);
-    } catch (x) {
-      await vkPipe([['SET', 'mig:wait', '1', 'EX', 900], ['HSET', 'mig:stat', 'err', String(x.message).slice(0, 160)], ['HSET', 'mig:stat', 't', Date.now()]]).catch(() => {});
-    } finally { await vkCmd('DEL', 'mig:lock').catch(() => {}) }
-  } catch {}
-}
-
 // ---- ประมูลทั่วยุทธภพ (ผู้เล่นจริง): รอบละ 6 ชิ้น ชิ้นละ 60 วิ · มีคนเสนอราคาแล้วนับถอยหลังใหม่ 20 วิทุกครั้ง · สมบัติระดับเทพ (k>=9e8) โอกาส 22% ต่อชิ้นระดับ 4+ สูงสุด 1 ชิ้นต่อรอบ ราคาเริ่ม ×2.5 · พักรอบละ 10–15 นาที ----
 const PA_RW = [0, 4, 10, 18, 24, 22, 14, 0], PA_G0 = [10, 300, 5000, 80000, 1000000, 8000000, 30000000, 100000000], PA_LOT_MS = 30e3, PA_NB_MS = 30e3, PA_GRACE_MS = 1500, PA_LEAD_MS = 60e3;
 // v17.12: ราคาเริ่มตามเงินที่ผู้เล่นมีจริง (เดิม ×1 → ระดับสูงลดมาก) · ไม่มีคนเสนอ ราคาลดทุก 5 วิ ครั้งละ 15% จนเหลือ 40%
@@ -1007,7 +933,7 @@ module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'OPTIONS') return res.status(204).end();
-  if (!URL_ || !TOKEN) return res.status(503).json({ err: 'nodb' });
+  if (!USE_VK) return res.status(503).json({ err: 'nodb' });
   const a = qOf(req).a;
   if (!GDMIG) await gdMig();
   if (a === 'memfix') { // บีบอัดเซฟคลาวด์เดิม + ตัด cs2 ที่ซ้ำกับ cs3 (ทำซ้ำได้ปลอดภัย) · ผลเขียนลง log เท่านั้น
@@ -2285,7 +2211,7 @@ module.exports = async (req, res) => {
       let tg = null; if (okId(id)) { try { const tq = await cmd('LRANGE', 'tagq:' + id, 0, 9); if (tq && tq.length) { await cmd('DEL', 'tagq:' + id); tg = tq.map(jp).filter(Boolean) } } catch (e) {} }
       let ann = null; try { ann = annV ? JSON.parse(annV) : null } catch {}
       ann = await annPoll(ann, id);
-      await Promise.race([Promise.all([autoMig(), autoCs()]), new Promise(r => setTimeout(r, 2500))]);
+      await Promise.race([autoCs(), new Promise(r => setTimeout(r, 2500))]);
       return res.json({ n: n || 0, lives: +(lives || 0), bd: String(process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7), ann, ...(tg ? { tg } : {}), ...(cl ? { cl } : {}), ...(gq0 ? { gq: jp(gq0) } : {}) });
     }
     if (a === 'who' || a === 'admin' || a === 'bugfix') {
@@ -2451,11 +2377,27 @@ async function spM(i,v,b){if(v==='del'&&!confirm('ลบรายการนี
       const acHtml = `<h2>🕵️ ผู้ต้องสงสัยโกง <small style="font-weight:normal;color:#aaa">· 🔴 = จับได้ชัด (แก้ค่าผ่านคอนโซล/แก้เซฟ) ถูกตัดจากระบบออนไลน์อัตโนมัติ · 🟡🟠 = สัญญาณให้ตรวจเอง</small></h2>${acL.length ? acL.slice(0, 40).map(x => acRow(x, 'ระบบจับ')).join('') : '<p><small>ยังไม่มี</small></p>'}<details><summary>📋 ถูกตัดจากทำเนียบล่าสุด (${clL.length})</summary>${clL.map(x => acRow(x, 'ทำเนียบ')).join('')}</details>
 <script>async function gvGo(b){const m=document.getElementById('gvMsg'),t=document.getElementById('gvId').value.trim(),n=parseInt(document.getElementById('gvN').value)||0;if(t.length<6||n<1){m.textContent='ใส่รหัสเครื่องอย่างน้อย 6 ตัว และจำนวนตั๋ว';return}b.disabled=true;m.textContent='กำลังหา…';try{const q='/api/online?a=acgive&key=${K}&t='+encodeURIComponent(t)+'&n='+n;const d=await (await fetch(q+'&dry=1')).json();if(!d.ok){m.textContent='ไม่สำเร็จ: '+(d.err==='notfound'?'ไม่พบรหัสนี้':d.err==='many'?'ตรงหลายคน ใส่รหัสให้ยาวขึ้น':d.err||'?');b.disabled=false;return}if(!confirm('แจกตั๋วสุ่มเกิด '+n+' ใบ ให้ '+d.to.slice(0,10)+'… (ตอนนี้มี '+d.have+' ใบ) ?')){m.textContent='ยกเลิก';b.disabled=false;return}const r=await (await fetch(q)).json();m.textContent=r.ok?('✅ แจกแล้ว '+r.n+' ใบ → '+r.to.slice(0,10)+'… ตอนนี้มี '+r.total+' ใบ (ผู้เล่นรีเฟรชเกมแล้วจะเห็น)'):'ไม่สำเร็จ: '+(r.err||'?')}catch(x){m.textContent='ผิดพลาด '+x}b.disabled=false}async function acB(p,on,b){if(!confirm(on==='1'?'แบนผู้เล่นนี้จากระบบออนไลน์ทั้งหมด?':'ล้างธงและปลดแบนผู้เล่นนี้?'))return;b.disabled=true;try{const r=await fetch('?a=acban&key=${K}&p='+p+'&on='+on);const j=await r.json();b.textContent=j.ok?(on==='1'?'แบนแล้ว ('+j.n+')':'ปลดแล้ว ('+j.n+')'):'ไม่สำเร็จ'}catch(x){b.textContent='ไม่สำเร็จ'}}</script>`;
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      // 📜 บันทึกล่าสุด: รวมเหตุการณ์จากทุกแหล่งเรียงตามเวลา (บั๊ก/ไอเดีย · error · สงสัยโกง · สนับสนุน · คนออนไลน์มีปัญหา)
+      let logHtml = '';
+      try {
+        const L = [], tm = t => { const d = new Date((+t || 0) + 7 * 3600e3); const p2 = x => String(x).padStart(2, '0'); return p2(d.getUTCDate()) + '/' + p2(d.getUTCMonth() + 1) + ' ' + p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()) };
+        const dn = new Set(done || []);
+        (typeof bugs !== 'undefined' ? bugs : []).slice(0, 40).forEach(b => L.push({ t: b.t, g: b.k === 'idea' ? 'idea' : 'bug', lv: b.k === 'idea' ? 'info' : dn.has(b.i) ? 'ok' : 'warn', ic: b.k === 'idea' ? '💡' : dn.has(b.i) ? '✅' : '🐞', tx: (b.n || 'นิรนาม') + ': ' + String(b.x || '').slice(0, 140) }));
+        (typeof jsRows !== 'undefined' ? jsRows : []).slice(0, 25).forEach(g => { if (jsNoise(g)) return; L.push({ t: g.last.t, g: 'err', lv: 'err', ic: '🔥', tx: String(g.last.m || '').slice(0, 140) + ' · ' + g.n + ' ครั้ง ' + g.users.size + ' คน' }) });
+        (typeof acL !== 'undefined' ? acL : []).slice(0, 30).forEach(x => L.push({ t: x.t, g: 'cheat', lv: 'warn', ic: '🕵️', tx: (x.n || x.fid || '?') + ' · ' + String(x.why || '') + (x.age ? ' · อายุ ' + x.age : '') }));
+        (typeof clL !== 'undefined' ? clL : []).slice(0, 30).forEach(x => L.push({ t: x.t, g: 'cheat', lv: 'err', ic: '⛔', tx: (x.n || x.id || '?') + ' ไม่ให้ลงอันดับ · ' + String(x.why || '') }));
+        (typeof spPay !== 'undefined' ? spPay : []).slice(0, 30).forEach(x => L.push({ t: x.t, g: 'pay', lv: x.st === 'ok' ? 'ok' : x.st === 'no' ? 'mute' : 'warn', ic: x.st === 'ok' ? '💰' : x.st === 'no' ? '✖️' : '⏳', tx: (x.n || 'ผู้เล่น') + ' · ' + (+x.amt || 0) + ' บาท' + (x.pk ? ' · ' + x.pk : '') + (x.st ? '' : ' · รอตรวจสลิป') }));
+        rows.filter(r => r.g === 'bad').forEach(r => L.push({ t: now - (r.ago || 0) * 1000, g: 'live', lv: 'err', ic: '🔴', tx: (r.a && r.a.nm ? r.a.nm + ' · ' : '') + r.s.t }));
+        L.sort((x, y) => (+y.t || 0) - (+x.t || 0));
+        const G = { all: 'ทั้งหมด', err: '🔥 error', bug: '🐞 บั๊ก', idea: '💡 ไอเดีย', cheat: '🕵️ โกง', pay: '💰 สนับสนุน', live: '🔴 ค้างตอนนี้' }, cnt = {}; L.forEach(x => { cnt[x.g] = (cnt[x.g] || 0) + 1 });
+        logHtml = `<h2>📜 บันทึกล่าสุด <small style="font-weight:normal;color:#aaa">· รวมทุกเรื่องเรียงตามเวลา (เวลาไทย)</small></h2><div class="adF" id="lgF">${Object.keys(G).filter(k => k === 'all' || cnt[k]).map(k => `<button data-f="${k}"${k === 'all' ? ' class="on"' : ''}>${G[k]}${k === 'all' ? ' ' + L.length : ' ' + cnt[k]}</button>`).join('')}</div><div class="lgBox">${L.slice(0, 80).map(x => `<div class="lg lv-${x.lv}" data-g="${x.g}"><time>${tm(x.t)}</time><i>${x.ic}</i><span>${e(x.tx)}</span></div>`).join('') || '<div class="lg lv-mute"><span>ยังไม่มีเหตุการณ์</span></div>'}</div>`;
+      } catch (x) { logHtml = '' }
       return res.status(200).send(`<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ผู้ดูแล · 1 ใน นวนิยาย</title><script>(function(){var t0=Date.now();setInterval(function(){if(!document.hidden&&Date.now()-t0>=180000&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'')&&((document.querySelector('#adNav button.on')||{dataset:{}}).dataset.k||'ov')==='ov')location.reload()},15000);document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-t0>=180000&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'')&&((document.querySelector('#adNav button.on')||{dataset:{}}).dataset.k||'ov')==='ov')location.reload()})})()</script>
 <style>.cpb{background:#2a2433;color:#f0c860;border:1px solid #f0c860;border-radius:6px;padding:4px 10px;font-size:13px;cursor:pointer}.pl{background:#211d2a;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:14px}.plh{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:baseline}.plh small,.pl small{color:#aaa}body{font-family:system-ui,sans-serif;background:#16131c;color:#eee;margin:0;padding:14px;max-width:760px;margin:auto}h1{font-size:20px}h2{font-size:16px;margin-top:22px;color:#f0c860}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;border-bottom:1px solid #333;text-align:left}.c{display:inline-block;background:#2a2433;border-radius:8px;padding:8px 12px;margin:4px 6px 4px 0}.c b{font-size:20px;display:block;color:#f0c860}.bug{background:#221d2a;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:14px}.bug.done{opacity:.55}a{color:#8fd0ff}small{opacity:.6}</style></head><body>
 <h1>🛡️ หน้าผู้ดูแล</h1><p><a href="?a=kbstat&html=1&key=${K}" style="color:#f0c860">📊 สถิติคลังกรรม (ใช้ตั้งราคาของแลกกรรม)</a></p><div><span class="c"><b>${hum.play + hum.bad}</b>คนจริงกำลังเล่น</span><span class="c"><b>${hum.idle}</b>เปิดทิ้ง / สลับแท็บ</span><span class="c"><b>${hvN(0)}</b>คนจริงวันนี้ (แตะจอแล้ว)</span><span class="c"><b>${hvN(1)}</b>เปิดเว็บวันนี้</span><span class="c"><b>${+(lives || 0)}</b>ชีวิตที่จบแล้ว</span><span class="c"><b>${bugs.length}</b>เรื่องบนกระดานบั๊ก</span><span class="c"><b>${rv || 0}</b>ความคิดเห็น</span></div>
 <div class="pl" style="margin-top:12px"><b>🎲 แจกตั๋วสุ่มเกิดให้ผู้เล่น</b><br><small>ใส่รหัสประจำเครื่องของผู้เล่น (เมนู 💾 ย้ายเซฟข้ามเครื่อง → ส่วนหน้าขีด อย่างน้อย 8 ตัว) ใช้ชดเชยตั๋วที่หาย</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><input id="gvId" placeholder="รหัสเครื่อง" maxlength="30" style="flex:1;min-width:150px;padding:6px;border-radius:6px;border:1px solid #555;background:#16131c;color:#eee"><input id="gvN" type="number" value="10" min="1" max="1000" style="width:80px;padding:6px;border-radius:6px;border:1px solid #555;background:#16131c;color:#eee"><button class="cpb" onclick="gvGo(this)">🎲 แจก</button></div><div id="gvMsg" style="margin-top:6px;font-size:13px"></div></div>
 <div class="pl" id="adLk2"><small>ลิงก์ใช้บ่อย (เปิดแล้วเป็นข้อมูลดิบ JSON)</small><div class="adAc"><a class="adBtn ghost" target="_blank" href="?a=idmerge&q=1&key=${K}">🔁 คำขอกู้/ย้ายข้อมูลผู้เล่น</a><a class="adBtn ghost" target="_blank" href="?a=dcupd&key=${K}">📢 ดูตัวอย่างโพสต์อัปเดตลง Discord</a></div><small>โพสต์จริง: ในหน้าตัวอย่าง เติม <code>&amp;go=1</code> ท้ายลิงก์</small></div>
+${logHtml}
 <h2>คนที่ออนไลน์ตอนนี้ <small style="font-weight:normal;color:#aaa">· รีเฟรชเองทุก 3 นาที (หยุดเมื่อสลับไปแท็บอื่น)</small></h2><div class="adF" id="olF"><button data-f="real" class="on">👤 คนจริง ${hum.play + hum.bad}</button><button data-f="bad">🔴 มีปัญหา ${hum.bad}</button><button data-f="idle">😴 เปิดทิ้ง/สลับแท็บ ${hum.idle}</button><button data-f="none">⚪ ไม่มีข้อมูล ${hum.none}</button><button data-f="all">ทั้งหมด ${rows.length}</button></div><p class="olEmpty" hidden><small>ไม่มีใครในกลุ่มนี้</small></p>${rows.map(r => { const a = r.a || {}; return `<div class="pl" data-g="${r.g}" style="border-left:4px solid ${r.s.c}"><div class="plh"><b style="color:${r.s.c}">${e(r.s.t)}</b><small>${e(r.id)} · ${e(r.d)} · ${e(r.b)} · ${e(r.c)} · อัปเดต ${r.ago == null ? '-' : r.ago + ' วิ'}ก่อน${a.v ? ' · v' + e(a.v) : ''}</small></div>${a.nm ? `<div>👤 <b>${e(a.nm)}</b> อายุ ${e(a.ag)} ปี · ${e(WN[a.w] || '')} · ${e(a.ri || '')}${a.sp ? ' · ความเร็ว ' + e(a.sp) + '×' : ''}</div>` : ''}${r.a ? `<div><small>หน้า: ${e(SCN[a.sc] || a.sc || '-')}${a.md ? ' · หน้าต่าง: ' + e(MDN[a.md] || a.md) : ''} · แตะล่าสุด ${mins(a.ia)}ก่อน${a.sc === 'game' && a.yr >= 0 ? ' · ปีในเกมล่าสุดผ่านไปเมื่อ ' + mins(a.yr) + 'ก่อน' : ''}</small></div>` : ''}${r.s.x ? `<div><small style="color:#ff9b9b">error ล่าสุด: ${e(r.s.x)}</small></div>` : ''}</div>` }).join('') || '<p><small>ตอนนี้ไม่มีใครออนไลน์</small></p>'}
 ${avHtml}
 ${supHtml}
@@ -2513,6 +2455,27 @@ body.adtab{background:radial-gradient(1200px 400px at 50% -200px,#2a2140,#16131c
 #adNav{border-bottom:1px solid #2e2838;box-shadow:0 6px 12px -10px #000}
 body.adtab>p:last-of-type{text-align:center;opacity:.6;margin-top:24px}
 @media(max-width:720px){#adHead h1{font-size:18px}.adP h2{flex-wrap:wrap;row-gap:2px}.adP h2 small{flex-basis:100%;padding-left:20px}.adSum .c::after{display:none}.adSum .c b{font-size:17px!important}.adP .adg2{grid-template-columns:1fr}#adNav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#adNav::-webkit-scrollbar{display:none}#adNav button{flex:0 0 auto;white-space:nowrap}#adNav .adq{flex:0 0 170px;min-width:170px}.adSum{grid-template-columns:repeat(4,1fr);gap:5px}.adSum .c{padding:6px;font-size:11px}.adSum .c b{font-size:16px}.adP .c{padding:6px 9px;font-size:12px;margin:3px 4px 3px 0}.adP .c b{font-size:16px}.adP h2 small{display:block;font-size:11px}}
+/* ===== โฉม log: ทุกหัวข้อเป็นรายการบรรทัดเดียวเรียงลง อ่านไล่เร็ว · สีบอกระดับ (แดง=ด่วน เหลือง=ดู เขียว=เรียบร้อย ฟ้า=ข้อมูล) ===== */
+body.adtab{background:#0d0b12!important;max-width:1180px!important;padding:0 18px 40px!important;font-size:14px}
+body.adtab #adHead{padding-top:14px}
+body.adtab .adSum{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(128px,1fr))!important;gap:8px!important;margin:10px 0 12px!important}
+body.adtab .adSum .c{margin:0!important;padding:10px 12px!important;border-radius:12px!important;background:#16131d!important;border:1px solid #2a2433!important;box-shadow:none!important}
+body.adtab .adSum .c b{font-size:22px!important;font-variant-numeric:tabular-nums}
+body.adtab .adSum .c:first-child{border-color:#3d7a52!important;background:linear-gradient(160deg,#173024,#16131d)!important}body.adtab .adSum .c:first-child b{color:#7ff0a8!important}
+body.adtab #adNav{position:sticky;top:0;z-index:20;background:#0d0b12e6;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:8px 0!important;margin:0 0 6px!important;border-bottom:1px solid #2a2433}
+body.adtab .adP h2{margin:16px 0 0!important;padding:9px 12px!important;border-radius:10px 10px 0 0!important;background:#16131d!important;border:1px solid #2a2433!important;border-bottom:0!important;font-size:14.5px!important}
+body.adtab .adP h2.cl{border-radius:10px!important;border-bottom:1px solid #2a2433!important}
+body.adtab .adP .adBody{border:1px solid #2a2433;border-top:0;border-radius:0 0 10px 10px;background:#121017;padding:8px 10px 10px}
+body.adtab .adP .adg2{display:flex!important;flex-direction:column!important;gap:0!important}
+body.adtab .adP .pl,body.adtab .adP .bug{margin:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;border-top:0!important;border-right:0!important;border-bottom:1px solid #ffffff0f!important;padding:7px 10px!important;font-size:13.5px;line-height:1.45}
+body.adtab .adP .pl:hover,body.adtab .adP .bug:hover{background:#ffffff06!important}
+body.adtab .adP .pl small,body.adtab .adP .bug small,body.adtab .lg time{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px}
+body.adtab .adP table{font-variant-numeric:tabular-nums}
+.lgBox{display:flex;flex-direction:column;max-height:min(62vh,640px);overflow:auto;border-radius:8px;background:#0b0a0f;border:1px solid #221d2a}
+.lg{display:grid;grid-template-columns:86px 22px minmax(0,1fr);gap:8px;align-items:baseline;padding:6px 10px;border-left:3px solid #555;border-bottom:1px solid #ffffff0d;font-size:13.5px;line-height:1.45}
+.lg time{color:#8b8198;white-space:nowrap}.lg i{font-style:normal;text-align:center}.lg span{word-break:break-word}
+.lg.lv-err{border-left-color:#ff5d6c;background:#ff5d6c0d}.lg.lv-warn{border-left-color:#f0b840}.lg.lv-ok{border-left-color:#4fd18b}.lg.lv-info{border-left-color:#5aa8ff}.lg.lv-mute{border-left-color:#555;opacity:.6}
+@media(max-width:720px){.lg{grid-template-columns:22px minmax(0,1fr);row-gap:0}.lg time{grid-column:2;order:3;font-size:11px}body.adtab{padding:0 10px 30px!important}}
 /* รายชื่อออนไลน์แบบ log: แถวกะทัดรัด อ่านไล่ง่าย · ตัวกรองคนจริง/มีปัญหา/เปิดทิ้ง */
 .adF{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.adF button{border:1px solid #3a3346;background:#211d2a;color:#ddd;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}.adF button.on{background:#f0c860;color:#1a1408;border-color:#f0c860;font-weight:700}
 .adP .pl[data-g]{padding:7px 10px!important;margin:0!important;font-size:13px;line-height:1.45}.adP .pl[data-g] .plh b{font-size:13.5px}.adP .pl[data-g]>div:not(.plh){margin-top:1px}
@@ -2520,7 +2483,7 @@ body.adtab>p:last-of-type{text-align:center;opacity:.6;margin-top:24px}
 .adT{border-collapse:collapse;margin:6px 0;font-size:14px;width:100%;max-width:520px}.adT th{color:#aaa;font-weight:normal;text-align:left;padding:5px 8px;border-bottom:1px solid #2e2838}.adT td{padding:6px 8px;border-bottom:1px solid #2e2838}.adT td b{color:#f0c860;font-size:16px}
 </style>
 <script>(function(){try{
-var CAT=[['ov','📊 ภาพรวม',/^คนที่ออนไลน์|คนเข้าเว็บ|คนใหม่หลุดตรงไหน|ระบบเล่นต่อ/],['fb','💬 บั๊ก & ไอเดีย',/^🐞 แจ้งบั๊ก|^💡 เสนอฟีเจอร์|ความคิดเห็น|รีวิว/],['sup','💰 สนับสนุน',/ค่าสนับสนุน/],['mod','🖼️ ตรวจเนื้อหา',/รูปโปรไฟล์|คนแรกของเซิร์ฟเวอร์|ทำเนียบสัปดาห์/],['sec','🛡️ ความปลอดภัย',/ผู้บุกรุก|ผู้ต้องสงสัยโกง/],['err','🧯 error',/error จากเครื่อง/],['etc','📁 อื่นๆ',/$^/]];
+var CAT=[['ov','📊 ภาพรวม',/^📜 บันทึกล่าสุด|^คนที่ออนไลน์|คนเข้าเว็บ|คนใหม่หลุดตรงไหน|ระบบเล่นต่อ/],['fb','💬 บั๊ก & ไอเดีย',/^🐞 แจ้งบั๊ก|^💡 เสนอฟีเจอร์|ความคิดเห็น|รีวิว/],['sup','💰 สนับสนุน',/ค่าสนับสนุน/],['mod','🖼️ ตรวจเนื้อหา',/รูปโปรไฟล์|คนแรกของเซิร์ฟเวอร์|ทำเนียบสัปดาห์/],['sec','🛡️ ความปลอดภัย',/ผู้บุกรุก|ผู้ต้องสงสัยโกง/],['err','🧯 error',/error จากเครื่อง/],['etc','📁 อื่นๆ',/$^/]];
 var b=document.body;b.classList.add('adtab');var h1=b.querySelector('h1'),lp=h1&&h1.nextElementSibling,sum=lp&&lp.nextElementSibling;
 if(!(sum&&sum.querySelector('.c'))){sum=lp&&lp.querySelector('.c')?lp:null}
 var hd=document.createElement('div');hd.id='adHead';h1.insertAdjacentElement('beforebegin',hd);hd.appendChild(h1);
@@ -2545,6 +2508,7 @@ fold(P.fb,'.bug.done','✅ ที่จัดการแล้ว');fold(P.sup,
 CAT.forEach(function(c){var p=P[c[0]],n=0;if(c[0]==='sec')n=p.querySelectorAll('.pl').length;if(c[0]==='fb')n=p.querySelectorAll('.bug:not(.done)').length;if(c[0]==='sup')n=p.querySelectorAll('.pl[data-st=""]').length;if(c[0]==='mod')n=(p.textContent.match(/รอตรวจ[^0-9]*([0-9]+)/)||[0,0])[1]|0;var bt=nav.querySelector('[data-k="'+c[0]+'"]');if(n&&bt){var i=document.createElement('i');i.textContent=n;bt.appendChild(i)}if(!p.children.length&&bt)bt.style.display='none'});
 function show(k){try{localStorage.setItem('adtab',k)}catch(e){}[].forEach.call(nav.querySelectorAll('button'),function(x){x.classList.toggle('on',x.dataset.k===k)});Object.keys(P).forEach(function(x){P[x].classList.toggle('on',k==='all'||x===k)})}
 nav.addEventListener('click',function(e){var t=e.target.closest('button');if(t){show(t.dataset.k);window.scrollTo({top:0})}});
+var lgF=document.getElementById('lgF');if(lgF)lgF.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;var f=t.dataset.f;[].forEach.call(lgF.querySelectorAll('button'),function(x){x.classList.toggle('on',x===t)});[].forEach.call(document.querySelectorAll('.lgBox .lg'),function(el){el.style.display=f==='all'||el.dataset.g===f?'':'none'})});
 var olF=document.getElementById('olF');if(olF){var olf=function(f){[].forEach.call(olF.querySelectorAll('button'),function(x){x.classList.toggle('on',x.dataset.f===f)});var n=0;[].forEach.call(document.querySelectorAll('.pl[data-g]'),function(el){var g=el.dataset.g,ok=f==='all'||(f==='real'?(g==='play'||g==='bad'):g===f);el.style.display=ok?'':'none';if(ok)n++});var em=document.querySelector('.olEmpty');if(em)em.hidden=!!n;try{localStorage.setItem('adolf',f)}catch(e){}};olF.addEventListener('click',function(e){var t=e.target.closest('button');if(t)olf(t.dataset.f)});var f0='real';try{f0=localStorage.getItem('adolf')||'real'}catch(e){}olf(f0)}
 var k0='ov';try{k0=localStorage.getItem('adtab')||'ov'}catch(e){}show(P[k0]||k0==='all'?k0:'ov');
 q.addEventListener('input',function(){var v=q.value.trim().toLowerCase();if(v)show('all');[].forEach.call(document.querySelectorAll('.adP .pl,.adP .bug'),function(el){el.style.display=!v||el.textContent.toLowerCase().indexOf(v)>=0?'':'none'})});
@@ -2909,18 +2873,6 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       const [, , w, , rxl, vt, bt, myv, myb] = await pipe([['ZADD', 'watch:' + full, now, viewer], ['ZREMRANGEBYSCORE', 'watch:' + full, 0, now - 25e3], ['ZCARD', 'watch:' + full], ['EXPIRE', 'watch:' + full, 120], ['LRANGE', 'lrxl:' + full, 0, 19], ['HGETALL', 'lvote:' + full + ':' + (ck || '-')], ['HGETALL', 'lbet:' + full + ':' + (hk || '-')], ['GET', 'lvd:' + full + ':' + (ck || '-') + ':' + viewer], ['GET', 'lbd:' + full + ':' + (hk || '-') + ':' + viewer]]);
       const hm = h => { const o = {}; if (Array.isArray(h)) for (let i = 0; i < h.length; i += 2) o[h[i]] = +h[i + 1]; else for (const k in (h || {})) o[k] = +h[k]; return o };
       return res.json({ s: S0, pu: full.slice(0, 12), w: w || 0, rx: (rxl || []).map(jp).filter(x => x && now - x.t < 15e3), vt: hm(vt), bt: hm(bt), myv: myv == null ? null : +myv, myb: myb == null ? null : +myb });
-    }
-    if (a === 'migstat') {
-      if (!USE_VK) return res.json({ vk: 0 });
-      const [c, w, st] = await vkPipe([['GET', 'mig:cur'], ['TTL', 'mig:wait'], ['HGETALL', 'mig:stat']]);
-      const o = {}; for (let i = 0; st && i < st.length; i += 2) o[st[i]] = st[i + 1];
-      return res.json({ vk: 1, done: c === 'done' ? 1 : 0, waitSec: +w > 0 ? +w : 0, copied: +(o.copied || 0), steps: +(o.steps || 0), err: o.err || '', t: +(o.t || 0) });
-    }
-    if (a === 'kvmigrate') {
-      // ผู้ดูแลเท่านั้น: ย้ายข้อมูลเก่าจาก Upstash มา Valkey ทีละชุด (เรียกซ้ำจนกว่า done=1)
-      if (!isAdmKey(qOf(req).key)) return res.status(403).json({ err: 'admin' });
-      if (!USE_VK || !UP_URL) return res.json({ err: 'ต้องตั้ง VALKEY_URL และยังมี KV_REST_API_URL เดิมอยู่' });
-      try { return res.json(await migStep(String(qOf(req).cur || '0'))) } catch (x) { return res.json({ err: 'อ่าน Upstash ไม่ได้: ' + String(x.message).slice(0, 160) }) }
     }
     if (a === 'kvdiag') {
       // ผู้ดูแลเท่านั้น: ดูสภาพฐานข้อมูล (จำนวนคีย์ตามหมวด ขนาด TTL)
