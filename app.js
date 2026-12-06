@@ -34220,7 +34220,7 @@ window.spPaid=async function(btn,pk){const f=$('spImg')&&$('spImg').files&&$('sp
 const css2=document.createElement('style');css2.textContent=`
 #modal[data-k="sp"]{background:#06121a!important;border-color:#3ae8b8!important;padding:5px!important}
 .spv{margin:0;padding:10px 10px 12px;border-radius:18px;background:radial-gradient(120% 50% at 50% -5%,#0e3a40 0%,#08141c 55%,#060c12 100%);color:#e6f6f4;font-size:13px}
-.spv .xbtn{color:#dffff8}.spv .tag2{color:#9fb8c8}
+.spv .xbtn{color:#dffff8;z-index:7!important;background:#06121acc!important;border:1px solid #9ff0dc88!important}.spv .tag2{color:#9fb8c8}
 .spv .hero2{position:relative;overflow:hidden;border-radius:18px;border:2px solid #9ff0dc;padding:16px 14px 14px;background:#06121a;box-shadow:0 0 22px #3ae8b844}
 .spv .hero2 .au{position:absolute;inset:-40% -60%;background:linear-gradient(100deg,transparent 30%,#3ae8b866 40%,#7ab8ff55 48%,#b48aff55 56%,transparent 66%);filter:blur(14px);animation:spAu 7s ease-in-out infinite alternate;pointer-events:none}
 .spv .hero2 .au.b{animation-duration:9s;animation-direction:alternate-reverse;opacity:.7;top:-20%}
