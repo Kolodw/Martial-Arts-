@@ -47,7 +47,9 @@ function tick(){try{
  const g=$('game');if(typeof S==='undefined'||!S||!S.alive||!g||!g.classList.contains('on')||typeof choice!=='function'||!choice._cur||(typeof auto!=='undefined'&&auto)){hid=0;pend=0;return}
  const fsOv=document.querySelector('#dsOv,#rvCine,#recap,#mgRdy');if(fsOv){hid=0;pend=0;return}
  if(!choice._min){
-  if(!modalOpen){if(++hid>=2){hid=0;note('choice','"'+String(choice._cur.title).replace(/<[^>]+>/g,'').slice(0,30)+'" ค้างไม่มีหน้าต่าง → เปิดใหม่');try{choiceShow()}catch(e){}}}else hid=0;
+  // modalOpen ค้างเป็น true แต่ #mask ไม่ได้ 'on' (หน้าต่างถูกปิดกลางแอนิเมชัน) = ผู้เล่นมองไม่เห็นเหมือนกัน — เจอจากบอตโลกทะลุฟ้า
+  const shown=modalOpen&&T_(()=>$('mask').classList.contains('on'));
+  if(!shown){if(++hid>=2){hid=0;note('choice','"'+String(choice._cur.title).replace(/<[^>]+>/g,'').slice(0,30)+'" ค้างไม่มีหน้าต่าง → เปิดใหม่');try{choiceShow()}catch(e){}}}else hid=0;
   pend=0;return}
  hid=0;
  const pb=$('pendBar');
