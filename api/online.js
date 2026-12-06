@@ -1856,17 +1856,17 @@ module.exports = async (req, res) => {
       if (a === 'pvnew') {
         if (req.method !== 'POST' || !okId(id)) return res.status(400).json({ err: 'id' });
         if (!(await cmd('SET', 'pvrl:' + id, 1, 'NX', 'EX', 10))) return res.json({ ok: 0, rate: 1 });
-        let tr = 0; try { tr = isAdmKey(b.key) ? 3 : Math.max(0, Math.min(3, vipTier(jp(await cmd('GET', 'vip:' + id))) || 0)) } catch (e) {} const trS = tr; tr = 3; const L0 = LIM[3]; // 🔓 ปรับได้ทุกอย่างทุกคน · ระดับมีผลแค่จำนวนโลกพร้อมกัน
+        let tr = 0; try { tr = isAdmKey(b.key) ? 3 : Math.max(0, Math.min(3, vipTier(jp(await cmd('GET', 'vip:' + id))) || 0)) } catch (e) {} const trS = tr, L0 = LIM[tr]; // ฟรีปรับได้น้อยกว่า ผู้สนับสนุนมากกว่า · ช่องพิมพ์เองเปิดทุกระดับ
         const n = clean(b.n, 24), d = clean(b.d, 70);
         if (!n || n.replace(/\*/g, '').trim().length < 2) return res.json({ ok: 0, err: 'name' });
         const base = PVB.includes(b.b) ? b.b : 'murim';
         const arr = (x, ok, m) => [...new Set((Array.isArray(x) ? x : []).map(String).filter(v => ok.includes(v)))].slice(0, m);
         // คีย์แนว/ชะตา/ยุค/กฎ ตรวจแค่รูปแบบ (ความหมายอยู่ในเครื่องผู้เล่น w/pv.js + w/pvw.js) → เพิ่มของในเกมได้โดยไม่ต้องแก้ไฟล์นี้
         const arrK = (x, m, ok) => [...new Set((Array.isArray(x) ? x : []).map(String).filter(v => PVKEY.test(v) && (!ok || ok(v))))].slice(0, m);
-        const f = arrK(b.f, L0.f); if (!f.length) return res.json({ ok: 0, err: 'focus' });
+        let f = arrK(b.f, L0.f); if (!f.length && b.x && Array.isArray(b.x.cf) && b.x.cf.some(q => q && clean(q.n, 20))) f = ['cf0']; if (!f.length) return res.json({ ok: 0, err: 'focus' });
         const r = arrK(b.r, L0.r, v => tr >= 3 || !PVRR.includes(v));
         const st = PVKEY.test(String(b.st || '')) ? String(b.st) : '';
-        const col = PVC.slice(0, L0.c).includes(b.col) ? b.col : PVC[0], bg = tr >= 2 ? clean(b.bg, 80) : '', un = clean(b.un, 24) || 'นิรนาม';
+        const col = tr >= 1 && /^#[0-9a-fA-F]{6}$/.test(String(b.col || '')) ? String(b.col) : PVC.slice(0, L0.c).includes(b.col) ? b.col : PVC[0], bg = tr >= 2 ? clean(b.bg, 80) : '', un = clean(b.un, 24) || 'นิรนาม';
         const e = PVKEY.test(String(b.e || '')) ? String(b.e) : 'none', df = tr >= 2 && PVD.includes(b.df) ? b.df : 'normal', m = tr >= 1 ? clean(b.m, 20) : '', a2 = tr >= 1 ? clean(b.a, 20) : '';
         const v0 = b.v && typeof b.v === 'object' ? b.v : {}, vn = clean(v0.n, 20);
         const v = vn ? { n: vn, ep: tr >= 1 ? clean(v0.ep, 20) : '', tr: PVVT.includes(v0.tr) ? v0.tr : 'cruel', rel: tr >= 1 && PVVR.includes(v0.rel) ? v0.rel : 'stranger' } : null;
@@ -1878,11 +1878,11 @@ module.exports = async (req, res) => {
           // 👥 ตัวละครเพิ่ม · 🏁 ตอนจบ 2 แบบ · ⏳ อายุขัยสูงสุด · 🌀 จุดหักมุม · 🎨 ฉากปก · 🏆 ฉายาของโลก
           const ch0 = b.x.ch || {}, ch = tr >= 1 ? { rv: clean(ch0.rv, 20), lv: clean(ch0.lv, 20), dp: clean(ch0.dp, 20) } : {};
           const en0 = b.x.en || {}, en = tr >= 1 ? { ok: clean(en0.ok, 90), no: clean(en0.no, 90) } : {};
-          const cap = [0, 40, 60, 80, 100].includes(+b.x.cap) ? +b.x.cap : 0;
-          const tw0 = b.x.tw || {}, tw = [30, 40, 50, 60].includes(+tw0.a) && PVKEY.test(String(tw0.e || '')) ? { a: +tw0.a, e: String(tw0.e) } : null;
+          const cap0 = Math.round(+b.x.cap || 0), cap = cap0 >= 15 && cap0 <= 300 ? cap0 : 0;
+          const tw0 = b.x.tw || {}, tw = Math.round(+tw0.a) >= 5 && Math.round(+tw0.a) <= 150 && PVKEY.test(String(tw0.e || '')) ? { a: Math.round(+tw0.a), e: String(tw0.e) } : null;
           const bgp = PVKEY.test(String(b.x.bgp || '')) ? String(b.x.bgp) : '', ttl = clean(b.x.ttl, 16);
           // 🧩 ชุดเล่าเรื่อง: ค่าพิเศษของโลก · ตอนจบหลายแบบ · ชะตาให้เลือก · คำเรียกในโลก · ฝ่าย · ของวิเศษ · คัมภีร์โลก (จำนวนตามระดับ)
-          const XL = [{ cs: 1, en: 2, sf: 2, gl: 3, fa: 2, rl: 1, lo: 300, mg: 1 }, { cs: 2, en: 3, sf: 3, gl: 6, fa: 3, rl: 2, lo: 600, mg: 2 }, { cs: 2, en: 4, sf: 3, gl: 8, fa: 4, rl: 3, lo: 900, mg: 3 }, { cs: 2, en: 5, sf: 3, gl: 20, fa: 4, rl: 3, lo: 1200, mg: 6 }][tr], MGID = /^[a-zA-Z0-9]{2,12}$/;
+          const XL = [{ cs: 1, en: 2, sf: 2, gl: 4, fa: 2, rl: 1, lo: 300, mg: 1, pl: 2, vx: 0, cf: 1, cr: 1 }, { cs: 2, en: 3, sf: 3, gl: 8, fa: 3, rl: 2, lo: 600, mg: 2, pl: 3, vx: 1, cf: 2, cr: 2 }, { cs: 2, en: 4, sf: 3, gl: 12, fa: 4, rl: 3, lo: 900, mg: 4, pl: 4, vx: 2, cf: 2, cr: 3 }, { cs: 2, en: 5, sf: 3, gl: 20, fa: 4, rl: 3, lo: 1200, mg: 6, pl: 5, vx: 2, cf: 2, cr: 3 }][tr], MGID = /^[a-zA-Z0-9]{2,12}$/;
           const A = (v, m) => (Array.isArray(v) ? v : []).slice(0, m), IC = v => String(v || '').slice(0, 8).replace(/[<>&"']/g, ''), EK = ['good', 'bad', 'risk', 'money', 'power', 'karma', 'love', 'wise', 'fame'];
           const CK = ['goal', 'nogoal', 'age', 'agel', 'vk', 'vr', 'cs1', 'cs1l', 'cs2', 'cs2l', 'fac', 'fame', 'karma', 'karmal', 'rl', 'loc'];
           const cond = q => q && CK.includes(q.k) ? { k: q.k, v: Math.max(-999, Math.min(9999, Math.round(+q.v || 0))) } : null;
@@ -1896,18 +1896,25 @@ module.exports = async (req, res) => {
           const mg = A(b.x.mg, XL.mg).map(q => q && MGID.test(String(q.g || '')) && clean(q.t, 30) ? { g: String(q.g), t: clean(q.t, 30), x: clean(q.x, 160), w: EK.includes(q.w) ? q.w : 'power', l: EK.includes(q.l) ? q.l : 'bad' } : null).filter(Boolean);
           // 👹 ตัวร้ายเพิ่ม 2 + บทพูด · 🗺️ สถานที่ · 🧍 อายุเริ่ม/เพศ/เผ่า · 🎨 ลายและกรอบปก
           const vq = A(b.x.vq, 4).map(t => clean(t, 80));
-          const vx = A(b.x.vx, 2).map(q => q && clean(q.n, 20) ? { n: clean(q.n, 20), ep: clean(q.ep, 20), tr: PVVT.includes(q.tr) ? q.tr : 'cruel', q: A(q.q, 3).map(t => clean(t, 80)) } : null).filter(Boolean);
-          const pl = A(b.x.pl, 5).map(q => q && clean(q.n, 20) ? { n: clean(q.n, 20), ic: IC(q.ic), d: clean(q.d, 90), k: EK.includes(q.k) ? q.k : 'good' } : null).filter(Boolean);
-          const sa = [0, 6, 12, 16, 20, 30].includes(+b.x.sa) ? +b.x.sa : 0, gd = ['', 'ชาย', 'หญิง'].includes(b.x.gd) ? b.x.gd : '';
+          const vx = A(b.x.vx, XL.vx).map(q => q && clean(q.n, 20) ? { n: clean(q.n, 20), ep: clean(q.ep, 20), tr: PVVT.includes(q.tr) ? q.tr : 'cruel', q: A(q.q, 3).map(t => clean(t, 80)) } : null).filter(Boolean);
+          const pl = A(b.x.pl, XL.pl).map(q => q && clean(q.n, 20) ? { n: clean(q.n, 20), ic: IC(q.ic), d: clean(q.d, 90), k: EK.includes(q.k) ? q.k : 'good' } : null).filter(Boolean);
+          const sa = Math.max(0, Math.min(40, Math.round(+b.x.sa || 0))), gd = ['', 'ชาย', 'หญิง'].includes(b.x.gd) ? b.x.gd : '';
           const rc = b.x.rc && clean(b.x.rc.n, 20) ? { n: clean(b.x.rc.n, 20), d: clean(b.x.rc.d, 80), k: EK.includes(b.x.rc.k) ? b.x.rc.k : 'power' } : null;
           const pat = PVKEY.test(String(b.x.pat || '')) ? String(b.x.pat) : '', frm = PVKEY.test(String(b.x.frm || '')) ? String(b.x.frm) : '';
-          const rn = A(b.x.rn, 20).map(q => q && clean(q.f, 20) && clean(q.t, 20) ? { f: clean(q.f, 20), t: clean(q.t, 20) } : null).filter(Boolean);
-          x = { sp, lg, ic, it, ch, en, cap, tw, bgp, ttl, cs, ends, sf: sf.length >= 2 ? sf : [], gl, fa: fa.length >= 2 ? fa : [], rl, lo, mg, vq, vx, pl, sa, gd, rc, pat, frm, rn } }
+          // ✏️ เขียนเอง: ยุค · ชะตาเริ่มต้น · แนว · กฎ · ชื่อเป้าหมาย · ความสัมพันธ์/นิสัยตัวร้าย
+          const ce = b.x.ce && clean(b.x.ce.n, 20) ? { n: clean(b.x.ce.n, 20), ic: IC(b.x.ce.ic), d: clean(b.x.ce.d, 90), ln: A(b.x.ce.ln, 3).map(t => clean(t, 90)), k: EK.includes(b.x.ce.k) ? b.x.ce.k : 'good' } : null;
+          const cst = b.x.cst && clean(b.x.cst.n, 20) ? { n: clean(b.x.cst.n, 20), ic: IC(b.x.cst.ic), d: clean(b.x.cst.d, 90), k: EK.includes(b.x.cst.k) ? b.x.cst.k : 'good' } : null;
+          const cf = A(b.x.cf, XL.cf).map(q => q && clean(q.n, 20) ? { n: clean(q.n, 20), ic: IC(q.ic), d: clean(q.d, 90) } : null).filter(Boolean);
+          const cr = A(b.x.cr, XL.cr).map(q => q && clean(q.n, 20) ? { n: clean(q.n, 20), ic: IC(q.ic), d: clean(q.d, 90), k: EK.includes(q.k) ? q.k : 'bad', f: [5, 10, 20, 35].includes(+q.f) ? +q.f : 10 } : null).filter(Boolean);
+          const cg = b.x.cg && clean(b.x.cg.n, 24) ? { n: clean(b.x.cg.n, 24), d: clean(b.x.cg.d, 90) } : null, vrc = clean(b.x.vrc, 30), vtc = clean(b.x.vtc, 90);
+          const rn = A(b.x.rn, XL.gl).map(q => q && clean(q.f, 20) && clean(q.t, 20) ? { f: clean(q.f, 20), t: clean(q.t, 20) } : null).filter(Boolean);
+          x = { sp, lg, ic, it, ch, en, cap, tw, bgp, ttl, cs, ends, sf: sf.length >= 2 ? sf : [], gl, fa: fa.length >= 2 ? fa : [], rl, lo, mg, vq, vx, pl, sa, gd, rc, pat, frm, rn, ce, cst, cf, cr, cg, vrc, vtc } }
         // ✍️ เหตุการณ์ที่ผู้สร้างเขียนเอง (ฟรี 1 · ผู้สนับสนุน 3 · พิเศษ 5 · ผู้ก่อตั้ง 8) → แอดมินต้องอนุมัติก่อนขึ้นในเกม
-        const EVK = ['good', 'bad', 'risk', 'money', 'power', 'karma', 'love', 'wise', 'fame', 'mg'];
-        const ev = (Array.isArray(b.ev) ? b.ev : []).slice(0, [1, 3, 5, 8][tr]).map(q => q && typeof q === 'object' ? { t: clean(q.t, 40), x: clean(q.x, 220), a: [0, 10, 20, 30, 40, 60].includes(+q.a) ? +q.a : 0, a2: [0, 20, 30, 40, 60, 80].includes(+q.a2) ? +q.a2 : 0, ch: q.ch ? 1 : 0,
+        const EVK = ['good', 'bad', 'risk', 'money', 'power', 'karma', 'love', 'wise', 'fame', 'mg', 'cus'];
+        const CFX = o => { const r = {}; for (const [k, m] of [['int', 20], ['cha', 20], ['karma', 20], ['fame', 30], ['hp', 30]]) { const v = Math.max(-m, Math.min(m, Math.round(+((o || {})[k]) || 0))); if (v) r[k] = v } return r };
+        const ev = (Array.isArray(b.ev) ? b.ev : []).slice(0, [1, 3, 5, 8][tr]).map(q => q && typeof q === 'object' ? { t: clean(q.t, 40), x: clean(q.x, 220), a: Math.max(0, Math.min(120, Math.round(+q.a || 0))), a2: Math.max(0, Math.min(150, Math.round(+q.a2 || 0))), ch: q.ch ? 1 : 0,
           c: q.c && /^(fame|pw|mp|karma|karmal|int|cha|vil|twd|fac|cs1|cs1l|cs2|cs2l|loc)$/.test(q.c.k) ? { k: q.c.k, v: Math.max(-999, Math.min(9999, Math.round(+q.c.v || 0))) } : null,
-          o: (Array.isArray(q.o) ? q.o : []).slice(0, 3).map(o => ({ t: clean(o && o.t, 40), k: EVK.includes(o && o.k) ? o.k : 'good', g: /^[a-zA-Z0-9]{2,12}$/.test(String(o && o.g || '')) ? String(o.g) : '', l: clean(o && o.l, 90), nx: Number.isInteger(o && o.nx) && o.nx >= 0 && o.nx < 8 ? o.nx : -1, p: [1, 2, 3].includes(+(o && o.p)) ? +o.p : 2, s1: Math.max(-20, Math.min(20, Math.round(+(o && o.s1) || 0))), s2: Math.max(-20, Math.min(20, Math.round(+(o && o.s2) || 0))) })).filter(o => o.t) } : null).filter(q => q && q.t && q.x && q.o.length >= 2);
+          o: (Array.isArray(q.o) ? q.o : []).slice(0, 3).map(o => ({ t: clean(o && o.t, 40), k: EVK.includes(o && o.k) ? o.k : 'good', g: /^[a-zA-Z0-9]{2,12}$/.test(String(o && o.g || '')) ? String(o.g) : '', l: clean(o && o.l, 90), nx: Number.isInteger(o && o.nx) && o.nx >= 0 && o.nx < 8 ? o.nx : -1, p: [1, 2, 3].includes(+(o && o.p)) ? +o.p : 2, fx: o && o.k === 'cus' ? CFX(o.fx) : undefined, s1: Math.max(-20, Math.min(20, Math.round(+(o && o.s1) || 0))), s2: Math.max(-20, Math.min(20, Math.round(+(o && o.s2) || 0))) })).filter(o => o.t) } : null).filter(q => q && q.t && q.x && q.o.length >= 2);
         const fk0 = cd(b.fk), FK = fk0 ? jp(await cmd('GET', 'pv:' + fk0)) : null;
         let P0 = c ? jp(await cmd('GET', key)) : null;
         if (P0 && P0.u !== id) return res.json({ ok: 0, err: 'own' });
