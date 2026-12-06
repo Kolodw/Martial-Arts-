@@ -1,0 +1,125 @@
+// ============================================================
+// /w/gd27.js 📚 คู่มือ + 📖 สารานุกรม ของชุดอัปเดต ธ.ค. 2026 (BLOCK 353 · ข้อมูลล้วน + H.on ปลดล็อก)
+//  คู่มือ: เติมการ์ดลง SYS_GUIDE (หมวดตาม GD_SEC) มีภาษาอังกฤษ te/de ทุกการ์ด · ปุ่ม "เปิดดู" ใช้ชื่อฟังก์ชันใน window
+//  สารานุกรม: เติมหมวดใน cxCats (ไม่ใช่ฟังก์ชันกลาง) · ปลดล็อกด้วย cdxAdd ทุกปี/ตอนตาย (H year/death)
+//   bwmut กลายพันธุ์ป่า (S._bw.tr) · bwsea ฤดูในป่า (S._bw.se) · mybody กายพิเศษ (S._bdy ตื่นแล้ว) · mywill ปณิธาน (S._wl.p)
+//   bfly ผีเสื้อกระพือปีก (S.edcd[bf_*]) · fcard ไพ่ชะตาวัยเด็ก (S.edf.fc_*)
+// ============================================================
+try{(()=>{if(window._gd27)return;window._gd27=1;
+const en=()=>typeof LANG!=='undefined'&&LANG==='en';
+// ทางเข้าที่ไม่ได้เป็นฟังก์ชันเดี่ยวใน window
+window.gdIdl=()=>{try{window._idl.hub('home')}catch(e){}};
+window.gdMkt=()=>{try{window._mkt.open('mk')}catch(e){}};
+window.gdNow=()=>{try{window._now.open()}catch(e){}};
+window.gdExtra=()=>{try{window._now.extra()}catch(e){}};
+
+// ---------------------------------------------------------------- 📚 คู่มือ
+const G=[
+ {s:'base',ic:'🌟',t:'ระบบเสริม (หน้าแรก)',go:'gdExtra',
+  d:'หน้าแรก → <b>🌟 ระบบเสริม</b> รวมทุกระบบนอกชีวิตไว้ที่เดียว: 🗓️ ฤดูกาล · 🏡 บ้านตระกูล · 📅 ปฏิทินกิจกรรม · 🌳 ต้นตระกูล · 🏮 ตลาดยุทธภพ · ⚙️ ตั้งค่าฉาก',
+  te:'Extras (title screen)',de:'Title → <b>🌟 Extras</b> gathers every out-of-life system: 🗓️ Season · 🏡 Family Home · 📅 Event Calendar · 🌳 Family Tree · 🏮 Market · ⚙️ Scene settings'},
+ {s:'base',ic:'📌',t:'รอคุณอยู่ · ปลดล็อกใหม่',go:'waitOpen',life:1,
+  d:'ชิป <b>📌</b> ข้างชื่อตัวละครนับสิ่งที่ค้าง (เรื่องรอตอบ เกมหยุด ประตูนรกถัดไป เควสใกล้หมดเวลา) แตะแล้วมีปุ่มพาไปทำ · ปุ่มในเมนูที่เพิ่งปลดล็อกกลางชีวิตจะมีป้าย <b>ใหม่</b> จนกว่าจะกดเข้า',
+  te:'Waiting for you · New unlocks',de:'The <b>📌</b> chip by your name counts pending things (unanswered events, paused game, next Hell gate, quests about to expire); tap for shortcuts · Menu buttons unlocked mid-life get a <b>NEW</b> tag until opened'},
+ {s:'base',ic:'🧰',t:'ความสะดวก: ป้ายชาติก่อน · ค่าบนแถบ · เก็บบรรทัด',
+  d:'🏷️ เหตุการณ์ที่เคยเจอ จะมีป้ายใต้ตัวเลือก "ชาติก่อน: เลือกข้อนี้ → ผล" (จำในเครื่องนี้) · 📌 เลือก 2 ค่า (พลัง เงิน กรรม ชื่อเสียง พลังชีวิต) วางบนแถบบน · ⭐ <b>กดค้างบรรทัด</b>ในบันทึกเพื่อเก็บฉากที่ชอบ ไปโผล่ในเครดิตตอนจบ · หน้าจบชีวิตรวมปุ่มแชร์เป็นปุ่มเดียว · กลับมาเล่นจะมีป้ายสรุปสิ่งที่ค้าง',
+  te:'Quality of life: past-life tags · top-bar stats · saved lines',de:'🏷️ Events you met before show "Last life: picked this → result" under the option (stored on this device) · 📌 pin 2 stats (power, money, karma, fame, HP) to the top bar · ⭐ <b>long-press a log line</b> to keep it; it shows up in the end credits · the end screen merges all share buttons into one · returning players get a summary of what is pending'},
+ {s:'base',ic:'🕰️',t:'เหตุการณ์ตามเวลาจริง · หิมะปีใหม่',
+  d:'บางเหตุการณ์เกิดเฉพาะตามเวลาจริงของเครื่องคุณ: ตี 1–5 · ตี 5–7 · คืนจันทร์เต็มดวง · คืนเดือนดับ · ศุกร์ 13 · เสาร์-อาทิตย์ · ช่วง <b>17 ธ.ค.–5 ม.ค.</b> มีหิมะกับพลุเล็กบนจอ (ปิดได้ในเมนู) และเรื่องลับปีใหม่ เลือกครบได้กรอบจำกัดเวลา 🧨',
+  te:'Real-time events · New Year snow',de:'Some events only happen at your device\'s real time: 1–5 AM · 5–7 AM · full moon · new moon · Friday the 13th · weekends · From <b>Dec 17 – Jan 5</b> there is snow and small fireworks on screen (toggle in the menu) plus secret New Year events that award a limited 🧨 frame'},
+ {s:'base',ic:'🦋',t:'ผีเสื้อกระพือปีก',
+  d:'เรื่องเล็กตอนเด็ก (อายุ 4–12) เช่น แบ่งข้าวเด็กขอทาน ช่วยลูกหมา แจกันแตก จะ<b>ย้อนกลับมาตอนโต</b> (14–35 ปี) พร้อมบอกว่า "เพราะเมื่อ N ปีก่อน คุณเลือก…" ผลดีหรือร้ายขึ้นกับที่เลือกไว้ · เก็บครบใน 📖 สารานุกรม',
+  te:'Butterfly effect',de:'Small childhood moments (age 4–12), like sharing rice with a beggar child, saving a puppy or a broken vase, <b>come back when you are grown</b> (14–35) with "because N years ago you chose…" · good or bad depends on your choice · collect them in the 📖 Codex'},
+ {s:'base',ic:'🎴',t:'ไพ่ชะตาวัยเด็ก',
+  d:'อายุ 6–10 หญิงชราตาบอดให้จั่วไพ่ 3 ใบ เลือก 1 ใบ (ทั้งหมด 9 ใบ เช่น ผู้ถูกตามล่า จดหมายจากอนาคต เงาสะท้อน) ใบที่เลือกจะเปิด<b>เส้นเรื่อง 2 ตอน</b>ตอนวัยรุ่น/ผู้ใหญ่ · ยุทธภพ โลกเซียน ยุคปัจจุบัน วิญญาณยุทธ์',
+  te:'Childhood fate cards',de:'At age 6–10 a blind old woman lets you draw 3 cards and keep 1 (9 in total, e.g. The Hunted, Letter from the Future, The Reflection); your card opens a <b>2-part storyline</b> later in life · Martial, Immortal, Modern and Soul worlds'},
+ {s:'base',ic:'📖',t:'นิยายพัง (ลับ)',
+  d:'ราว 1 ใน 70 ชีวิต นิยายของคุณจะ<b>เริ่มพัง</b>: ตัวหนังสือเพี้ยน ตัวละครพูดถึงชื่อชีวิตก่อนของคุณ · เล่นผ่านไปจะได้กรอบ 📖 ลับ · การันตีภายใน 110 ชีวิต',
+  te:'The broken novel (secret)',de:'About 1 in 70 lives your novel <b>starts to break</b>: garbled text, characters naming your previous life · see it through for a secret 📖 frame · guaranteed within 110 lives'},
+ {s:'base',ic:'📅',t:'วันนี้ทำอะไรดี',go:'tdOpen',
+  d:'รวมสิ่งที่ทำได้วันนี้: ภารกิจสัปดาห์ บ้านตระกูล คณะเดินทาง ทัวร์มินิเกม ต้นไม้ชะตา · ปุ่ม <b>⚡ รับทั้งหมด</b> เก็บรางวัลที่พร้อมทีเดียว',
+  te:'What to do today',de:'Everything available today: weekly missions, family home, travelers, minigame tournament, fate tree · <b>⚡ Claim all</b> collects every ready reward at once'},
+ {s:'life',ic:'🏡',t:'บ้านตระกูลข้ามชาติ · ชีวิตเดินเอง',go:'gdIdl',
+  d:'<b>⏳ เวลาสะสม</b>: ปิดเกมไว้ทุก 10 นาทีจริง = 1 ปี (สูงสุด 48 ปี) กลับมากด "เดินชีวิตต่อ" แล้วได้ 📜 จดหมายจากชีวิตคุณ · ตัวเลือกสำคัญยังหยุดรอ · <b>🏡 บ้าน 6 ห้อง</b> ผลิต 🪙 ทุกชั่วโมง ให้พรทุกชาติ · <b>🌳 ต้นไม้ชะตา</b> 10 กิ่ง ปลูกด้วย 🌰 จากการจบชีวิต · <b>🧭 ส่งคนเดินทาง</b> 30 นาที–8 ชม. · 📔 ไดอารี่ทุก 10 ปี · 📺 โหมดนอนดู · 👥 ช่วยงานบ้านเพื่อนวันละครั้ง',
+  te:'Family Home · Idle life',de:'<b>⏳ Stored time</b>: every 10 real minutes away = 1 year (max 48); press "Continue life" to play it out and get a 📜 letter from your life · important choices still wait for you · <b>🏡 6-room home</b> makes 🪙 hourly and blesses every new life · <b>🌳 Fate Tree</b> 10 branches grown with 🌰 from finished lives · <b>🧭 Travelers</b> 30 min–8 h · 📔 diary every 10 years · 📺 watch mode · 👥 help a friend\'s home once a day'},
+ {s:'col',ic:'🌳',t:'ต้นตระกูลข้ามชาติ',go:'treeOpen',
+  d:'ทุกชีวิตที่จบเป็นผลบนต้นไม้ ชีวิตแรกอยู่ราก ล่าสุดอยู่ยอด · ผลใหญ่ = อายุยืน · ไอคอนตามโลก · ลูกหลานที่สืบทอดต่อกันด้วยกิ่งสีเดียวกัน · แตะผลเพื่อดูการ์ดและอ่านชีวิตนั้น',
+  te:'Family tree across lives',de:'Every finished life is a fruit on the tree, first life at the roots, latest at the top · bigger fruit = longer life · icon = world · heirs are linked by same-colored branches · tap a fruit to read that life'},
+ {s:'col',ic:'🃏',t:'อัลบั้มการ์ดชีวิต',go:'nxAlbum',
+  d:'ทุกชีวิตที่จบได้การ์ด 1 ใบ ระดับ <b>ธรรมดา · หายาก · ตำนาน · ลับ</b> (เทียบกับชีวิตอื่นของคุณเอง) เก็บได้ 200 ใบ แชร์เป็นรูปได้ · หน้าจบมีช่องเขียน <b>🪦 คำจารึกบนหลุม</b> ผู้เล่นคนอื่นอาจเดินผ่านหลุมของคุณในนิยายของเขา',
+  te:'Life card album',de:'Each finished life becomes a card: <b>Common · Rare · Legendary · Secret</b> (ranked against your own lives), up to 200, shareable as an image · the end screen lets you write a <b>🪦 tomb epitaph</b> that other players may find in their own stories'},
+ {s:'col',ic:'🦄',t:'ทางที่แทบไม่มีใครเดิน',
+  d:'โพล 🌐 หลังเลือกแสดงทุกตัวเลือกเป็นแถบ % · ถ้าคุณเลือกทางที่คนเลือก <b>≤8%</b> ครบ 10 ครั้ง ได้กรอบ 🦄 หายาก',
+  te:'The road few take',de:'The 🌐 poll after a choice shows a % bar for every option · pick an option chosen by <b>≤8%</b> of players 10 times to earn the rare 🦄 frame'},
+ {s:'net',ic:'⚔️',t:'ท้าเพื่อนเกิดดวงเดียวกัน',go:'grMine',
+  d:'จบชีวิตแล้วกด <b>⚔️ ท้าเพื่อน</b> ได้ลิงก์ เพื่อนเปิดแล้วจะเกิดด้วยดวงและชื่อเดียวกับคุณเป๊ะ (สุ่มใหม่ไม่ได้) จบชีวิตแล้วเทียบผลกัน มีอันดับคนรับคำท้า · ยุทธภพ โลกเซียน และโหมดท้าทาย · ดูคำท้าของคุณใน ☰',
+  te:'Challenge a friend (same fate)',de:'After a life ends tap <b>⚔️ Challenge</b> for a link; your friend is born with exactly your fate roll and name (no rerolls), then results are compared on a leaderboard · Martial, Immortal and challenge modes · see your challenges in ☰'},
+ {s:'net',ic:'🗓️',t:'ฤดูกาล · ภารกิจสัปดาห์ · เป้าร่วม',go:'ssnOpen',
+  d:'<b>ภารกิจสัปดาห์</b> 5 ข้อ ทุกคนได้ชุดเดียวกัน เปลี่ยนทุกวันจันทร์ · <b>ฤดูกาล 28 วัน</b> 30 ขั้น รางวัลสุ่มเกิดเพิ่มและฉายาฤดูกาล · <b>เป้าร่วม</b> ทุกคนที่จบชีวิตในสัปดาห์นับรวมกัน ถึงขั้นไหนทุกคนรับได้',
+  te:'Season · Weekly missions · Shared goal',de:'<b>Weekly missions</b>: 5, the same for everyone, reset every Monday · <b>28-day season</b> with 30 tiers (extra rerolls, season titles) · <b>Shared goal</b>: every finished life this week counts toward server-wide rewards'},
+ {s:'net',ic:'📅',t:'ปฏิทินกิจกรรม · ทัวร์มินิเกมรายวัน',go:'calOpen',
+  d:'โบนัสตามวัน (เวลาไทย): เสาร์-อาทิตย์ 🌰×2 · จันทร์ XP ฤดูกาล ×1.5 · อังคาร เดินทางเร็วขึ้น · พุธ 🪙×1.5 · พฤหัส ทัวร์ 4 รอบ · ศุกร์เย็น ของจากเดินทาง ×2 · เทศกาลได้ตราเทศกาล · <b>🏆 ทัวร์มินิเกม</b> เกมเดียวกันทั้งเซิร์ฟ วันละ 3 รอบ ติด 10 อันดับรับ 🌰',
+  te:'Event calendar · Daily minigame tournament',de:'Daily bonuses (Thai time): weekend 🌰×2 · Mon season XP ×1.5 · Tue faster travel · Wed 🪙×1.5 · Thu 4 tournament runs · Fri evening travel loot ×2 · festivals give festival stamps · <b>🏆 Tournament</b>: one game for the whole server, 3 runs a day, top 10 earn 🌰'},
+ {s:'net',ic:'🏮',t:'ตลาดยุทธภพ',go:'gdMkt',
+  d:'ซื้อขายกับผู้เล่นอื่นด้วย <b>ตำลึงวิญญาณ</b> (ได้จากการจบชีวิตเท่านั้น วันละ 4 ชีวิต ไม่ขายด้วยเงินจริง · ค่าธรรมเนียม 10%) · ⚔️ ของตกทอดติดตัวชาติหน้า · 📜 เบาะแสเหตุการณ์พิเศษ · 🏷️ ฉายา · 👻 จ้างวิญญาณผู้เล่นอื่นเป็นสหาย · 🧬 ขายสิทธิ์เกิดในตระกูลคุณ',
+  te:'Martial Market',de:'Trade with other players using <b>spirit taels</b> (earned only by finishing lives, 4 a day; never sold for real money · 10% fee) · ⚔️ relics carried into the next life · 📜 clues to special events · 🏷️ titles · 👻 hire another player\'s spirit as a companion · 🧬 sell the right to be born into your clan'},
+ {s:'net',ic:'💠',t:'หยกและของพิเศษ',go:'jdOpen',
+  d:'<b>1 หยก = 1 บาท</b> เติมด้วยสลิป (50/100/300) ยอดเก็บที่เซิร์ฟเวอร์ · <b>ไม่ซื้อพลัง</b> · ✍️ <b>ฝากตัวละครไว้ในนิยายคนอื่น</b> 30 วัน ออกแบบชื่อ ฉายา ประโยคติดปาก มีรายงานว่ามีคนเจอ/สู้/ผูกพันกี่คน · 🖋️ <b>เหตุการณ์ตามสั่ง</b> (เดือนละ 5 เรื่องทั้งเว็บ ใส่ชื่อเครดิต) · 🎁 <b>ของขวัญ</b> ซื้อเป็นลิงก์ให้เพื่อน ใช้ได้ครั้งเดียว · ร้านค้า แท็บ 💠 หรือ ☰',
+  te:'Jade & specials',de:'<b>1 jade = 1 THB</b>, topped up by bank slip (50/100/300), balance kept on the server · <b>no power for sale</b> · ✍️ <b>Put your character in other players\' novels</b> for 30 days with a name, title and catchphrase, plus a report of how many met/fought/bonded with them · 🖋️ <b>Commission an event</b> (5 per month site-wide, with your credit) · 🎁 <b>Gifts</b> as one-time links · Store 💠 tab or ☰'},
+ {s:'net',ic:'🎆',t:'อีเวนต์ข้ามปี 2027',go:'nyOpen',
+  d:'24 ธ.ค.–5 ม.ค. (เวลาไทย): ทุกชีวิตที่จบนับเข้าเป้ารวมทั้งเว็บ ถึงขั้นรับกรอบปีใหม่ (รับได้ถึง 19 ม.ค.) · ฝากของขวัญข้ามชาติให้ผู้เล่นคนต่อไป · พลุเที่ยงคืน',
+  te:'New Year 2027 event',de:'Dec 24 – Jan 5 (Thai time): every finished life counts toward a site-wide goal; tiers unlock New Year frames (claim until Jan 19) · leave a gift for the next player · midnight fireworks'},
+ {s:'grow',ic:'🌟',t:'หน้า "ชีวิตนี้" · ชุดลึกและเบียว',go:'gdNow',life:1,
+  d:'☰ → <b>🌟 ชีวิตนี้</b> รวมทุกอย่างของชุดนี้ · 🧭 <b>ปณิธาน 6 วิถี</b> ทำตรงวิถีใจมั่นขึ้น 9 ขั้น (ขั้น 6 ได้อาณาเขต) สวนทาง 3 ครั้งใจสั่นคลอน · ✍️ ท่าไม้ตายจากฉากจำในชีวิต · 🩸 <b>กายพิเศษ 8 แบบ</b> ตื่นตอนใกล้ตาย/โดนดูถูก ผนึกได้ · 🗡️ อาวุธคู่ชีพตามข้ามชาติ · 😈 <b>มารในใจ</b> สร้างจากตัวเลือกจริงของคุณ โผล่ตอนทะลวงขั้น · 📜 <b>บัญชีฟ้า-ดิน-มนุษย์</b> 100 อันดับ ท้าได้ปีละครั้ง · ⚙️ ตั้งความถี่/ฉากเต็มจอได้',
+  te:'"This Life" page · Deep & epic set',de:'☰ → <b>🌟 This Life</b> collects this whole set · 🧭 <b>6 Resolves</b>: act in line to rise 9 stages (stage 6 grants a domain), go against it 3 times and your heart wavers · ✍️ signature moves born from memorable scenes · 🩸 <b>8 special bodies</b> that awaken near death or when humiliated, can be sealed · 🗡️ a bonded weapon that follows you across lives · 😈 <b>Inner demon</b> built from your real choices, appears at breakthroughs · 📜 <b>Heaven-Earth-Man ranking</b> of 100, challenge once a year · ⚙️ adjust frequency and full-screen scenes'},
+ {s:'grow',ic:'🎞️',t:'ชุดอนิเมชันจีน',go:'gdNow',life:1,
+  d:'🎵 เพลงเปิดต้นชีวิตและเครดิตตอนจบ (เสียงกู่เจิง ขลุ่ย กลอง) · ชีวิตแบ่ง 5 ภาค แต่ละภาคมีตัวร้าย · 👥 <b>สหาย</b> ได้ถึง 3 คน ช่วยรบ รักษา หรือสละชีพแทน · 🎭 <b>ผู้อยู่หลังม่าน</b> เก็บเบาะแสจันทร์เสี้ยว 4 ชิ้นเพื่อเปิดตัว (อาจเป็นคนในทีม) · 🏟️ <b>ศึกชิงเจ้ายุทธภพ</b> สาย 16 คน · ⛩️ แดนเทพ: ศาลเจ้า ผู้ศรัทธา สงครามเทพ · 💬 คอมเมนต์ลอยฉากใหญ่ · 📸 การ์ดแชร์ท่าไม้ตาย/แชมป์/เครดิต',
+  te:'Donghua set',de:'🎵 opening song and end credits (guzheng, flute, drums) · life split into 5 arcs, each with a villain · 👥 up to 3 <b>companions</b> who fight, heal or die for you · 🎭 <b>the one behind the curtain</b>: gather 4 crescent clues to unmask them (maybe a teammate) · 🏟️ <b>16-player martial tournament</b> · ⛩️ Divine realm: shrines, believers, god wars · 💬 floating comments on big scenes · 📸 share cards for moves, titles and credits'},
+ {s:'grow',ic:'💔',t:'เส้นเรื่องตบหน้า · ลูกเขยแต่งเข้าบ้าน',
+  d:'เส้นเรื่องแนวนิยายจีน 6 เส้น (ถอนหมั้น ห้องประมูล ศิลาทดสอบ ศิษย์พี่ บ้านเกิด แดนลับ) ในยุทธภพและโลกเซียน · 🏮 <b>ลูกเขยแต่งเข้าบ้าน</b> 4 ตอน ซ่อนพลังให้ครอบครัวภรรยาดูถูกจนถึงวันเปิดเผย (ยุทธภพ เซียน ยุคปัจจุบัน)',
+  te:'Face-slap arcs · The live-in son-in-law',de:'6 web-novel arcs (broken engagement, auction house, testing stone, senior brother, hometown, secret realm) in the Martial and Immortal worlds · 🏮 <b>Live-in son-in-law</b>, 4 parts: hide your power while your wife\'s family scorns you until the reveal (Martial, Immortal, Modern)'},
+ {s:'beast',ic:'🐺',t:'ป่าที่มีชีวิต',go:'bwPanel',life:1,
+  d:'🌦️ <b>ฤดูกาล</b> ฝน → แล้ง → หิมะ → ผลิบาน (บางปีแปรปรวน) แต่ละฤดูมีเหตุการณ์และผลต่างกัน · 🎮 <b>มินิเกม</b> ไล่ล่า (ตะครุบตอนเหยื่ออยู่ในเขต) · หนีกับดัก (ดมกลิ่น บางทีกลิ่นหลอก) · ชิงจ่าฝูง · 🧬 <b>กลายพันธุ์</b> ตามสิ่งที่กินและทำ (เนื้อ สมุนไพร ปราณจันทร์ การซุ่ม สายน้ำ มนุษย์) สูงสุด 4 ลักษณะ จาก 18 แบบ · 🏹 <b>เด็กพราน</b>ที่ติดกับดัก จำคุณได้และเติบโตเป็นเพื่อนหรือศัตรู 4 ภาค · ☰ → 🌲 ป่าและสายพันธุ์',
+  te:'The living forest',de:'🌦️ <b>Seasons</b> rain → drought → snow → bloom (sometimes erratic), each with its own events and effects · 🎮 <b>Minigames</b>: chase (pounce while prey is in the zone), escape the trap (sniff the path; scents can lie), fight for alpha · 🧬 <b>Mutations</b> from what you eat and do (meat, herbs, moonlight, stealth, water, humans), up to 4 of 18 · 🏹 the trapped <b>hunter boy</b> remembers you and grows into friend or foe over 4 parts · ☰ → 🌲 Forest & lineage'},
+ {s:'mw',ic:'🏝️',t:'ติดเกาะ (เบต้า)',go:'isleOpen',
+  d:'ยุคปัจจุบัน ทะเลไทย: พายุพาเรือเกยเกาะไร้ชื่อ · 1 วัน = 1 เหตุการณ์ สูงสุด 30 วัน · ดูแล 💧น้ำ 🍖อิ่ม 💪แรง 🧠ใจ (ใจต่ำเห็นภาพหลอน) · สำรวจแผนที่ 6×6 สร้างกองไฟ เพิง SOS แพ · เพื่อนติดเกาะมีเรื่องปิดบัง · ฉากจบ 8 แบบ · เกาะประจำวันทุกคนได้ชุดเดียวกัน · การ์ดในหมวด 🏙️ ยุคปัจจุบัน',
+  te:'Castaway (beta)',de:'Modern Thai sea: a storm wrecks you on a nameless island · 1 day = 1 event, up to 30 days · manage 💧 water 🍖 food 💪 strength 🧠 mind (low mind brings hallucinations) · explore a 6×6 map, build fire, shelter, SOS, raft · fellow castaways hide secrets · 8 endings · daily island is the same for everyone · card in the 🏙️ Modern group'},
+ {s:'mw',ic:'🥽',t:'ล็อกอินยุทธภพ (โลกฮันเตอร์)',go:'mlgOpen',life:1,
+  d:'ฮันเตอร์อันดับ E–C อาจเจอแว่นเกมพังในดันเจี้ยน (ชีวิตละครั้ง) → ปุ่ม 🥽 เข้ายุทธภพเอง · ทุกการกระทำ = 1 เดือน ใช้ 🧠 พลังสมอง · ล็อกเอาต์แล้วลมปราณกลายเป็นมานา ท่าดาบกลายเป็นพลังฮันเตอร์ · ตายในยุทธภพ ร่างใหม่เกิด 100 ปีให้หลัง · คนรอบตัวเริ่มสงสัย · มีความลับ 1 ใน 3',
+  te:'Murim Login (Hunter world)',de:'E–C rank hunters may find a broken game headset in a dungeon (once per life) → 🥽 enter the martial world yourself · each action = 1 month and costs 🧠 brain power · logging out turns qi into mana and sword skill into hunter power · die inside and your new body is born 100 years later · people around you grow suspicious · 1 of 3 secrets'},
+];
+try{if(typeof SYS_GUIDE!=='undefined'){G.forEach(g=>{g.nw=1;g.go=g.go||'';if(!SYS_GUIDE.some(x=>x&&x.t===g.t))SYS_GUIDE.push(g)})}}catch(e){console.error('gd27 guide',e)}
+
+// ---------------------------------------------------------------- 📖 สารานุกรม
+const MUT=[['meat','🦷','เขี้ยวกระดูกเหล็ก','Iron-bone fangs'],['herb','🌿','กายสมุนไพร','Herbal body'],['moon','🌙','ขนเงินจันทร์','Moon-silver fur'],['shadow','🌑','เงาไร้เสียง','Silent shadow'],['water','🌊','เกล็ดธารา','River scales'],['human','🗣️','ฟังภาษาคนออก','Understands humans'],
+ ['meat+shadow','🩸','นักฆ่าเงา','Shadow killer',1],['meat+moon','🔥','เปลวในเลือด','Fire in the blood',1],['herb+moon','🍃','ร่างโอสถจันทร์','Moon-elixir body',1],['moon+shadow','👁️','ตาที่สาม','Third eye',1],['herb+shadow','🍂','ใบไม้พราง','Leaf camouflage',1],['meat+water','🐊','ขากรรไกรธารา','River jaws',1],
+ ['moon+water','🐉','เกล็ดมังกรน้ำ','Water-dragon scales',1],['herb+water','🪷','บัวในเลือด','Lotus blood',1],['human+meat','😈','กลิ่นคาวมนุษย์','Scent of man-eater',1],['herb+human','🕊️','ใจคน','Human heart',1],['human+shadow','🎭','เลียนเสียงคน','Voice mimic',1],['human+water','🧜','วิญญาณท่าน้ำ','Spirit of the pier',1]];
+const MUTK=k=>k==='human+moon'?'herb+human':k==='wdragon'?'moon+water':k;
+const SEA=[['🌧️','ฤดูฝน','Rainy season'],['☀️','ฤดูแล้ง','Dry season'],['❄️','ฤดูหิมะ','Snow season'],['🌸','ฤดูผลิบาน','Bloom season']];
+const BOD=[['yin','❄️','กายหยินสุดขั้ว','Extreme Yin Body'],['war','🦴','กระดูกเทพยุทธ์','War God Bones'],['dragon','🐉','เลือดมังกรเจือจาง','Diluted Dragon Blood'],['sword','🗡️','กายกระบี่แต่กำเนิด','Innate Sword Body'],['void','🌫️','กายไร้ธาตุ','Elementless Body',1],['blood','🩸','กายโลหิตอมตะ','Undying Blood Body',1],['star','⭐','ร่างดาวเหนือ','North Star Body',1],['demon','😈','กายปีศาจหลับ','Sleeping Demon Body',1]];
+const WIL=[['ken','🗡️','กระบี่ไร้พ่าย','Undefeated Blade'],['fire','🔥','เพลิงพิโรธ','Wrathful Flame'],['mercy','🪷','ใจพุทธะ','Buddha Heart'],['slay','🩸','วิถีสังหาร','Path of Slaughter'],['free','🍃','คนพเนจรไร้พันธะ','Unbound Wanderer'],['guard','🛡️','ผู้พิทักษ์','Guardian']];
+const BF=[['bf_beg','🍚','เด็กขอทานหน้าตลาด','The beggar child'],['bf_pup','🐶','ลูกหมาตัวเปียกฝน','The rain-soaked puppy'],['bf_lie','🏺','แจกันแตก','The broken vase'],['bf_seed','🌰','เมล็ดของคนแก่','The old man\'s seed'],['bf_bottle','🍾','จดหมายในขวด','Message in a bottle'],['bf_web','🦋','ผีเสื้อติดใยแมงมุม','Butterfly in the web']];
+const FC=[['fc_hunt','🗡️','ไพ่ผู้ถูกตามล่า','The Hunted'],['fc_fire','🔥','ไพ่คืนไฟไหม้','Night of Fire'],['fc_stone','💎','ไพ่หินในกำมือ','Stone in the Palm'],['fc_seer','👁️','ไพ่ตาที่สาม','The Third Eye'],['fc_promise','🤝','ไพ่คำสัญญา','The Promise'],['fc_beast','🐾','ไพ่สัตว์เจ็บ','The Wounded Beast'],['fc_letter','✉️','ไพ่จดหมายจากอนาคต','Letter from the Future',1],['fc_twin','🎭','ไพ่เงาสะท้อน','The Reflection',1],['fc_debt','⚖️','ไพ่หนี้เก่า','The Old Debt',1]];
+const nm=(ic,th,e)=>ic+' '+(en()?e:th);
+const CATS=()=>[
+ {g:'beast',ic:'🧬',t:'กลายพันธุ์ในป่า',te:'Forest mutations',cat:'bwmut',L:MUT.map(x=>[x[0],nm(x[1],x[2],x[3]),!!x[4]])},
+ {g:'beast',ic:'🌦️',t:'ฤดูกาลในป่า',te:'Forest seasons',cat:'bwsea',L:SEA.map((x,i)=>[''+i,nm(x[0],x[1],x[2]),0])},
+ {g:'pow',ic:'🩸',t:'กายพิเศษ (ตื่นแล้ว)',te:'Special bodies (awakened)',cat:'mybody',L:BOD.map(x=>[x[0],nm(x[1],x[2],x[3]),!!x[4]])},
+ {g:'other',ic:'🧭',t:'ปณิธาน 6 วิถี',te:'The 6 Resolves',cat:'mywill',L:WIL.map(x=>[x[0],nm(x[1],x[2],x[3]),0])},
+ {g:'other',ic:'🦋',t:'ผีเสื้อกระพือปีก',te:'Butterfly effects',cat:'bfly',L:BF.map(x=>[x[0],nm(x[1],x[2],x[3]),0])},
+ {g:'other',ic:'🎴',t:'ไพ่ชะตาวัยเด็ก',te:'Childhood fate cards',cat:'fcard',L:FC.map(x=>[x[0],nm(x[1],x[2],x[3]),!!x[4]])},
+];
+try{const _cc=window.cxCats;if(typeof _cc==='function'){window.cxCats=function(){const L=_cc.apply(this,arguments);try{CATS().forEach(o=>{if(!L.some(c=>c&&c.cat===o.cat))L.push(o)})}catch(e){}return L}}}catch(e){console.error('gd27 cx',e)}
+
+// ปลดล็อกจากสถานะชีวิตนี้
+function scan(){try{if(typeof S==='undefined'||!S||typeof cdxAdd!=='function')return;
+ const b=S._bw;if(b&&typeof b==='object'){(b.tr||[]).forEach(k=>cdxAdd('bwmut',MUTK(k)));if(S.beastMode&&typeof b.se==='number')cdxAdd('bwsea',''+b.se)}
+ const d=S._bdy;if(d&&d.aw&&d.k)cdxAdd('mybody',d.k);
+ const w=S._wl;if(w&&w.p)cdxAdd('mywill',w.p);
+ const cd=S.edcd||{};BF.forEach(x=>{if(cd[x[0]]!=null)cdxAdd('bfly',x[0])});
+ const f=S.edf||{};FC.forEach(x=>{if(f[x[0]])cdxAdd('fcard',x[0])});
+ const C=typeof cdx==='function'?cdx():null;if(C&&C._dirty){delete C._dirty;LS.set('murim_codex',C)}}catch(e){}}
+try{if(window.H){H.on('year','gd27',scan);H.on('death','gd27',scan)}}catch(e){}
+window._gd27s=scan;
+})()}catch(e){console.error('gd27',e)}
+try{wReady('gd27')}catch(e){}
