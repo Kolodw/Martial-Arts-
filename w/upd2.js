@@ -5,7 +5,7 @@
 const D=document,E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TX=h=>String(h||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
 const SZ={big:['ใหญ่','u2Big'],mid:['ย่อย','u2Mid'],sm:['เล็ก','u2Sm']};
-const CC={'สร้างโลก':'#f2c46d','โลกเดิมเข้มข้นขึ้น':'#8fa6e8','ติดเกาะ':'#5dcaa5','มินิเกม':'#97c459','ระบบใหม่':'#b9a3f0','ใช้ง่ายขึ้น':'#6fc3e8','แก้บั๊ก':'#e88a7a'};
+const CC={'สร้างโลก':'#f2c46d','โลกเดิมเข้มข้นขึ้น':'#8fa6e8','ติดเกาะ':'#5dcaa5','มินิเกม':'#97c459','ระบบใหม่':'#b9a3f0','ใช้ง่ายขึ้น':'#6fc3e8','แก้บั๊ก':'#e88a7a','หน้าตาใหม่':'#e8a0d0'};
 const cc=c=>CC[c]||'#c9b896';
 let sel=0,cat='all',sf='all',smO={},opn={};
 const L=()=>{try{return CHANGELOG||[]}catch(e){return[]}};
