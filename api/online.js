@@ -5159,6 +5159,41 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
     }
     // 👤 จักรวาลร่วม: คลังนักแสดง — ตัวละครที่จบชีวิตแล้วไปรับบทในชีวิตของผู้เล่นคนอื่น (แยกตามโลก · โลกละ 200 ล่าสุด)
     //   castadd (POST ตอนจบชีวิต · 1 ครั้ง/90 วิ) · cast (GET สุ่มโลกละ ≤12 · ไม่ส่งตัวเอง · แคชดิบ 120 วิ) · castoff/caston (ไม่ให้ใช้ชื่อฉัน)
+    // 🏝️ ติดเกาะ (เล่นเสริม · ไม่มีทำเนียบ): ข้อความในขวด mput/mget · ร่องรอยแคมป์ของเกาะประจำวัน tput/tget
+    if (a === 'isl') {
+      if (!okId(id)) return res.json({ err: 'id' });
+      const o = String(b.o || '');
+      if (o === 'mput') {
+        if (!(await cmd('SET', 'islm:' + id, 1, 'NX', 'EX', 600))) return res.json({ ok: 0, rate: 1 });
+        if (await isBanned()) return res.json({ ok: 1 });
+        const m = noAdm(clean(b.m, 100)).replace(/[0-9๐-๙][0-9๐-๙\s\-.]{5,}/g, '***').trim();
+        if ([...m].length < 4) return res.json({ ok: 0 });
+        const x = { m, n: noAdm(clean(b.n, 16)) || '', u: id, t: now };
+        await pipe([['LPUSH', 'isl:msg', JSON.stringify(x)], ['LTRIM', 'isl:msg', 0, 299]]);
+        return res.json({ ok: 1 });
+      }
+      if (o === 'mget') {
+        const L = ((await cmd('LRANGE', 'isl:msg', 0, 299)) || []).map(jp).filter(x => x && x.u !== id && x.m);
+        const out = []; while (L.length && out.length < 2) { const x = L.splice(Math.floor(Math.random() * L.length), 1)[0]; out.push({ m: x.m, n: x.n || '' }) }
+        return res.json({ m: out });
+      }
+      const d = Math.floor(+b.d || 0), td = +new Date(now + 7 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
+      if (!(d >= 20260101 && d <= 20991231) || Math.abs(d - td) > 1) return res.json({ ok: 0 });
+      if (o === 'tput') {
+        if (!(await cmd('SET', 'islt:' + id, 1, 'NX', 'EX', 300))) return res.json({ ok: 0, rate: 1 });
+        if (await isBanned()) return res.json({ ok: 1 });
+        const bl = (Array.isArray(b.b) ? b.b : []).map(x => String(x).replace(/[^a-z]/g, '').slice(0, 8)).filter(Boolean).slice(0, 20);
+        const x = { b: bl, d: Math.max(1, Math.min(30, Math.floor(+b.dd || 1))), n: noAdm(clean(b.n, 16)) || '', u: id };
+        await pipe([['LPUSH', 'isl:tr:' + d, JSON.stringify(x)], ['LTRIM', 'isl:tr:' + d, 0, 99], ['EXPIRE', 'isl:tr:' + d, 86400 * 3]]);
+        return res.json({ ok: 1 });
+      }
+      if (o === 'tget') {
+        const L = ((await cmd('LRANGE', 'isl:tr:' + d, 0, 99)) || []).map(jp).filter(x => x && x.u !== id && Array.isArray(x.b));
+        if (!L.length) return res.json({ t: null });
+        const x = L[Math.floor(Math.random() * L.length)]; return res.json({ t: { b: x.b, d: x.d, n: x.n } });
+      }
+      return res.json({ err: 'o' });
+    }
     if (a === 'castadd' || a === 'cast' || a === 'castoff' || a === 'caston' || a === 'castep') {
       const CW = ['murim', 'xian', 'god', 'soul', 'loop', 'mw', 'sky', 'fog', 'beast'];
       if (a === 'castoff' || a === 'caston') {

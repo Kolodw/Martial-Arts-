@@ -105,7 +105,7 @@ body.mRM #isS *{animation:none!important;transition:none!important}
 document.head.appendChild(css);
 
 // ---------- สถานะ ----------
-let G=null;
+let G=null,X=null;// X = ส่วนขยายจาก w/isle2.js (เนื้อหา/มินิเกม/ฉาก/เสียง) · ไม่มีก็เล่นแบบเดิมได้
 const rr=()=>{G.n=(G.n||0)+1;return rngOf((G.seed^Math.imul(G.n,0x9E3779B1))>>>0)()};
 const ch=p=>rr()<p,pk=a=>a[Math.floor(rr()*a.length)];
 const has=k=>(G.inv[k]|0)>0;
@@ -131,21 +131,23 @@ function genMap(seed){
  m[take(inn.concat(per),i=>far(i)>=3)].t='palm';
  return {m,start,take,per,inn,far};
 }
-function newGame(seed,daily){
- const R=rngOf(seed^0x51ED);const scK=['longtail','squid','dive'][Math.floor(R()*3)],sec=R()<.5?'smug':'turt';
+function newGame(seed,daily,opt){
+ const R=rngOf(seed^0x51ED);const scK=['longtail','squid','dive'][Math.floor(R()*3)];let sec=R()<.5?'smug':'turt';if(X)sec=X.secret(R,sec);
  const mm=genMap(seed);const m=mm.m;
  if(sec==='smug'){m[mm.take(mm.per,i=>mm.far(i)>=5)].t='cove'}
- else{m[mm.take(mm.per,i=>mm.far(i)>=4)].t='tbeach';m[mm.take(mm.inn.concat(mm.per),i=>mm.far(i)>=2)].t='station'}
+ else if(sec==='turt'){m[mm.take(mm.per,i=>mm.far(i)>=4)].t='tbeach';m[mm.take(mm.inn.concat(mm.per),i=>mm.far(i)>=2)].t='station'}
+ if(X)X.place(mm,sec,R);
  m[mm.start].k=1;m[mm.start].v=1;
  const wx=['cloud'];let prev='cloud';
  for(let d=2;d<=31;d++){let r=R(),w=r<.3?'hot':r<.58?'cloud':r<.78?'rain':r<.88?'storm':'calm';if(w==='storm'&&(prev==='storm'||d<3))w='cloud';wx.push(w);prev=w}
  const fcOk=[];for(let d=0;d<=31;d++)fcOk.push(R()<.72);
  const S=SC[scK];
  G={v:2,seed,daily,sc:scK,sec,day:1,n:0,st:{w:62,f:58,e:70,m:66},inv:Object.assign({wood:0,rope:0,tarp:0,bottle:0,knife:0,lighter:0,mirror:0,mask:0,torch:0,radio:0,kit:0},S.inv),
-  ph:S.ph,b:{fire:0,lit:0,shel:0,sos:0,rain:0,raft:0},map:m,pos:mm.start,wx,fcOk,cp:S.cp.map(k=>({k,tr:0,s:0})),f:{},log:[],end:null,acts:0};
+  ph:S.ph,b:{fire:0,lit:0,shel:0,sos:0,rain:0,raft:0},map:m,pos:mm.start,wx,fcOk,cp:(X?X.cps(scK,R,S.cp):S.cp).map(k=>({k,tr:0,s:0})),f:{},log:[],end:null,acts:0};
  log('— วันที่ 1 · ⛅ เมฆครึ้มหลังพายุ —','n');
+ if(X)X.init(G,opt||{});
 }
-const save=()=>{if(G&&!G.end)LP('murim_isle_run',Object.assign({},G,{ev:null}))};
+const save=()=>{if(G&&!G.end&&!G.sim)LP('murim_isle_run',Object.assign({},G,{ev:null}))};
 
 // ---------- เดินวัน ----------
 // 1 วัน = 1 เหตุการณ์: dawn(อากาศ/ผลตามนัด) → pickDay() เลือกเรื่องของวัน → ผู้เล่นเลือก → done(ผล) → ▶ วันถัดไป → nextDay(ลดค่า/พักฟื้น)
@@ -159,12 +161,13 @@ function nextDay(){
  const has2=k=>G.cp.some(c=>c.k===k);
  if(known('stream'))add('w',5);if(known('palm')){add('w',3);add('f',3)}if(G.b.lit)add('f',3);
  if(has2('ton'))add('f',3);if(has2('keng'))add('w',2);if(has2('mind'))add('m',2);
+ if(X)X.daily();
  if(G.st.w<=0){add('e',-18);log('คอแห้งจนตาลาย ปากแตกเป็นร่อง','b')}
  if(G.st.f<=0){add('e',-10);log('ท้องร้องจนมือสั่น','b')}
  if(G.st.m<=0)add('e',-6);
  if(G.st.e<=0)return die(G.st.w<=0?'ขาดน้ำ':G.st.f<=0?'อดอาหาร':'หมดแรง');
  if(G.b.lit){if(G.inv.wood>0)G.inv.wood--;else{G.b.lit=0;log('ไม้หมด กองไฟมอดดับตอนเช้ามืด')}}
- G.day++;dawn();save();draw();$$('isS').scrollTop=0;
+ G.day++;G.nd=0;dawn();save();draw();const sc=$$('isS');if(sc)sc.scrollTop=0;
 }
 function dawn(){
  if(G.end)return;
@@ -186,6 +189,7 @@ function dawn(){
  if(G.st.e<=0)return die('หนาวตายในพายุ');
  if(G.f.rescAt&&G.day>=G.f.rescAt)return rescueArrive();
  if(G.sec==='turt'&&(G.day===13||G.day===26))return rangers();
+ if(X&&X.dawn())return;
  pickDay();
 }
 
@@ -195,7 +199,7 @@ function finish(k){
  if(G.end)return;G.end=k;G.ev=null;G.rd=null;
  const rec=LG('murim_isle',{d:{},got:{},n:0});rec.n=(rec.n|0)+1;rec.got=rec.got||{};rec.got[k]=1;rec.d=rec.d||{};
  if(G.daily){const key=String(G.seed),cur=rec.d[key];if(!cur||(cur.end==='dead'&&k!=='dead')||(k==='dead')===(cur.end==='dead')&&G.day>cur.day)rec.d[key]={day:G.day,end:k}}
- LP('murim_isle',rec);LP('murim_isle_run',null);vb(k==='dead'?[60,40,60]:40);draw();
+ if(!G.sim){LP('murim_isle',rec);LP('murim_isle_run',null);vb(k==='dead'?[60,40,60]:40)}if(X)try{X.onFinish(k,rec)}catch(e){console.error('isle fin',e)}if(!G.sim)draw();
 }
 function rescueArrive(){
  G.f.etxt={msg:'เช้านั้นมีเสียงใบพัดดังมาจากทางเหนือ เฮลิคอปเตอร์ของหน่วยกู้ภัยบินวนรอบเกาะสองรอบก่อนลงจอดบนหาด ข้อความพิกัดที่ส่งออกไปได้ถึงมือคนจริงๆ',
@@ -232,13 +236,13 @@ const foodOpts=()=>{const o=[],ton=G.cp.some(c=>c.k==='ton'),tool=has('knife')||
 function W_stream(){add('e',-6);if(G.b.lit&&has('bottle')){add('w',38);return done('ตักน้ำจากลำธารมาต้มในขวด รอเย็นแล้วค่อยกิน (น้ำ +38)','g')}
  add('w',34);if(ch(.28)){add('w',-18);add('e',-10);return done('กินน้ำลำธารดิบๆ คืนนั้นท้องเสียหนัก (น้ำ +16 แรง −10)','b')}done('กินน้ำลำธารจนพุงกาง (น้ำ +34)','g')}
 function W_palm(){add('e',-4);add('w',17);add('f',7);done('ทุบมะพร้าวกับหิน ได้ทั้งน้ำทั้งเนื้อ (น้ำ +17 อิ่ม +7)','g')}
-function F_fish(){add('e',-9);const ton=G.cp.some(c=>c.k==='ton');
- if(ch(ton?.72:.52)){const n=ch(.35)?2:1;if(G.b.lit){add('f',22*n);return done(`${has('mask')?'ดำน้ำแทงปลา':'ตกปลาริมโขดหิน'}ได้ ${n} ตัว ย่างบนกองไฟหอมไปทั้งหาด (อิ่ม +${22*n})`,'g')}
+function F_fish(sc){if(X&&sc==null&&!G.sim)return X.mg(has('mask')?'dive':'fish',v=>F_fish(v));add('e',-9);const ton=G.cp.some(c=>c.k==='ton'),gear=X?X.gear():0;
+ if(sc!=null?sc>=.25||ch(.2):ch((ton?.72:.52)+gear*.06)){const n=sc!=null?Math.max(1,Math.round(sc*3)+(gear>=2?1:0)):(ch(.35)?2:1);if(X)X.catch(n);if(G.b.lit){add('f',22*n);return done(`${has('mask')?'ดำน้ำแทงปลา':'ตกปลาริมโขดหิน'}ได้ ${n} ตัว ย่างบนกองไฟหอมไปทั้งหาด (อิ่ม +${22*n})`,'g')}
   add('f',11*n);if(ch(.2)){add('e',-8);return done(`ได้ปลา ${n} ตัว แต่ไม่มีไฟ ต้องกินดิบ ปวดท้องทั้งบ่าย (อิ่ม +${11*n} แรง −8)`,'b')}return done(`ได้ปลา ${n} ตัว กินดิบแบบซาชิมิจำใจ (อิ่ม +${11*n})`,'g')}
  done('นั่งตกทั้งวัน ปลาตอดเหยื่อไปหมดแต่ไม่ติดสักตัว','b')}
 function woodRun(){add('e',-12);const n=2+(ch(.5)?1:0)+(has('knife')?1:0);G.inv.wood+=n;done(`เข้าป่าหักกิ่งไม้แห้งกลับมา ${n} ท่อน`,'g')}
 function rest(){add('e',G.b.shel?16:12);add('m',5);done(`นอนพักใต้ร่มไม้ทั้งวัน ฟังเสียงคลื่น (แรง +${G.b.shel?16:12} ใจ +5)`)}
-const canB=b=>!G.b[b]&&Object.entries(BU[b].need).every(([i,n])=>(G.inv[i]|0)>=n);
+const canB=b=>!G.b[b]&&(!BU[b].req||G.b[BU[b].req])&&(!BU[b].cond||BU[b].cond())&&Object.entries(BU[b].need).every(([i,n])=>(G.inv[i]|0)>=n);
 const buildOpts=()=>Object.keys(BU).filter(canB).map(b=>O(`${BU[b].ic} สร้าง${BU[b].n}`,()=>build(b),0,BU[b].d));
 
 // ---------- เลือกเรื่องของวัน ----------
@@ -322,6 +326,7 @@ function pickDay(){
   O('📢 ปลุกทุกคนมาดู',()=>{add('w',18);add('m',-10);done('ทุกคนตื่นมาเห็นคาตา เก่งไม่พูดกับใครอีกสองวัน (น้ำ +18 ใจ −10)','b')})])}
  if(G.cp.some(c=>c.k==='keng')&&G.day===5&&!G.f.hoard)return hoard();
  if(G.sec==='smug'&&(G.day===10||G.day===20))return smugNight();
+ if(X&&X.pre())return;
  const C=POOL.map(p=>({p,w:(p.once&&G.seen[p.id])||G.last.includes(p.id)?0:Math.max(0,p.w()||0)})).filter(x=>x.w>0);
  let tot=C.reduce((s,x)=>s+x.w,0),r=rr()*tot,pick=C[C.length-1];for(const x of C){r-=x.w;if(r<=0){pick=x;break}}
  if(!pick){return ev('🌊 วันเงียบๆ','ไม่มีอะไรเกิดขึ้น มีแต่คลื่นกับลม',[O('😴 พัก',rest),O('🪵 หาไม้',woodRun)])}
@@ -331,9 +336,9 @@ function pickDay(){
 function cliffTry(){add('e',-10);G.ph=Math.max(0,G.ph-6);
  if(ch(.18)){G.f.resc=1;G.f.rescAt=G.day+1+(ch(.5)?1:0);G.f.rescBy='msg';return done(`ยืนเขย่งปลายผา ชูมือถือจนแขนล้า… ขีดสัญญาณขึ้นมาสองขีด! ส่งพิกัดออกไปได้หนึ่งข้อความ "ติดเกาะ ยังมีชีวิต" ✓✓ ส่งถึงแล้ว (แบต ${G.ph}%)`,'g')}
  done(`ปีนหน้าผาไปหาสัญญาณ ขีดขึ้นๆ ลงๆ ส่งไม่ออกสักข้อความ (แบต ${G.ph}%)`,'b')}
-function launch(){const w=G.wx[G.day-1],ton=G.cp.some(c=>c.k==='ton'),p={calm:.72,hot:.55,cloud:.45,rain:.22,storm:.04}[w]+(ton?.1:0);
+function launch(vt){if(X&&!vt&&!G.sim){const v=X.vote('raft');if(v)return v(()=>launch(1))}const w=G.wx[G.day-1],ton=G.cp.some(c=>c.k==='ton'),p={calm:.72,hot:.55,cloud:.45,rain:.22,storm:.04}[w]+(ton?.1:0)+(G.f.raftQ!=null?(G.f.raftQ-.5)*.3:0);
  if(ch(p)){G.f.etxt=`พายแพออกจากเกาะตั้งแต่ฟ้ายังไม่สว่าง${ton?' พี่ต้นอ่านกระแสน้ำนำทาง':''} ลอยอยู่ 11 ชั่วโมงจนเรือประมงพาณิชย์มาเจอ ไต้ก๋งบอกว่าไม่เคยเห็นใครต่อแพจากเกาะนั้นแล้วรอดมาได้`;return finish('raft')}
- G.b.raft=0;add('e',-35);add('m',-15);done('ออกไปได้ไม่ถึงกิโล คลื่นยักษ์ซัดแพแตกเป็นชิ้น ทุกคนว่ายกลับเกาะแทบไม่รอด (แรง −35)','b')}
+ G.b.raft=0;G.f.raftQ=null;add('e',-35);add('m',-15);done('ออกไปได้ไม่ถึงกิโล คลื่นยักษ์ซัดแพแตกเป็นชิ้น ทุกคนว่ายกลับเกาะแทบไม่รอด (แรง −35)','b')}
 function fireWatch(){add('e',-4);add('m',3);if(ch(.1)){G.f.etxt='ตีสามมีไฟไดหมึกสว่างวาบบนทะเล เรือประมงเห็นกองไฟของคุณ แล้วแล่นเข้ามาใกล้จนได้ยินเสียงตะโกนถาม';return finish('rescue')}done('นั่งเติมไฟทั้งคืน มองดาวเต็มฟ้า ไม่มีเรือผ่านมาเลย')}
 function nightWalk(){add('e',-10);if(ch(.18)){add('e',-12);return done('สะดุดรากไม้ล้มในความมืด เท้าแพลง (แรง −12)','b')}
  if(G.sec==='smug'&&!known('cove')){reveal('cove');G.f.knowSmug=1;return done('ขึ้นเนินแล้วเห็นแสงไฟกะพริบสามครั้งจากทะเลทางตะวันออก ตามด้วยแสงตอบจากฝั่ง… อีกฟากของเกาะมีอ่าวที่คุณไม่เคยเห็น (⚓ เปิดบนแผนที่)','n')}
@@ -398,17 +403,20 @@ function explore(i){
   cove:()=>{G.f.knowSmug=1;done('อ่าวเล็กๆ ที่มองจากทะเลไม่เห็น มีหลักไม้ผูกเชือกเรือ รอยลากกล่องบนทราย กับก้นบุหรี่ยี่ห้อที่ไม่เคยเห็น · มีคนมาที่นี่ประจำ','n')},
   station:()=>{G.f.log13=1;done('กระท่อมไม้ป้าย "หน่วยเฝ้าระวังเต่าทะเล" บันทึกบนโต๊ะเขียนว่า หน่วยปิดไปแล้ว แต่ "ยังมีกล้องดักถ่ายที่หาดฝั่งใต้ เจ้าหน้าที่จะมาเก็บการ์ดทุก 13 วัน" · วันที่ 13 กับ 26 จะมีคนมา!','n')},
   tbeach:()=>{const c=ch(.45);if(c)G.f.cam=1;done(`หาดทรายละเอียด มีรอยลากกว้างเป็นทางขึ้นมาจากทะเล เหมือนรถถังคันเล็ก${c?' · ที่โคนต้นสนทะเลมีกล่องพรางสีเขียว ไฟแดงกะพริบ… กล้องดักถ่าย!':''}`,c?'g':'')}
- }[t];
- log(`🧭 สำรวจ: ${T[t].ic} ${N}`);r();
+ }[t]||(X&&X.ex[t]?()=>X.ex[t](i):()=>done(`${T[t].ic} ${N}`));
+ log(`🧭 สำรวจ: ${T[t].ic} ${N}`);if(X)X.onExplore(t);r();
 }
 function build(b){
  const B=BU[b];if(!Object.entries(B.need).every(([i,n])=>(G.inv[i]|0)>=n))return;
- if(b==='fire'&&!has('lighter')){const kg=G.cp.some(c=>c.k==='keng');if(!ch(kg?.75:.25)){G.inv.wood-=1;add('e',-B.e);return done(kg?'เก่งปั่นไม้จนมือพอง ควันขึ้นแต่ไฟไม่ติด':'ปั่นไม้แบบในคลิปจนมือพอง ไม่มีแม้แต่ควัน (ไม้ −1)','b')}}
+ if(b==='fire'&&!has('lighter')&&X&&!G.f.fireMg&&!G.sim){G.f.fireMg=1;return X.mg('fire',sc=>{G.f.fireSc=sc;build('fire')})}
+ if(b==='raft'&&X&&G.f.raftQ==null&&!G.sim){return X.mg('knot',sc=>{G.f.raftQ=sc;build('raft')})}
+ if(b==='fire'&&!has('lighter')){const kg=G.cp.some(c=>c.k==='keng');const fs=G.f.fireSc;G.f.fireMg=0;G.f.fireSc=null;if(!(fs!=null?(fs>=.5||ch(fs*.6)):ch((kg?.75:.25)+(X?X.pk('fire1')*.25:0)))){G.inv.wood-=1;add('e',-B.e);return done(kg?'เก่งปั่นไม้จนมือพอง ควันขึ้นแต่ไฟไม่ติด':'ปั่นไม้แบบในคลิปจนมือพอง ไม่มีแม้แต่ควัน (ไม้ −1)','b')}}
  Object.entries(B.need).forEach(([i,n])=>{if(b==='rain'&&i==='bottle')return;G.inv[i]-=n});
  add('e',-B.e);G.b[b]=1;
  if(b==='fire')G.b.lit=1;
  if(b==='shel'&&has('tarp')&&!G.b.raft){G.f.tarpSh=1}
- done(`${B.ic} สร้าง${B.n}เสร็จ!`+({fire:has('lighter')?' ไฟแช็กยังจุดติด':' ไฟติดแล้ว! ทุกคนเฮลั่นหาด',shel:G.f.tarpSh?' ขึงผ้าใบเป็นหลังคา กันฝนได้จริง':' มุงด้วยใบไม้ หวังว่าจะไม่พัง',sos:' เรียงไม้เป็นตัวใหญ่บนหาด มองจากฟ้าน่าจะเห็น',rain:' เอาขวดตัดครึ่งรองไว้ใต้ใบไม้ใหญ่',raft:' ผูกไม้ 12 ท่อนแน่นด้วยเชือก ขึงผ้าใบทำใบเรือ รออากาศดีเท่านั้น'}[b]||''),'g');
+ let xm='';try{if(B.on)xm=B.on()||''}catch(e){}
+ done(`${B.ic} สร้าง${B.n}เสร็จ!`+({fire:has('lighter')?' ไฟแช็กยังจุดติด':' ไฟติดแล้ว! ทุกคนเฮลั่นหาด',shel:G.f.tarpSh?' ขึงผ้าใบเป็นหลังคา กันฝนได้จริง':' มุงด้วยใบไม้ หวังว่าจะไม่พัง',sos:' เรียงไม้เป็นตัวใหญ่บนหาด มองจากฟ้าน่าจะเห็น',rain:' เอาขวดตัดครึ่งรองไว้ใต้ใบไม้ใหญ่',raft:' ผูกไม้ 12 ท่อนแน่นด้วยเชือก ขึงผ้าใบทำใบเรือ รออากาศดีเท่านั้น'+(G.f.raftQ!=null?(G.f.raftQ>=.7?' · เงื่อนแน่นมาก':G.f.raftQ<.35?' · เงื่อนหลวมๆ น่าห่วง':''):'')}[b]||B.msg||'')+xm,'g');
 }
 function turtleNest(){
  ev('🐢 เต่าขึ้นวางไข่','เต่าทะเลตัวใหญ่กว่าอ่างอาบน้ำขุดหลุมบนทราย แล้ววางไข่ทีละฟองๆ เป็นร้อยฟอง ทุกคนมองไข่แล้วมองหน้ากัน ท้องร้องดังพร้อมกัน ในป่ามีตะกวดตัวหนึ่งรออยู่',[
@@ -417,7 +425,7 @@ function turtleNest(){
   ['🚶 เดินกลับไปนอน',()=>done('ปล่อยธรรมชาติทำหน้าที่ของมัน')]]);
 }
 function talk(k){
- const c=G.cp.find(c=>c.k===k);if(!c)return;c.tr++;add('m',8);
+ const c=G.cp.find(c=>c.k===k);if(!c)return;if(X&&X.talk(c))return;c.tr++;add('m',8);
  const S={
   ton:()=>G.sec==='smug'?ev('🧔🏽 พี่ต้นเล่า','พี่ต้นนั่งมองไปทางตะวันออกอยู่นาน "พี่ขอโทษนะ พี่รู้จักเกาะนี้" เขาเคยรับจ้างขับเรือส่งของมาที่อ่าวลับฝั่งโน้น "คืนนั้นพี่คิดจะแวะหลบพายุที่อ่าวนั้น แต่เครื่องดับก่อน" แล้วบอกอีกว่าเรือขนของจะมาทุกสิบวัน',[['😠 ทำไมไม่บอกตั้งแต่แรก',()=>{add('m',-5);reveal('cove');G.f.knowSmug=1;done('พี่ต้นก้มหน้า "พี่กลัวโดนจับ" (⚓ เปิดบนแผนที่ · คืนวันที่ 10 กับ 20 เรือจะมา)','n')}],['🤝 ไม่เป็นไรพี่ ช่วยกันรอด',()=>{add('m',8);reveal('cove');G.f.knowSmug=1;done('พี่ต้นยิ้มครั้งแรกตั้งแต่ติดเกาะ (⚓ เปิดบนแผนที่ · คืนวันที่ 10 กับ 20 เรือจะมา)','g')}]])
    :ev('🧔🏽 พี่ต้นเล่า','"ตอนเด็กพี่เคยขุดไข่เต่าขาย ฟองละห้าบาท" พี่ต้นหัวเราะแห้งๆ "เกาะแบบนี้ เต่าขึ้นหาดฝั่งใต้ตอนน้ำขึ้นกลางดึก แล้วอุทยานชอบแอบตั้งกล้องไว้ด้วย เดี๋ยวนี้กินไข่เต่าโดนจับนะ"',[['👂 ฟังต่อ',()=>{reveal('tbeach');done('(🐢 เปิดบนแผนที่ · ย่องไปตอนกลางคืนอาจเจอเต่า)','n')}]]),
@@ -440,10 +448,13 @@ function onClick(e){const b=e.target.closest('[data-a]');if(!b||b.disabled)retur
  if(a==='next'){vb(15);return nextDay()}
  if(a==='kit'){if(G&&has('kit')){G.inv.kit=0;add('e',22);add('m',5);log('ล้างแผล พันผ้าก๊อซ กินยาแก้ปวด ค่อยยังชั่ว (แรง +22)','g');save();draw()}return}
  if(a==='start')return startRun(v==='r');
- if(a==='cont'){const g=LG('murim_isle_run',null);if(g){G=g;G.ev=null;if(!G.rd)pickDay();draw()}return}
- if(a==='home'){G=null;return intro()}}
+ if(a==='cont'){const g=LG('murim_isle_run',null);if(g){G=g;G.ev=null;if(X)X.upgrade(G);if(!G.rd)pickDay();draw();if(X)X.onStart()}return}
+ if(a==='home'){G=null;return intro()}
+ if(a==='nt'&&X&&G&&G.rd&&!G.nd){vb(12);return X.night(v)}
+ if(X&&a.charAt(0)==='x')return X.click(a,v,b,e)}
 const bar=(ic,n,v,c)=>`<div class="bar${v<25?' lo':''}"><i>${ic}</i>${n}<div class="tr"><span style="width:${v}%;background:${c}"></span></div><b>${Math.round(v)}</b></div>`;
 function draw(){
+ if(G&&G.sim)return;
  const s=root(),M=$$('isMain');if(!G)return intro();
  if(G.end)return drawEnd(M);
  const w=G.wx[G.day-1],hal=G.st.m<25;
@@ -452,13 +463,14 @@ function draw(){
  const cps=G.cp.map(c=>`<span class="chip cp">${CP[c.k].ic} ${CP[c.k].n}</span>`).join('');
  const fr=frontier();
  const map=G.map.map((m,i)=>m.t==='sea'?`<div class="tl sea">🌊</div>`:m.k?`<div class="tl ${m.t}" title="${T[m.t].n}">${T[m.t].ic}${i===G.pos?'<span class="me">🧍</span>':''}</div>`:`<div class="tl fog">${fr.has(i)?'❔':'·'}</div>`).join('');
- const nx=G.wx[G.day]||w,fcw=G.fcOk[G.day]?nx:(['hot','cloud','rain','calm'].filter(x=>x!==nx)[G.day%3]);
+ const nx=G.wx[G.day]||w,fcw=(G.fcOk[G.day]||(X&&X.pk('weather')&&(G.day%5)))?nx:(['hot','cloud','rain','calm'].filter(x=>x!==nx)[G.day%3]);
  const lg=G.log.slice(-8,G.rd?-1:undefined).map(l=>`<p class="${l.c}">${E(l.s)}</p>`).join('');
  let body='';
  if(G.ev)body=`<div class="ev ${G.ev.cls||''}"><h3>${G.ev.t}</h3><p>${E(G.ev.x)}</p><div class="acts">${G.ev.o.map((o,i)=>`<button class="ab w" data-a="eo" data-v="${i}" ${o[2]?'disabled':''}>${o[0]}${o[3]?`<small>${E(o[3])}</small>`:''}</button>`).join('')}</div></div>`;
- else if(G.rd)body=`<div class="ev"><p class="${G.rd.c}" style="${G.rd.c==='g'?'color:#9affc8':G.rd.c==='b'?'color:#ff9a9a':G.rd.c==='n'?'color:#ffe08a':''}">${E(G.rd.s)}</p><div class="acts"><button class="ab w hot" data-a="next">${G.day>=30?'⛵ วันสุดท้าย':`▶ วันที่ ${G.day+1}`}</button></div></div>`;
+ else if(G.rd)body=`<div class="ev"><p class="${G.rd.c}" style="${G.rd.c==='g'?'color:#9affc8':G.rd.c==='b'?'color:#ff9a9a':G.rd.c==='n'?'color:#ffe08a':''}">${E(G.rd.s)}</p>${X&&!G.nd&&G.day<30?X.nightHtml():`<div class="acts"><button class="ab w hot" data-a="next">${G.day>=30?'⛵ วันสุดท้าย':`▶ วันที่ ${G.day+1}`}</button></div>`}</div>`;
  M.innerHTML=`<button class="isX" data-a="x">✕</button>
- <div class="hd"><b>🏝️ วันที่ ${G.day}</b><span class="sub">/30</span><span class="wx">${WX[w].ic} ${WX[w].n}</span></div>
+ <div class="hd"><b>🏝️ วันที่ ${G.day}</b><span class="sub">/30</span>${X?X.hdHtml():''}<span class="wx">${WX[w].ic} ${WX[w].n}</span></div>
+ ${X?X.sceneHtml():''}
  <div class="bars ${hal?'hal':''}">${bar('💧','น้ำ',G.st.w,'#5ad0ff')}${bar('🍖','อิ่ม',G.st.f,'#ffb36a')}${bar('💪','แรง',G.st.e,'#7affa0')}${bar('🧠','ใจ',G.st.m,'#d0a0ff')}</div>
  <div class="chips">${cps}${G.ph>0?`<span class="chip">📱 ${G.ph}%</span>`:''}${bu}${inv}</div>
  ${body}
@@ -466,7 +478,8 @@ function draw(){
  <div class="fc">🌥️ ${FC[fcw]} <span style="opacity:.55">(เดาจากฟ้า อาจผิด)</span></div>
  ${has('kit')&&G.st.e<60?'<button class="ab w gh" data-a="kit" style="width:100%;margin-top:6px">🩹 ใช้ชุดปฐมพยาบาล <small>แรง +22 · ไม่เสียวัน</small></button>':''}
  <div class="log" id="isLog">${lg}</div>
- <div class="map ${hal?'hal':''}">${map}</div>`;
+ <div class="map ${hal?'hal':''}">${map}</div>${X?X.extraHtml():''}`;
+ if(X)X.afterDraw();
  const lgE=$$('isLog');if(lgE)lgE.scrollTop=lgE.scrollHeight;
 }
 function drawEnd(M){
@@ -479,35 +492,43 @@ function drawEnd(M){
  <div class="big"><div class="e">${D.ic}</div><h3 style="color:${D.c}">${D.n}</h3><div class="sub">${k==='dead'?'อยู่ได้':'รอด'} ${G.day} วัน · ${SC[G.sc].ic} ${SC[G.sc].n}</div></div>
  <div class="card">${E(tx)}</div>
  <div class="card" style="text-align:center"><b>ฉากจบที่เคยเจอ</b><div class="got">${Object.keys(END).map(e=>`<span class="${rec.got&&rec.got[e]?'':'no'}" title="${END[e].n}">${END[e].ic}</span>`).join('')}</div><div class="note">ยังมีฉากจบที่ซ่อนอยู่ เกาะแต่ละวันมีความลับไม่เหมือนกัน</div></div>
+ ${X?X.endHtml():''}
  <button class="ab w hot" data-a="start" data-v="r" style="width:100%">🎲 ลองเกาะสุ่ม (ฝึกเล่น)</button>
  <button class="ab w gh" data-a="home" style="width:100%;margin-top:8px">‹ หน้าแรกติดเกาะ</button>
- <div class="note">เบต้า · ยังไม่ขึ้นทำเนียบ · ไม่กระทบเซฟชีวิต</div>`;
+ <div class="note">เล่นเสริม · ไม่ขึ้นทำเนียบ · ไม่กระทบเซฟชีวิต</div>`;
+ if(X)X.afterEnd();
 }
 function intro(){
  const M=(root(),$$('isMain')),run=LG('murim_isle_run',null),rec=LG('murim_isle',{d:{},got:{}}),td=today(),best=rec.d&&rec.d[td];
  const sd=newPeek(td);
  M.innerHTML=`<button class="isX" data-a="x">✕</button>
- <h2>🏝️ ติดเกาะ <span style="font-size:11px;padding:2px 7px;border-radius:999px;background:#1a7aa8;vertical-align:middle">BETA</span></h2>
+ <h2>🏝️ ติดเกาะ <span style="font-size:11px;padding:2px 7px;border-radius:999px;background:#1a7aa8;vertical-align:middle">2.0</span></h2>
  <div class="sub">ทะเลไทย ยุคปัจจุบัน · เอาตัวรอดทีละวัน สูงสุด 30 วัน</div>
  <div class="card"><b>เกาะวันนี้</b> · ${SC[sd].ic} ${SC[sd].n}<br><span style="opacity:.8">ทุกคนทั้งประเทศได้เกาะเดียวกัน อากาศเดียวกัน · เลือกเหมือนกันผลก็เหมือนกัน</span>${best?`<br>🏅 สถิติวันนี้ของคุณ: ${END[best.end].ic} ${best.end==='dead'?'อยู่ได้':'รอด'} ${best.day} วัน`:''}</div>
  <div class="card"><b>วิธีเล่น</b><ul>
- <li><b>1 วัน = 1 เหตุการณ์</b> เลือกทางรอดของวันนั้น แล้วกด ▶ วันถัดไป</li>
+ <li><b>1 วัน = เรื่องกลางวัน + 🌙 กลางคืน</b> เลือกทางรอด แล้วเลือกว่าคืนนี้จะทำอะไร</li>
+ <li>🎮 ตกปลา ปั่นไฟ ปีนมะพร้าว ดำน้ำ ผูกแพ เป็น<b>มินิเกม</b> · 🔨 สร้างของได้ 20 อย่าง ดู 📜 สูตรสร้างของใต้แผนที่</li>
+ <li>👥 เพื่อนแต่ละคนมี<b>ความไว้ใจ</b> 💛🙂😠 คุยตอนกลางคืนจะได้รู้ความลับ · เลือกเห็นแก่ตัวบ่อย เขาอาจแยกกลุ่มหรือโหวตสวน</li>
  <li><b>💧น้ำ 🍖อิ่ม</b> ลดทุกวัน ถ้าหมดจะเสีย <b>💪แรง</b> · แรงหมด = จบ</li>
  <li><b>🧠ใจ</b> ต่ำมากจะเริ่มเห็นภาพหลอน · โลมา เพื่อน กองไฟ ช่วยได้</li>
  <li>เลือกเดินสำรวจเพื่อเปิดแผนที่: ลำธาร มะพร้าว ซากเรือ หน้าผา…</li>
  <li>สร้าง 🔥กองไฟ 🏕️เพิง 🆘ป้าย 🪣ที่รองน้ำ 🛶แพ · ดูพยากรณ์ฟ้าเตรียมรับพายุ</li>
- <li>ทุกเกาะมี <b>ความลับ</b> เพื่อนบางคนก็มีเรื่องปิดบัง · คืนพระจันทร์สว่างลองย่องไปดู</li></ul></div>
+ <li>ทุกเกาะมี <b>ความลับ</b> (6 แบบ บางแบบหายากมาก) · ตายแล้วรอบหน้าอาจเจอสิ่งที่ตัวเองทิ้งไว้</li></ul></div>
  ${run&&!run.end?`<button class="ab w hot" data-a="cont" style="width:100%">▶ เล่นต่อ · วันที่ ${run.day}</button>`:''}
  <button class="ab w ${run&&!run.end?'':'hot'}" data-a="start" style="width:100%;margin-top:8px">🏝️ เริ่มเกาะวันนี้${run&&!run.end?' (เริ่มใหม่)':''}</button>
  <button class="ab w gh" data-a="start" data-v="r" style="width:100%;margin-top:8px">🎲 เกาะสุ่ม (ฝึกเล่น ไม่นับสถิติ)</button>
- <div class="note">เบต้า: เล่นในเครื่องอย่างเดียว · ยังไม่ขึ้นทำเนียบ · ไม่กระทบตัวละครในโลกหลัก</div>`;
+ ${X?X.introHtml():''}
+ <div class="note">เล่นเสริม · ไม่ขึ้นทำเนียบ · ไม่กระทบตัวละครในโลกหลัก</div>`;
  $$('isS').scrollTop=0;
 }
 const newPeek=seed=>['longtail','squid','dive'][Math.floor(rngOf(seed^0x51ED)()*3)];
-function startRun(rnd){const run=LG('murim_isle_run',null);if(run&&!run.end&&!confirm('ทิ้งรอบที่เล่นค้างไว้แล้วเริ่มใหม่?'))return;
- newGame(rnd?(Math.random()*4294967295)>>>0:today(),!rnd);pickDay();save();draw();$$('isS').scrollTop=0;vb(30)}
-window.isleOpen=function(){root();G=null;intro()};
-window.isleClose=function(){save();G=null;const s=$$('isS');if(s)s.remove()};
+function startRun(rnd,opt){const run=LG('murim_isle_run',null);if(!opt&&run&&!run.end&&!confirm('ทิ้งรอบที่เล่นค้างไว้แล้วเริ่มใหม่?'))return;
+ if(X&&!opt)return X.pickItem(o=>startRun(rnd,o));
+ newGame(rnd?(Math.random()*4294967295)>>>0:today(),!rnd,opt);pickDay();save();draw();$$('isS').scrollTop=0;vb(30);if(X)X.onStart()}
+function xInit(){if(X||typeof window._isle2!=='function')return;try{X=window._isle2(A())}catch(e){console.error('isle2',e);X=null}}
+window.isleOpen=function(){root();G=null;xInit();if(X)return intro();const M=$$('isMain');if(M)M.innerHTML='<button class="isX" data-a="x">✕</button><div class="note" style="margin-top:40px">🌊 กำลังพาเรือเข้าฝั่ง…</div>';
+ let did=0;const go=()=>{if(did)return;did=1;xInit();if($$('isS')&&!G)intro()};try{(window.wLoad?wLoad('isle2'):Promise.reject()).then(go,go)}catch(e){go()}setTimeout(go,6000)};
+window.isleClose=function(){save();if(X)try{X.onClose()}catch(e){}G=null;const s=$$('isS');if(s)s.remove()};
 
 // ---------- การ์ดหน้าแรก ----------
 function art(c,f){c.width=96;c.height=64;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
@@ -531,7 +552,7 @@ function mount(){try{const P=$$('wPick');if(!P)return;const S0=P.querySelector('
  const tab=P.querySelector('.wcT button[data-c="mod"]'),on=P.querySelector('.wcT button.on'),isMod=!!(on&&on.dataset.c==='mod')||(!on&&!!P.querySelector('.wpS .wc.on[data-k="mw"]'));
  if(tab){const sm=tab.querySelector('small');if(sm&&!sm.dataset.is){sm.dataset.is=1;sm.textContent=sm.textContent+' + ติดเกาะ'}}
  let e=$$('isEnt');const run=LG('murim_isle_run',null),lbl=run&&!run.end?`▶ เล่นต่อ · วันที่ ${run.day}`:'🏝️ เกาะวันนี้ · ดูวิธีเล่น';
- if(!e){e=document.createElement('div');e.id='isEnt';e.onclick=()=>isleOpen();e.innerHTML=`<canvas width="96" height="64"></canvas><div class="t"><b>🏝️ ติดเกาะ</b><span class="bt">BETA</span><span class="bt" style="background:#ffffff26">โหมดยุคปัจจุบัน</span></div><small>เที่ยวทะเลไทยแล้วพายุเข้า · 1 วัน 1 เหตุการณ์ · ทั้งประเทศได้เกาะเดียวกันทุกวัน</small><button class="go" type="button">${lbl}</button>`;
+ if(!e){e=document.createElement('div');e.id='isEnt';e.onclick=()=>isleOpen();e.innerHTML=`<canvas width="96" height="64"></canvas><div class="t"><b>🏝️ ติดเกาะ</b><span class="bt">2.0</span><span class="bt" style="background:#ffffff26">โหมดยุคปัจจุบัน</span></div><small>เที่ยวทะเลไทยแล้วพายุเข้า · 1 วัน 1 เหตุการณ์ · ทั้งประเทศได้เกาะเดียวกันทุกวัน</small><button class="go" type="button">${lbl}</button>`;
   if(!FR)FR=[0,1].map(f=>{const c=document.createElement('canvas');art(c,f);return c});const c=e.querySelector('canvas'),x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(FR[0],0,0);
   try{io=io||new IntersectionObserver(es=>es.forEach(z=>{vis=z.isIntersecting}));io.observe(c)}catch(_){vis=true}}
  if(e.previousElementSibling!==S0)S0.insertAdjacentElement('afterend',e);
@@ -541,16 +562,18 @@ function mount(){try{const P=$$('wPick');if(!P)return;const S0=P.querySelector('
 setInterval(mount,800);mount();
 
 // ---------- ดีบัก/จำลอง ----------
-function sim(n,seed){const out={},days=[];const keep=G;for(let r=0;r<(n||50);r++){newGame(seed!=null?seed+r:(Math.random()*1e9)>>>0,false);pickDay();let g=0;
-  while(!G.end&&g++<300){if(G.ev){const ok=G.ev.o.filter(o=>!o[2]);(ok[Math.floor(Math.random()*ok.length)]||G.ev.o[0])[1]()}else if(G.rd)nextDay();else pickDay()}
+function sim(n,seed){const out={},days=[];const keep=G;for(let r=0;r<(n||50);r++){newGame(seed!=null?seed+r:(Math.random()*1e9)>>>0,false,{item:['knife','lighter','phone','repel','doll'][r%5],sim:1});G.sim=1;pickDay();let g=0;
+  while(!G.end&&g++<400){if(G.ev){const ok=G.ev.o.filter(o=>!o[2]);(ok[Math.floor(Math.random()*ok.length)]||G.ev.o[0])[1]()}else if(G.rd){if(X&&!G.nd&&G.day<30){const K=X.nightKeys();X.night(K[Math.floor(Math.random()*K.length)])}else nextDay()}else pickDay()}
   const k=G.end||'stuck';out[k]=(out[k]||0)+1;days.push(G.day)}G=keep;LP('murim_isle_run',null);out.avgDay=Math.round(days.reduce((a,b)=>a+b,0)/days.length);return out}
 // ผู้เล่นฉลาดจำลอง: ลองทุกตัวเลือกล่วงหน้า 1 ก้าว เลือกที่ค่าต่ำสุดสูงสุด (ใช้วัดความยาก)
 function simSmart(n,seed){const out={},days=[];const keep=G;const sc=()=>G.end?(G.end==='dead'?-999:500):Math.min(G.st.w,G.st.f,G.st.e)+G.st.m*.3+(G.b.fire?8:0)+(G.b.shel?6:0)+(G.f.resc?40:0)+G.inv.wood*.5;
- for(let r=0;r<(n||50);r++){newGame(seed!=null?seed+r:(Math.random()*1e9)>>>0,false);pickDay();let g=0;
-  while(!G.end&&g++<300){if(G.ev){const base=JSON.stringify(Object.assign({},G,{ev:null})),evs=G.ev;let best=-1e9,bi=0;
+ for(let r=0;r<(n||50);r++){newGame(seed!=null?seed+r:(Math.random()*1e9)>>>0,false,{item:['knife','lighter','phone','repel','doll'][r%5],sim:1});G.sim=1;pickDay();let g=0;
+  while(!G.end&&g++<400){if(G.ev){const base=JSON.stringify(Object.assign({},G,{ev:null})),evs=G.ev;let best=-1e9,bi=0;
     evs.o.forEach((o,i)=>{if(o[2])return;G=JSON.parse(base);G.ev=evs;try{o[1]()}catch(e){}let v=sc();if(G.ev&&!G.end)v-=1;v+=Math.random()*3;if(v>best){best=v;bi=i}});
-    G=JSON.parse(base);G.ev=evs;evs.o[bi][1]()}else if(G.rd)nextDay();else pickDay()}
+    G=JSON.parse(base);G.ev=evs;evs.o[bi][1]()}else if(G.rd){if(X&&!G.nd&&G.day<30)X.night(X.nightKeys()[0]);else nextDay()}else pickDay()}
   const k=G.end==='dead'?'dead:'+G.f.cause:G.end||'stuck';out[k]=(out[k]||0)+1;days.push(G.day)}G=keep;LP('murim_isle_run',null);out.avgDay=Math.round(days.reduce((a,b)=>a+b,0)/days.length);return out}
-window._isle={get G(){return G},sim,simSmart,end:k=>{if(G)finish(k)},T,END};
+function A(){return{get G(){return G},set G(v){G=v},ev,done,O,add,has,known,ch,pk,rr,log,reveal,finish,die,draw,save,explore,build,canB,frontier,exOpts,waterOpts,foodOpts,woodRun,rest,talk,nextDay,pickDay,vessel,launch,F_fish,
+  T,IT,BU,CP,SC,END,POOL,WX,E,LG,LP,vb,nb,today,rngOf,intro,startRun,root,$$}}
+window._isle={get G(){return G},get X(){return X},dbg:()=>A(),sim,simSmart,end:k=>{if(G)finish(k)},T,END};
 try{wReady('isle')}catch(e){}
 })();
