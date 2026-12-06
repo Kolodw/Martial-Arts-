@@ -23,10 +23,19 @@ const R=(seed,n)=>Math.abs(seed|0)%n;
 // =====================================================================
 // ก. ตัวกำกับฉาก
 // =====================================================================
-const C={who:[],wT:0,crowd:'',cT:0,act:'',aT:0,storm:0,bolts:null,brew:null,show:0,mem:null,back:null,past:null,arc:null,ex:0,evId:null,evT:0,evRare:0,seed:1};
+const C={who:[],wT:0,crowd:'',cT:0,act:'',aT:0,storm:0,bolts:null,brew:null,show:0,mem:null,back:null,past:null,arc:null,ex:0,evId:null,evT:0,evRare:0,seed:1,npc:'',npcAs:'',npcT:0,why:[],whyT:0,src:''};
 function setWx(k){try{S.pxeWx={k,a:S.age|0}}catch(e){}}
-function cue(sc,d){if(!sc||!S)return;const t=now(),D=d||14000;
- if(sc.who){C.who=[].concat(sc.who).slice(0,4);C.wT=t+D;C.seed=(Math.random()*1e6)|0}
+const PX=()=>window._pxi;
+// ชื่อจริงจากสถานะเกม (ใช้จับชื่อในข้อความ)
+function names(){const K={};try{K.master=S.smaster&&S.smaster.n||'';K.nem=S.nem&&S.nem.alive&&!S.nem.peace?S.nem.n:'';K.parents=(S.parents||[]).some(p=>p&&p.alive);K.spouse=spName();K.kids=(S.children||[]).filter(c=>c&&c.alive!==false).map(c=>c.n);
+ const f=xfoe();if(f)K.xfoe=[f.n,f.alias].filter(Boolean);if(C.npc&&now()-C.npcT<60000)K.npc=C.npc}catch(e){}return K}
+function spName(){try{return S.spouse?(typeof S.spouse==='string'?S.spouse:S.spouse.n):''}catch(e){return''}}
+function xfoe(){try{const f=LS.get('murim_xfoe',null);return f&&f.n?f:null}catch(e){return null}}
+// เหตุผลของฉาก (ป้าย "ฉากนี้มาจาก…")
+function whyOf(sc){const P=PX(),o=[];if(!P)return o;[].concat(sc.who||[]).forEach(r=>o.push(P.RN[r]||r));if(sc.crowd)o.push(P.CN[sc.crowd]||sc.crowd);if(sc.wx)o.push(P.WN[sc.wx]||sc.wx);
+ if(sc.place)o.push(sc.place==='burn'?'ป่าไหม้':'หมู่บ้านถูกปล้น');if(sc.bolts)o.push(`สายฟ้าทัณฑ์ ${sc.bolts} สาย`);if(sc.brew)o.push('หลอมโอสถ');if(sc.mem)o.push('ความทรงจำ');if(sc.back)o.push('กลับที่เดิม');if(sc.past)o.push('ชาติก่อน');if(sc.storm)o.push('ก่อนศึก');if(sc.show)o.push('ได้อาวุธ');if(sc.act)o.push('ท่าหลังเลือก');return o}
+function cue(sc,d,src,why){if(!sc||!S)return;const t=now(),D=d||14000;
+ if(sc.who){C.who=[].concat(sc.who).slice(0,4);C.wT=t+D;C.seed=(Math.random()*1e6)|0;if(sc.as)C.npcAs=sc.as}
  if(sc.crowd){C.crowd=sc.crowd;C.cT=t+D}
  if(sc.act){C.act=sc.act;C.aT=t;if(sc.act==='fight')setMood('fight',3000)}
  if(sc.mood)setMood(sc.mood,3000);
@@ -37,63 +46,45 @@ function cue(sc,d){if(!sc||!S)return;const t=now(),D=d||14000;
  if(sc.brew)C.brew={c:sc.brew,t0:t};
  if(sc.show)C.show=t;
  if(sc.mem)memGo();if(sc.back)backGo();if(sc.past)pastGo();
- if(sc.place)placeMark(sc.place)}
-// ---------- เดาจากข้อความ ----------
-const ROLE=[['beggar',/ขอทาน/],['merchant',/พ่อค้า|แม่ค้า|คาราวาน|เถ้าแก่/],['monk',/หลวงจีน|ภิกษุ|พระสงฆ์|พระธุดงค์|หลวงพ่อ/],['taoist',/นักพรต|นักบวชเต๋า|เต๋า/],
- ['soldier',/ทหาร|องครักษ์|ผู้คุม|ยาม(?!ค่ำ|เช้า)/],['police',/ตำรวจ|สารวัตร/],['bandit',/โจร|ปล้น|มือสังหาร|นักฆ่า/],['official',/ขุนนาง|ข้าหลวง|เจ้าเมือง|ราชสำนัก/],['doctor',/หมอ|แพทย์/],
- ['elder',/ชายชรา|หญิงชรา|ยายแก่|ตาแก่|คนแก่/],['beauty',/หญิงสาว|สาวงาม|แม่นาง/],['youth',/ชายหนุ่ม|หนุ่มน้อย/],['child',/เด็กน้อย|เด็กกำพร้า|เด็กหลง/],
- ['spouse',/ภรรยา|สามี|คู่ชีวิต/],['kid',/ลูกชาย|ลูกสาว|บุตร/]];
-const CROWD=[['wedding',/แต่งงาน|งานแต่ง|วิวาห์|งานมงคล/],['funeral',/งานศพ|ไว้ทุกข์|ฝังศพ|พิธีศพ/],['arena',/ลานประลอง|เวทีประลอง|ประลองยุทธ์|ศึกชิง|การแข่ง/],['festival',/เทศกาล|งานวัด|โคมลอย|ตรุษ/]];
-const WXR=[['snow',/หิมะ|หน้าหนาว|หนาวเหน็บ|ลมหนาว/],['rain',/ฝนตก|ฝนกระหน่ำ|พายุฝน|ฝนห่าใหญ่|น้ำท่วม/],['leaves',/ใบไม้ร่วง|ฤดูใบไม้ร่วง/],['petals',/ดอกท้อ|ใบไม้ผลิ|ซากุระ|ดอกไม้บาน/]];
-const RXP=/พ่อ(?!ค้า|มด|ครัว|บ้าน|เมือง|เลี้ยง)|แม่(?!น้ำ|ทัพ|ค้า|ครัว|นม|มด|เหล็ก|บ้าน|เฒ่า|นาง|เลี้ยง)|บิดา|มารดา/;
-function infer(t){const sc={},who=[];
- try{if(S.nem&&S.nem.alive&&!S.nem.peace&&((S.nem.n&&t.includes(S.nem.n))||/คู่แค้น|คู่อาฆาต|ศัตรูเก่า/.test(t)))who.push('nem')}catch(e){}
- if(/อาจารย์|ผู้อาวุโส|ปรมาจารย์/.test(t))who.push('master');
- try{if(RXP.test(t)&&(S.parents||[]).some(p=>p&&p.alive))who.push('parents')}catch(e){}
- for(const [k,re] of ROLE){if(who.length>=3)break;if(re.test(t)&&!who.includes(k))who.push(k)}
- if(who.length)sc.who=who;
- for(const [k,re] of CROWD)if(re.test(t)){sc.crowd=k;break}
- for(const [k,re] of WXR)if(re.test(t)){sc.wx=k;break}
- if(/นึกถึง|ระลึกถึง|ความทรงจำ|ย้อนนึก|หวนนึก|หวนคิด/.test(t))sc.mem=1;
- if(/กลับไปที่|หวนคืน|กลับมาที่|กลับบ้านเกิด|บ้านเก่า|ที่เดิมอีกครั้ง/.test(t))sc.back=1;
- if(/ชาติก่อน|ชาติที่แล้ว|อดีตชาติ|ชาติปางก่อน|ชีวิตก่อน/.test(t))sc.past=1;
- if(/เตรียม(ตัว|พร้อม|การรบ)|ก่อน(ศึก|การประลอง|ฝ่าทัณฑ์|ออกรบ)|คืนก่อนศึก|ศึกใหญ่ใกล้/.test(t))sc.storm=1;
- if(/ทัณฑ์สวรรค์|ฝ่าทัณฑ์|ทัณฑ์ฟ้า|ทัณฑ์อัสนี|สายฟ้าทัณฑ์|ทัณฑ์สายฟ้า/.test(t)){const m=t.match(/(\d+)\s*(สาย|ครั้ง|ระลอก|ลูก|ชั้น)/);sc.bolts=m?+m[1]:3}
- if(/หลอมโอสถ|ปรุงยา|หลอมยา|เตาโอสถ|กลั่นยา|หลอมเม็ดยา/.test(t))sc.brew=/ล้มเหลว|ระเบิด|ไหม้|เสียหาย|พัง/.test(t)?'bad':/ล้ำค่า|สูงสุด|ชั้นเลิศ|ระดับสูง|สมบูรณ์|ทองคำ|เทพ/.test(t)?'gold':'good';
- if(/ไฟป่า|ป่า.{0,14}(ไหม้|มอดไหม้|วอด)/.test(t))sc.place='burn';
- else if(/(ปล้น|เผา|บุก|ถล่ม).{0,16}(หมู่บ้าน|ตำบล|เมือง)|(หมู่บ้าน|เมือง|ตำบล).{0,16}(ถูกปล้น|ถูกเผา|พังพินาศ|ราบเป็นหน้ากลอง)/.test(t))sc.place='raid';
- if(/ได้(รับ)?\s*(ดาบ|กระบี่|ทวน|หอก|ง้าว|อาวุธ|กระบอง)/.test(t))sc.show=1;
- return sc}
-const ACT=[['flee',/หนี|ถอย|เลี่ยง|วิ่ง|หลบไป|หลบหน้า/],['help',/ช่วย|ยื่นมือ|รักษา|แบ่ง|ปลอบ|โอบ|ให้(เงิน|ข้าว|อาหาร|ยา|ที่พัก)/],['fight',/สู้|โจมตี|ประลอง|ฟัน|ท้า|ลงมือ|ปะทะ|ตอบโต้/],
- ['bow',/คำนับ|ขอโทษ|ยอม(รับ|แพ้)?|ก้มหัว|คุกเข่า|ขอบคุณ|ขอขมา/],['refuse',/ปฏิเสธ|ไม่รับ|เมิน|เพิกเฉย|ไม่สน|เดินผ่าน|ปล่อยไว้|ไม่ยุ่ง/],['take',/รับ(เงิน|ของ|รางวัล|ไว้)|เก็บ|ยึด|ขโมย|ฉก|ซื้อ/]];
-const SC_KEYS=['who','crowd','act','mood','prop','wx','storm','bolts','brew','show','mem','back','past','place'];
+ if(sc.place)placeMark(sc.place);
+ const w=why&&why.length?why:whyOf(sc);if(w.length){C.why=w.slice(0,6);C.src=src||'';C.whyT=t+D}}
+function guess(t){const P=PX();if(!P)return{sc:{},why:[]};return P.infer(t,names())}
 // ---------- ทางเข้าจาก evd.js ----------
-window._pxe={SC_KEYS,cue:(sc,d)=>{try{if(on()){cue(sc,d);C.ex=now()+600}}catch(e){}},
- ev(e,ctx){try{if(!on()||!e)return;C.evId=e.id;C.evT=now();C.evRare=(e.once||(e.p!=null&&e.p<=.02))?1:0;if(e.sc){cue(e.sc);C.ex=now()+600}}catch(x){}}};
-
+window._pxe={cue:(sc,d)=>{try{if(on()){cue(sc,d,'ข้อมูลฉากของตัวเลือก');C.ex=now()+600}}catch(e){}},
+ ev(e,ctx){try{if(!on()||!e)return;C.evId=e.id;C.evT=now();C.evRare=(e.once||(e.p!=null&&e.p<=.02))?1:0;C.npc=(ctx&&ctx.npc)||'';C.npcT=now();C.npcAs='';
+  if(e.sc){cue(e.sc,16000,`ข้อมูลฉากของเหตุการณ์ “${strip(e.t).trim().slice(0,28)}”`);C.ex=now()+600}}catch(x){}}};
 // =====================================================================
 // ข. ตัวละครในฉาก (วาดลงฉากเดิมก่อนแปลงพิกเซล → สีเข้าชุดเดียวกัน)
 // =====================================================================
 const RL={beggar:{robe:'#7a6a58',patch:1,staff:'#6a4a2a',belt:'#4a3a2a'},merchant:{robe:'#b8864a',trim:'#6a4a2a',belt:'#6a4a2a',jade:1},monk:{robe:'#d8842a',trim:'#8a3a1a',hat:'bald',belt:'#8a3a1a',g:'ชาย'},
  taoist:{robe:'#4a5a7a',trim:'#e8e8e8',hat:'hood',hoodC:'#3a4a6a',staff:'#8a6a3a'},soldier:{robe:'#5a3a2a',arm:'#9a9aa6',belt:'#2a2a2a',sword:'#c8ccd6',g:'ชาย'},police:{robe:'#2a3a6a',trim:'#c8a040',belt:'#1a1a2a',hat:'visor'},
- bandit:{robe:'#2a2a2e',hat:'mask',maskC:'#1a1a1a',sword:'#b8bcc6',belt:'#6a1a1a',g:'ชาย'},official:{robe:'#a8282a',trim:'#e8c860',belt:'#e8c860',hat:'official',g:'ชาย'},doctor:{robe:'#e8e4d8',trim:'#4a8a6a',belt:'#4a8a6a'},
+ bandit:{robe:'#2a2a2e',hat:'mask',maskC:'#1a1a1a',sword:'#b8bcc6',belt:'#6a1a1a',g:'ชาย'},official:{robe:'#a8282a',trim:'#e8c860',belt:'#e8c860',hat:'official',g:'ชาย'},doctor:{robe:'#e8e4d8',trim:'#4a8a6a',belt:'#4a8a6a'},teacher:{robe:'#5a6a8a',trim:'#e8e8e8',belt:'#3a3a4a'},
  elder:{robe:'#8a7a6a',age:72,old:1,hair:'#e6e6e6',staff:'#7a5030'},beauty:{g:'หญิง',robe:'#e87aa0',trim:'#fff0f4',age:19},youth:{g:'ชาย',age:20},child:{age:8}};
-function roleLook(r,i){const sd=hsh(r+C.seed+i),D=RL[r]||{},g=D.g||(sd%2?'ชาย':'หญิง'),age=D.age||(24+sd%24);const o=Object.assign(lookOf(r+sd,g,age,sd),D);
+function roleLook(r,i,nm){const sd=nm?hsh(nm):hsh(r+C.seed+i),D=RL[r]||{},g=D.g||(sd%2?'ชาย':'หญิง'),age=D.age||(24+sd%24);const o=Object.assign(lookOf(nm||(r+sd),g,age,sd),D);
  if(age>=60){o.hair='#e6e6e6';o.old=1;if(g==='ชาย')o.beard='#f0f0f0'}else if(age>=45&&g==='ชาย'&&sd%3===0)o.beard='#5a5a62';return{o,tag:r}}
 function nemLook(){const n=S.nem.n,sd=hsh(n),g=S.nem.g||(sd%3?'ชาย':'หญิง'),o=lookOf(n,g,Math.max(16,(S.age|0)+(sd%9)-4),sd);o.robe=['#3a1a2a','#1a2a3a','#2a2a2a','#4a1a1a','#1a3a2a'][sd%5];o.belt='#a01020';o.trim='#111';o.sword='#c8ccd6';return{o,tag:'nem'}}
+function xfoeLook(){const f=xfoe();if(!f)return null;const sd=hsh(String(f.seed||f.n)),g=sd%2?'ชาย':'หญิง',o=lookOf('xf'+sd,g,Math.max(18,(S.age|0)),sd);o.robe='#2a1030';o.trim='#c8183a';o.belt='#c8183a';o.aura='#a01a3a';return{o,tag:'xfoe'}}
 function masterLook(){const m=S.smaster;if(!m)return null;const n=m.n||'อาจารย์';if(!S.pxeM||S.pxeM.n!==n)S.pxeM={n,a:S.age|0};const age=58+((S.age|0)-S.pxeM.a),sd=hsh(n),g=m.g||'ชาย';
  const o=lookOf(n,g,age,sd);o.old=1;o.hair=age>=64?'#eeeeee':'#9a9aa2';if(g==='ชาย')o.beard=age>=64?'#f4f4f4':'#8a8a92';o.robe=['#e8e4d8','#4a5a7a','#6a4a3a','#2a3a4a'][sd%4];o.trim='#c8a040';if(age>=75)o.staff='#7a5030';return{o,tag:'master'}}
-function parentLooks(){const L=[];try{(S.parents||[]).forEach(p=>{if(!p||!p.alive)return;const age=(p.age|0)+(S.age|0),o=lookOf(p.n,p.g,age);if(age>=60){o.hair='#e6e6e6';o.old=1}else if(age>=48)o.hair='#8a8a94';if(age>=55&&p.g==='ชาย')o.beard=age>=62?'#f0f0f0':'#6a6a72';L.push({o,tag:'parent'})})}catch(e){}return L.slice(0,2)}
-function spouseLook(){try{const sp=S.spouse?(typeof S.spouse==='string'?S.spouse:S.spouse.n):null;if(!sp)return null;return{o:lookOf(sp,S.gender==='ชาย'?'หญิง':'ชาย',Math.max(18,(S.age|0)+((hsh(sp)%7)-3))),tag:'spouse'}}catch(e){return null}}
-function kidLook(){try{const k=(S.children||[]).filter(c=>c&&c.alive!==false).sort((a,b)=>(a.age|0)-(b.age|0))[0];if(!k)return null;return{o:lookOf(k.n,k.g,Math.max(3,k.age|0)),tag:'kid'}}catch(e){return null}}
-function forRole(r,i){if(r==='nem')return S.nem&&S.nem.n?[nemLook()]:[];if(r==='master'){const m=masterLook();return m?[m]:[roleLook('elder',i)]}if(r==='parents')return parentLooks();
- if(r==='spouse'){const s=spouseLook();return s?[s]:[]}if(r==='kid'){const k=kidLook();return k?[k]:[roleLook('child',i)]}if(MOD(wk())&&r==='soldier')r='police';return[roleLook(r,i)]}
+// หน้าตาคนในครอบครัว: ใช้ตัวกำหนดสีเดียวกับฉากเดิมของเกม (แม่ = seed+3 · คู่ชีวิต = seed+7 · ลูกคนที่ i = seed+i*13) ให้หน้าตรงกันทุกที่
+const AV=(sd,g)=>{try{return avatarCols(sd,g)}catch(e){return{skin:'#e8c0a0',hair:'#2a2020',robe:'#6a6aa8'}}};
+const momDrawn=type=>type==='cradle'||(type==='home'&&(S.age|0)<10);
+function parentLooks(type){const L=[];try{(S.parents||[]).forEach(p=>{if(!p||!p.alive)return;const fem=p.g==='หญิง'||/แม่|มารดา/.test(p.role||'');if(fem&&momDrawn(type))return;const c=AV((S.seed|0)+(fem?3:11),fem?'หญิง':'ชาย'),age=(p.age|0)+(S.age|0);
+  const o={age,g:fem?'หญิง':'ชาย',skin:c.skin,hair:age>=60?'#e6e6e6':age>=48?'#8a8a94':c.hair,robe:fem?'#c86a8a':'#6a7a5a',old:age>=65};if(age>=55&&!fem)o.beard=age>=62?'#f0f0f0':'#6a6a72';L.push({o,tag:'parent'})})}catch(e){}return L.slice(0,2)}
+function spouseLook(){try{if(!spName())return null;const g=S.gender==='ชาย'?'หญิง':'ชาย',c=AV((S.seed|0)+7,g);return{o:{age:S.age,g,skin:c.skin,hair:(S.age|0)>=60?'#e6e6e6':c.hair,robe:'#ff8fb3',old:(S.age|0)>=65},tag:'spouse'}}catch(e){return null}}
+function kidLook(){try{const A=(S.children||[]).filter(c=>c&&c.alive!==false);if(!A.length)return null;let i=0;A.forEach((c,k)=>{if((c.age|0)<(A[i].age|0))i=k});const k=A[i],g=i%2?'หญิง':'ชาย',c=AV((S.seed|0)+i*13,g);
+  return{o:{age:Math.max(3,k.age|0),g:k.g||g,skin:c.skin,hair:c.hair,robe:['#6fbf73','#e0a030','#5b8def'][i%3]},tag:'kid'}}catch(e){return null}}
+const famDrawn=()=>window._pxsFam===frame;
+function forRole(r,i,type){if(r==='nem')return S.nem&&S.nem.n?[nemLook()]:[];if(r==='xfoe'){const x=xfoeLook();return x?[x]:[]}if(r==='master'){const m=masterLook();return m?[m]:[roleLook('elder',i)]}if(r==='parents')return parentLooks(type);
+ if(r==='spouse'){if(famDrawn())return[];const s=spouseLook();return s?[s]:[]}if(r==='kid'){if(famDrawn())return[];const k=kidLook();return k?[k]:[roleLook('child',i)]}
+ if(r==='npc')return C.npc?[roleLook(C.npcAs||'youth',i,C.npc)]:[];if(MOD(wk())&&r==='soldier')r='police';return[roleLook(r,i)]}
 const CALMS={home:1,village:1,farm:1,teahouse:1,yard:1,market:1,library:1,cradle:1},TRAIN={waterfall:1,peak:1,yard:1};
 const FIG=[];// ตำแหน่งตัวละครเฟรมนี้ (ไว้ให้ชั้นบนวาดแผล/อีโมต)
 function drawP(ctx,x,y,o,pose){ctx.setTransform(6,0,0,6,0,0);g=ctx;PS=6;ctx.imageSmoothingEnabled=false;person(x,y,o,pose||'stand')}
 function host(ctx,type){FIG.length=0;if(!S||!S.alive||isBeast())return false;const t=now(),mx=meX|0,my=meY|0,se=(typeof sceneEvt!=='undefined'&&sceneEvt);let near=[];
- if(C.wT>t){C.who.forEach((r,i)=>{forRole(r,i).forEach(z=>z&&near.push(z))})}
- else if(!se){if((S.age|0)<16&&CALMS[type])near=parentLooks();if(!near.length&&S.smaster&&TRAIN[type]&&S.focus!=='love'){const m=masterLook();if(m)near.push(m)}}
+ if(C.wT>t){C.who.forEach((r,i)=>{forRole(r,i,type).forEach(z=>z&&near.push(z))})}
+ else if(!se){if((S.age|0)<16&&CALMS[type])near=parentLooks(type);if(!near.length&&S.smaster&&TRAIN[type]&&S.focus!=='love'){const m=masterLook();if(m)near.push(m)}
+  if(!near.length&&CALMS[type]&&!famDrawn()&&S.focus!=='love'&&moodOn()!=='fight'){const sp=spouseLook(),k=kidLook();if(sp)near.push(sp);if(k&&(k.o.age|0)<16)near.push(k)}}
  near=near.slice(0,3);
  const back=[],cr=C.cT>t?C.crowd:'',fam=(S.fame|0)>=30000||!!S.title;
  if(cr==='wedding')['#c83a3a','#e86a8a','#c8a040'].forEach((c,i)=>{const r=roleLook('youth',i+7);r.o.robe=c;r.o.g=i%2?'หญิง':'ชาย';back.push(r)});
@@ -103,13 +94,13 @@ function host(ctx,type){FIG.length=0;if(!S||!S.alive||isBeast())return false;con
  else if(!se&&fam&&(type==='market'||type==='village'||type==='teahouse'))[0,1].forEach(i=>{const r=roleLook(i?'beauty':'youth',i+31);r.tag='look';back.push(r)});
  // เงาคนรอเรื่องปีหน้า
  let shadow=false;try{shadow=!se&&(S.edq||[]).some(q=>q&&q.at<=(S.age|0)+1)}catch(e){}
- if(!near.length&&!back.length&&!shadow&&type!=='market')return false;
+ if(!near.length&&!back.length&&!shadow&&type!=='market')return true;
  try{const BX=[-48,48,-64,64];back.slice(0,4).forEach((z,i)=>{let x=mx+BX[i];if(x<2||x>150)x=mx-BX[i];x=cl(x,2,150);drawP(ctx,x,my-3,z.o,z.o.stance?'stand':'stand');FIG.push({x,y:my-3,o:z.o,tag:z.tag})});
   if(type==='market'&&!se&&!back.length)[0,1].forEach(i=>{const sp=i?.55:.38,x=((frame*sp+i*90)%190)-15;if(Math.abs(x-mx)<20)return;const r=roleLook(i?'merchant':'youth',i+41);drawP(ctx,x,my-4,r.o,'walk')});
   if(shadow){const x=cl(mx+(mx>80?-56:56),2,150),o={age:30,g:'ชาย',skin:'#1a1a22',hair:'#08080c',robe:'#101018',belt:'#08080c',trim:'#08080c',hat:'hood',hoodC:'#0c0c12'};drawP(ctx,x,my-3,o,'stand');FIG.push({x,y:my-3,o,tag:'shadow'})}
   const NX=[-15,14,-30];near.forEach((z,i)=>{let x=mx+NX[i];if(x<2)x=mx+[28,30,-30][i];if(x>150)x=mx-[28,30,30][i];x=cl(x,2,150);drawP(ctx,x,my,z.o,'stand');FIG.push({x,y:my,o:z.o,tag:z.tag})})}
  catch(e){console.error('pxe fig',e)}finally{meX=mx;meY=my}
- return near.length>0}
+ return true}
 EXT.host.push(host);
 
 // =====================================================================
@@ -284,12 +275,12 @@ const esc2=s=>String(s||'').replace(/[<>&"]/g,'');
 // จุดเกาะ
 // =====================================================================
 try{H.filter('choice','pxe',a=>{try{if(!on()||!a)return a;const t=strip(String(a.title||'')+' '+String(a.text||''));
-  if(now()>C.ex)cue(infer(t),16000);
+  if(now()>C.ex){const g2=guess(t);cue(g2.sc,16000,'เดาจากข้อความของเหตุการณ์',g2.why)}
   const m=t.match(/เส้นเรื่อง:\s*([^·]+?)\s*·\s*ตอน\s*(\d+)\/(\d+)/);if(m){C.arc={n:m[1].trim(),i:+m[2],tot:+m[3],until:now()+20000};try{(S.pxeA=S.pxeA||{})[C.arc.n]=C.arc.i}catch(e){}}
   if(C.evId&&now()-C.evT<300&&typeof a.text==='string'){const z=LSg('murim_pxsEv',{})[C.evId];if(z&&z.k!==lifeKey()&&a.text.indexOf('pxeCmp')<0)a=Object.assign({},a,{text:`<div class="pxeCmp">${z.u?`<img src="${z.u}" alt="">`:''}<span>🔁 ชีวิตก่อน (${esc2(z.n)}) เคยเจอเรื่องนี้ตอนอายุ ${z.a|0} และเลือก “${esc2(z.o)}”</span></div>`+a.text})}
  }catch(e){}return a})}catch(e){}
 try{H.on('picked','pxe',x=>{try{if(!on()||!x)return;const opt=x.opt||{},ot=strip(opt.t||opt.text||''),t=now();
-  if(!(opt.sc&&opt.sc.act)){for(const [k,re] of ACT)if(re.test(ot)){C.act=k;C.aT=t;if(k==='fight')setMood('fight',3000);break}}
+  if(!(opt.sc&&opt.sc.act)){const P=PX(),r=P&&P.act(ot);if(r){C.act=r.k;C.aT=t;if(r.k==='fight')setMood('fight',3000);C.why=[`ท่าหลังเลือก: “${r.w}”`].concat(C.whyT>t?C.why:[]).slice(0,6);C.whyT=Math.max(C.whyT,t+5000)}}
   if(C.wT>t-1000)C.wT=Math.max(C.wT,t+8000);if(C.cT>t-1000)C.cT=Math.max(C.cT,t+8000);if(C.arc&&C.arc.until>t)C.arc.until=t+12000;
   if(C.evId&&t-C.evT<600000){const id=C.evId,rare=C.evRare;C.evId=null;cmpSave(id,ot);
    if(rare){const R0=LSg('murim_pxsRare',{n:0,ids:{}});R0.ids=R0.ids||{};if(!R0.ids[id]){R0.ids[id]=1;R0.n=(R0.n|0)+1;LSs('murim_pxsRare',R0)}}
@@ -297,10 +288,13 @@ try{H.on('picked','pxe',x=>{try{if(!on()||!x)return;const opt=x.opt||{},ot=strip
   else if(C.arc&&C.arc.i>=C.arc.tot)setTimeout(()=>snapEvent('จบเส้นเรื่อง '+C.arc.n,1,'arc'),1100)}catch(e){}})}catch(e){}
 const DIE=/สิ้นใจ|เสียชีวิต|จากไปอย่างสงบ|ตายจาก|ลาโลก|สิ้นลม|ถึงแก่กรรม/;
 try{H.filter('feed','pxe',a=>{try{if(!a||!on())return a;const t=strip(a.html);if(t.length<6)return a;
-  if(now()>C.ex){const sc=infer(t);if(sc.who&&!(a.cls==='myth'||a.cls==='epic'||a.cls==='bad'))delete sc.who;if(sc.crowd&&a.cls!=='epic'&&a.cls!=='myth')delete sc.crowd;cue(sc,9000)}
+  if(now()>C.ex){const g2=guess(t),sc=g2.sc,big=a.cls==='myth'||a.cls==='epic'||a.cls==='bad';if(!big){delete sc.who;delete sc.crowd}if(Object.keys(sc).length)cue(sc,9000,'เดาจากบันทึก “'+t.trim().slice(0,30)+'”',big?g2.why:null)}
   if(DIE.test(t)){for(const [n,r] of known())if(t.includes(n))graveAdd(n,r);try{const sp=S.spouse?(typeof S.spouse==='string'?S.spouse:S.spouse.n):S.pxeSp;if(sp&&t.includes(sp))graveAdd(sp,'คู่ชีวิต')}catch(e){}try{if(S.smaster&&S.smaster.n&&t.includes(S.smaster.n))graveAdd(S.smaster.n,'อาจารย์')}catch(e){}}
  }catch(e){}return a})}catch(e){}
-try{H.on('year','pxe',()=>{try{if(!S||!S.alive)return;aliveScan();try{const sp=S.spouse?(typeof S.spouse==='string'?S.spouse:S.spouse.n):null;if(sp)S.pxeSp=sp}catch(e){}if(S.pxeP)S.pxeP=S.pxeP.filter(p=>(S.age|0)-p.a<=8)}catch(e){}})}catch(e){}
+// คนที่หายไปจากสถานะ (คู่ชีวิต/อาจารย์) → ดูบันทึกชีวิตจริง (S.key) ว่าจากไปเพราะเสียชีวิตไหม · ถ้าแค่เลิกรา/แยกทางจะไม่มีหลุม
+function diedInLog(n){try{const a=S.age|0;return(S.key||[]).slice(-30).some(k=>{const m=/^(\d+) ปี — ([\s\S]*)$/.exec(k);return m&&+m[1]>=a-2&&m[2].includes(n)&&DIE.test(m[2])})}catch(e){return false}}
+try{H.on('year','pxe',()=>{try{if(!S||!S.alive)return;aliveScan();try{const sp=spName();if(S.pxeSp&&S.pxeSp!==sp&&diedInLog(S.pxeSp))graveAdd(S.pxeSp,'คู่ชีวิต');S.pxeSp=sp||null;
+  const mn=S.smaster&&S.smaster.n;if(S.pxeM&&S.pxeM.n&&S.pxeM.n!==mn&&diedInLog(S.pxeM.n))graveAdd(S.pxeM.n,'อาจารย์')}catch(e){}if(S.pxeP)S.pxeP=S.pxeP.filter(p=>(S.age|0)-p.a<=8)}catch(e){}})}catch(e){}
 try{H.on('life','pxe',()=>{Object.assign(C,{who:[],wT:0,crowd:'',cT:0,act:'',aT:0,storm:0,bolts:null,brew:null,show:0,arc:null,evId:null});FL.k='';setTimeout(()=>{try{aliveScan()}catch(e){}},500)})}catch(e){}
 
 // =====================================================================
@@ -314,7 +308,42 @@ try{H.on('death','pxe',S0=>{setTimeout(()=>{try{if(!X.on())return;const E=docume
   S2.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;auto=false;show(+b.dataset.i)});
   let n=0;const go=()=>{if(!d.isConnected||!auto)return;show(n);n++;if(n<A.length)setTimeout(go,2400)};go()}catch(e){console.error('pxe tl',e)}},700)})}catch(e){}
 
-{const st=document.createElement('style');st.textContent=`#end .pxeTL{margin:8px 0 10px;text-align:center}#end .pxeTV{position:relative;border-radius:10px;overflow:hidden;line-height:0;background:#000;border:2px solid transparent}#end .pxeTV.r{border-color:#e8b830;box-shadow:0 0 0 1px #ffd76a,0 0 12px #e8b83066}#end .pxeTV img{width:100%;aspect-ratio:240/84;image-rendering:pixelated;opacity:0;transition:opacity .3s}#end .pxeTV img.on{opacity:1}#end .pxeTV span{position:absolute;left:0;right:0;bottom:0;padding:4px 8px;font-size:11.5px;line-height:1.3;color:#fff;background:linear-gradient(transparent,#000c);text-align:left}#end .pxeTS{display:flex;gap:5px;overflow-x:auto;padding:6px 2px;scrollbar-width:thin}#end .pxeTS button{flex:0 0 72px;position:relative;padding:0;border:2px solid #ffffff22;border-radius:6px;overflow:hidden;background:#000;line-height:0;cursor:pointer}#end .pxeTS button.r{border-color:#e8b830}#end .pxeTS button.on{outline:2px solid #fff;outline-offset:-2px}#end .pxeTS img{width:100%;aspect-ratio:240/84;image-rendering:pixelated}#end .pxeTS b{position:absolute;left:2px;top:2px;font-size:10px;line-height:1.2;color:#fff;background:#0009;padding:0 3px;border-radius:3px}#modal .pxeCmp{display:flex;gap:8px;align-items:center;margin:-2px 0 8px;padding:5px;border-radius:8px;background:#0000000f;border:1px dashed #8886;font-size:12px;line-height:1.35}#modal .pxeCmp img{width:96px;flex:0 0 96px;image-rendering:pixelated;border-radius:4px}`;document.head.appendChild(st)}
-window._pxe.C=C;window._pxe.infer=infer;window._pxe.FIG=FIG;
+// =====================================================================
+// ค. ป้าย "ฉากนี้มาจาก…" (กดค้างที่ฉาก · หรือเปิดตลอดในตั้งค่า)
+// =====================================================================
+function whyNow(){const L=[],t=now(),a=S.age|0,type=VIEW.type||'',esc3=x=>String(x==null?'':x).replace(/[<>&]/g,'');
+ if(C.whyT>t&&C.why.length)L.push(`<b>${esc3(C.src||'เหตุการณ์ล่าสุด')}</b>: ${C.why.map(esc3).join(' · ')}`);
+ const seen=new Set();for(const f of FIG){if(seen.has(f.tag))continue;seen.add(f.tag);
+  if(f.tag==='nem'&&S.nem)L.push(`😈 คู่แค้น ${esc3(S.nem.n)} · คุณชนะ ${S.nem.w|0} ครั้ง${(S.nem.w|0)>0?' (แผลบนหน้าเขา)':''}`);
+  else if(f.tag==='master'&&S.smaster)L.push(`👴 อาจารย์ ${esc3(S.smaster.n)} · อายุราว ${f.o.age|0} ปี (แก่ขึ้นตามปีที่เป็นศิษย์)`);
+  else if(f.tag==='parent')L.push(`👪 พ่อแม่ที่ยังมีชีวิต: ${(S.parents||[]).filter(p=>p&&p.alive).map(p=>esc3(p.role+' '+p.n)).join(' · ')}`);
+  else if(f.tag==='spouse')L.push(`💞 คู่ชีวิต ${esc3(spName())}`);else if(f.tag==='kid')L.push('🧒 ลูกคนเล็กที่ยังไม่โต');
+  else if(f.tag==='xfoe'){const x=xfoe();L.push(`👁️ ศัตรูข้ามชาติ ${esc3(x&&(x.alias||x.n))}`)}
+  else if(f.tag==='disc'&&S.ownSect)L.push(`🏯 ศิษย์สำนัก${esc3(S.ownSect.n)} (มีศิษย์ ${S.ownSect.dis|0} คน)`);
+  else if(f.tag==='look')L.push(`❗ คนรอบข้างจำคุณได้ (${S.title?'ฉายา '+esc3(S.title):'ชื่อเสียง '+(S.fame|0).toLocaleString()})`);
+  else if(f.tag==='shadow'){let n='';try{const q=(S.edq||[]).find(q=>q&&q.at<=a+1);const e=q&&window.EVD&&EVD.get(q.id);n=e?strip(e.t).trim():''}catch(e){}L.push(`🌑 มีเรื่องรอคิวปีหน้า${n?` (ภาคต่อของ “${esc3(n)}”)`:''}`)}
+  else if(f.tag==='npc'||(C.npc&&f.tag===(C.npcAs||'youth')&&C.wT>t))L.push(`🧑 ${esc3(C.npc)} (ตัวละครเดียวกันจะหน้าเดิมทุกตอน)`)}
+ try{if(S.pet&&!isBeast())L.push(`🐾 สัตว์เลี้ยง ${esc3(S.pet.n)} (${esc3(S.pet.t)}${(S.pet.lv|0)>=3||S.pet.spirit?' · ตัวโตตามระดับ':''})`)}catch(e){}
+ try{const m=S.gear&&S.gear.mount;if(m&&/road|village|farm|market/.test(type)){const g2=GEAR.mount.find(x=>x.id===m);L.push(`🐎 พาหนะ: ${esc3(g2?g2.n:m)}`)}}catch(e){}
+ try{if(type==='home'&&ANC(wk())){const hs=S.gear&&S.gear.house;let n='';try{const g2=hs&&GEAR.house.find(x=>x.id===hs);n=g2?g2.n:''}catch(e){}L.push(`🏠 ชายคาบ้าน: ${n?esc3(n):'ตามเงินที่มี '+(S.money|0).toLocaleString()}`)}}catch(e){}
+ try{(S.pxeG||[]).forEach(z=>L.push(`🪦 ${esc3(z.r)} ${esc3(z.n)} (จากไปตอนคุณอายุ ${z.a|0}${anniv(z,a)?' · ครบรอบปีนี้':''})`))}catch(e){}
+ try{(S.pxeP||[]).forEach(p=>L.push(`${p.k==='burn'?'🔥 ป่าไหม้':'🏚️ หมู่บ้านถูกปล้น'} เมื่อ ${a-p.a} ปีก่อน`))}catch(e){}
+ try{const P=S.wPend;if(P&&a<P.at){let n='';try{n=EV[P.id]&&EV[P.id].n||''}catch(e){}L.push(`🔮 ลางบอกเหตุ: ${esc3(n||'เหตุการณ์ใหญ่')} จะมาในอีก ${P.at-a} ปี`)}}catch(e){}
+ if((S.bounty|0)>0)L.push(`📜 ประกาศจับ (ค่าหัว ${S.bounty|0} ครั้ง)`);if(S.title)L.push(`🚩 ธงฉายา “${esc3(S.title)}”`);if(S.blind)L.push('🩹 ผ้าปิดตา (ตาบอด)');
+ try{if(S.inj&&S.inj.y>0)L.push(`🦵 บาดเจ็บ (${esc3(S.inj.src||S.inj.k)}) อีก ${S.inj.y|0} ปี`)}catch(e){}
+ try{if(S.pxeWx&&S.pxeWx.a===a)L.push(`🌨️ อากาศปีนี้ตามเนื้อเรื่อง (${esc3((PX()&&PX().WN[S.pxeWx.k])||S.pxeWx.k)})`)}catch(e){}
+ if(C.arc&&C.arc.until>t)L.push(`🧵 เส้นเรื่อง “${esc3(C.arc.n)}” ตอน ${C.arc.i}/${C.arc.tot}`);
+ try{if((wk()==='soul'||wk()==='sg')&&S.sv&&(S.sv.rings||[]).length)L.push(`⭕ วงแหวนวิญญาณ ${(S.sv.rings||[]).length} วง (สีตามอายุวงจริง)`)}catch(e){}
+ try{if(isBeast()&&(S.beastMode.pk|0)>0)L.push(`🐺 ลูกฝูง ${S.beastMode.pk|0} ตัว`)}catch(e){}
+ return L}
+const WY={el:null,tm:0,until:0,pt:0};
+function whyShow(ms){try{const box=document.getElementById('sceneBox');if(!box)return;let el=WY.el;if(!el||!el.isConnected){el=document.createElement('div');el.className='pxeWhy';box.appendChild(el);WY.el=el}
+ const L=whyNow();el.innerHTML=`<b>🔎 ฉากนี้มาจาก…</b>${L.length?L.map(x=>`<div>${x}</div>`).join(''):'<div>ฉากปกติ ไม่มีเหตุการณ์หรือร่องรอยพิเศษตอนนี้</div>'}`;el.classList.add('on');WY.until=ms?now()+ms:Infinity}catch(e){}}
+function whyHide(){if(WY.el)WY.el.classList.remove('on');WY.until=0}
+setInterval(()=>{try{if(CF.why&&on()&&document.getElementById('game')&&document.getElementById('game').classList.contains('on'))whyShow(0);else if(WY.until&&now()>WY.until)whyHide();else if(!CF.why&&WY.until===Infinity)whyHide()}catch(e){}},1000);
+document.addEventListener('pointerdown',e=>{try{if(!on()||!e.target.closest||!e.target.closest('#sceneBox'))return;clearTimeout(WY.pt);WY.pt=setTimeout(()=>{whyShow(6000);try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}},550)}catch(x){}},{passive:true});
+['pointerup','pointercancel','pointermove'].forEach(k=>document.addEventListener(k,e=>{if(k==='pointermove'&&!(e.buttons))return;clearTimeout(WY.pt)},{passive:true}));
+{const st=document.createElement('style');st.textContent=`#end .pxeTL{margin:8px 0 10px;text-align:center}#end .pxeTV{position:relative;border-radius:10px;overflow:hidden;line-height:0;background:#000;border:2px solid transparent}#end .pxeTV.r{border-color:#e8b830;box-shadow:0 0 0 1px #ffd76a,0 0 12px #e8b83066}#end .pxeTV img{width:100%;aspect-ratio:240/84;image-rendering:pixelated;opacity:0;transition:opacity .3s}#end .pxeTV img.on{opacity:1}#end .pxeTV span{position:absolute;left:0;right:0;bottom:0;padding:4px 8px;font-size:11.5px;line-height:1.3;color:#fff;background:linear-gradient(transparent,#000c);text-align:left}#end .pxeTS{display:flex;gap:5px;overflow-x:auto;padding:6px 2px;scrollbar-width:thin}#end .pxeTS button{flex:0 0 72px;position:relative;padding:0;border:2px solid #ffffff22;border-radius:6px;overflow:hidden;background:#000;line-height:0;cursor:pointer}#end .pxeTS button.r{border-color:#e8b830}#end .pxeTS button.on{outline:2px solid #fff;outline-offset:-2px}#end .pxeTS img{width:100%;aspect-ratio:240/84;image-rendering:pixelated}#end .pxeTS b{position:absolute;left:2px;top:2px;font-size:10px;line-height:1.2;color:#fff;background:#0009;padding:0 3px;border-radius:3px}#modal .pxeCmp{display:flex;gap:8px;align-items:center;margin:-2px 0 8px;padding:5px;border-radius:8px;background:#0000000f;border:1px dashed #8886;font-size:12px;line-height:1.35}#modal .pxeCmp img{width:96px;flex:0 0 96px;image-rendering:pixelated;border-radius:4px}#sceneBox .pxeWhy{position:absolute;left:6px;right:6px;bottom:30px;z-index:3;max-height:48%;overflow:auto;padding:6px 8px;border-radius:8px;background:#000000d0;color:#fff;font-size:11.5px;line-height:1.45;pointer-events:none;opacity:0;transition:opacity .25s}#sceneBox .pxeWhy.on{opacity:1}#sceneBox .pxeWhy b{color:#ffe07a}`;document.head.appendChild(st)}
+window._pxe.C=C;window._pxe.guess=guess;window._pxe.FIG=FIG;window._pxe.whyShow=whyShow;window._pxe.whyNow=whyNow;
 try{wReady('pxe')}catch(e){}
 })();
