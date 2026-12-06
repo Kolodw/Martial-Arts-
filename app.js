@@ -37099,7 +37099,7 @@ try{(()=>{
 const R={},P={};
 window.wReady=n=>{R[n]=1;try{(P[n]&&P[n].ok)&&P[n].ok()}catch(e){}};
 window.wIs=n=>!!R[n];
-const DEP={sky:['mw'],mw:['mwb','mwx'],ghr:['mw'],wld2:['hrt'],wld3:['hrt'],soul2:['soul']};
+const DEP={sky:['mw'],mw:['mwb','mwx'],ghr:['mw'],wld2:['hrt'],wld3:['hrt'],wld4:['hrt'],soul2:['soul']};
 // ⚡ เน็ตช้า: ไฟล์ที่โหลดเบื้องหลังเข้าคิวทีละ 2 ไฟล์ · ไฟล์ที่ผู้เล่นรออยู่ (wNeed) แซงคิวทันที
 const U={},Q=[];let act=0,tap=0;try{addEventListener('pointerdown',()=>{tap=Date.now()},true);addEventListener('keydown',()=>{tap=Date.now()},true)}catch(e){}const pump=()=>{while(act<2&&Q.length){const g=Q.shift();if(!g.st){g.st=1;act++;g()}}};
 window.wLoad=function(n){n=String(n).replace(/[^a-z0-9_-]/g,'');if(R[n])return Promise.resolve();if(Date.now()-tap<900)U[n]=1;if(P[n]){if(U[n]&&P[n].go&&!P[n].go.st){P[n].go.st=1;act++;P[n].go()}return P[n].p}if(DEP[n]&&DEP[n].some(d=>!R[d])){if(U[n])DEP[n].forEach(d=>U[d]=1);const o={};o.p=Promise.all(DEP[n].map(d=>wLoad(d))).then(()=>{delete P[n];return wLoad(n)});P[n]=o;return o.p}
@@ -42857,3 +42857,8 @@ try{setTimeout(()=>{try{wLoad('endui').catch(()=>setTimeout(()=>wLoad('endui').c
 try{let n=0;const iv=setInterval(()=>{try{if(++n>60){clearInterval(iv);return}if(!window._myth)return;clearInterval(iv);['godx2','bwild2'].forEach(f=>wLoad(f).catch(()=>{}))}catch(e){clearInterval(iv)}},700)}catch(e){console.error('block365',e)}
 // BLOCK 366: 🌍 อัปเกรด 4 โลก (w/w5.js + เหตุการณ์ w/evp-w5.js) — 🌉 คดีสุ่ม/อาชีพ/ผีตามข้ามคดี · 🏰 ปาร์ตี้+ดันเจี้ยน · ⭕ ศึกจัดอันดับ+ผสาน · 🌠 ดวงดาว+ยีน
 try{let n=0;const iv=setInterval(()=>{try{if(++n>60){clearInterval(iv);return}if(!window._myth)return;clearInterval(iv);wLoad('w5').catch(()=>{})}catch(e){clearInterval(iv)}},700)}catch(e){console.error('block366',e)}
+
+// ============================================================
+// BLOCK 367: 🌐 อุดโลกที่ยังบาง (w/wld4.js · ใช้จุดเกาะ H) — สัตว์: ข้ามแม่น้ำอพยพ/วัยลูกสัตว์ · นรก: ยมทูตประจำตัว/วิญญาณชาติก่อน/ใยแมงมุม
+// ============================================================
+try{setTimeout(()=>{try{const go=()=>wLoad('hrt').then(()=>wLoad('wld4'));go().catch(()=>setTimeout(()=>go().catch(()=>{}),6000))}catch(e){}},4800)}catch(e){console.error('block367',e)}
