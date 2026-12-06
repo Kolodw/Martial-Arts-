@@ -192,7 +192,10 @@ function sheetHTML(){const s=ST[R.k],ink=R.ink,fk=R.ink==='k'?'b':'k',late=R.h>=
 window.ghrSheet=function(){if(!R)return;const b=document.querySelector('#ghr .gBody');if(!b)return;const keep=b.innerHTML;b.innerHTML=sheetHTML()+`<p class="gHint">ข้อ 1 บอกว่าหมึกไหนคือของจริง · ตีความให้ดี กฎบางข้อชนกัน กฎที่เจาะจงกว่ามักชนะ</p><button class="gO" id="ghBk">↩️ กลับไป</button>`;b.querySelector('#ghBk').onclick=()=>{b.innerHTML=keep;wire()}};
 window.ghrBag=function(){if(!R)return;const g=G(),b=document.querySelector('#ghr .gBody');if(!b)return;const keep=b.innerHTML;const I=Object.entries(g.it).filter(([k,v])=>v>0&&IT[k]);
  b.innerHTML=`<h2>🎒 ของติดตัว</h2>${I.length?I.map(([k,v])=>`<button class="gO" data-u="${k}">${IT[k].ic} ${IT[k].n} ×${v}<small>${IT[k].d}</small></button>`).join(''):'<p class="gx">ไม่มีของติดตัว — ไปตลาดผีตอนเที่ยงคืนได้ก่อนเข้าด่านครั้งหน้า</p>'}<button class="gO" id="ghBk">↩️ กลับไป</button>`;
- b.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>{const k=x.dataset.u;if(k==='sai'){if(R.rev){return toast('สายสิญจน์ขาดไปแล้วในรอบนี้')}g.it.sai--;R.rev=1;toast('🧵 สายสิญจน์ขาดตรงกฎข้อหนึ่ง… ดูในใบกฎ');ghrSheet();return}if(k==='rice'){if(R.skip){return toast('ใช้ไปแล้วในรอบนี้')}g.it.rice--;R.skip=1;toast('🍚 ข้าวก้นบาตร — เรื่องถัดไปจะผ่านไปเอง');b.innerHTML=keep;wire();return}toast('ของชิ้นนี้ทำงานเองเมื่อจำเป็น')});
+ b.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>{const k=x.dataset.u;
+  if(k==='eye'){if(R.eye)return toast('เปิดตาทิพย์ไปแล้วในรอบนี้');g.it.eye--;R.eye=1;R.rev=1;try{S.lifespan=(+S.lifespan||60)-2}catch(e){}toast('🫙 ตาในโหลกลอกไปมา… ใบกฎเผยข้อปลอม · อายุขัย -2 ปี');ghrSheet();return}
+  if(k==='mir'){const e=R.curE;if(!e||!e.o){return toast('ใช้ได้ตอนมีตัวเลือกตรงหน้าเท่านั้น')}const i=e.o.findIndex(o=>o.ok);if(i<0)return toast('กระจกมัวไปหมด เรื่องนี้ไม่มีทางรอดที่แน่นอน');g.it.mir--;Object.keys(GH).forEach(z=>fav(z,-10));b.innerHTML=keep;wire();const bt=document.querySelectorAll('#ghOs .gO')[i];if(bt){bt.style.borderColor='#e8b54a';bt.style.boxShadow='0 0 0 2px #e8b54a88'}toast('🪞 เงาในกระจกชี้ไปที่ทางหนึ่ง… ผีทุกตนหันมามองคุณ');return}
+  if(k==='doll')return toast('🧸 กุมารทองทำงานเองตอนคุณพลาด');if(k==='sai'){if(R.rev){return toast('สายสิญจน์ขาดไปแล้วในรอบนี้')}g.it.sai--;R.rev=1;toast('🧵 สายสิญจน์ขาดตรงกฎข้อหนึ่ง… ดูในใบกฎ');ghrSheet();return}if(k==='rice'){if(R.skip){return toast('ใช้ไปแล้วในรอบนี้')}g.it.rice--;R.skip=1;toast('🍚 ข้าวก้นบาตร — เรื่องถัดไปจะผ่านไปเอง');b.innerHTML=keep;wire();return}toast('ของชิ้นนี้ทำงานเองเมื่อจำเป็น')});
  b.querySelector('#ghBk').onclick=()=>{b.innerHTML=keep;wire()}};
 let wireFn=null;const wire=()=>{try{wireFn&&wireFn()}catch(e){}};
 // ของจากตลาดผี
@@ -202,6 +205,10 @@ const IT={
  rice:{ic:'🍚',n:'ข้าวก้นบาตร',d:'ข้ามเหตุการณ์ถัดไปโดยปลอดภัย (กดใช้ในด่าน)',p:25},
  nam:{ic:'💧',n:'น้ำมนต์',d:'ล้างแผลผีที่ติดตัว (ใช้ทันทีที่ซื้อ)',p:20},
  thoop:{ic:'🪔',n:'ธูปสามดอก',d:'ผีทุกตนเอ็นดูขึ้น +8 (ใช้ทันทีที่ซื้อ)',p:15},
+ // ของต้องห้าม: ไม่มีขายในตลาด ได้จากการรอดด่านเท่านั้น · แรงกว่าแต่มีราคา
+ eye:{ic:'🫙',n:'ตาทิพย์ในโหลดอง',d:'ของต้องห้าม · เห็นกฎปลอมทุกข้อในรอบนี้ · แลกอายุขัย 2 ปี',x:1},
+ mir:{ic:'🪞',n:'กระจกบานเล็กจากห้องผู้ตาย',d:'ของต้องห้าม · ชี้ทางรอดของเรื่องตรงหน้า · ผีทุกตนเกลียดคุณขึ้น',x:1},
+ doll:{ic:'🧸',n:'กุมารทอง',d:'ของต้องห้าม · ผิดกฎแล้วรอดทุกครั้ง (อยู่ตลอด) · แต่แผลผี +1 และต้องเลี้ยงในชีวิตจริง',x:1},
 };
 
 // ---------------- เล่นด่าน ----------------
@@ -221,7 +228,7 @@ function next(){if(!R)return;const s=ST[R.k];if(R.i>=R.ev.length){if(s.climax&&!
  show(e)}
 function interlude(h,go){frame(h+'<button class="gO" id="ghNx">▶ ต่อ</button>');document.getElementById('ghNx').onclick=go}
 function show(e){if(R.skip===1){R.skip=2;return interlude(`<div class="gMsg ok">🍚 ข้าวก้นบาตรในกระเป๋าร่วงหล่น… <b>${E(e.t)}</b> ผ่านไปเฉยๆ เหมือนไม่มีใครเห็นคุณ</div>`,next)}
- if(e.mg)return MG[e.mg](e);
+ R.curE=e;if(e.mg)return MG[e.mg](e);
  const gh=e.gh&&GH[e.gh],g=G();const fv=gh?(g.fav[e.gh]|0):0;
  frame(`<h2>${E(e.t)}</h2><div class="gx">${e.x}${gh&&fv?`<br><span class="gHint">${gh.ic} ${gh.n} · ${favT(fv)} (${fv})</span>`:''}</div><div id="ghOs">${e.o.map((o,i)=>`<button class="gO" data-i="${i}">${o.t}</button>`).join('')}</div>`);
  const bind=()=>document.querySelectorAll('#ghOs .gO').forEach(b=>b.onclick=()=>pick(e,e.o[+b.dataset.i]));bind();wireFn=bind;
@@ -231,13 +238,13 @@ function pick(e,o){const g=G();if(o.gfl){g.flg=g.flg||{};Object.assign(g.flg,o.g
  if(o.jump)jump();
  if(o.ok){R.ok++;interlude(`<div class="gMsg ok">✅ ${E(o.why||'รอด')}</div>${o.clue&&R.clue===o.clue?`<div class="gMsg cl">🧩 <b>เบาะแส ${g.clue.length}/5</b> — ใครเป็นคนเขียนกฎ?</div>`:''}`,next);return}
  fail(o.why||'ผิดกฎ')}
-function fail(why){const g=G();if(R.tak&&(g.it.tak|0)>0){g.it.tak--;R.tak=0;return interlude(`<div class="gMsg bad">⚠️ ${E(why)}</div><div class="gMsg ok">🪬 ตะกรุดในกระเป๋าร้อนจนแสบ… แล้วแตกออกเป็นสองท่อน <b>คุณยังไม่ถูกไล่ออก</b></div>`,next)}
+function fail(why){const g=G();if((g.it.doll|0)>0&&!R.dl){R.dl=1;g.scar=(g.scar|0)+1;return interlude(`<div class="gMsg bad">⚠️ ${E(why)}</div><div class="gMsg ok">🧸 เสียงเด็กหัวเราะในกระเป๋า… ทุกอย่างย้อนกลับไปเหมือนคุณไม่เคยทำผิด<br><span class="gHint">แผลผี +1 ปี · กุมารทองจะหิวในชีวิตจริง</span></div>`,next)}if(R.tak&&(g.it.tak|0)>0){g.it.tak--;R.tak=0;return interlude(`<div class="gMsg bad">⚠️ ${E(why)}</div><div class="gMsg ok">🪬 ตะกรุดในกระเป๋าร้อนจนแสบ… แล้วแตกออกเป็นสองท่อน <b>คุณยังไม่ถูกไล่ออก</b></div>`,next)}
  jump();setTimeout(()=>finish(false,why),JS()===1?650:0)}
 function finish(win,why){const g=G(),s=ST[R.k];g.runs++;let h='';
- if(win){g.win++;const rw=Math.round((18000+R.ok*6000)*(1+g.win*.08)),cn=rnd(14,24)+R.ok*2,fm=10+R.ok*3;try{S.money=(+S.money||0)+rw}catch(e){}g.coin+=cn;g.fame+=fm;try{if(S.mw)S.mw.fame=(S.mw.fame||0)+fm*40}catch(e){}
+ if(win){g.win++;if(Math.random()<.3){const fk=['eye','mir','doll'].filter(z=>!(g.it[z]>0));if(fk.length){const z=fk[Math.floor(Math.random()*fk.length)];g.it[z]=(g.it[z]|0)+1;R.drop=z}}const rw=Math.round((18000+R.ok*6000)*(1+g.win*.08)),cn=rnd(14,24)+R.ok*2,fm=10+R.ok*3;try{S.money=(+S.money||0)+rw}catch(e){}g.coin+=cn;g.fame+=fm;try{if(S.mw)S.mw.fame=(S.mw.fame||0)+fm*40}catch(e){}
   h=`<h2>🌅 06:00</h2><div class="gx">แสงแรกลอดเข้ามา ใบกฎในมือกลายเป็นขี้เถ้าร่วงลงพื้น คุณลืมตาขึ้นบนเตียงของตัวเอง</div><div class="gPills"><span>💰 ${money(rw)}</span><span>🪙 เงินผี +${cn}</span><span>👻 ชื่อเสียงโลกผี +${fm}</span></div>`;
   if(R.fl.mateDead)h+=`<div class="gMsg bad">🕯️ พี่โจ้ไม่ได้กลับมาด้วย…</div>`;else if(R.fl.mate)h+=`<div class="gMsg ok">🤝 พี่โจ้รอดมาด้วย · ความไว้ใจ ${MT().t}</div>`;
-  say(`📜 <b>รอดจากเกมกฎผี: ${s.n}</b> ทำตามกฎถูก ${R.ok} เรื่อง · ได้ ${money(rw)} · เงินผี +${cn} · ชื่อเสียงโลกผี +${fm}`,'epic');try{sfx('good')}catch(e){}}
+  if(R.drop)h+=`<div class="gMsg cl">${IT[R.drop].ic} ตอนตื่น คุณเจอ<b>${IT[R.drop].n}</b>อยู่ในมือ ไม่รู้ว่าติดมาจากในด่านได้ยังไง<br><span class="gHint">${IT[R.drop].d}</span></div>`;say(`📜 <b>รอดจากเกมกฎผี: ${s.n}</b> ทำตามกฎถูก ${R.ok} เรื่อง · ได้ ${money(rw)} · เงินผี +${cn} · ชื่อเสียงโลกผี +${fm}`,'epic');try{sfx('good')}catch(e){}}
  else{g.scar=Math.max(g.scar,rnd(2,4));const cn=rnd(0,4);g.coin+=cn;h=`<h2>❌ ถูกไล่ออกจากด่าน</h2><div class="gMsg bad">${E(why)}</div><div class="gx">คุณสะดุ้งตื่นตอนตีห้า ใบกฎเปียกเหงื่อ ข้อที่คุณทำผิดถูกวงด้วยหมึกแดง<br>มีบางอย่างตามคุณกลับมาด้วย — <b>🩸 แผลผี ${g.scar} ปี</b> (ฝันร้าย โชคตก) จนกว่าจะล้างด้วยน้ำมนต์</div>`;
   say(`📜 <b>ตกรอบเกมกฎผี: ${s.n}</b> — ${why} · ติด 🩸 แผลผี ${g.scar} ปี`,'bad')}
  g.seen[R.k]=(g.seen[R.k]|0)+1;if(R.fl.mateDead){g.mate=g.mate||{};g.mate.dead=(g.mate.dead|0)+1}
@@ -646,7 +653,7 @@ function lobby(k){const g=G(),s=ST[k];const fv=Object.keys(GH).filter(x=>g.fav[x
  const o=ov();o.innerHTML=`<div class="gTop"><span class="gClk">23:59</span><span class="gTt">📩 ซองแดง · ด่านคืนนี้: ${s.ic} ${E(s.n)}</span><button class="gB" onclick="ghrJSAsk(1)">${JS()===1?'😱 จั้มสแกร: เปิด':'🙂 จั้มสแกร: ปิด'}</button></div><div class="gBody">
  <h2>🕯️ ตลาดผีเที่ยงคืน</h2><div class="gx">ก่อนเข้าด่าน มีแผงลอยเรียงรายใต้สะพานลอยที่ไม่มีบนแผนที่ แม่ค้าไม่มีใครเงยหน้า</div>
  <div class="gPills"><span>🪙 เงินผี ${g.coin}</span><span>👻 ชื่อเสียงโลกผี ${g.fame}</span><span>🏆 รอด ${g.win}/${g.runs}</span><span>🧩 เบาะแส ${g.clue.length}/5</span>${g.scar?`<span style="color:#ff8a7a">🩸 แผลผี ${g.scar} ปี</span>`:''}</div>${fv?`<div class="gPills">${fv}</div>`:''}
- ${Object.entries(IT).map(([k2,v])=>`<button class="gO" data-b="${k2}" ${g.coin<v.p?'disabled style="opacity:.45"':''}>${v.ic} ${v.n} — 🪙 ${v.p}${g.it[k2]?` · มี ${g.it[k2]}`:''}<small>${v.d}</small></button>`).join('')}
+ ${Object.entries(IT).filter(([k2,v])=>!v.x).map(([k2,v])=>`<button class="gO" data-b="${k2}" ${g.coin<v.p?'disabled style="opacity:.45"':''}>${v.ic} ${v.n} — 🪙 ${v.p}${g.it[k2]?` · มี ${g.it[k2]}`:''}<small>${v.d}</small></button>`).join('')}
  <button class="gO" id="ghIn" style="border-color:#ff4a3a88;background:#3a0a0a">🚪 เข้าด่าน</button></div>`;
  o.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const k2=b.dataset.b,v=IT[k2];if(g.coin<v.p)return;g.coin-=v.p;if(k2==='nam'){g.scar=0;toast('💧 แผลผีหายแล้ว')}else if(k2==='thoop'){Object.keys(GH).forEach(x=>fav(x,8));toast('🪔 ควันธูปลอยไปทุกทิศ')}else g.it[k2]=(g.it[k2]|0)+1;try{sfx('click')}catch(e){}lobby(k)});
  document.getElementById('ghIn').onclick=()=>start(k)}

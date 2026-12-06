@@ -37079,7 +37079,7 @@ try{(()=>{
 const R={},P={};
 window.wReady=n=>{R[n]=1;try{(P[n]&&P[n].ok)&&P[n].ok()}catch(e){}};
 window.wIs=n=>!!R[n];
-const DEP={sky:['mw'],mw:['mwb','mwx'],ghr:['mw'],wld2:['hrt'],soul2:['soul']};
+const DEP={sky:['mw'],mw:['mwb','mwx'],ghr:['mw'],wld2:['hrt'],wld3:['hrt'],soul2:['soul']};
 // ⚡ เน็ตช้า: ไฟล์ที่โหลดเบื้องหลังเข้าคิวทีละ 2 ไฟล์ · ไฟล์ที่ผู้เล่นรออยู่ (wNeed) แซงคิวทันที
 const U={},Q=[];let act=0,tap=0;try{addEventListener('pointerdown',()=>{tap=Date.now()},true);addEventListener('keydown',()=>{tap=Date.now()},true)}catch(e){}const pump=()=>{while(act<2&&Q.length){const g=Q.shift();if(!g.st){g.st=1;act++;g()}}};
 window.wLoad=function(n){n=String(n).replace(/[^a-z0-9_-]/g,'');if(R[n])return Promise.resolve();if(Date.now()-tap<900)U[n]=1;if(P[n]){if(U[n]&&P[n].go&&!P[n].go.st){P[n].go.st=1;act++;P[n].go()}return P[n].p}if(DEP[n]&&DEP[n].some(d=>!R[d])){if(U[n])DEP[n].forEach(d=>U[d]=1);const o={};o.p=Promise.all(DEP[n].map(d=>wLoad(d))).then(()=>{delete P[n];return wLoad(n)});P[n]=o;return o.p}
@@ -42807,3 +42807,8 @@ try{setTimeout(()=>{try{wLoad('tmob').catch(()=>setTimeout(()=>wLoad('tmob').cat
 // BLOCK 361: 🛡️ หน้ากลุ่มผู้เล่นโฉมใหม่ (w/gdui.js) — หากลุ่ม/ตั้งกลุ่ม/รหัสเชิญแยกแท็บ · แท็บสมาชิก · จอคอม 2 คอลัมน์ · จัดหน้าอย่างเดียว
 // ============================================================
 try{setTimeout(()=>{try{wLoad('gdui').catch(()=>setTimeout(()=>wLoad('gdui').catch(()=>{}),5000))}catch(e){}},1700)}catch(e){console.error('block361',e)}
+
+// ============================================================
+// BLOCK 362: 🌐 ฟีเจอร์แนวมังฮัว/มังฮวา ชุด 3 (w/wld3.js · ใช้จุดเกาะ H) — ระบบมีวาระ · คู่ปรับจำได้ · สองตัวตน · ศิษย์มีชื่อ · ทำเนียบยอดฝีมือ · ธาตุไฟ · เมฆทัณฑ์ · ดินแดนลับ · ประมูล · ร่างแตกกิ่ง · อาณาเขต · ใบดำใบแดง · ทัวร์ลง · ไลฟ์ · เลขเด็ด · AI หนี · เมคา · ต่างดาว · คัดค้าน · จดหมายฆาตกร · ผีตามออกมา
+// ============================================================
+try{setTimeout(()=>{try{const go=()=>wLoad('hrt').then(()=>wLoad('wld3'));go().catch(()=>setTimeout(()=>go().catch(()=>{}),6000))}catch(e){}},4600)}catch(e){console.error('block362',e)}
