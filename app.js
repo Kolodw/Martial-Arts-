@@ -2781,7 +2781,7 @@ function yearExtras(){festTick();eqTick();v43Tick();miniTick();if(S.age>=2&&Math
 function vib(ms){try{if(LS.get('murim_vib',1)&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
 // ---- 7. อัลบั้ม ----
 function albumSnap(cap){if(!S||!S.alive)return;const a=S.album=S.album||[];if(a.length&&a[a.length-1].a===S.age)return;
- setTimeout(()=>{try{const cv=$('scene');if(!cv||!S||!S.alive)return;const sm=document.createElement('canvas');sm.width=240;sm.height=84;const sx=sm.getContext('2d');let u;if(sx){sx.imageSmoothingEnabled=false;sx.drawImage(cv,0,0,240,84);u=sm.toDataURL('image/webp',.6);if(!u||u.indexOf('image/webp')<0){const j=sm.toDataURL('image/jpeg',.72),p=sm.toDataURL('image/png');u=j&&j.indexOf('image/jpeg')>=0&&j.length<p.length?j:p}}else u=cv.toDataURL('image/png');if(!u||u.length<200)return;a.push({a:S.age,c:cap.replace(/<[^>]+>/g,'').slice(0,60),u});if(a.length>20)a.splice(1,1)}catch(e){}},450)}
+ setTimeout(()=>{try{const cv=(window.__pxSnap&&window.__pxSnap())||$('scene');if(!cv||!S||!S.alive)return;const sm=document.createElement('canvas');sm.width=240;sm.height=84;const sx=sm.getContext('2d');let u;if(sx){sx.imageSmoothingEnabled=false;sx.drawImage(cv,0,0,240,84);u=sm.toDataURL('image/webp',.6);if(!u||u.indexOf('image/webp')<0){const j=sm.toDataURL('image/jpeg',.72),p=sm.toDataURL('image/png');u=j&&j.indexOf('image/jpeg')>=0&&j.length<p.length?j:p}}else u=cv.toDataURL('image/png');if(!u||u.length<200)return;a.push({a:S.age,c:cap.replace(/<[^>]+>/g,'').slice(0,60),u});if(a.length>20)a.splice(1,1)}catch(e){}},450)}
 function albumHTML(L){L=L||(S&&S.album)||[];if(!L.length)return '<p class="tag2">ยังไม่มีภาพในอัลบั้ม ภาพจะถูกเก็บเองตอนเกิดเหตุการณ์สำคัญ</p>';
  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${L.map(p=>`<div style="border:2px solid var(--line);border-radius:6px;overflow:hidden;background:var(--w)"><img src="${p.u}" style="width:100%;image-rendering:pixelated;display:block"><div class="tag2" style="padding:3px 5px;font-size:11px;line-height:1.3"><b>${p.a} ปี</b> · ${esc(p.c)}</div></div>`).join('')}</div>`}
 // ---- 2. บันทึกชีวิตกลางเกม ----
@@ -41500,7 +41500,7 @@ const SXS={ic:'⭕',n:'ปลดปล่อยดวงจิต',s:'ดวง�
 {const _td=window.talkDuel;window.talkDuel=function(o,cb){try{const f=S.fame|0;o.ev=(o.ev|0)+(f>=20000?2:f>=4000?1:0)}catch(e){}tut('talk');return _td(o,cb)}}
 // ---------- 🖼️ การ์ดปกนิยาย + 📚 ภาคต่อ ----------
 let SNAP=null;
-{const _eg=endGame;endGame=function(){try{const c=$('scene');if(c&&c.width)SNAP=c.toDataURL('image/png')}catch(e){SNAP=null}
+{const _eg=endGame;endGame=function(){try{const c=(window.__pxSnap&&window.__pxSnap())||$('scene');if(c&&c.width)SNAP=c.toDataURL('image/png')}catch(e){SNAP=null}
  try{if(S){const L=LS.get('murim_novels',[])||[];S._vol=1;const par=S.lineage&&S.lineage.length?S.lineage[S.lineage.length-1].n:null;if(par&&S.gen>1){const pv=L.slice().reverse().find(n=>n.n===par);if(pv)S._vol=(pv.vol||1)+1}}}catch(e){}
  try{if(S&&S._ld){const U=S._ld.filter(x=>!x.bk&&(x.r==='dw'||x.r==='dl')).slice(-3).map(x=>({n:x.n,r:x.r,w:x.w,me:S.name}));if(U.length){const X=LS.get('murim_ldx',[])||[];LS.set('murim_ldx',X.concat(U).slice(-6))}}}catch(e){}
  const r=_eg.apply(this,arguments);

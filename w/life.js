@@ -94,7 +94,7 @@ function tryScene(){if(cur||!qScene.length||!alive())return;
  scTry=0;const [tag,m]=qScene.shift();const def=SCN[tag](m);cur={tag,m,def,i:0,r:[],was:null};try{cur.was=paused;paused=true}catch(e){}
  try{const L=MEM();const x=L.indexOf(m);if(x>=0)L[x].scene=1}catch(e){}
  drawScene()}
-function snapScene(cv){try{const s=$$('scene');if(!s||!cv)return;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;cv.width=s.width;cv.height=s.height;x.drawImage(s,0,0)}catch(e){}}
+function snapScene(cv){try{const s=(window.__pxSnap&&window.__pxSnap())||$$('scene');if(!s||!cv)return;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;cv.width=s.width;cv.height=s.height;x.drawImage(s,0,0)}catch(e){}}
 function drawScene(){const c=cur;if(!c)return;const b=c.def.beats[c.i];
  const dots=c.def.beats.map((_,k)=>`<i class="${k<c.i?'d':k===c.i?'o':''}"></i>`).join('');
  modal(`<div class="lfK"><div class="lfKh"><div><small>วันสำคัญ · อายุ ${S.age|0}</small><h3>${E(c.def.title)}</h3></div><div class="lfKd">${dots}<span>${c.i+1}/${c.def.beats.length}</span></div></div>
