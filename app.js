@@ -33245,7 +33245,7 @@ body.hzTGrid #tMwCard,body.hzTGrid #tAqBtn{display:none!important}
 const $$=id=>document.getElementById(id);
 const fmt0=n=>{try{return fmt(n)}catch(e){return String(n)}};
 // ================= 💎 ร้านค้า =================
-const TABS=[['r','🎟️','ตั๋วสุ่มเกิด'],['m','👑','สมาชิก'],['l','🔒','ล็อกชะตา'],['free','🎁','ของฟรี'],['cos','🖼️','ของแต่ง'],['sup','🙏','สนับสนุน']];
+const TABS=[['r','🎟️','ตั๋วสุ่มเกิด'],['jd','💠','หยก'],['m','👑','สมาชิก'],['l','🔒','ล็อกชะตา'],['free','🎁','ของฟรี'],['cos','🖼️','ของแต่ง'],['sup','🙏','สนับสนุน']];
 let CUR='r',deco=0;
 const vipT=()=>{try{const v=LS.get('murim_vip',null);return !v?0:v.u?3:(v.e2||0)>Date.now()?2:(v.e1||0)>Date.now()?1:0}catch(e){return 0}};
 function head(){const R=window._RR||{},k=(()=>{try{const b=kbGet();return Math.max(b.g,b.e)}catch(e){return 0}})(),t=vipT();
@@ -33278,7 +33278,7 @@ function cosBody(){let L=[];try{L=FRAMES.filter(f=>f.side==='r'&&f.ty&&/spin/.te
  ${card('🎖️','ของตกแต่ง','ธีมสีพิเศษ เอฟเฟกต์ และของแต่งหน้าจอ','เปิด ›',"closeM();openCosmetic()",'','linear-gradient(145deg,#c0a0ff,#6a3ad0)')}
  ${card('🏷️','ฉายาและคำจารึก','ป้ายหน้าชื่อในแชทและทำเนียบ (สมาชิก)','ดู ›',"openStore('m')",'','linear-gradient(145deg,#7ad0ff,#2a70c0)')}
  ${L.length?`<div class="stSec">✨ กรอบหายากที่หาได้จากในเกม</div><div class="stFr">${L.map(f=>{let p='';try{p=frWrap('<span class="frph">🙂</span>',f.id)}catch(e){}return`<div>${p}<b style="display:block;color:#fff3d8">${esc(f.n)}</b>${esc(f.d||'')}</div>`}).join('')}</div>`:''}`}
-window.openStore=function(t){t=t||'r';CUR=t;try{if(t==='m')return vipMenu();if(t==='r')return rrMenu();if(t==='l')return lkMenu()}catch(e){}
+window.openStore=function(t){t=t||'r';CUR=t;try{if(t==='jd'){if(window.jdOpen)return jdOpen();return wLoad('jade').then(()=>window.jdOpen&&jdOpen())}if(t==='m')return vipMenu();if(t==='r')return rrMenu();if(t==='l')return lkMenu()}catch(e){}
  if(t==='free')frame(freeBody());else if(t==='cos')frame(cosBody());
  else if(t==='sup'){try{openSupport()}catch(e){}const m=$('modal');if(m.dataset.k!=='support')return;const sup=m.querySelector('.rrSup');if(sup)sup.remove();const x=m.querySelector(':scope>.xbtn'),h=m.querySelector(':scope>h3');if(x)x.remove();if(h)h.remove();
   const inner=m.innerHTML;m.innerHTML=`<div class="stWrap"><button class="xbtn" onclick="closeM()">✕</button>${head()}${tabs()}<div class="stBody stSup"><div class="stCard hot" style="cursor:default"><span class="i" style="--g:linear-gradient(145deg,#ffd86a,#c98a10)">🙏</span><span><b>สนับสนุนผู้พัฒนา</b><small>ไม่บังคับ · ทุกบาทช่วยให้เกมได้อัปเดตต่อ</small></span></div>${inner}</div></div>`;scrollTab()}
@@ -42962,3 +42962,7 @@ try{setTimeout(()=>{try{wLoad('bwild').catch(()=>setTimeout(()=>wLoad('bwild').c
 try{setTimeout(()=>{try{wLoad('isle').catch(()=>setTimeout(()=>wLoad('isle').catch(()=>{}),6000))}catch(e){}},2000)}catch(e){console.error('block350',e)}
 // BLOCK 351: 🧭 แถบบนแบบใหม่ (ป้ายอายุใต้รูป · แถบชีวิต/ทะลวงมีป้าย · ปุ่ม ▾ ดูสถานะเต็ม · UI Moments: Tide Progress / Bell Toggle) — โหลด /w/top2.js
 try{setTimeout(()=>{try{wLoad('top2').catch(()=>setTimeout(()=>{try{wLoad('top2').catch(()=>{})}catch(e){}},5000))}catch(e){}},700)}catch(e){console.error('block351',e)}
+// ============================================================
+// BLOCK 352: 💠 หยกและของพิเศษ (w/jade.js · ไม่ pay to win · เซิร์ฟเวอร์ตัดสินทุกอย่าง) — เติมหยกล่วงหน้า · ✍️ ตัวละครในนิยายคนอื่น · 🖋️ เหตุการณ์ตามสั่ง · 🎁 ของขวัญ /?g=โค้ด
+// ============================================================
+try{setTimeout(()=>{try{wLoad('jade').catch(()=>setTimeout(()=>wLoad('jade').catch(()=>{}),5000))}catch(e){}},1800)}catch(e){console.error('block352',e)}

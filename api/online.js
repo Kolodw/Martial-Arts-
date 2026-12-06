@@ -643,6 +643,12 @@ const annPoll = async (ann, id) => {
 };
 const okId = id => typeof id === 'string' && /^[a-z0-9]{6,24}$/.test(id);
 const COH_S = ['v', 'born', 'y5', 'y16', 'd1', 'l2', 'l5', 'r1', 'r7'];
+// 💠 หยก: เงินเติมล่วงหน้า (1 หยก = 1 บาท) · ยอดอยู่ที่เซิร์ฟเวอร์ที่เดียว (jd:<id>) · ราคาอยู่ที่นี่ที่เดียว ฝั่งเกมส่งแค่รหัสของ
+const JD_PK = { jd50: [50, 50], jd100: [100, 110], jd300: [300, 345] }; // แพ็กเติม: [บาท, หยกที่ได้]
+const JD_IT = { rr12: { p: 10, n: 12, t: '🎲 ตั๋วสุ่มเกิด 12 ใบ' }, rr40: { p: 29, n: 40, t: '🎲 ตั๋วสุ่มเกิด 40 ใบ' }, cc30: { p: 39, t: '✍️ ฝากตัวละครไว้ในนิยายคนอื่น 30 วัน' }, evq: { p: 99, t: '🖋️ เหตุการณ์ตามสั่ง 1 เรื่อง' } };
+const EVQ_CAP = 5, CC_ROLE = { master: ['อาจารย์', 's'], rival: ['คู่ปรับ', ''], villain: ['ตัวร้าย', 'd'], lover: ['คนรัก', 's'], helper: ['ผู้ช่วยเหลือ', 's'], wander: ['คนพเนจร', ''] };
+const ymTH = ms => new Date(ms + 7 * 3600e3).toISOString().slice(0, 7);
+const jdLua = "local v=tonumber(redis.call('GET',KEYS[1]) or '0') if v<tonumber(ARGV[1]) then return -1 end return redis.call('DECRBY',KEYS[1],ARGV[1])";
 // 👻 สากลภพ: บันทึกเงาของผู้เล่น (1 ตนต่อคน · gid สุ่ม ไม่เปิดเผย id) + แจ้งผลให้เจ้าของเงา + สุสานทั้งเว็บ
 const UA_W = ['murim', 'xian', 'mw', 'soul', 'beast', 'sky'];
 const uaNm = v => String(v || '').replace(/[<>&"'`\\\n\r\t]/g, '').trim().slice(0, 30);
@@ -1609,6 +1615,89 @@ module.exports = async (req, res) => {
       if (b.test) { const r0 = await pushHashes([h], { t: '🔔 เปิดแจ้งเตือนแล้ว', b: 'คุณจะได้รับแจ้งเตือนเมื่อผู้ดูแลตอบกลับหรือมีประกาศสำคัญ', u: '/', g: 'hello' }); return res.json({ ok: 1, test: r0.sent }) }
       return res.json({ ok: 1 });
     }
+    // 💠 หยก · ✍️ ตัวละครที่ผู้เล่นออกแบบ · 🖋️ เหตุการณ์ตามสั่ง · 🎁 โค้ดของขวัญ — ทุกอย่างตัดสินที่เซิร์ฟเวอร์ (ยอด/ราคา/สิทธิ์) ฝั่งเกมแก้ค่าในเครื่องไม่มีผล
+    if (a === 'evqset' || a === 'ccdel') { // แอดมิน
+      if (!isAdmKey(qOf(req).key) && !isAdmKey(b.key)) return res.status(403).json({ err: 'admin' });
+      if (a === 'ccdel') { const u = String(qOf(req).u || b.u || '').replace(/[^a-z0-9]/g, '').slice(0, 24); const c = jp(await cmd('GET', 'cc:' + u)); if (c) { c.ban = 1; c.until = 0; await pipe([['SET', 'cc:' + u, JSON.stringify(c), 'EX', 86400 * 90], ['ZREM', 'ccact', u], ['DEL', 'castc']]) } return res.json({ ok: 1 }) }
+      const i = String(qOf(req).i || b.i || '').replace(/[^a-z0-9]/g, '').slice(0, 20), v = String(qOf(req).v || b.v || ''); if (!i || !['done', 'no', 'wait', 'doing'].includes(v)) return res.json({ err: 'in' });
+      const L = (await cmd('LRANGE', 'evqs', 0, 299)) || [];
+      for (let k = 0; k < L.length; k++) { const x = jp(L[k]); if (!x || x.i !== i) continue; const was = x.st; x.st = v; x.mt = now;
+        if (v === 'no' && was !== 'no' && !x.rf) { x.rf = 1; await cmd('INCRBY', 'jd:' + x.u, JD_IT.evq.p); await pipe([['LPUSH', 'jdl:' + x.u, JSON.stringify({ d: JD_IT.evq.p, w: 'คืนหยก: เหตุการณ์ตามสั่งไม่ผ่าน', t: now })], ['LTRIM', 'jdl:' + x.u, 0, 49]]); if (x.ym === ymTH(now)) await cmd('DECR', 'evqn:' + x.ym) }
+        await cmd('LSET', 'evqs', k, JSON.stringify(x));
+        try { await withCap(noteTo(x.u, { t: v === 'done' ? '🖋️ เหตุการณ์ของคุณเข้าเกมแล้ว!' : v === 'no' ? '🖋️ เหตุการณ์ตามสั่งไม่ผ่าน · คืนหยกแล้ว' : '🖋️ กำลังเขียนเหตุการณ์ของคุณ', b: String(x.txt || '').slice(0, 60), u: '/?go=jade' }), 3000) } catch (e) {}
+        return res.json({ ok: 1, st: v }) }
+      return res.json({ err: 'none' });
+    }
+    if (/^(jdget|jdbuy|jdgift|gfuse|ccset|ccme|ccsee|evq)$/.test(a)) {
+      if (req.method !== 'POST' || !okId(id)) return res.status(400).json({ err: 'id' });
+      if (await cmd('SISMEMBER', 'cheaters', id)) return res.json({ err: 'blocked' });
+      const JK = 'jd:' + id, ym = ymTH(now);
+      const jlog = async (u, d, w) => { try { await pipe([['LPUSH', 'jdl:' + u, JSON.stringify({ d, w, t: now })], ['LTRIM', 'jdl:' + u, 0, 49], ['LPUSH', 'jdlog', JSON.stringify({ u: u.slice(0, 10), d, w, t: now })], ['LTRIM', 'jdlog', 0, 499]]) } catch (e) {} };
+      const spend = async (n, w) => { const r = +(await cmd('EVAL', jdLua, 1, JK, n)); if (!(r >= 0)) return false; await jlog(id, -n, w); return true };
+      const refund = async (n, w) => { await cmd('INCRBY', JK, n); await jlog(id, n, w) };
+      const bal = async () => +(await cmd('GET', JK)) || 0;
+      const ccPub = c => c ? { n: c.n, e: c.e, q: c.q, r: c.r, until: c.until, ban: c.ban ? 1 : 0 } : null;
+      if (a === 'jdget') { const [b0, l, c0, n0] = await pipe([['GET', JK], ['LRANGE', 'jdl:' + id, 0, 14], ['GET', 'cc:' + id], ['GET', 'evqn:' + ym]]);
+        return res.json({ ok: 1, b: +b0 || 0, l: (l || []).map(jp).filter(Boolean), it: JD_IT, pk: JD_PK, cc: ccPub(jp(c0)), evLeft: Math.max(0, EVQ_CAP - (+n0 || 0)), roles: Object.fromEntries(Object.entries(CC_ROLE).map(([k, v]) => [k, v[0]])) }) }
+      if (a === 'jdbuy' || a === 'jdgift') {
+        const k = String(b.k || ''); const it = JD_IT[k]; if (!it || !it.n) return res.json({ err: 'item' });
+        if (!(await cmd('SET', 'jdrl:' + id, 1, 'NX', 'PX', 1500))) return res.json({ err: 'rate' });
+        if (a === 'jdgift' && +(await cmd('INCR', 'gfd:' + id + ':' + thDay(now))) > 20) return res.json({ err: 'day' });
+        if (a === 'jdgift') await cmd('EXPIRE', 'gfd:' + id + ':' + thDay(now), 172800);
+        if (!(await spend(it.p, (a === 'jdgift' ? 'ซื้อของขวัญ: ' : 'ซื้อ: ') + it.t))) return res.json({ err: 'bal', b: await bal() });
+        if (a === 'jdbuy') { const tot = +(await cmd('INCRBY', 'rrc:' + id, it.n)) || 0; return res.json({ ok: 1, b: await bal(), got: it.n, rr: tot }) }
+        let code = ''; for (let t = 0; t < 5 && !code; t++) { const c = require('crypto').randomBytes(8).toString('base64').replace(/[^a-zA-Z0-9]/g, '').toLowerCase().slice(0, 8); if (c.length === 8 && await cmd('SET', 'gf:' + c, JSON.stringify({ k, n: it.n, u: id, fn: noAdm(clean(b.n, 24)) || 'เพื่อน', t: now }), 'NX', 'EX', 86400 * 90)) code = c }
+        if (!code) { await refund(it.p, 'คืนหยก: สร้างโค้ดไม่สำเร็จ'); return res.json({ err: 'code' }) }
+        await pipe([['LPUSH', 'gfm:' + id, JSON.stringify({ c: code, k, t: now })], ['LTRIM', 'gfm:' + id, 0, 29]]);
+        return res.json({ ok: 1, b: await bal(), code, n: it.n });
+      }
+      if (a === 'gfuse') {
+        const c = String(b.g || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8); if (c.length !== 8) return res.json({ err: 'code' });
+        if (+(await cmd('INCR', 'gfu:' + id)) > 15) return res.json({ err: 'rate' }); await cmd('EXPIRE', 'gfu:' + id, 3600);
+        const v = jp(await cmd('GET', 'gf:' + c)); if (!v) return res.json({ err: 'none' });
+        if (v.u === id) return res.json({ err: 'own', n: v.n });
+        if (+(await cmd('DEL', 'gf:' + c)) !== 1) return res.json({ err: 'none' }); // ใช้ได้ครั้งเดียว: คนที่ลบสำเร็จคนแรกเท่านั้นที่ได้
+        const tot = +(await cmd('INCRBY', 'rrc:' + id, v.n)) || 0;
+        await pipe([['LPUSH', 'jdlog', JSON.stringify({ u: id.slice(0, 10), d: 0, w: 'รับของขวัญ ' + v.n + ' ใบ จาก ' + v.u.slice(0, 6), t: now })], ['LTRIM', 'jdlog', 0, 499]]);
+        try { await withCap(noteTo(v.u, { t: '🎁 เพื่อนรับของขวัญของคุณแล้ว', b: 'ตั๋วสุ่มเกิด ' + v.n + ' ใบถูกใช้แล้ว', u: '/?go=jade' }), 3000) } catch (e) {}
+        return res.json({ ok: 1, n: v.n, fn: v.fn, rr: tot });
+      }
+      if (a === 'ccset' || a === 'ccme') {
+        let c = jp(await cmd('GET', 'cc:' + id));
+        if (a === 'ccme') { const ci = c && c.ci; const [t1, t0] = ci ? await pipe([['HGETALL', 'ccst:' + ci + ':' + ym], ['HGETALL', 'ccst:' + ci + ':' + ymTH(now - 31 * 86400e3)]]) : [[], []]; const o = x => { const r = {}; if (Array.isArray(x)) for (let i = 0; i < x.length; i += 2) r[x[i]] = +x[i + 1] || 0; return r }; return res.json({ ok: 1, cc: ccPub(c), now: o(t1), last: o(t0) }) }
+        if (c && c.ban) return res.json({ err: 'ban' });
+        if (!(await cmd('SET', 'ccrl:' + id, 1, 'NX', 'EX', 20))) return res.json({ err: 'rate' });
+        const n = noAdm(clean(b.nm, 16)), e = noAdm(clean(b.e, 20)), q = clean(b.q, 60), r = CC_ROLE[b.r] ? b.r : 'wander';
+        if (!n || n.length < 2) return res.json({ err: 'name' });
+        const buy = !!b.buy, act = c && c.until > now;
+        if (!buy && !act) return res.json({ err: 'notact' });
+        if (buy && !(await spend(JD_IT.cc30.p, JD_IT.cc30.t))) return res.json({ err: 'bal', b: await bal() });
+        c = Object.assign(c || {}, { n, e, q, r, ci: (c && c.ci) || require('crypto').randomBytes(6).toString('hex'), mt: now });
+        if (buy) c.until = Math.max(now, +c.until || 0) + 30 * 86400e3;
+        await pipe([['SET', 'cc:' + id, JSON.stringify(c), 'EX', Math.ceil((c.until - now) / 1000) + 86400 * 60], ['ZADD', 'ccact', c.until, id], ['SET', 'ccci:' + c.ci, id, 'EX', 86400 * 400], ['DEL', 'castc']]);
+        return res.json({ ok: 1, b: await bal(), cc: ccPub(c) });
+      }
+      if (a === 'ccsee') {
+        const ci = String(b.ci || '').replace(/[^a-f0-9]/g, '').slice(0, 12), k = ['seen', 'fight', 'bond', 'meet'].includes(b.k) ? b.k : ''; if (ci.length !== 12 || !k) return res.json({ ok: 0 });
+        const own = await cmd('GET', 'ccci:' + ci); if (!own || own === id) return res.json({ ok: 0 });
+        if (!(await cmd('SET', 'ccsr:' + id + ':' + ci + ':' + k + ':' + thDay(now), 1, 'NX', 'EX', 172800))) return res.json({ ok: 1, dup: 1 }); // คนเดียวนับได้วันละครั้งต่อตัวละครต่อแบบ
+        await pipe([['HINCRBY', 'ccst:' + ci + ':' + ym, k, 1], ['EXPIRE', 'ccst:' + ci + ':' + ym, 86400 * 70]]);
+        return res.json({ ok: 1 });
+      }
+      if (a === 'evq') {
+        const txt = clean(b.txt, 500), cr = noAdm(clean(b.cr, 24)) || '';
+        if (!txt || txt.length < 20) return res.json({ err: 'short' });
+        if (!(await cmd('SET', 'evqrl:' + id, 1, 'NX', 'EX', 30))) return res.json({ err: 'rate' });
+        const n0 = +(await cmd('INCR', 'evqn:' + ym)) || 0; await cmd('EXPIRE', 'evqn:' + ym, 86400 * 40);
+        if (n0 > EVQ_CAP) { await cmd('DECR', 'evqn:' + ym); return res.json({ err: 'full' }) }
+        if (!(await spend(JD_IT.evq.p, JD_IT.evq.t))) { await cmd('DECR', 'evqn:' + ym); return res.json({ err: 'bal', b: await bal() }) }
+        const x = { i: now.toString(36) + Math.random().toString(36).slice(2, 6), u: id, txt, cr, t: now, st: 'wait', ym };
+        await pipe([['LPUSH', 'evqs', JSON.stringify(x)], ['LTRIM', 'evqs', 0, 299]]);
+        try { const adm = ((await cmd('SMEMBERS', 'admids')) || []).slice(0, 5); if (adm.length) await withCap(Promise.all(adm.map(u => noteTo(u, { t: '🖋️ มีคนสั่งเหตุการณ์ใหม่', b: txt.slice(0, 120), u: '/?go=sup', g: 'evq' }))), 4000) } catch (e) {}
+        return res.json({ ok: 1, b: await bal(), i: x.i });
+      }
+    }
+    if (a === 'evmine') { if (!okId(id)) return res.json({ l: [] }); const L = ((await cmd('LRANGE', 'evqs', 0, 299)) || []).map(jp).filter(x => x && x.u === id).map(({ u, ...r }) => r); return res.json({ ok: 1, l: L.slice(0, 20) }) }
     // 📉 กลุ่มคนใหม่ตามวันที่เข้ามาครั้งแรก (นับเครื่องไม่ซ้ำ · HyperLogLog coh:<วัน>:<ขั้น> · เก็บ 50 วัน) → การ์ด "คนใหม่หลุดตรงไหน" ในภาพรวม
     if (a === 'coh') {
       const s0 = String(b.s || ''), d0 = String(b.d || '');
@@ -1932,6 +2021,16 @@ module.exports = async (req, res) => {
       const hvHtml = `<h2>🌐 เว็บใหม่ vs เว็บเก่า <small style="font-weight:normal;color:#aaa">· นับเครื่องที่เปิดเว็บ (ไม่นับซ้ำในวันเดียวกัน)</small></h2><div><span class="c"><b>${hvOn.new}</b>ออนไลน์ตอนนี้ที่ 1inanovel.com</span><span class="c"><b>${hvOn.old}</b>ออนไลน์ตอนนี้ที่ลิงก์เก่า</span>${hvOn.other ? `<span class="c"><b>${hvOn.other}</b>ไม่ระบุเว็บ</span>` : ''}</div>
 <table style="border-collapse:collapse;margin:8px 0;font-size:14px;width:100%;max-width:520px"><tr style="color:#aaa"><td style="padding:4px 6px"></td><td style="padding:4px 6px">วันนี้</td><td style="padding:4px 6px">เมื่อวาน</td><td style="padding:4px 6px">7 วัน</td><td style="padding:4px 6px">ทั้งหมด</td></tr><tr><td style="padding:4px 6px">🆕 1inanovel.com</td><td style="padding:4px 6px"><b>${hvN(0)}</b></td><td style="padding:4px 6px">${hvN(2)}</td><td style="padding:4px 6px">${hvN(4)}</td><td style="padding:4px 6px">${hvN(6)}</td></tr><tr><td style="padding:4px 6px">🕰️ ลิงก์เก่า (.vercel.app)</td><td style="padding:4px 6px"><b>${hvN(1)}</b></td><td style="padding:4px 6px">${hvN(3)}</td><td style="padding:4px 6px">${hvN(5)}</td><td style="padding:4px 6px">${hvN(7)}</td></tr></table>
 <p>📦 ย้ายเซฟ: วันนี้ส่งออกจากเว็บเก่า <b>${hvN(8)}</b> · รับเข้าเว็บใหม่สำเร็จ <b>${hvN(9)}</b> · รวมทั้งหมด ส่งออก ${hvN(10)} / รับสำเร็จ ${hvN(11)}<br><small>คนเปิดลิงก์เก่าจะถูกพาไปเว็บใหม่อัตโนมัติ · ตัวเลข "ลิงก์เก่า" ที่ลดลงเรื่อยๆ แปลว่าคนเปลี่ยนมาใช้ลิงก์ใหม่แล้ว · เริ่มนับตั้งแต่ 9 พ.ย. 2569 ค่ำ</small></p>`;
+      let jdHtml = '';
+      const EH = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+      try { const [eq, jl, ccu] = await pipe([['LRANGE', 'evqs', 0, 49], ['LRANGE', 'jdlog', 0, 29], ['ZRANGEBYSCORE', 'ccact', now, '+inf']]);
+        const EQ = (eq || []).map(jp).filter(Boolean), JL = (jl || []).map(jp).filter(Boolean), CU = (ccu || []).slice(0, 40), CC = CU.length ? ((await cmd('MGET', ...CU.map(u => 'cc:' + u))) || []).map(jp) : [];
+        const lk = (q, t) => `<a href="/api/online?${q}&key=${K}" style="margin-right:8px">${t}</a>`, stN = { wait: '⏳ รอ', doing: '✍️ กำลังเขียน', done: '✅ ลงเกมแล้ว', no: '❌ ไม่ผ่าน (คืนหยกแล้ว)' };
+        jdHtml = `<h2>💠 หยก · ตัวละครออกแบบ · เหตุการณ์ตามสั่ง <small style="font-weight:normal;color:#aaa">(ค่าสนับสนุนแบบเติมหยก)</small></h2>
+<h3>🖋️ เหตุการณ์ตามสั่ง (เดือนนี้ ${EQ.filter(x => x.ym === ymTH(now)).length}/${EVQ_CAP})</h3>${EQ.length ? EQ.map(x => `<div class="pl" style="margin:6px 0;padding:8px;border:1px solid #333;border-radius:8px"><b>${stN[x.st] || x.st}</b> · ${new Date(x.t + 7 * 3600e3).toISOString().slice(0, 16).replace('T', ' ')} · เครดิต: <b>${EH(x.cr || '-')}</b> · id ${EH(x.u.slice(0, 8))}<div style="white-space:pre-wrap;margin:6px 0">${EH(x.txt)}</div>${lk('a=evqset&i=' + x.i + '&v=doing', '✍️ กำลังเขียน')}${lk('a=evqset&i=' + x.i + '&v=done', '✅ ลงเกมแล้ว')}${lk('a=evqset&i=' + x.i + '&v=no', '❌ ไม่รับ + คืนหยก')}</div>`).join('') : '<p><small>ยังไม่มี</small></p>'}
+<h3>✍️ ตัวละครที่ผู้เล่นออกแบบ (ใช้งานอยู่ ${CC.filter(Boolean).length})</h3>${CC.map((c, i) => c ? `<div>${EH(c.n)}${c.e ? '「' + EH(c.e) + '」' : ''} · ${EH((CC_ROLE[c.r] || [''])[0])} · “${EH(c.q || '')}” · ถึง ${new Date(c.until + 7 * 3600e3).toISOString().slice(0, 10)} ${lk('a=ccdel&u=' + CU[i], '🚫 ลบ (ไม่เหมาะสม)')}</div>` : '').join('') || '<p><small>ยังไม่มี</small></p>'}
+<h3>💠 ความเคลื่อนไหวหยกล่าสุด</h3>${JL.map(x => `<div><small>${new Date(x.t + 7 * 3600e3).toISOString().slice(5, 16).replace('T', ' ')}</small> · ${EH(x.u)} · <b style="color:${x.d >= 0 ? '#7ad08a' : '#ff8a8a'}">${x.d >= 0 ? '+' : ''}${x.d}</b> · ${EH(x.w)}</div>`).join('') || '<p><small>ยังไม่มี</small></p>'}`;
+      } catch (e) { jdHtml = '' }
       let cohHtml = '';
       try {
         const CL = { v: 'เปิดเว็บ', born: 'เริ่มชีวิตแรก', y5: 'อายุ 5', y16: 'อายุ 16', d1: 'จบชีวิตแรก', l2: 'เริ่มชีวิต 2', l5: 'ครบ 5 ชีวิต', r1: 'กลับมาวันถัดไป', r7: 'กลับมาหลัง 7 วัน' };
@@ -2011,6 +2110,7 @@ ${avHtml}
 ${supHtml}
 ${hvHtml}
 ${cohHtml}
+${jdHtml}
 ${sysHtml}
 ${srcHtml}
 ${secHtml}
@@ -4975,9 +5075,12 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       if (!raw) { const R = await pipe(CW.map(w => ['LRANGE', 'cast:' + w, 0, 199])); raw = {}; CW.forEach((w, k) => raw[w] = (R[k] || []).map(jp).filter(Boolean)); await cmd('SET', 'castc', JSON.stringify(raw), 'EX', 120) }
       const [off, hidden] = await pipe([['SMEMBERS', 'castoff'], ['SMEMBERS', 'chat:hidden']]);
       const os = new Set(off || []), hs = new Set(hidden || []), me = okId(id) ? id : '', out = {};
+      // ✍️ ตัวละครที่ผู้เล่นออกแบบ (จ่ายหยก) ปนเข้าทุกโลก โลกละไม่เกิน 3 ตัว ใส่ 2 ชุด = เจอบ่อยกว่าปกติ
+      let PC = []; try { const us = ((await cmd('ZRANGEBYSCORE', 'ccact', now, '+inf')) || []).filter(u => u !== me && !os.has(u)).slice(0, 60); if (us.length) PC = ((await cmd('MGET', ...us.map(u => 'cc:' + u))) || []).map(jp).filter(c => c && !c.ban && c.until > now && c.n && c.ci) } catch (e) { PC = [] }
       for (const w of CW) {
         const L = (raw[w] || []).filter(x => x && x.u !== me && !os.has(x.u) && !hs.has(x.i)), seen = new Set(), pick = [];
         while (L.length && pick.length < 12) { const x = L.splice(Math.floor(Math.random() * L.length), 1)[0]; if (seen.has(x.n)) continue; seen.add(x.n); pick.push({ i: x.i, n: x.n, e: x.e, a: x.a, tr: x.tr, w: x.w, m: x.m || '' }) }
+        if (PC.length) { const P2 = PC.slice().sort(() => Math.random() - .5).slice(0, 3); for (const c of P2) { const R = CC_ROLE[c.r] || CC_ROLE.wander, x = { i: 'cc' + c.ci, n: c.n, e: c.e || '', a: 25 + (parseInt(c.ci.slice(0, 4), 16) % 50), tr: R[1], w, m: '', q: c.q || '', ci: c.ci, r: R[0], pc: 1 }; pick.push(x, x) } }
         out[w] = pick;
       }
       return res.json({ ok: 1, c: out });
@@ -5247,3 +5350,10 @@ const _pgDc = module.exports.payGrant;
 module.exports.payGrant = async (uid, pk, name, an) => { const P = await _pgDc(uid, pk, name, an); try { if (P && okId(uid) && (P.kind === 'vip' || P.amt > 0)) await dcSoft(uid) } catch { } return P };
 module.exports.isAdm = isAdmKey;
 module.exports.cmd = cmd; module.exports.okId = okId; module.exports.clean = clean; module.exports.pipe = pipe;
+// 💠 เติมหยก (ต่อจากระบบตรวจสลิปอัตโนมัติเดิม · worker เรียก payPack → ตรวจยอดสลิป → payGrant) · ตัวห่อชั้นนอกสุด
+{ const _pp = module.exports.payPack, _pg = module.exports.payGrant;
+  module.exports.payPack = pk => { const j = JD_PK[String(pk || '')]; if (j) return { kind: 'jade', amt: j[0], n: j[1], key: String(pk) }; return _pp(pk) };
+  module.exports.payGrant = async (uid, pk, name, an) => { const P = pk && typeof pk === 'object' ? pk : module.exports.payPack(pk);
+    if (P && P.kind === 'jade' && okId(uid)) { const now = Date.now(); const tot = +(await cmd('INCRBY', 'jd:' + uid, P.n)) || 0; await pipe([['SADD', 'supok', uid], ['LPUSH', 'jdl:' + uid, JSON.stringify({ d: P.n, w: 'เติมหยก ' + P.amt + ' บาท', t: now })], ['LTRIM', 'jdl:' + uid, 0, 49], ['LPUSH', 'jdlog', JSON.stringify({ u: uid.slice(0, 10), d: P.n, w: 'เติม ' + P.amt + ' บาท', t: now })], ['LTRIM', 'jdlog', 0, 499]]); P.total = tot; return P }
+    return _pg(uid, pk, name, an) } }
+
