@@ -42855,3 +42855,5 @@ try{setTimeout(()=>{try{const go=()=>wLoad('hrt').then(()=>wLoad('wld3'));go().c
 try{setTimeout(()=>{try{wLoad('endui').catch(()=>setTimeout(()=>wLoad('endui').catch(()=>{}),5000))}catch(e){}},1500)}catch(e){console.error('block364',e)}
 // BLOCK 365: ⛩️ แดนเทพชั้นสอง (w/godx2.js + เหตุการณ์ w/evp-god.js) · 🐾 โลกสัตว์ชั้นสอง (w/bwild2.js + w/evp-bst2.js)
 try{let n=0;const iv=setInterval(()=>{try{if(++n>60){clearInterval(iv);return}if(!window._myth)return;clearInterval(iv);['godx2','bwild2'].forEach(f=>wLoad(f).catch(()=>{}))}catch(e){clearInterval(iv)}},700)}catch(e){console.error('block365',e)}
+// BLOCK 366: 🌍 อัปเกรด 4 โลก (w/w5.js + เหตุการณ์ w/evp-w5.js) — 🌉 คดีสุ่ม/อาชีพ/ผีตามข้ามคดี · 🏰 ปาร์ตี้+ดันเจี้ยน · ⭕ ศึกจัดอันดับ+ผสาน · 🌠 ดวงดาว+ยีน
+try{let n=0;const iv=setInterval(()=>{try{if(++n>60){clearInterval(iv);return}if(!window._myth)return;clearInterval(iv);wLoad('w5').catch(()=>{})}catch(e){clearInterval(iv)}},700)}catch(e){console.error('block366',e)}
