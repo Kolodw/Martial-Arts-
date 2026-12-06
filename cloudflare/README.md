@@ -23,7 +23,7 @@
 | `ADMIN_KEY2` (และ `ADMIN_KEY` ถ้ายังใช้) | รหัสผู้ดูแลที่ตั้งไว้เอง (ADMIN_KEY2 ดูได้ใน Vercel → Settings → Environment Variables) |
 | `GOOGLE_CLIENT_ID` | Vercel (ค่านี้ไม่ลับ) |
 | `VAPID_PUB`, `VAPID_PRIV` | VAPID_PUB อยู่ใน Vercel · VAPID_PRIV ต้องใช้ค่าเดิม ถ้าหาไม่เจอ การแจ้งเตือนเก่าจะใช้ไม่ได้ (ทุกคนต้องกดเปิดแจ้งเตือนใหม่) |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | (ไม่บังคับ ใช้สำรอง) หน้า Upstash → database → REST API |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | เลิกใช้แล้ว (ปิด Upstash 6 ธ.ค. 2026 · โค้ดไม่อ่านค่านี้ เว้นแต่ตั้ง `UPSTASH_ENABLE=1`) ลบออกได้ |
 
 > ⚠️ ถ้าตั้ง IP allowlist ไว้ที่ Aiven ต้องเปิดให้ `0.0.0.0/0` เพราะ Cloudflare ไม่มี IP ตายตัว (รหัสผ่านใน VALKEY_URL ยังป้องกันอยู่)
 

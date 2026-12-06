@@ -1,8 +1,11 @@
 // ระบบออนไลน์ของ "1 ในยุทธภพ" — Vercel Function + Redis
 // ฐานข้อมูลหลัก: ถ้ามี VALKEY_URL (rediss://user:pass@host:port จาก Aiven) จะใช้ Valkey ผ่าน TCP/TLS
-// ถ้าไม่มี จะใช้ Upstash REST เหมือนเดิม (KV_REST_API_URL / KV_REST_API_TOKEN)
-const UP_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const UP_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// (Upstash REST ปิดแล้ว 6 ธ.ค. 2026 — ดูบรรทัดถัดไป · ต้องมี VALKEY_URL)
+// 🛑 ปิด Upstash แล้ว (6 ธ.ค. 2026 · บิลจ่ายตามใช้แพง): ไม่ต่อ Upstash อีก แม้ยังมีค่า KV_REST_* ค้างอยู่ใน Cloudflare/Vercel
+//    ไม่มี VALKEY_URL = ระบบออนไลน์ใช้ไม่ได้ (ไม่แอบกลับไปใช้ Upstash) · เปิดกลับชั่วคราวเฉพาะตอนจำเป็นจริง: ตั้ง UPSTASH_ENABLE=1
+const UP_ON = process.env.UPSTASH_ENABLE === '1';
+const UP_URL = UP_ON ? (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '') : '';
+const UP_TOKEN = UP_ON ? (process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '') : '';
 const VK_URL = process.env.VALKEY_URL || '';
 const USE_VK = !!VK_URL;
 const URL_ = USE_VK ? VK_URL : UP_URL;
@@ -10,6 +13,7 @@ const TOKEN = USE_VK ? 'vk' : UP_TOKEN;
 
 // ---------- Upstash REST ----------
 async function upCmd(...args) {
+  if (!UP_URL) throw new Error('db: ไม่ได้ตั้ง VALKEY_URL (Upstash ปิดแล้ว)');
   const r = await fetch(UP_URL, { method: 'POST', headers: { Authorization: `Bearer ${UP_TOKEN}` }, body: JSON.stringify(args) });
   const j = await r.json();
   if (j.error) throw new Error(j.error);
@@ -17,6 +21,7 @@ async function upCmd(...args) {
 }
 async function upPipe(list) {
   if (!list.length) return [];
+  if (!UP_URL) throw new Error('db: ไม่ได้ตั้ง VALKEY_URL (Upstash ปิดแล้ว)');
   const r = await fetch(UP_URL + '/pipeline', { method: 'POST', headers: { Authorization: `Bearer ${UP_TOKEN}` }, body: JSON.stringify(list) });
   const j = await r.json();
   if (!Array.isArray(j)) throw new Error((j && j.error) || 'kv');
