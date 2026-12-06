@@ -42798,3 +42798,7 @@ try{setTimeout(()=>{try{wLoad('stflow').catch(()=>setTimeout(()=>wLoad('stflow')
 try{setTimeout(()=>{try{wLoad('pxs').catch(()=>setTimeout(()=>{try{wLoad('pxs').catch(()=>{})}catch(e){}},5000))}catch(e){}},900)}catch(e){console.error('block359',e)}
 // BLOCK 359: 📜 หน้าบันทึกอัปเดตโฉมใหม่ (หมวดพับได้ · ป้ายใหญ่/ย่อย/เล็ก · เส้นเวลารุ่นเก่า) — โหลด /w/upd2.js · openUpdate เรียก _upd2.open()
 try{wLoad('upd2').catch(()=>setTimeout(()=>{try{wLoad('upd2').catch(()=>{})}catch(e){}},4000))}catch(e){console.error('block359',e)}
+// ============================================================
+// BLOCK 360: 📱 หน้าแรกมือถือแบบแท็บ (w/tmob.js) — เล่น/วันนี้/โหมดพิเศษ/อื่นๆ · จอแรกเห็นเลือกโลก+โหมด+ปุ่มเกิด ไม่ต้องเลื่อนยาว
+// ============================================================
+try{setTimeout(()=>{try{wLoad('tmob').catch(()=>setTimeout(()=>wLoad('tmob').catch(()=>{}),4000))}catch(e){}},350)}catch(e){console.error('block360',e)}
