@@ -32659,7 +32659,7 @@ const off=()=>!!(CFG.daily||CFG.chm==1||CFG.mw||(roll&&roll.daily));
 const wKey=()=>(CFG.xian?'x':'m')+':'+CFG.chm;
 const nOn=()=>Object.keys(LK.on).length;
 const vOf=(k,r)=>{r=r||roll;if(!r)return'';try{if(k==='era')return r.era&&r.era.v?r.era.v.n:'';if(k==='t')return CFG.xian?(r.root||r.t.v.n):r.t.v.n;if(k==='f')return r.f.v.n;if(k==='trs'){const L=(r.trs&&r.trs.list||[]).map(x=>{try{return trOf(x).n}catch(e){return x}});return L.length?L.join(' · '):'ไม่มี'}}catch(e){}return''};
-async function load(){try{const j=await api('lkget');LK.c=Math.max(0,+j.c||0);if(j.pk)LK.pk=j.pk}catch(e){}ui();try{const m=$('modal');if(m&&m.querySelector('.sh2')&&m.querySelector('.sh2-top button.on')&&/ล็อก/.test(m.querySelector('.sh2-top button.on').textContent))window.shopTab('l')}catch(e){}}
+async function load(){if(load._t&&Date.now()-load._t<4000)return;load._t=Date.now();/* กันวนโหลดซ้ำตอนเน็ตหลุด (หน้าล็อกเคยวาดใหม่ ~40 ครั้ง/วิ) */try{const j=await api('lkget');LK.c=Math.max(0,+j.c||0);if(j.pk)LK.pk=j.pk}catch(e){}ui();try{const m=$('modal');if(m&&m.querySelector('.sh2')&&m.querySelector('.sh2-top button.on')&&/ล็อก/.test(m.querySelector('.sh2-top button.on').textContent))window.shopTab('l')}catch(e){}}
 window.lkLoad=load;
 // ใส่ค่าที่ล็อกตอนสุ่ม
 {const _gr=genRoll;genRoll=function(){const r=_gr.apply(this,arguments);try{if(!LK.inRoll)return r;if(r&&LK.undo){const p=LK.undo;['f','t','trs','g','w','it','os','isOw','op','seed','look','p','soul'].forEach(k=>{if(k in p)r[k]=p[k]})}else if(r&&!off())['f','t','trs'].forEach(k=>{if(LK.on[k])r[k]=LK.on[k].v})}catch(e){}return r}}
@@ -33183,6 +33183,8 @@ const tabs=()=>`<div class="stTabs">${TABS.map(([k,i,t])=>`<button class="${CUR=
 const scrollTab=()=>{try{const o=$('modal').querySelector('.stTabs .on');if(o)o.parentNode.scrollLeft=o.offsetLeft-70}catch(e){}};
 async function bal(){if(!onlineOK)return;try{const j=await api('rrget');const R=window._RR;if(R){R.c=Math.max(0,+j.c||0);R.f=Math.max(0,+j.f||0)}const g=$$('stBG'),f=$$('stBF');if(g)g.textContent=fmt0(+j.c||0);if(f)f.textContent=fmt0(+j.f||0)}catch(e){}}
 function frame(body,k){modal(`<div class="stWrap"><button class="xbtn" onclick="closeM()">✕</button>${head()}${tabs()}<div class="stBody">${body}</div></div>`,k||'store');scrollTab()}
+// ให้ w/stflow.js (ร้านกรอบเดียว) ใช้หัวร้าน/แท็บชุดเดียวกัน
+window._stShell={head,tabs,scrollTab,bal,get cur(){return CUR},set cur(v){CUR=v}};
 // ห่อหน้าร้านเดิม (สมาชิก/ตั๋ว/ล็อก) ด้วยหัวร้านใหม่
 function decorate(){const m=$('modal');if(!m||deco)return;const sh=m.querySelector(':scope>.sh2');if(!sh||m.querySelector('.stWrap'))return;deco=1;try{
  const on=sh.querySelector('.sh2-top button.on'),bs=[...sh.querySelectorAll('.sh2-top button')];if(on){const i=bs.indexOf(on);CUR=['m','r','l'][i]||CUR}
@@ -42761,3 +42763,8 @@ try{setTimeout(()=>{try{wLoad('pv').catch(()=>setTimeout(()=>{try{wLoad('pv').ca
 // BLOCK 355: 🛟 ตัวกันค้าง (w/guard.js) — เหตุการณ์ค้างแต่มองไม่เห็น · ฉากเต็มจอค้าง — ทางเข้าเท่านั้น
 // ============================================================
 try{setTimeout(()=>{try{wLoad('guard').catch(()=>{})}catch(e){}},2500)}catch(e){console.error('block355',e)}
+
+// ============================================================
+// BLOCK 356: 🛒 ร้านค้ากรอบเดียวจบ (w/stflow.js) — หน้าจ่ายเงิน/หยก วาดลงกรอบร้านเดิม · ปุ่มดัดแปลงจาก UI Moments (MIT) — ทางเข้าเท่านั้น
+// ============================================================
+try{setTimeout(()=>{try{wLoad('stflow').catch(()=>setTimeout(()=>wLoad('stflow').catch(()=>{}),5000))}catch(e){}},1200)}catch(e){console.error('block356',e)}
