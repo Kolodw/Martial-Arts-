@@ -669,7 +669,7 @@ async function uaGhostEnd(id, b, now) {
   if (ops.length) await pipe(ops);
 }
 const OWP = { r_soulgod: [3500, 'g'], r_abyss: [3000, 'e'], r_prince: [2000, 'g'], r_suit: [1200, 'e'], r_hunterS: [2500, 'g'], r_idol: [1500, 'g'], r_astro: [2000, 'g'], r_cyber: [2500, 'e'], r_galemp: [5000, 'g'], r_dragon: [3000, 'g'], r_moon: [2000, 'e'], r_blood: [3500, 'e'], r_cloud: [1500, 'g'], r_star: [4000, 'g'], r_phoenix: [3000, 'g'], r_heaven: [5000, 'g'], r_asura: [4000, 'e'] }; // 👘 ชุดหายากตามโลก (ต้องตรงกับ BLOCK 106 ใน app.js)
-const SENS_A = new Set(['comp', 'idmerge', 'idreq', 'svlg', 'gdw', 'owbuy', 'owget', 'kbspend', 'kbget', 'lkuse', 'rruse', 'rrtake', 'rrback', 'rrclaim', 'rrearn', 'kbdep', 'kbimp', 'cosclaim', 'cosset', 'vipsay', 'vipttl', 'vipinc', 'vipwall', 'gunlink', 'save', 'profack', 'psput', 'say', 'lifepub', 'lbclaim', 'lawclaim', 'paclaim', 'pabid', 'oneroll', 'mgput', 'sw', 'gpray', 'profile', 'sp', 'nv', 'wtr', 'wpool', 'dcstat', 'dcauth', 'dcunlink']); // ไม่ใส่ life/live: การส่งชีวิตขึ้นทำเนียบต้องไม่พังเพราะรหัสเครื่องไม่ตรง
+const SENS_A = new Set(['mkget', 'mkmint', 'mksell', 'mkcancel', 'mkbuy', 'mkdel', 'mkuse', 'mkhist', 'mkgset', 'mkgdel', 'mkghire', 'mkbbuy', 'mkbset', 'mkbdel', 'mknews', 'comp', 'idmerge', 'idreq', 'svlg', 'gdw', 'owbuy', 'owget', 'kbspend', 'kbget', 'lkuse', 'rruse', 'rrtake', 'rrback', 'rrclaim', 'rrearn', 'kbdep', 'kbimp', 'cosclaim', 'cosset', 'vipsay', 'vipttl', 'vipinc', 'vipwall', 'gunlink', 'save', 'profack', 'psput', 'say', 'lifepub', 'lbclaim', 'lawclaim', 'paclaim', 'pabid', 'oneroll', 'mgput', 'sw', 'gpray', 'profile', 'sp', 'nv', 'wtr', 'wpool', 'dcstat', 'dcauth', 'dcunlink']); // ไม่ใส่ life/live: การส่งชีวิตขึ้นทำเนียบต้องไม่พังเพราะรหัสเครื่องไม่ตรง
 
 function uaMeta(req, now) {
   const ua = String(req.headers['user-agent'] || '');
@@ -3779,6 +3779,173 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
         if (s1 != null) me = { s: +s1, r: (+r1 || 0) + 1 }; if (s2 != null) ym = { s: +s2, r: (+r2 || 0) + 1 }; used = +c1 || 0; n = +n1 || 0 }
       else n = +(await cmd('ZCARD', K)) || 0;
       return res.json({ d, g: gOf(d), yg: gOf(yd), top: L, y: Y.slice(0, 3), me, ym, yd, left: Math.max(0, tries - used), tries, n });
+    }
+    if (/^mk[a-z]{2,6}$/.test(a)) { // 🏮 ตลาดยุทธภพ (w/mkt.js) — ของตกทอด/เบาะแส/ฉายา · วิญญาณรับจ้าง · สายเลือด · เหรียญ "ตำลึงวิญญาณ" ได้จากการเล่นเท่านั้น (ไม่ขายเงินจริง)
+      const who = okId(id) ? String(id) : '', dOf = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 10), d = dOf(now);
+      if (!who) return res.json({ err: 'id' });
+      if (req.method !== 'POST') return res.json({ err: 'm' });
+      const CK = 'mkc:' + who, IK = 'mkinv:' + who, FEE = 0.1, INV_MAX = 30;
+      const nm = clean(String(b.pn || ''), 20) || 'นิรนาม';
+      const news = async (to, m) => { try { await pipe([['LPUSH', 'mkn:' + to, JSON.stringify({ m: clean(m, 140), t: now })], ['LTRIM', 'mkn:' + to, 0, 29], ['EXPIRE', 'mkn:' + to, 86400 * 30]]) } catch { } };
+      const coins = async () => +(await cmd('GET', CK)) || 0;
+      const pay = async (amt) => { const v = +(await cmd('DECRBY', CK, amt)); if (v < 0) { await cmd('INCRBY', CK, amt); return false } return true };
+      const getI = async iid => jp(await cmd('GET', 'mki:' + iid));
+      const putI = async it => cmd('SET', 'mki:' + it.i, JSON.stringify(it), 'EX', 86400 * 400);
+      const iidOk = s => String(s || '').replace(/[^a-z0-9]/g, '').slice(0, 14);
+      const played = async () => (+(await cmd('GET', 'mkmt:' + who)) || 0) >= 3;
+      const lim = async (k, n, ttl) => { const [c] = await pipe([['INCR', k], ['EXPIRE', k, ttl || 86400 * 2]]); return +c <= n };
+      const CLUES = [['vl', '🎭', 'เบาะแสผู้อยู่หลังม่าน'], ['tr', '🗺️', 'แผนที่ถ้ำสมบัติ'], ['ms', '🧓', 'ที่ซ่อนตัวของปรมาจารย์'], ['fs', '🏟️', 'เทียบเชิญงานประลองลับ'], ['hb', '🌿', 'ตำแหน่งสมุนไพรพันปี']];
+      const TTL = ['นักเดินทางพันลี้', 'บุปผาร่วงกลางหิมะ', 'เงาจันทร์ไร้ร่าง', 'ผู้ย้อนกาล', 'กระบี่เดียวดาย', 'ผู้ฟังเสียงฝน', 'คนเฝ้าสุสาน', 'จอมยุทธ์ไร้นาม'];
+      const TAL = { str: 1, wit: 1, luck: 1, qi: 1, cha: 1 };
+      const ARCK = { bro: 1, med: 1, riv: 1, sage: 1, mys: 1 };
+      if (a === 'mkget') {
+        if (await cmd('SET', 'mkst:' + who, 1, 'NX', 'EX', 86400 * 400) === 'OK') { const ipOk = await cmd('SET', 'mkip:' + String(ip || '').slice(0, 45), 1, 'NX', 'EX', 86400 * 3) === 'OK'; if (ipOk) await cmd('INCRBY', CK, 30) }
+        const ids = ((await cmd('SMEMBERS', IK)) || []).slice(0, 40), its = ids.length ? await pipe(ids.map(i => ['GET', 'mki:' + i])) : [];
+        const inv = its.map(jp).filter(x => x && x.o === who);
+        const [c, nw, g, bl, eq, mt] = await pipe([['GET', CK], ['LRANGE', 'mkn:' + who, 0, 29], ['HGET', 'mkg', who], ['HGET', 'mkb', who], ['GET', 'mkeq:' + who], ['GET', 'mkmt:' + who]]);
+        return res.json({ ok: 1, c: +c || 0, inv, news: (nw || []).map(jp).filter(Boolean), g: jp(g), bl: jp(bl), eq: eq || '', mt: +mt || 0 });
+      }
+      if (a === 'mkmint') { // ตอนจบชีวิต: ได้เหรียญ + ของตกทอด (เซิร์ฟเวอร์สุ่มเอง · วันละ 4 ชีวิต)
+        const lid = String(b.lid || '').replace(/[^a-z0-9]/g, '').slice(0, 16);
+        if (!lid || (await cmd('SET', 'mkl:' + lid, 1, 'NX', 'EX', 86400 * 8)) !== 'OK') return res.json({ err: 'dup' });
+        if (!(await lim('mkm:' + who + ':' + d, 4))) return res.json({ err: 'day' });
+        const age = Math.max(0, Math.min(150, Math.floor(+b.age || 0))), w = String(b.w || '').replace(/[^a-z]/g, '').slice(0, 8) || 'murim', pn = clean(String(b.n || ''), 20) || 'นิรนาม';
+        const earn = 10 + Math.floor(Math.min(age, 120) / 3);
+        await pipe([['INCRBY', CK, earn], ['INCR', 'mkmt:' + who], ['EXPIRE', 'mkmt:' + who, 86400 * 400]]);
+        const got = []; let full = 0;
+        const add = async it => { const n = +(await cmd('SCARD', IK)) || 0; if (n >= INV_MAX) { full = 1; return } it.i = crypto.randomBytes(5).toString('hex'); it.o = who; it.tr = 0; it.st = 'inv'; it.t0 = now; await putI(it); await pipe([['SADD', IK, it.i], ['EXPIRE', IK, 86400 * 400]]); got.push(it) };
+        if (age >= 16) {
+          const tier = age >= 90 && Math.random() < .35 ? 3 : age >= 55 && Math.random() < .55 ? 2 : 1;
+          const wp = clean(String(b.wp || ''), 24), mv = clean(String(b.mv || ''), 26), r = Math.random();
+          let it;
+          if (mv && r < .3) it = { t: 'mv', ic: '📜', n: 'คัมภีร์ ' + mv };
+          else if (wp && r < .65) it = { t: 'wp', ic: '⚔️', n: wp };
+          else it = { t: 'bk', ic: '📕', n: 'ตำราลายมือของ' + pn };
+          Object.assign(it, { tier, w, h: [{ n: pn, a: age, w, t: now }], v: [20, 50, 120][tier - 1] });
+          await add(it);
+        }
+        if (age >= 10 && Math.random() < .25) { const c = CLUES[Math.floor(Math.random() * CLUES.length)]; await add({ t: 'cl', k: c[0], ic: c[1], n: c[2], tier: 1, w, h: [{ n: pn, a: age, w, t: now }], v: 15 }) }
+        const yd = dOf(now - 864e5); let tr = null;
+        try { const rk = await cmd('ZREVRANK', 'tn:' + yd, who); if (rk != null && +rk < 3 && (await cmd('SET', 'mktc:' + who + ':' + yd, 1, 'NX', 'EX', 86400 * 3)) === 'OK') tr = +rk + 1 } catch { }
+        if (tr) await add({ t: 'cs', ic: '🏆', n: ['แชมป์', 'รองแชมป์', 'อันดับสาม'][tr - 1] + 'ทัวร์ ' + yd.slice(5), tier: 4 - tr, w, h: [{ n: pn, a: age, w, t: now }], v: 60 });
+        else if (Math.random() < .06) await add({ t: 'cs', ic: '🏷️', n: TTL[Math.floor(Math.random() * TTL.length)], tier: 1, w, h: [{ n: pn, a: age, w, t: now }], v: 25 });
+        return res.json({ ok: 1, earn, got, full, c: await coins() });
+      }
+      if (a === 'mkls') { // รายการขาย (คืนของที่ค้างเกิน 3 วันให้เจ้าของทีละนิด)
+        const old = (await cmd('ZRANGEBYSCORE', 'mkL', 0, now - 3 * 864e5, 'LIMIT', 0, 8)) || [];
+        for (const iid of old) { try { const it = await getI(iid); await pipe([['ZREM', 'mkL', iid], ['HDEL', 'mkLp', iid]]); if (it && it.st === 'list') { it.st = 'inv'; await putI(it); await cmd('SADD', 'mkinv:' + it.o, iid); await news(it.o, `📦 ${it.n} ขายไม่ออกใน 3 วัน คืนเข้าถุงแล้ว`) } } catch { } }
+        const ids = (await cmd('ZREVRANGE', 'mkL', 0, 59)) || []; if (!ids.length) return res.json({ ok: 1, L: [] });
+        const [ps, its] = await Promise.all([cmd('HMGET', 'mkLp', ...ids), pipe(ids.map(i => ['GET', 'mki:' + i]))]);
+        const L = ids.map((i, k) => { const p = jp(ps[k]), it = jp(its[k]); return p && it ? Object.assign({}, it, { pr: p.pr, sn: p.sn, me: p.s === who ? 1 : 0, lt: p.t }) : null }).filter(Boolean);
+        return res.json({ ok: 1, L });
+      }
+      if (a === 'mksell') {
+        const iid = iidOk(b.i), pr = Math.floor(+b.pr || 0), it = await getI(iid);
+        if (!it || it.o !== who || it.st !== 'inv') return res.json({ err: 'item' });
+        if ((it.tr | 0) >= 3) return res.json({ err: 'tr' });
+        if (!(pr >= 5 && pr <= Math.max(200, (it.v || 20) * 10))) return res.json({ err: 'pr', max: Math.max(200, (it.v || 20) * 10) });
+        if (!(await lim('mkd:' + who + ':' + d, 6))) return res.json({ err: 'day' });
+        if ((+(await cmd('ZCARD', 'mkL')) || 0) >= 600) return res.json({ err: 'busy' });
+        it.st = 'list'; await putI(it);
+        await pipe([['SREM', IK, iid], ['ZADD', 'mkL', now, iid], ['HSET', 'mkLp', iid, JSON.stringify({ pr, s: who, sn: nm, t: now })]]);
+        return res.json({ ok: 1 });
+      }
+      if (a === 'mkcancel') {
+        const iid = iidOk(b.i), it = await getI(iid), p = jp(await cmd('HGET', 'mkLp', iid));
+        if (!it || !p || p.s !== who) return res.json({ err: 'item' });
+        if ((await cmd('SET', 'mkbl:' + iid, who, 'NX', 'EX', 20)) !== 'OK') return res.json({ err: 'busy' });
+        it.st = 'inv'; await putI(it); await pipe([['ZREM', 'mkL', iid], ['HDEL', 'mkLp', iid], ['SADD', IK, iid], ['DEL', 'mkbl:' + iid]]);
+        return res.json({ ok: 1 });
+      }
+      if (a === 'mkbuy') {
+        const iid = iidOk(b.i);
+        if (!(await played())) return res.json({ err: 'new' });
+        if ((+(await cmd('SCARD', IK)) || 0) >= INV_MAX) return res.json({ err: 'full' });
+        if ((await cmd('SET', 'mkbl:' + iid, who, 'NX', 'EX', 20)) !== 'OK') return res.json({ err: 'busy' });
+        try {
+          const p = jp(await cmd('HGET', 'mkLp', iid)), it = await getI(iid);
+          if (!p || !it || it.st !== 'list') return res.json({ err: 'gone' });
+          if (p.s === who) return res.json({ err: 'self' });
+          if (!(await pay(p.pr))) return res.json({ err: 'coin' });
+          const net = Math.floor(p.pr * (1 - FEE));
+          it.o = who; it.st = 'inv'; it.tr = (it.tr | 0) + 1; await putI(it);
+          await pipe([['ZREM', 'mkL', iid], ['HDEL', 'mkLp', iid], ['SADD', IK, iid], ['INCRBY', 'mkc:' + p.s, net], ['HINCRBY', 'mkstat:' + d, 'sold', 1], ['HINCRBY', 'mkstat:' + d, 'vol', p.pr], ['EXPIRE', 'mkstat:' + d, 86400 * 30]]);
+          await news(p.s, `💰 ${nm} ซื้อ ${it.ic} ${it.n} ไปแล้ว +${net} ตำลึง`);
+          return res.json({ ok: 1, it, c: await coins() });
+        } finally { try { await cmd('DEL', 'mkbl:' + iid) } catch { } }
+      }
+      if (a === 'mkdel') { // หลอมทิ้ง = ได้คืน 20% ของมูลค่า
+        const iid = iidOk(b.i), it = await getI(iid);
+        if (!it || it.o !== who || it.st !== 'inv') return res.json({ err: 'item' });
+        const back = Math.max(2, Math.floor((it.v || 10) * .2));
+        await pipe([['DEL', 'mki:' + iid], ['SREM', IK, iid], ['INCRBY', CK, back]]);
+        if ((await cmd('GET', 'mkeq:' + who)) === iid) await cmd('DEL', 'mkeq:' + who);
+        return res.json({ ok: 1, back, c: await coins() });
+      }
+      if (a === 'mkuse') { // ใช้/สวม: ของตกทอด → ติดตัวชาติหน้า · เบาะแส → ใช้แล้วหาย · ฉายา → สวม (ไม่หาย)
+        const iid = iidOk(b.i), it = await getI(iid);
+        if (!it || it.o !== who || it.st !== 'inv') return res.json({ err: 'item' });
+        if (it.t === 'cl') { await pipe([['DEL', 'mki:' + iid], ['SREM', IK, iid]]); return res.json({ ok: 1, it, gone: 1 }) }
+        if (it.t === 'cs') return res.json({ ok: 1, it });
+        await cmd('SET', 'mkeq:' + who, iid, 'EX', 86400 * 60);
+        return res.json({ ok: 1, it });
+      }
+      if (a === 'mkhist') { // ใช้ของตกทอดจนจบชีวิต → เพิ่มประวัติ 1 บรรทัด
+        const iid = iidOk(b.i), it = await getI(iid);
+        if (!it || it.o !== who || (await cmd('GET', 'mkeq:' + who)) !== iid) return res.json({ err: 'item' });
+        if (!(await lim('mkhl:' + who + ':' + d, 6))) return res.json({ err: 'day' });
+        const age = Math.max(0, Math.min(150, Math.floor(+b.age || 0)));
+        it.h = (it.h || []).concat([{ n: clean(String(b.n || ''), 20) || nm, a: age, w: String(b.w || '').replace(/[^a-z]/g, '').slice(0, 8), t: now, x: clean(String(b.x || ''), 40) }]);
+        if (it.h.length > 8) it.h = [it.h[0]].concat(it.h.slice(-7));
+        await putI(it); await cmd('DEL', 'mkeq:' + who);
+        return res.json({ ok: 1, it });
+      }
+      if (a === 'mkgset' || a === 'mkgdel') { // 👻 ลงทะเบียนตัวละครที่จบชีวิตแล้วเป็นวิญญาณรับจ้าง (คนละ 1 ดวง)
+        if (a === 'mkgdel') { await pipe([['HDEL', 'mkg', who], ['ZREM', 'mkgZ', who]]); return res.json({ ok: 1 }) }
+        if (!(await played())) return res.json({ err: 'new' });
+        const k = ARCK[b.k] ? String(b.k) : 'bro', pr = Math.max(5, Math.min(300, Math.floor(+b.pr || 20)));
+        const old = jp(await cmd('HGET', 'mkg', who)) || {};
+        const g = { o: who, on: nm, n: clean(String(b.n || ''), 20) || 'นิรนาม', a: Math.max(0, Math.min(150, Math.floor(+b.a || 0))), w: String(b.w || '').replace(/[^a-z]/g, '').slice(0, 8), rl: clean(String(b.rl || ''), 24), k, pr, q: clean(String(b.q || ''), 60), ttl: clean(String(b.ttl || ''), 24), h: old.h | 0, e: old.e | 0, t: now };
+        await pipe([['HSET', 'mkg', who, JSON.stringify(g)], ['ZADD', 'mkgZ', now, who]]);
+        return res.json({ ok: 1, g });
+      }
+      if (a === 'mkgls' || a === 'mkbls') {
+        const H = a === 'mkgls' ? 'mkg' : 'mkb', Z = H + 'Z', ids = (await cmd('ZREVRANGE', Z, 0, 39)) || [];
+        if (!ids.length) return res.json({ ok: 1, L: [] });
+        const vs = (await cmd('HMGET', H, ...ids)) || [];
+        return res.json({ ok: 1, L: vs.map(jp).filter(Boolean).map(x => Object.assign(x, { me: x.o === who ? 1 : 0, o: x.o === who ? who : x.o })) });
+      }
+      if (a === 'mkghire' || a === 'mkbbuy') {
+        const H = a === 'mkghire' ? 'mkg' : 'mkb', o = String(b.o || '').replace(/[^a-z0-9]/g, '').slice(0, 24);
+        if (!(await played())) return res.json({ err: 'new' });
+        if (o === who) return res.json({ err: 'self' });
+        const x = jp(await cmd('HGET', H, o)); if (!x) return res.json({ err: 'gone' });
+        if (!(await lim('mkhr:' + who + ':' + d, a === 'mkghire' ? 3 : 2))) return res.json({ err: 'day' });
+        if (!(await pay(x.pr))) return res.json({ err: 'coin' });
+        const net = Math.floor(x.pr * (1 - FEE)); x.h = (x.h | 0) + 1; x.e = (x.e | 0) + net;
+        await pipe([['INCRBY', 'mkc:' + o, net], ['HSET', H, o, JSON.stringify(x)], ['SET', 'mkhw:' + who + ':' + o + ':' + H, 1, 'EX', 86400 * 30], ['HINCRBY', 'mkstat:' + d, H, 1], ['EXPIRE', 'mkstat:' + d, 86400 * 30]]);
+        await news(o, a === 'mkghire' ? `👻 ${nm} จ้างวิญญาณ「${x.n}」ไปร่วมทาง +${net} ตำลึง` : `🧬 ${nm} เกิดใหม่ในสายเลือดตระกูล${x.fam} +${net} ตำลึง`);
+        return res.json({ ok: 1, x, c: await coins() });
+      }
+      if (a === 'mkbset' || a === 'mkbdel') { // 🧬 ขายสิทธิ์เกิดในสายเลือดตระกูลของคุณ
+        if (a === 'mkbdel') { await pipe([['HDEL', 'mkb', who], ['ZREM', 'mkbZ', who]]); return res.json({ ok: 1 }) }
+        if (!(await played())) return res.json({ err: 'new' });
+        const tal = TAL[b.tal] ? String(b.tal) : 'str', pr = Math.max(5, Math.min(300, Math.floor(+b.pr || 30)));
+        const old = jp(await cmd('HGET', 'mkb', who)) || {};
+        const x = { o: who, on: nm, fam: clean(String(b.fam || ''), 16) || 'ไร้นาม', q: clean(String(b.q || ''), 60), tal, pr, gen: Math.max(1, Math.min(99, Math.floor(+b.gen || 1))), h: old.h | 0, e: old.e | 0, t: now };
+        await pipe([['HSET', 'mkb', who, JSON.stringify(x)], ['ZADD', 'mkbZ', now, who]]);
+        return res.json({ ok: 1, x });
+      }
+      if (a === 'mknews') { // แจ้งเจ้าของวิญญาณ/ตระกูลว่าเกิดอะไรขึ้นในชีวิตของคนจ้าง
+        const o = String(b.o || '').replace(/[^a-z0-9]/g, '').slice(0, 24), k = String(b.k || '');
+        const M = { sac: '🕯️ วิญญาณ「{g}」ของคุณสละชีพปกป้อง {n} ในศึกใหญ่', win: '⚔️ วิญญาณ「{g}」ช่วย {n} ชนะศึกสำคัญ', end: '🌅 วิญญาณ「{g}」อยู่เคียงข้าง {n} จนวาระสุดท้าย (อายุ {a})', kid: '👶 ลูกหลานสายเลือดของคุณ {n} อายุยืนถึง {a} ปี' }[k];
+        if (!M || !o || o === who) return res.json({ err: 'k' });
+        if (!(await cmd('GET', 'mkhw:' + who + ':' + o + ':' + (k === 'kid' ? 'mkb' : 'mkg')))) return res.json({ err: 'nohire' });
+        if (!(await lim('mknw:' + who + ':' + d, 6))) return res.json({ err: 'day' });
+        await news(o, M.replace('{g}', clean(String(b.g || ''), 20)).replace('{n}', nm).replace('{a}', String(Math.max(0, Math.min(150, Math.floor(+b.a || 0))))));
+        return res.json({ ok: 1 });
+      }
+      return res.json({ err: 'a' });
     }
     if (a === 'mys') { // 🧩 สถิติชุดลึก+เบียว/อนิเมชัน (นับรายสัปดาห์ · ไม่เก็บตัวตน) → การ์ด "ระบบเล่นต่อ" ในผู้ดูแล
       const who = okId(id) ? String(id) : 'ip:' + String(ip || '').slice(0, 40), d0 = new Date(now + 7 * 3600e3), wd = (d0.getUTCDay() + 6) % 7;
