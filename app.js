@@ -42965,8 +42965,10 @@ try{setTimeout(()=>{try{wLoad('top2').catch(()=>setTimeout(()=>{try{wLoad('top2'
 // ============================================================
 // BLOCK 352: 💠 หยกและของพิเศษ (w/jade.js · ไม่ pay to win · เซิร์ฟเวอร์ตัดสินทุกอย่าง) — เติมหยกล่วงหน้า · ✍️ ตัวละครในนิยายคนอื่น · 🖋️ เหตุการณ์ตามสั่ง · 🎁 ของขวัญ /?g=โค้ด
 // ============================================================
-try{setTimeout(()=>{try{wLoad('jade').catch(()=>setTimeout(()=>wLoad('jade').catch(()=>{}),5000))}catch(e){}},1800)}catch(e){console.error('block352',e)}
+try{setTimeout(()=>{try{wLoad('jade').catch(()=>setTimeout(()=>wLoad('jade').catch(()=>{}),5000))}catch(e){}},1800)}catch(e){console.error('block354',e)}
 // ============================================================
 // BLOCK 353: 📚 คู่มือ + 📖 สารานุกรม ชุดอัปเดต ธ.ค. 2026 (w/gd27.js · ข้อมูลล้วน · การ์ดคู่มือ 25 ใบ + หมวดสารานุกรม 6 หมวด)
 // ============================================================
 try{setTimeout(()=>{try{wLoad('gd27').catch(()=>setTimeout(()=>wLoad('gd27').catch(()=>{}),5000))}catch(e){}},1200)}catch(e){console.error('block353',e)}
+// BLOCK 354: 🏯 ภพของผู้เล่น ระยะ 1 (สร้างภพจากตัวเลือก · เล่น · อันดับ · คนรุ่นก่อน) — โหลด /w/pv.js · เหตุการณ์ใน /w/evp-pv.js · api pv* ใน api/online.js
+try{setTimeout(()=>{try{wLoad('pv').catch(()=>setTimeout(()=>{try{wLoad('pv').catch(()=>{})}catch(e){}},5000))}catch(e){}},1200)}catch(e){console.error('block354',e)}

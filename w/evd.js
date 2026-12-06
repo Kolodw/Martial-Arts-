@@ -19,7 +19,7 @@ const W=()=>{try{return X.W?X.W():'murim'}catch(e){return'murim'}};
 const P={},ALL=[],BYID={};
 const EVD=window.EVD={pack(name,list){P[name]=list;for(const e of list){if(!e||!e.id||BYID[e.id])continue;BYID[e.id]=e;ALL.push(e)}},list:()=>ALL.map(e=>e.id),get:id=>BYID[id],run:id=>fire(BYID[id],true)};
 // ชุดที่โหลดตามโลก (ชื่อไฟล์ w/evp-<ชื่อ>.js) · '*' = ทุกโลก
-const FILES={'*':['evp-any','evp-nx','evp-fate'],beast:['evp-beast','evp-wx'],xian:['evp-xian','evp-zx','evp-slap'],murim:['evp-zx','evp-slap'],mw:['evp-mlg','evp-zx','evp-wx'],sky:['evp-wx'],soul:['evp-wx']};
+const FILES={'*':['evp-any','evp-nx','evp-fate'],beast:['evp-beast','evp-wx'],xian:['evp-xian','evp-zx','evp-slap','evp-pv'],murim:['evp-zx','evp-slap','evp-pv'],mw:['evp-mlg','evp-zx','evp-wx'],sky:['evp-wx'],soul:['evp-wx']};
 const loaded=new Set();function need(){const w=W();for(const f of(FILES['*']||[]).concat(FILES[w]||[])){if(loaded.has(f))continue;loaded.add(f);try{wLoad(f).catch(()=>loaded.delete(f))}catch(e){loaded.delete(f)}}}
 // ---------- ข้อความ ----------
 function tx(s,ctx){const w=W();const N=(X.WN&&X.WN[w])||{};return String(s||'').replace(/\{(\w+)\}/g,(m,k)=>ctx[k]!=null?E(ctx[k]):N[k]!=null?N[k]:m)}
