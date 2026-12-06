@@ -36817,9 +36817,9 @@ const pxMark=t=>{try{if(t&&t.nodeType===1&&t!==document.body&&t.id!=='modal'&&t.
 {const pre=()=>{['spark','fw','burst','confetti','mana','poof'].forEach(k=>fxImg(FX[k].src+'?v='+VER))};setTimeout(pre,4000);
  const calm=()=>{try{return document.body.classList.contains('mRM')||matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
  const BIRTH='#uxGo .uxBorn,#tStartIn,#tGo,#wPick .wc .go,#bornBtn';
- document.addEventListener('click',e=>{try{if(calm())return;const M=$('modal');if(M&&MGK.has(M.dataset.k)&&M.contains(e.target))return;
+ document.addEventListener('click',e=>{try{if(calm()||!e.isTrusted)return;const M=$('modal');if(M&&MGK.has(M.dataset.k)&&M.contains(e.target))return; // คลิกจากโค้ด (เช่นเมนูใหม่สั่ง .click() ปุ่มเดิมที่ซ่อนอยู่) ไม่เล่นเอฟเฟกต์ → เคยไปโผล่มุมซ้ายบน (0,0)
   const b=e.target.closest&&e.target.closest('button,a,.opt,.cb,.wc,.tabb,[onclick]');if(!b||b.disabled||b.closest('.xbtn,.mnX,.bkx,.mbBack,input,select,textarea'))return;
-  const r=b.getBoundingClientRect();let x=e.clientX,y=e.clientY;if(!x&&!y){x=r.left+r.width/2;y=r.top+r.height/2}
+  const r=b.getBoundingClientRect();if(!r.width&&!r.height)return;let x=e.clientX,y=e.clientY;if(!x&&!y){x=r.left+r.width/2;y=r.top+r.height/2}
   const tx=(b.textContent||'').replace(/\s+/g,' ').slice(0,60);
   if(b.matches(BIRTH)||(M&&M.contains(b)&&/^\s*(🐣\s*)?เริ่มชีวิตใหม่/.test((M.querySelector('h3')||{}).textContent||'')&&b.classList.contains('opt'))){const cx=r.left+r.width/2,cy=r.top+r.height/2;play('fw',cx,cy-20,1);setTimeout(()=>play('confetti',cx,r.top,1),120);setTimeout(()=>play('fw',cx-90,cy-60,.6),260);setTimeout(()=>play('fw',cx+90,cy-50,.6),420);return}
   if(/🗑|ลบ|ทิ้ง/.test(tx)){play('poof',x,y,.8);return}
