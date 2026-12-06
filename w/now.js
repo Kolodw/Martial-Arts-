@@ -61,6 +61,7 @@ const XB=[['🏡','บ้านตระกูล','_idl',"_idl.hub('home')",'Fa
  ['🗓️','ฤดูกาล','ssnOpen',"ssnOpen()",'Season',3,'ภารกิจสัปดาห์ · เป้าหมายร่วมทั้งเซิร์ฟ','Weekly missions · server goal'],
  ['📅','ปฏิทิน · ทัวร์รายวัน','calOpen',"calOpen('ev')",'Calendar · Daily Cup',3,'เทศกาล · ทัวร์มินิเกมแข่งทั้งเว็บ','Festivals · daily minigame cup'],
  ['🗺️','แผนที่ศึกชิงแดน','_gdmap',"_gdmap.open()",'War Map',5,'สำนักไหนครองแคว้นไหน · ศึกสัปดาห์นี้','Who rules which region'],
+ ['🧩','ความลับแต่ละโลก','_wx3',"_wx3.book()",'World Secrets',1,'ไขความลับข้ามชาติ ครบโลกไหนได้พร','Cross-life secrets per world'],
  ['⚙️','ตั้งค่าฉาก · ความถี่','_now',"_now.open('set')",'Scene settings',0,'ฉากเต็มจอ · ความถี่เหตุการณ์ · กรองบันทึก','Cutscenes · event rate · log filter']];
 const nLives=()=>{try{return(LS.get('murim_graves',[])||[]).length}catch(e){return 0}};
 const xSeen=()=>LSg('murim_xseen',{})||{};
