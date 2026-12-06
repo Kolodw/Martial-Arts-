@@ -3,16 +3,36 @@
 //  1) เหตุการณ์ค้างแต่มองไม่เห็น: choice._cur มีอยู่ แต่ไม่มีหน้าต่าง (และไม่ได้ย่อ) → เปิดหน้าต่างให้ใหม่
 //     ย่อไว้แล้วแต่แถบ "มีเรื่องให้ตัดสินใจ" มองไม่เห็น (ถูกซ่อน/หลุดจอ) → เปิดหน้าต่างให้เลย
 //  2) ฉากเต็มจอค้าง (ฉากต่อสู้ #dsOv · ฉากเปิดชีวิต #rvCine · ฉากใหญ่ .fx2Big) อยู่นานเกินปกติ → แตะข้ามให้ ถ้ายังไม่ไป เอาออก
+//  3) ปีไม่เดินทั้งที่ไม่มีอะไรขวาง (ไม่มีหน้าต่าง/ตัวเลือก/ไม่ได้หยุด) นานเกินรอบปี×2 → ดันนาฬิกา: ข้อความค้างขึ้นให้หมด · ปล่อยคิวตัวเลือก · ถ้ายังไม่ไป ดันจบปี
+//     (บอตเล่นยาวเจอในสัตว์อสูร/วิญญาณยุทธ์ หลังฉากทะลวงขั้น) · บันทึกสภาพตอนค้างไว้ใน _guard.log ให้ตามหาต้นเหตุต่อ
 //  ไม่ห่อฟังก์ชันกลาง · เช็คทุก 1.5 วิ (เบามาก: อ่านค่าอย่างเดียวจนกว่าจะเจอปัญหา) · ดูสถิติที่กู้: window._guard.n
 // ============================================================
 (function(){
 if(window._guard)return;
-const G={n:{choice:0,pend:0,ov:0},log:[]};window._guard=G;
+const G={n:{choice:0,pend:0,ov:0,year:0},log:[]};window._guard=G;
 const $=id=>document.getElementById(id);
 const vis=e=>{if(!e)return false;if(e.offsetParent===null&&getComputedStyle(e).position!=='fixed')return false;const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth};
 const note=(k,t)=>{G.n[k]++;G.log.push(t+' @'+new Date().toLocaleTimeString());if(G.log.length>20)G.log.shift();try{console.warn('🛟 guard:',t)}catch(e){}};
 let hid=0,pend=0;const seen=new Map();
 const OV=[['#dsOv',25000,()=>{try{if(typeof dsEnd==='function')dsEnd()}catch(e){}}],['#rvCine',14000,null],['#fx2L .fx2Big',9000,null],['#nsFx',14000,null]];
+let yA=null,yT=0,yK=0;
+const T_=f=>{try{return f()}catch(e){return undefined}};
+function yearChk(now){
+ const g=$('game');
+ const free=T_(()=>S&&S.alive)&&g&&g.classList.contains('on')&&!T_(()=>paused)&&!T_(()=>modalOpen)&&!T_(()=>choice._cur)&&!(T_(()=>speed)>=32)&&!(now<(window._rdU||0))&&!T_(()=>DU)&&!T_(()=>window._mgBusy&&window._mgBusy())&&!document.querySelector('#dsOv,#rvCine,#recap,#mgRdy,#hrtOv,#ghr');
+ const age=T_(()=>S&&S.age);
+ if(!free||age!==yA){yA=age;yT=now;yK=0;return}
+ const len=+T_(()=>CFG.len)||5000,sp=Math.max(1,+T_(()=>speed)||1),lim=Math.max(10000,len/sp*2+6000);
+ if(now-yT<lim)return;
+ const info=T_(()=>`อายุ ${S.age} · คิว ${(choice._q||[]).length} · ข้อความค้าง ${typeof revealQ!=='undefined'?revealQ.length:'?'} · hold ${CK.hold?Math.round((now-CK.hold)/1000)+'วิ':0} · acc ${Math.round(acc)} · qrY ${S._qrY} · w ${chDeq._w?1:0}`)||'';
+ yT=now;
+ if(!yK){yK=1;note('year','ปีไม่เดิน '+Math.round(lim/1000)+' วิ → ดันนาฬิกา · '+info);
+  T_(()=>{if(typeof revealQ!=='undefined'&&revealQ.length&&typeof flushReveal==='function')flushReveal()});
+  T_(()=>{if(chDeq._w)chDeq._w=0});T_(()=>{if(S)S._qrY=null});
+  T_(()=>{if(CK.hold&&now>CK.hold+1000)CK.hold=0});T_(()=>{acc=Math.max(acc,CFG.len)});
+  T_(()=>{if(choice._q&&choice._q.length)chDeq()})}
+ else{yK=0;note('year','ยังไม่เดิน → จบปีให้ · '+info);T_(()=>{CK.hold=0;acc=0;passYear()})}
+}
 function tick(){try{
  if(document.hidden)return;
  // 2) ฉากเต็มจอค้าง
@@ -21,6 +41,8 @@ function tick(){try{
   if(!e){seen.delete(sel);continue}
   const s=seen.get(sel);if(!s||s.e!==e){seen.set(sel,{e,t:now,k:0});continue}
   if(now-s.t>max){if(!s.k){s.k=1;try{e.click()}catch(x){}}else if(now-s.t>max+2500){try{end?end():0}catch(x){}try{if(e.isConnected)e.remove()}catch(x){}seen.delete(sel);note('ov',sel+' ค้าง '+Math.round((now-s.t)/1000)+' วิ → เอาออก')}}}
+ // 3) ปีไม่เดิน
+ try{yearChk(now)}catch(e){}
  // 1) เหตุการณ์ค้างแต่มองไม่เห็น
  const g=$('game');if(typeof S==='undefined'||!S||!S.alive||!g||!g.classList.contains('on')||typeof choice!=='function'||!choice._cur||(typeof auto!=='undefined'&&auto)){hid=0;pend=0;return}
  const fsOv=document.querySelector('#dsOv,#rvCine,#recap,#mgRdy');if(fsOv){hid=0;pend=0;return}

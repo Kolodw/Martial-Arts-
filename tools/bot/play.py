@@ -13,7 +13,7 @@ CH={'hell':1,'short':2,'junk':3}
 STATE=r"""()=>{try{const m=document.getElementById('modal');return{alive:!!(S&&S.alive),age:S?S.age:null,name:S?S.name:null,cur:choice._cur?String(choice._cur.title||'').replace(/<[^>]+>/g,'').slice(0,60):null,
  mo:!!modalOpen,mk:m?m.dataset.k||'':'',paused:!!paused,hid:document.hidden,rq:(typeof revealQ!=='undefined'&&revealQ)?revealQ.length:-1,pm:(typeof pendModal!=='undefined')?!!pendModal:null,acc:typeof acc!=='undefined'?acc:null,len:CFG.len,rdU:Math.round(((window._rdU||0)-Date.now())/1000),ck:(typeof CK!=='undefined')?JSON.stringify(CK).slice(0,80):null,mdv:!!(document.getElementById('mask')&&document.getElementById('mask').classList.contains('on')),q:(choice._q||[]).length,min:!!choice._min,auto:!!auto,spd:speed,off:!!(window._offGame&&window._offGame()),w:(S&&S.mw)?(S.mw.sky?'sky':S.mw.fog?'fog':'mw'):S?(S.beastMode?'beast':S.xian?'xian':S.ch||'murim'):null}}catch(e){return{err:String(e)}}}"""
 CLICK=r"""()=>{const vis=b=>b&&b.offsetParent&&!b.disabled&&getComputedStyle(b).pointerEvents!=='none';
- document.querySelectorAll('[data-bot]').forEach(e=>e.removeAttribute('data-bot'));const rdy=document.querySelector('#mgRdy button');if(rdy){rdy.setAttribute('data-bot','1');return'ready'}const m0=document.getElementById('modal');if(choice._cur&&!modalOpen){try{choiceShow()}catch(e){}return'show'}if(!m0)return'';const all=[...document.querySelectorAll('button,[onclick]')].filter(vis);const txt=b=>(b.textContent||'').trim();const oc=b=>b.getAttribute('onclick')||'';
+ document.querySelectorAll('[data-bot]').forEach(e=>e.removeAttribute('data-bot'));const hov=document.getElementById('hrtOv');if(hov){const hb=[...hov.querySelectorAll('button')].filter(vis);if(hb.length){const x=hb[Math.floor(Math.random()*hb.length)];x.setAttribute('data-bot','1');return'hrt'}}const rdy=document.querySelector('#mgRdy button');if(rdy){rdy.setAttribute('data-bot','1');return'ready'}const m0=document.getElementById('modal');if(choice._cur&&!modalOpen){try{choiceShow()}catch(e){}return'show'}if(!m0)return'';const all=[...document.querySelectorAll('button,[onclick]')].filter(vis);const txt=b=>(b.textContent||'').trim();const oc=b=>b.getAttribute('onclick')||'';
  const skipTour=all.find(b=>/ไม่ต้องสอนแล้ว/.test(txt(b)));if(skipTour){skipTour.setAttribute('data-bot','1');return'tour'}
  const m=document.getElementById('modal');const inM=m?all.filter(b=>m.contains(b)):[];
  const opts=inM.filter(b=>b.matches('.opt[data-i]'));if(opts.length){const b=opts[Math.floor(Math.random()*opts.length)];b.setAttribute('data-bot','1');return'opt:'+txt(b).slice(0,24)}
@@ -57,12 +57,17 @@ def main():
           h=pg.evaluate("()=>{const b=[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.disabled).find(b=>/ใช้ชีวิต|ไปเกิด ▶|^ไปเกิด/.test((b.textContent||'').trim()));if(b){b.setAttribute('data-bot','2');return 1}return 0}")
           if h:pg.click('[data-bot="2"]',timeout=2500);pg.wait_for_timeout(1500);continue
         except Exception:pass
+      if not st.get('mo') and not st.get('cur'):
+        try:
+          if pg.evaluate("()=>!!document.getElementById('hrtOv')"):
+            pg.evaluate(CLICK);pg.click('[data-bot=\"1\"]',timeout=2500);last_change=time.time();continue
+        except Exception:pass
       if st.get('mo') or st.get('cur'):
         mk=(st.get('mk'),st.get('cur'))
         same_mk=same_mk+1 if mk==prev_mk else 0;prev_mk=mk
-        if st.get('mk') in ('duel','play','c2mg','mhmg','qigame','mg','mg2','mgame') and same_mk>12:
+        if st.get('mk') in ('duel','play','c2mg','mhmg','qigame','mg','mg2','mgame','rlm') and same_mk>12:
           rep.setdefault('interactive',collections.Counter())[st.get('mk')]+=1
-          pg.evaluate("()=>{try{const b=[...document.querySelectorAll('#modal button,#mgRdy button,#mgRdy')].find(b=>b.offsetParent&&/อัตโนมัติ|ออโต้|auto|ยอมแพ้|ข้าม/i.test(b.textContent||''));if(b)b.click();else closeM()}catch(e){}}");same_mk=0;last_change=time.time();continue
+          pg.evaluate("()=>{try{const b=[...document.querySelectorAll('#modal button,#mgRdy button,#mgRdy')].find(b=>b.offsetParent&&/อัตโนมัติ|ออโต้|auto|ยอมแพ้|ข้าม|รับพลัง/i.test(b.textContent||''));if(b)b.click();else closeM()}catch(e){}}");same_mk=0;last_change=time.time();continue
         if same_mk==12 and st.get('mo') and not st.get('cur'):
           # หน้าต่างที่ไม่ใช่เหตุการณ์ (ร้าน/ข้อมูล) เปิดนานเกิน → กดปิดเหมือนคนจริง (เดิมบอตกดปุ่มข้างในวนจนนับเป็นค้าง)
           pg.evaluate("()=>{try{const x=document.querySelector('#modal .xbtn');if(x&&x.offsetParent)x.click();else closeM()}catch(e){}}");pg.wait_for_timeout(400);continue
@@ -80,7 +85,7 @@ def main():
         if st.get('age')!=last_age:
           if last_age is not None and st['age'] is not None and last_age is not None and st['age']>last_age:rep['years']+=st['age']-last_age
           last_age=st.get('age');last_change=time.time()
-        elif time.time()-last_change>12 and not (st.get('mo') and st.get('mk') in ('duel','play','c2mg','mhmg','qigame','mg','mg2','mgame','mgx','skymg','fogmg','chmg','bwmg','mgp','mghall','mgd','aianim','rlm')):  # มินิเกม/หน้าต่างรอคนกด = ไม่ใช่ปีค้าง
+        elif time.time()-last_change>float(os.environ.get('STUCK','12')) and not (st.get('mo') and st.get('mk') in ('duel','play','c2mg','mhmg','qigame','mg','mg2','mgame','mgx','skymg','fogmg','chmg','bwmg','mgp','mghall','mgd','aianim','rlm')):  # มินิเกม/หน้าต่างรอคนกด = ไม่ใช่ปีค้าง
           try:
             extra=pg.evaluate("()=>({tmr:typeof timer!=='undefined'?!!timer:null,body:document.body.className.slice(0,120),vis:[...document.querySelectorAll('#game button,#game [onclick]')].filter(b=>b.offsetParent).slice(-12).map(b=>(b.textContent||'').trim().slice(0,18)),log:[...document.querySelectorAll('#log > *, #feed > *')].slice(-3).map(e=>e.textContent.slice(0,80))})")
           except Exception:extra=None
