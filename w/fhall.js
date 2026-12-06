@@ -7,14 +7,29 @@
 //  3) 🏯 ห้องในหอ: ผลิตเศษชะตาทุกชั่วโมง (เก็บได้สูงสุด 12 ชม.) · ปลดห้องด้วยพาสปอร์ต · ห้องลับเปิดด้วยกุญแจหยก 3 ดอก
 //  4) 🎲 มินิเกมคาดเดาไม่ได้: ประตูกลืนชะตา (ดันดวง) · ไพ่เซียนพลิกกฎ · หม้อหลอมโอสถ (เข็มบ้า)
 //  5) 🔮 ความลับของหอ 8 อย่าง (คำใบ้ครึ่งๆ)
+//  LS murim_loop_hi = สำรองค่าสูงสุด (พาสปอร์ต/ห้อง/ความลับ) ไว้คืนถ้า murim_loop หาย
 //  LS murim_loop = {sh, pp:{โลก:xp}, d:{day,t:[งาน],h:{งานลับ}}, wk:{w,n:[วัน]}, man:{r:{ห้อง:lv},t}, mg:{day,n}, key, sec:{}, cl:{วันที่รับหีบ}}
 //  ห่อ passYear (เช็คงาน) · saveLegacy (จบชีวิต → XP) · openMenu/openTitleMenu (ปุ่มเข้า)
 // ============================================================
 try{(()=>{
 const LK='murim_loop';
 const E=s=>{try{return esc(String(s==null?'':s))}catch(e){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}};
-const ld=()=>{let d=null;try{d=LS.get(LK,null)}catch(e){}d=d&&typeof d==='object'?d:{};d.sh=Math.max(0,Math.floor(+d.sh||0));d.pp=d.pp||{};d.d=d.d||{};d.wk=d.wk||{};d.man=d.man||{};d.man.r=d.man.r||{yard:1};d.mg=d.mg||{};d.sec=d.sec||{};d.cl=d.cl||{};d.key=d.key|0;return d};
-const sv=d=>{try{LS.set(LK,d)}catch(e){}};
+// 🛟 กันข้อมูลหอหาย (แจ้งบั๊ก 6 ธ.ค.: ห้องกลับไปล็อกหมด): จำค่าสูงสุดที่เคยมีของ พาสปอร์ต/ห้อง/ความลับ ไว้อีกคีย์ (murim_loop_hi ซิงค์ข้ามเครื่องได้)
+// ค่าพวกนี้ไม่มีทางลดตามกติกา → ถ้าโหลดมาแล้วต่ำกว่า = ข้อมูลหาย → คืนให้
+const HIK='murim_loop_hi';
+const hiFix=d=>{let fix=0;try{const h=LS.get(HIK,null);if(!h||typeof h!=='object')return 0;
+ for(const w in (h.pp||{}))if((+d.pp[w]||0)<(+h.pp[w]||0)){d.pp[w]=+h.pp[w];fix=1}
+ for(const k in (h.r||{}))if((d.man.r[k]|0)<(h.r[k]|0)){d.man.r[k]=h.r[k]|0;fix=1}
+ for(const k in (h.sec||{}))if(h.sec[k]&&!d.sec[k]){d.sec[k]=h.sec[k];fix=1}}catch(e){}return fix};
+const hiSave=d=>{try{const h=LS.get(HIK,null)||{};h.pp=h.pp||{};h.r=h.r||{};h.sec=h.sec||{};let ch=0;
+ for(const w in d.pp)if((+d.pp[w]||0)>(+h.pp[w]||0)){h.pp[w]=+d.pp[w];ch=1}
+ for(const k in d.man.r)if((d.man.r[k]|0)>(h.r[k]|0)){h.r[k]=d.man.r[k]|0;ch=1}
+ for(const k in d.sec)if(d.sec[k]&&!h.sec[k]){h.sec[k]=d.sec[k];ch=1}
+ if(ch)LS.set(HIK,h)}catch(e){}};
+const ld=()=>{let d=null;try{d=LS.get(LK,null)}catch(e){}d=d&&typeof d==='object'?d:{};d.sh=Math.max(0,Math.floor(+d.sh||0));d.pp=d.pp||{};d.d=d.d||{};d.wk=d.wk||{};d.man=d.man||{};d.man.r=d.man.r||{yard:1};d.mg=d.mg||{};d.sec=d.sec||{};d.cl=d.cl||{};d.key=d.key|0;
+ if(hiFix(d)){try{LS.set(LK,d)}catch(e){}try{console.warn('fhall: คืนข้อมูลหอจากสำรอง')}catch(e){}}return d};
+const sv=d=>{try{LS.set(LK,d)}catch(e){}hiSave(d)};
+try{const d0=LS.get(LK,null);if(d0&&typeof d0==='object'&&d0.pp&&d0.man&&d0.man.r)hiSave({pp:d0.pp,man:{r:d0.man.r},sec:d0.sec||{}})}catch(e){}
 const TOD=()=>new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
 const dayN=s=>Math.floor(Date.parse(s+'T00:00:00Z')/864e5);
 const WKID=()=>{const n=dayN(TOD());return Math.floor((n+3)/7)}; // สัปดาห์เริ่มวันจันทร์
