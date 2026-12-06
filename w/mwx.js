@@ -4,13 +4,13 @@
 // ---- ท่อน mwx1 (เดิมอยู่ app.js บรรทัด 11924) · ห่อ: - ----
 (function(){const SL=globalThis.__wSlots['mwx1'];
 (function(){const st=document.createElement('style');st.textContent=`
-.mwseg{position:relative;opacity:.92;background:linear-gradient(90deg,#2a1050,#4a1a70,#2a1050)!important;background-size:200% 100%!important;color:#ffd0f0!important;animation:mwBg 3s linear infinite;overflow:hidden}
+.mwseg{position:relative;opacity:.92;background:linear-gradient(90deg,#2a1050,#4a1a70,#2a1050)!important;background-size:200% 100%!important;color:#ffd0f0!important;animation:mwBg2x 3s linear infinite;overflow:hidden}
 .mwseg i{display:block;font-style:normal;font-size:9.5px;font-weight:900;letter-spacing:1px;color:#2af0ff;text-shadow:0 0 6px #2af0ff;animation:mwBlink 1.4s ease-in-out infinite}
 .mwseg:after{content:'';position:absolute;top:0;bottom:0;width:35%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:mwShine 2.8s ease-in-out infinite}
-@keyframes mwBg{to{background-position:200% 0}}@keyframes mwBlink{50%{opacity:.45}}@keyframes mwShine{0%{left:-50%}60%,100%{left:130%}}
+@keyframes mwBg2x{to{background-position:200% 0}}@keyframes mwBlink{50%{opacity:.45}}@keyframes mwShine{0%{left:-50%}60%,100%{left:130%}}
 .mwbox{margin:-16px -16px -16px;padding:16px;border-radius:8px;background:radial-gradient(ellipse at 50% 0,#3a1470,#120828 70%);color:#f4e8ff;text-align:center}
-.mwcs{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:3px;color:#120828;background:linear-gradient(90deg,#2af0ff,#ff3aa8,#ffe040,#2af0ff);background-size:300% 100%;border-radius:999px;padding:2px 10px;animation:mwBg 3s linear infinite}
-.mwh{letter-spacing:1px;background:linear-gradient(90deg,#fff,#ff9ad8,#2af0ff,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mwBg 4s linear infinite;filter:drop-shadow(0 0 10px rgba(255,90,200,.5))}
+.mwcs{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:3px;color:#120828;background:linear-gradient(90deg,#2af0ff,#ff3aa8,#ffe040,#2af0ff);background-size:300% 100%;border-radius:999px;padding:2px 10px;animation:mwBg2x 3s linear infinite}
+.mwh{letter-spacing:1px;background:linear-gradient(90deg,#fff,#ff9ad8,#2af0ff,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mwBg2x 4s linear infinite;filter:drop-shadow(0 0 10px rgba(255,90,200,.5))}
 .mwsub{font-size:12px;opacity:.75;margin-bottom:10px}
 .mwcv{position:relative;border-radius:10px;overflow:hidden;border:2px solid #ff3aa8;box-shadow:0 0 18px rgba(255,58,168,.45),0 0 0 1px #2af0ff inset}.mwcv canvas{display:block;width:100%;image-rendering:pixelated}
 .mwcap{position:absolute;left:0;right:0;bottom:0;padding:8px 10px;font-size:13.5px;font-weight:700;text-shadow:0 2px 4px #000;background:linear-gradient(transparent,rgba(10,4,30,.85));min-height:20px}
@@ -21,7 +21,7 @@
 @keyframes mwPulse{50%{transform:scale(1.04);box-shadow:0 0 26px rgba(255,90,200,.7)}}
 .mwn{font-size:12px;margin-top:6px;opacity:.85;min-height:16px}.mwft{font-size:11.5px;opacity:.7;margin-top:8px}
 .mwend{margin:14px 0 4px;padding:10px 12px;border-radius:10px;background:linear-gradient(120deg,#2a1050,#120828);color:#f4e8ff;border:2px solid #ff3aa8;text-align:center;animation:mwIn .6s both}.mwend div{font-size:12.5px;opacity:.85}.mwend b{display:block;margin:6px 0 8px;color:#2af0ff}
-.mwupd{display:block;margin:6px 0 12px;padding:9px 12px;border-radius:10px;cursor:pointer;background:linear-gradient(120deg,#2a1050,#4a1a70,#120828);background-size:200% 100%;animation:mwBg 5s linear infinite;color:#f4e8ff;border:2px solid #ff3aa8;box-shadow:0 0 12px rgba(255,58,168,.35)}.mwupd b{display:block;margin-top:4px;font-size:14px}.mwupd small{opacity:.8}`;document.head.appendChild(st)})();
+.mwupd{display:block;margin:6px 0 12px;padding:9px 12px;border-radius:10px;cursor:pointer;background:linear-gradient(120deg,#2a1050,#4a1a70,#120828);background-size:200% 100%;animation:mwBg2x 5s linear infinite;color:#f4e8ff;border:2px solid #ff3aa8;box-shadow:0 0 12px rgba(255,58,168,.35)}.mwupd b{display:block;margin-top:4px;font-size:14px}.mwupd small{opacity:.8}`;document.head.appendChild(st)})();
 })();
 
 // ---- ท่อน mwx2 (เดิมอยู่ app.js บรรทัด 15374) · ห่อ: render ----

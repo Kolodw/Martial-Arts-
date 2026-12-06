@@ -18595,7 +18595,7 @@ body.tuOn #modal.chTu>.chPill.arm{border-color:#ff6a4a;background:rgba(255,90,60
 @keyframes chArm{50%{box-shadow:0 0 24px rgba(255,90,60,.85)}}
 body.tuOn #modal.chTu.chDragging .chHot,body.tuOn #modal.chTu.chDragging .chSrc,body.tuOn #modal.chTu .chArm,body.tuOn #modal.chTu .chFateB{border-color:transparent!important;box-shadow:none!important;outline:none!important}
 body.tuOn #modal.chTu .chHot small{opacity:1!important;color:var(--goldL,#ffd98a)}
-body.tuOn #modal.chTu .chFlash{animation:chFl .2s ease}@keyframes chFl{50%{filter:brightness(1.6)}}`;document.head.appendChild(st)})();
+body.tuOn #modal.chTu .chFlash{animation:chFl2x .2s ease}@keyframes chFl2x{50%{filter:brightness(1.6)}}`;document.head.appendChild(st)})();
 // ===================== หน้าตัวเลือกที่วาดเอง (ดวล · ล่า · เลือกทายาท · เลือกเกิด · ลงทุน · แดนเทพ · AI ฯลฯ): กรอบทองแบบหน้าแรก =====================
 function actUI(m){if(!m||!modalOpen||!tuOn())return;const k=m.dataset.k||'';if(k==='choice'||k==='menu'||k==='tmenu')return;
  const G=new Map();m.querySelectorAll('button.opt').forEach(b=>{const p=b.parentElement;if(!p||p._act||p._bx||p.classList.contains('bxRow')||p.closest('#qm'))return;if(!G.has(p))G.set(p,[]);G.get(p).push(b)});
@@ -33780,8 +33780,8 @@ wSlot('mwx142',["choice","bagDesc"]);
 //           (เดิมหน้าต่างอื่นเปิดทับ = เกมจบเองทันทีด้วยคะแนนที่มี)
 // ============================================================
 try{(()=>{
-const css=document.createElement('style');css.textContent=`.m2Rdy{text-align:center;padding:14px 6px 8px}.m2RdyI{font-size:54px;line-height:1;margin-bottom:6px;animation:aqBo 2s ease-in-out infinite}.m2RdyH{font-size:13.5px;margin:4px 6px 12px;line-height:1.5}
-.m2Go{width:100%;max-width:280px;font-size:17px!important;padding:13px!important;animation:aqP 1.3s infinite}@keyframes aqBo{50%{transform:translateY(-5px)}}`;document.head.appendChild(css);
+const css=document.createElement('style');css.textContent=`.m2Rdy{text-align:center;padding:14px 6px 8px}.m2RdyI{font-size:54px;line-height:1;margin-bottom:6px;animation:aqBo2x 2s ease-in-out infinite}.m2RdyH{font-size:13.5px;margin:4px 6px 12px;line-height:1.5}
+.m2Go{width:100%;max-width:280px;font-size:17px!important;padding:13px!important;animation:aqP 1.3s infinite}@keyframes aqBo2x{50%{transform:translateY(-5px)}}`;document.head.appendChild(css);
 const Q=[];const busy=()=>{try{return !!(window._mgBusy&&window._mgBusy())}catch(e){return false}};
 {const _m=modal;modal=function(html,k){if(k!=='mg2'&&k!=='bye'&&busy()){if(Q.length<8)Q.push([this,arguments]);return}return _m.apply(this,arguments)}}
 setInterval(()=>{try{if(!Q.length||busy()||modalOpen)return;const [t,a]=Q.shift();modal.apply(t,a)}catch(e){}},400);
@@ -34802,8 +34802,8 @@ const TT={};
 function chip(t){const q=TT[t];const[pal,ic,tier,base]=q,[c1,c2,c3,c4]=P[pal];const bg=base||`linear-gradient(180deg,${c1},${c2} 55%,${c3})`,fg=base?c1:c4,glow=tier>=4?`filter:drop-shadow(0 0 ${Math.min(8,tier)}px ${c2});`:'';
  return`<span class="rt3" style="background:${bg};color:${fg};${glow}"><i class="x"></i><i class="y" style="background:linear-gradient(90deg,${c2},${c1},${c2},${c1},${c2})"></i><span class="ic">${ic}</span><span class="tx">${esc(t)}</span><span class="sp" style="color:${c2}">✦</span></span>`}
 {const _tc=tchipH;tchipH=function(t,r){const k=String(t||'').trim();if(TT[k])return chip(k);return _tc.apply(this,arguments)}}
-const st=document.createElement('style');st.textContent=`.zrv .zr-flapL{transform-origin:0px 48px;animation:zrFlap 1.7s ease-in-out infinite}.zrv .zr-flick{transform-box:fill-box;transform-origin:50% 100%;animation:zrFlick 1.4s ease-in-out infinite}.zrv .zr-blink{transform-box:fill-box;transform-origin:center;animation:zrBlink 4s infinite}
-@keyframes zrFlap{0%,100%{transform:rotate(0)}50%{transform:rotate(-10deg)}}@keyframes zrFlick{0%,100%{transform:scale(1,1)}50%{transform:scale(.85,1.25)}}@keyframes zrBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+const st=document.createElement('style');st.textContent=`.zrv .zr-flapL{transform-origin:0px 48px;animation:zrFlap 1.7s ease-in-out infinite}.zrv .zr-flick{transform-box:fill-box;transform-origin:50% 100%;animation:zrFlick2x 1.4s ease-in-out infinite}.zrv .zr-blink{transform-box:fill-box;transform-origin:center;animation:zrBlink 4s infinite}
+@keyframes zrFlap{0%,100%{transform:rotate(0)}50%{transform:rotate(-10deg)}}@keyframes zrFlick2x{0%,100%{transform:scale(1,1)}50%{transform:scale(.85,1.25)}}@keyframes zrBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 .evlite #chatBox .zrv .zr-flick{display:none}`;document.head.appendChild(st);
 })()}catch(e){console.error('block81',e)}
 
@@ -38943,7 +38943,7 @@ const st=document.createElement('style');st.textContent=`
 .kMoonR{position:absolute;right:50px;top:232px;width:40px;height:150px;background:linear-gradient(180deg,#ffe9a866,transparent);animation:kRf 3s ease-in-out infinite}@keyframes kRf{50%{transform:scaleX(1.4);opacity:.6}}
 .kShore{position:absolute;left:0;right:0;top:186px;height:44px;background:linear-gradient(180deg,transparent,#0a1230);}
 .kTemple{position:absolute;left:14px;top:118px;width:120px;height:72px}
-.kLan{position:absolute;width:14px;height:18px;border-radius:4px 4px 6px 6px;background:radial-gradient(circle at 50% 70%,#fff3b0,#ffb84a 60%,#c86a1a);box-shadow:0 0 14px 4px #ffb84a88;animation:kUp linear infinite}@keyframes kUp{0%{transform:translateY(0) translateX(0);opacity:0}10%{opacity:1}100%{transform:translateY(-260px) translateX(30px);opacity:0}}
+.kLan{position:absolute;width:14px;height:18px;border-radius:4px 4px 6px 6px;background:radial-gradient(circle at 50% 70%,#fff3b0,#ffb84a 60%,#c86a1a);box-shadow:0 0 14px 4px #ffb84a88;animation:kUp2x linear infinite}@keyframes kUp2x{0%{transform:translateY(0) translateX(0);opacity:0}10%{opacity:1}100%{transform:translateY(-260px) translateX(30px);opacity:0}}
 .kWave{position:absolute;left:-10%;right:-10%;height:2px;background:repeating-linear-gradient(90deg,transparent 0 18px,#7ab8ff55 18px 40px);animation:kWv linear infinite}@keyframes kWv{to{transform:translateX(40px)}}
 .kBoat{position:absolute;display:flex;flex-direction:column;align-items:center;cursor:pointer;animation:kFlow linear infinite;will-change:transform;-webkit-tap-highlight-color:transparent}.kBoat .kIn{position:relative;animation:kBob 3.2s ease-in-out infinite;transform-origin:50% 85%}
 .kRef{position:absolute;top:72%;left:50%;height:14px;margin-left:0;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#ffd27a55,#ffb84a22 45%,transparent 70%);pointer-events:none;animation:kRefA 3.2s ease-in-out infinite}
@@ -42972,3 +42972,8 @@ try{setTimeout(()=>{try{wLoad('jade').catch(()=>setTimeout(()=>wLoad('jade').cat
 try{setTimeout(()=>{try{wLoad('gd27').catch(()=>setTimeout(()=>wLoad('gd27').catch(()=>{}),5000))}catch(e){}},1200)}catch(e){console.error('block353',e)}
 // BLOCK 354: 🏯 ภพของผู้เล่น ระยะ 1 (สร้างภพจากตัวเลือก · เล่น · อันดับ · คนรุ่นก่อน) — โหลด /w/pv.js · เหตุการณ์ใน /w/evp-pv.js · api pv* ใน api/online.js
 try{setTimeout(()=>{try{wLoad('pv').catch(()=>setTimeout(()=>{try{wLoad('pv').catch(()=>{})}catch(e){}},5000))}catch(e){}},1200)}catch(e){console.error('block354',e)}
+
+// ============================================================
+// BLOCK 355: 🛟 ตัวกันค้าง (w/guard.js) — เหตุการณ์ค้างแต่มองไม่เห็น · ฉากเต็มจอค้าง — ทางเข้าเท่านั้น
+// ============================================================
+try{setTimeout(()=>{try{wLoad('guard').catch(()=>{})}catch(e){}},2500)}catch(e){console.error('block355',e)}

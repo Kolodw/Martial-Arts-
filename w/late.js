@@ -5073,9 +5073,9 @@ try{(()=>{const c=document.createElement('style');c.textContent=`
 .paT{display:block;font:800 15px 'Chakra Petch','Sarabun',sans-serif;color:hsl(var(--h) 100% 86%);line-height:1.25}
 .paS{display:block;font-size:11.5px;color:#e8dcc8cc;margin-top:2px;line-height:1.3}
 .paFan{display:flex;overflow:hidden;padding:10px 0 4px 4px;min-height:44px}
-.paTh{width:36px;height:36px;margin-left:-9px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#0b0b10;border:2px solid hsl(var(--h) 85% 62%);box-shadow:0 2px 8px #000a;transform:rotate(calc((var(--i) - 4) * 2deg));animation:paUp .5s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:calc(var(--i) * 45ms)}
+.paTh{width:36px;height:36px;margin-left:-9px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#0b0b10;border:2px solid hsl(var(--h) 85% 62%);box-shadow:0 2px 8px #000a;transform:rotate(calc((var(--i) - 4) * 2deg));animation:paUp2x .5s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:calc(var(--i) * 45ms)}
 .paTh:first-child{margin-left:0}.paTh .avtph,.paTh canvas,.paTh img{width:32px!important;height:32px!important;border-radius:50%}
-@keyframes paUp{from{opacity:0;transform:translateY(8px) scale(.7)}}
+@keyframes paUp2x{from{opacity:0;transform:translateY(8px) scale(.7)}}
 .paRow{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:6px}
 .paP{font:900 28px/1 'Chakra Petch',sans-serif;color:#fff3c4;text-shadow:0 0 14px hsl(var(--h) 100% 60% / .7)}.paP i{font-style:normal;font-size:16px;margin-left:2px}
 .paRow s{margin-left:6px;opacity:.55;font-size:13px}
@@ -7070,10 +7070,10 @@ try{(function(){if(typeof choiceShow!=='function')return;
  @keyframes evPan{0%{transform:scale(1.04) translate(-1.2%,0)}100%{transform:scale(1.09) translate(1.2%,-1%)}}
  #modal .evArt[data-fx=rain] .evFx{background:repeating-linear-gradient(105deg,transparent 0 9px,rgba(170,200,255,.28) 9px 10px,transparent 10px 22px);background-size:60px 60px;animation:evRain .5s linear infinite}
  @keyframes evRain{to{background-position:-18px 60px}}
- #modal .evArt[data-fx=ember] .evFx,#modal .evArt[data-fx=spark] .evFx,#modal .evArt[data-fx=petal] .evFx,#modal .evArt[data-fx=dust] .evFx{background-image:radial-gradient(circle,var(--pc) 0 1.4px,transparent 2px),radial-gradient(circle,var(--pc) 0 1px,transparent 1.6px);background-size:47px 53px,71px 61px;background-position:0 0,23px 31px;animation:evUp 6s linear infinite;opacity:.8}
+ #modal .evArt[data-fx=ember] .evFx,#modal .evArt[data-fx=spark] .evFx,#modal .evArt[data-fx=petal] .evFx,#modal .evArt[data-fx=dust] .evFx{background-image:radial-gradient(circle,var(--pc) 0 1.4px,transparent 2px),radial-gradient(circle,var(--pc) 0 1px,transparent 1.6px);background-size:47px 53px,71px 61px;background-position:0 0,23px 31px;animation:evUp2x 6s linear infinite;opacity:.8}
  #modal .evArt[data-fx=ember] .evFx{--pc:#ffa040}#modal .evArt[data-fx=spark] .evFx{--pc:#fff2b0;animation-duration:9s}#modal .evArt[data-fx=dust] .evFx{--pc:rgba(255,240,210,.55);animation-duration:16s;opacity:.6}
  #modal .evArt[data-fx=petal] .evFx{--pc:#ffb7cf;animation-name:evDown;animation-duration:10s}
- @keyframes evUp{to{background-position:0 -106px,23px -91px}}@keyframes evDown{to{background-position:-47px 106px,-48px 153px}}
+ @keyframes evUp2x{to{background-position:0 -106px,23px -91px}}@keyframes evDown{to{background-position:-47px 106px,-48px 153px}}
  #modal .evArt[data-fx=fog] .evFx{background:linear-gradient(90deg,transparent,rgba(210,220,240,.18) 30%,transparent 55%,rgba(210,220,240,.14) 80%,transparent);background-size:200% 100%;animation:evFog 12s linear infinite}
  @keyframes evFog{to{background-position:-200% 0}}
  #modal .evArt[data-fx=glow] .evFx{background:radial-gradient(ellipse at 50% 60%,rgba(120,200,255,.28),transparent 65%);animation:evGlow 2.6s ease-in-out infinite}

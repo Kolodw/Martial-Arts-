@@ -35,6 +35,9 @@ if (dupNew.length) bad.push(`❌ เลข BLOCK ซ้ำ: ${dupNew.join(', ')}
 // 5) ขนาดไฟล์หลัก
 if (base && size > base.appBytes + 300 * 1024) warn.push(`⚠️ app.js โตขึ้น ${((size - base.appBytes) / 1024).toFixed(0)} KB จากเพดาน · ระบบใหม่ควรอยู่ใน /w/`);
 // 6) CSS ชนกันข้ามโลก (คลาสที่สองไฟล์แย่งกันเป็นเจ้าของ เช่น .sgL ทะลุฟ้า × มินิเกมป้องกัน)
+// ชื่อ @keyframes ซ้ำแต่เนื้อต่างกัน → ตัวหลังทับตัวแรกทั้งเว็บ (เคยทำให้แสงปุ่มเล่นต่อกลายเป็นวิ่งทุกเฟรม)
+{ const kf = new Map(); for (const f of files) { const s = src[f]; for (const m of s.matchAll(/@keyframes\s+([\w-]+)\s*\{/g)) { let i = m.index + m[0].length, d = 1; while (d && i < s.length) { d += (s[i] === '{') - (s[i] === '}'); i++ } const b = s.slice(m.index + m[0].length, i).replace(/\s/g, ''); const L = kf.get(m[1]) || []; L.push([f, s.slice(0, m.index).split('\n').length, b]); kf.set(m[1], L) } }
+  const dk = [...kf].filter(([, L]) => new Set(L.map(x => x[2])).size > 1); if (dk.length) bad.push(`❌ ชื่อ @keyframes ซ้ำแต่เนื้อต่างกัน (ตัวหลังทับตัวแรก): ${dk.map(([k, L]) => k + ' (' + L.map(x => x[0] + ':' + x[1]).join(' · ') + ')').join(', ')} · เปลี่ยนชื่อตัวใหม่`) }
 try { execFileSync('python3', ['tools/cssclash.py', '--strict'], { stdio: 'pipe' }) } catch (e) { if (e.status === 1) bad.push('❌ CSS ชนกันข้ามโลก: ' + String(e.stdout || '').trim().split('\n').slice(0, 5).join(' · ') + ' · ดู python3 tools/cssclash.py'); else warn.push('⚠️ ข้ามตรวจ CSS ชน (ไม่มี python3)') }
 console.log(`📏 app.js ${(size / 1048576).toFixed(2)} MB · ตัวห่อทั้งหมด ${tot}${base ? ` (เพดาน ${base.total})` : ''} · passYear ${W.passYear || 0} · render ${W.render || 0} · openMenu ${W.openMenu || 0} · BLOCK ล่าสุด ${Math.max(...bl)}`);
 warn.forEach(x => console.log(x)); bad.forEach(x => console.log(x));

@@ -4199,7 +4199,7 @@ window._lwTest={rv:()=>{const K=FN(),L=LW(K);L.rv=L.rv||rvMake(K);evRival(K)},ne
  .mbX.an .mbEgg{display:block;animation:mbWob .9s ease-in-out,mbPop .25s .9s ease-in forwards}
  .mbX.an .mbEgg i{position:absolute;left:50%;top:30%;width:2px;height:0;background:#3a2a1a;transform-origin:top;animation:mbCrk .3s ease-out forwards}
  .mbX.an .mbEgg i:nth-child(1){transform:rotate(25deg);animation-delay:.35s}.mbX.an .mbEgg i:nth-child(2){transform:rotate(-30deg);animation-delay:.55s}.mbX.an .mbEgg i:nth-child(3){transform:rotate(80deg);animation-delay:.72s}
- .mbX.an .mbMon{opacity:0;animation:mbIn .6s 1s cubic-bezier(.2,1.7,.4,1) forwards}
+ .mbX.an .mbMon{opacity:0;animation:mbIn2x .6s 1s cubic-bezier(.2,1.7,.4,1) forwards}
  .mbX.an .mbRays{animation:mbRayIn .8s 1s ease-out forwards,mbSpin 9s 1s linear infinite}.mbX.an .mbRays:not(.on){animation:mbRayFl .9s 1s ease-out forwards}
  .mbX .mbSp{position:absolute;left:50%;top:50%}.mbX .mbSp b{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--tc);box-shadow:0 0 8px var(--tc);opacity:0;animation:mbBurst .8s ease-out forwards}
  .mbX.an .mbNm,.mbX.an .mbOdds{opacity:0;animation:mbUp .5s 1.25s ease-out forwards}
@@ -4215,7 +4215,7 @@ window._lwTest={rv:()=>{const K=FN(),L=LW(K);L.rv=L.rv||rvMake(K);evRival(K)},ne
  .mbPill.c1{color:#9fe0a8;border-color:#5ad06a66}.mbPill.c2{color:#8fd6ff;border-color:#5ad0ff77}.mbPill.c3{color:#d6b4ff;border-color:#c08cff88;background:#c08cff1c}.mbPill.c4{color:#ffe08a;border-color:#ffcf4a99;background:#ffcf4a22}
  @keyframes mbWob{0%,100%{transform:rotate(0)}15%{transform:rotate(-12deg)}30%{transform:rotate(10deg)}45%{transform:rotate(-8deg)}60%{transform:rotate(9deg) translateY(-4px)}75%{transform:rotate(-6deg)}90%{transform:rotate(4deg)}}
  @keyframes mbPop{to{transform:scale(1.5);opacity:0;filter:brightness(3)}}@keyframes mbCrk{to{height:26px}}
- @keyframes mbIn{0%{opacity:0;transform:scale(.2) translateY(10px)}100%{opacity:1;transform:scale(1)}}
+ @keyframes mbIn2x{0%{opacity:0;transform:scale(.2) translateY(10px)}100%{opacity:1;transform:scale(1)}}
  @keyframes mbRayIn{from{opacity:0;transform:scale(.4)}to{opacity:.9;transform:scale(1)}}@keyframes mbRayFl{0%{opacity:0;transform:scale(.4)}40%{opacity:.6}100%{opacity:0;transform:scale(1.3)}}
  @keyframes mbSpin{to{rotate:360deg}}@keyframes mbBurst{0%{opacity:1;transform:rotate(var(--a)) translateX(0)}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d))}}
  @keyframes mbUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes mbSl{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}

@@ -232,9 +232,9 @@ const css=document.createElement('style');css.textContent=`.csTag{display:inline
 .csQ{display:block;margin:6px 0;padding:6px 10px;border-left:3px solid #ff9a6b;background:#ffffff0a;border-radius:6px;font-style:normal;font-size:13px}
 .csN{display:inline-block;padding:0 6px;border-radius:8px;background:#ff5a6b;color:#fff;font-size:11px;font-weight:800;animation:auPulse2 1.4s infinite}
 .csSt{padding:10px;border-radius:12px;background:linear-gradient(135deg,#1c2350,#2a1640);border:1px solid #9a7cff88;margin-bottom:10px;font-size:13px;line-height:1.6}.csRk{font-size:18px;font-weight:800;color:#ffe9a8;margin-bottom:2px}
-.csCard{margin:8px 0;padding:10px 12px;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff22;opacity:0;animation:csIn .45s ease forwards}.csCard.nw{border-color:#ffd76a;box-shadow:0 0 12px #ffd76a44}
+.csCard{margin:8px 0;padding:10px 12px;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff22;opacity:0;animation:csIn2x .45s ease forwards}.csCard.nw{border-color:#ffd76a;box-shadow:0 0 12px #ffd76a44}
 .csCard.c_myth{background:linear-gradient(135deg,#3a2f1288,#1a1426aa)}.csCard.c_bad{background:linear-gradient(135deg,#3a121a88,#1a1020aa)}.csCard.c_good{background:linear-gradient(135deg,#123a2288,#101a1aaa)}.csCard.xx{border-color:#ff7a5a;box-shadow:0 0 16px #ff7a5a55}
-@keyframes csIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}@keyframes auPulse2{50%{opacity:.6}}
+@keyframes csIn2x{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}@keyframes auPulse2{50%{opacity:.6}}
 .csH{font-size:13px}.csH span{float:right;font-size:11px;opacity:.75}.csH i{color:#ffd76a;font-style:normal}.csT{margin:6px 0;font-size:14px;line-height:1.6}.csP{color:#ffe9a8}.csF{font-size:11px;opacity:.7}
 .csA{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}.csB2{padding:5px 10px;border-radius:9px;border:1px solid #ffffff44;background:#ffffff12;color:#fff;cursor:pointer;font-size:12px}.csB2:hover{background:#ffffff22}
 .csEnd{margin:8px 0;padding:8px 12px;border-radius:12px;border:1px solid #7ccfff55;background:#0e1a2acc;color:#dff1ff;font-size:13px;line-height:1.6}.csB{margin-left:6px;padding:3px 10px;border-radius:9px;border:1px solid #7ccfff88;background:#7ccfff22;color:#dff1ff;cursor:pointer;font-size:12px}`;document.head.appendChild(css);

@@ -32,7 +32,7 @@ H.on('menu','ชื่อระบบ',m=>{ ... })             // เปิด�
 
 ## ทดสอบ
 - เซิร์ฟเวอร์ทดสอบ: `python3 -m http.server 8765` ที่ root
-- บอต: `python3 tools/bot/play.py <โลก> <วินาที>` · รวมทุกโลก: `bash tools/gate.sh`
+- บอต: `python3 tools/bot/play.py <โลก> <วินาที>` · รวมทุกโลก: `bash tools/gate.sh` · เล่นยาวหาบั๊กลึก: `SEC=150 bash tools/gate.sh` (ผลค้างมีป้าย 🔴 ค้างจริง / 🟡 บอตกดไม่ผ่าน / ⚪ อื่นๆ) · ตัวกันค้างกลาง `w/guard.js` (`_guard.log` ดูว่ากู้อะไรไป)
 - มินิเกมปุ่มถูกทับ/หลุดจอ: `python3 tools/bot/mgcheck.py murim sky` · CSS ชนข้ามโลก: `python3 tools/cssclash.py` (check.mjs เรียกให้แล้ว)
 - CSS ของโลก/มินิเกมใหม่: ขึ้นต้นด้วยตัวจับของตัวเอง (`#modal[data-k="..."]`, `.skyW` ฯลฯ) อย่าใช้ `.class` เปล่าๆ
 - ลดตัวห่อลงได้แล้ว → `node tools/check.mjs --baseline` เพื่อล็อกเพดานใหม่ (ห้ามใช้เพื่อ "เพิ่ม" เพดาน)

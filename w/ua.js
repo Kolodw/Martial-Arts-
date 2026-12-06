@@ -104,7 +104,7 @@ const css=document.createElement('style');css.textContent=`
 #uaS .opt2{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1.5px solid #ffffff26;border-radius:14px;padding:11px 12px;margin:7px 0;background:#ffffff0c;color:inherit;font:inherit;font-size:14px;cursor:pointer;animation:uaIn .3s both;animation-delay:calc(var(--d)*60ms)}
 #uaS .opt2 .s{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;background:#0005}#uaS .opt2 small{display:block;font-size:11px;opacity:.7}
 #uaS .opt2.pk{border-color:#ffd86a;background:#ffd86a22;box-shadow:0 0 14px #ffd86a55}#uaS .opt2:disabled:not(.pk){opacity:.4}
-#uaS .rv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}#uaS .rv>div{padding:10px;border-radius:14px;background:#0005;font-size:12.5px;line-height:1.45;animation:uaFl .5s both}#uaS .rv>div:nth-child(2){animation-delay:.25s}
+#uaS .rv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}#uaS .rv>div{padding:10px;border-radius:14px;background:#0005;font-size:12.5px;line-height:1.45;animation:uaFl2x .5s both}#uaS .rv>div:nth-child(2){animation-delay:.25s}
 #uaS .rv .tg{font-size:20px}#uaS .rv .pt{font-size:18px;font-weight:900;color:#ffd86a}#uaS .rv .pt.neg{color:#ff6a8a}#uaS .rv .ok{color:#9affc8}#uaS .rv .ng{color:#ff9a9a}
 #uaS .why{text-align:center;font-size:12.5px;padding:8px;border-radius:12px;background:#ffd86a18;border:1px solid #ffd86a44;animation:uaIn .4s .5s both}
 #uaS .mx{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;font-size:11px;opacity:.75;margin-top:8px}
@@ -115,7 +115,7 @@ const css=document.createElement('style');css.textContent=`
 #uaShat{position:fixed;inset:0;z-index:9600;pointer-events:none;image-rendering:pixelated}
 #uaS .rmsg{position:fixed;left:0;right:0;top:40%;z-index:9610;text-align:center;padding:0 20px;color:#fff;font-size:17px;font-weight:900;text-shadow:0 2px 12px #ff3a6a,0 0 2px #000;animation:uaIn .6s 1s both;pointer-events:none}
 @keyframes uaIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
-@keyframes uaFl{from{opacity:0;transform:rotateY(80deg)}to{opacity:1;transform:none}}
+@keyframes uaFl2x{from{opacity:0;transform:rotateY(80deg)}to{opacity:1;transform:none}}
 @keyframes uaBl{50%{opacity:.55}}
 body.mRM #uaS *{animation:none!important;transition:none!important}`;document.head.appendChild(css);
 
