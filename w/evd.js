@@ -11,6 +11,10 @@
 //  }])
 //  เพิ่มเติม: grow:1 (ใช้กับ chance) = โอกาสสำเร็จบวกตามขั้นพลังที่เพิ่มขึ้นตั้งแต่ตอนแรกของเส้นเรื่อง (ctx.r0) · nextF:[...] = ภาคต่อเมื่อ chance พลาด · fx:'ชื่อ' = เรียก window._evfx[ชื่อ](ctx,o,e) หลังเลือก (เช่น ฉากตะโกนชื่อท่า)
 //  ธงเก็บใน S.fx (ชีวิตนี้) · คิวภาคต่อใน S.edq
+//  ภาพฉาก (ไม่ใส่ก็ได้ ระบบเดาจากข้อความให้): sc:{who:['nem'|'master'|'parents'|'spouse'|'kid'|'beggar'|'merchant'|'monk'|'taoist'|'soldier'|'police'|'bandit'|'official'|'doctor'|'elder'|'beauty'|'youth'|'child'],
+//    crowd:'wedding'|'funeral'|'arena'|'festival', prop:['fire','chest',...], mood:'joy'|'fight'|'sad'|'hurt'|'shock'|'train', wx:'snow'|'rain'|'leaves'|'petals',
+//    storm:1 (ฉากก่อนศึก), bolts:จำนวนสายฟ้าทัณฑ์, brew:'gold'|'good'|'bad', show:1 (ชูอาวุธ), mem:1|back:1|past:1 (ความทรงจำ/กลับที่เดิม/ชาติก่อน), place:'burn'|'raid'}
+//    ใส่ในตัวเลือกได้ด้วย (o.sc) + act:'help'|'flee'|'fight'|'bow'|'refuse'|'take' = ท่าของตัวเราหลังเลือก (pxe.js)
 // ============================================================
 (function(){
 const X=window._story||{};const eff=X.eff||(()=>''),rnd=X.rnd||((a,b)=>a+Math.floor(Math.random()*(b-a+1))),rp=X.rp||(a=>a[Math.floor(Math.random()*a.length)]);
@@ -33,7 +37,7 @@ function ok(e){if(!e||e.root)return false;const w=W();if(e.w!=='*'&&!(e.w||[]).i
 function fire(e,force,ctx){if(!e||!S||!S.alive)return false;try{if(!force&&(choice._cur||modalOpen))return false}catch(x){}
  ctx=Object.assign({},ctx||{});if(ctx.r0==null){try{ctx.r0=realmIdx()}catch(x){ctx.r0=0}}if(!ctx.npc){const u=W()==='mw'?sub():'';const nm=(u&&NX[u])||(X.NAMES&&X.NAMES[W()])||['คนแปลกหน้า'];ctx.npc=rp(nm)}
  S.edcd=S.edcd||{};S.edcd[e.id]=S.age|0;
- const opts=e.o.map(o=>({t:tx(o.t,ctx),s:o.s?tx(o.s,ctx):undefined,f(){let fxT='',lg=o.log;
+ const opts=e.o.map(o=>({t:tx(o.t,ctx),s:o.s?tx(o.s,ctx):undefined,sc:o.sc,f(){let fxT='',lg=o.log;if(o.sc){try{window._pxe&&window._pxe.cue(o.sc,9000)}catch(x){}}
    if(o.chance){let pc=o.chance[0];if(o.grow){try{const r0=ctx.r0!=null?ctx.r0:realmIdx();pc=Math.max(.12,Math.min(.95,pc+(realmIdx()-r0)*.22+(X.grow?X.grow():0)))}catch(x){}}const okk=Math.random()<pc;fxT=eff(okk?o.chance[1]:o.chance[2]);lg=(okk?o.chance[3]:o.chance[4])||lg;ctx.ok=okk?1:0}else fxT=eff(o.e);
    if(o.set){const f=fx();String(o.set).split(',').forEach(k=>f[k.trim()]=1)}
    if(o.fx&&window._evfx&&typeof window._evfx[o.fx]==='function'){try{window._evfx[o.fx](ctx,o,e)}catch(x){console.error('evfx',x)}}
@@ -41,6 +45,7 @@ function fire(e,force,ctx){if(!e||!S||!S.alive)return false;try{if(!force&&(choi
    const nxt=(o.nextF&&ctx.ok===0)?o.nextF:o.next;
    if(nxt){const[nid,a,b]=nxt;S.edq=S.edq||[];if(S.edq.length<12)S.edq.push({id:nid,at:(S.age|0)+rnd(a||1,b||a||3),ctx:{npc:ctx.npc,prev:strip(tx(o.t,ctx)).slice(0,40),pa:S.age|0,r0:ctx.r0,ok:ctx.ok}})}}}));
  if(ctx.pa!=null)ctx.ago=Math.max(1,(S.age|0)-ctx.pa);
+ try{window._pxe&&window._pxe.ev(e,ctx)}catch(x){}
  choice(tx(e.t,ctx),tx(e.x,ctx),opts);return true}
 // ---------- เดินทุกปี ----------
 H.on('year','evd',()=>{need();if(!S||!S.alive)return;setTimeout(()=>{try{if(choice._cur||modalOpen)return;

@@ -41,21 +41,22 @@ const hx=s=>{s=s.replace('#','');return[parseInt(s.slice(0,2),16),parseInt(s.sli
 const tod=()=>{const h=new Date().getHours()+new Date().getMinutes()/60;return h>=5&&h<7?'dawn':h>=7&&h<16.5?'day':h>=16.5&&h<19?'dusk':'night'};
 const TINT={dawn:[1.04,.96,.94],day:[1,1,1],dusk:[1.08,.9,.8],night:[.72,.76,.98]};
 const season=()=>{const m=new Date().getMonth()+1;return m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter'};
-function weather(w){try{const s=season(),sd=((S.age|0)*7919+(S.seed|0))%100;if(w==='sky')return'none';if(w==='fog')return sd<35?'rain':'none';
+function weather(w){try{if(EXT.wx&&CF.evx){const v=EXT.wx(w);if(v)return v}const s=season(),sd=((S.age|0)*7919+(S.seed|0))%100;if(w==='sky')return'none';if(w==='fog')return sd<35?'rain':'none';
  if(s==='winter'&&w!=='mw'&&w!=='god'&&sd<38)return'snow';if(sd<(w==='mw'?26:18))return'rain';if(s==='autumn'&&sd<45&&(w==='murim'||w==='xian'||w==='beast'||w==='soul'))return'leaves';if(s==='spring'&&sd<45&&(w==='murim'||w==='xian'))return'petals';return'none'}catch(e){return'none'}}
 // ---------- อารมณ์ / ท่าทาง ----------
 const MOOD={k:'',t0:0,dur:0};
 const setMood=(k,dur)=>{MOOD.k=k;MOOD.t0=performance.now();MOOD.dur=dur||2600};
 const moodOn=()=>MOOD.k&&performance.now()-MOOD.t0<MOOD.dur?MOOD.k:'';
 // ตั้งค่า (☰ → 🎨): pal 0 อ่อน/1 ปกติ/2 เข้ม · light แสงตามเวลาจริง · pose ท่าทาง/คนรอบตัว · cut คัตซีน · chil ภาพในตัวเลือก · glass การ์ดสถานะโปร่ง
-const CF=Object.assign({pal:1,light:1,pose:1,cut:1,chil:1,glass:1},LSg('murim_pxs2',{}));const cfSave=()=>{try{LS.set('murim_pxs2',CF)}catch(e){}};
+const EXT={host:[],over:[],fin:[],hero:null,wx:null};
+const CF=Object.assign({pal:1,light:1,pose:1,cut:1,chil:1,glass:1,evx:1},LSg('murim_pxs2',{}));const cfSave=()=>{try{LS.set('murim_pxs2',CF)}catch(e){}};
 // ท่าทาง: ใช้ท่าแขนที่ตัววาดเดิมมีอยู่แล้ว (stance) + วาดแขนชูเพิ่มเองในบัฟเฟอร์ (ตาราง Q = 1 หน่วยบัฟเฟอร์พอดี)
 const POSE={x:0,y:0,o:null,arm:'',t:0};
 const STN={joy:'behind',fight:'ready',sad:'behind',hurt:'cross',shock:'behind'};
 {const _p=person;person=function(x,y,o,pose){try{if(ON&&!DEAD&&CF.pose&&o&&o===curMe&&(pose==null||pose==='stand'||pose==='walk')){const m=moodOn(),f=frame|0,el=performance.now()-MOOD.t0;let st=null,arm='';
   if(m==='joy'){y-=(f%6<3)?1:0;st='behind';arm='up';pose='stand'}else if(m==='fight'){x+=f%4<2?1:0;st='ready';pose='stand'}else if(m==='hurt'){if(el<900)x+=(f%2?1:-1);st='cross';pose='stand'}
   else if(m==='sad'){y+=1;st='behind';pose='stand'}else if(m==='train'){st=f%12<6?'ready':'hilt';pose='stand'}else if(m==='shock'){if(el<500)y-=2;st='behind';arm='half';pose='stand'}
-  const o2=Object.assign({},o);if(st)o2.stance=st;if((S.scars|0)>0)o2._scar=1;POSE.x=x;POSE.y=y;POSE.o=o2;POSE.arm=o.age<12?'':arm;POSE.t=performance.now();
+  const o2=Object.assign({},o);if(st)o2.stance=st;if((S.scars|0)>0)o2._scar=1;if(EXT.hero&&CF.evx){try{const r=EXT.hero(o2,x,y,pose,arm);if(r){x=r.x;y=r.y;if(r.pose)pose=r.pose;if(r.arm!=null)arm=r.arm}}catch(e){}}POSE.x=x;POSE.y=y;POSE.o=o2;POSE.arm=o.age<12?'':arm;POSE.t=performance.now();
   const r=_p.call(this,x,y,o2,pose);meX=x;meY=y;return r}}catch(e){}
   return _p.call(this,x,y,o,pose)}}
 // อีโมต 7×7 (สัญลักษณ์: . ว่าง · a สีหลัก · b เข้ม · w ขาว)
@@ -189,7 +190,8 @@ function compose(host){const w=wk(),P=pal(w),D=PAL_DEF[w]||PAL_DEF.murim,td=tod(
  const m=moodOn();if(m&&EMO[m]){const e=EMO[m],[ca,cb]=EMC[m],ex=fx-x0-7,ey=cl(fy+oy-64+((T|0)%6<3?0:2),Math.round(VIEW.bandT)+2,OH-14);for(let yy=0;yy<7;yy++)for(let xx=0;xx<7;xx++){const ch=e[yy][xx];if(ch==='.')continue;nc.fillStyle=ch==='a'?ca:ch==='b'?cb:'#ffffff';nc.fillRect(ex+xx*2,ey+yy*2,2,2)}}
  if(night&&CF.light){nc.fillStyle='rgba(4,6,20,.22)';nc.fillRect(0,0,6,OH);nc.fillRect(OW-6,0,6,OH)}
  try{heroOver(nc,x0,oy,T)}catch(e){}try{stageProp(nc,x0,oy,fx,fy)}catch(e){}
- const vc=VIEW.ctx;vc.imageSmoothingEnabled=false;if(!cutDraw(vc,OW,OH))vc.drawImage(VIEW.nat,0,0,OW*U,OH*U)}
+  if(CF.evx){const inf={x0,oy,fx,fy,OW,OH,T,top,night,w,gy,type:VIEW.type,bandT:VIEW.bandT,bandB:VIEW.bandB};for(const f of EXT.over){try{f(nc,inf)}catch(e){console.error('pxe over',e)}}}
+ const vc=VIEW.ctx;vc.imageSmoothingEnabled=false;if(!cutDraw(vc,OW,OH))vc.drawImage(VIEW.nat,0,0,OW*U,OH*U);if(CF.evx)for(const f of EXT.fin){try{f(vc,OW,OH,U)}catch(e){}}}
 // ---------- แขน/แผลเป็นที่วาดเพิ่มบนตัวละคร (พิกัด Q ของ person0 → บัฟเฟอร์: bx = 2x + dx) ----------
 function heroOver(nc,x0,oy,T){const o=POSE.o;if(!o||performance.now()-POSE.t>400)return;const bx=dx=>Math.round(POSE.x*2+dx)-x0,by=dy=>Math.round(POSE.y*2+dy)+oy;const Qd=(dx,dy,w,h,c)=>{nc.fillStyle=c;nc.fillRect(bx(dx),by(dy),w,h)};
  const child=o.age<12,H=child?33:48,ty=-H+(child?11:12)+1+(o.old?2:0),slv=(o.coat&&!child)?o.coat:(o.robe||'#888'),sD=shd(slv,-.28),sk=o.skin||'#e8c0a0';
@@ -233,9 +235,7 @@ function chIllus(txt){const ks=[];for(const [re,k] of PKW)if(re.test(txt)&&!ks.i
  let u=null;try{u=c.toDataURL('image/png')}catch(e){}if(CHC.size>40)CHC.clear();CHC.set(key,u);return u}
 try{H.filter('choice','pxs',a=>{try{if(!ON||DEAD||!CF.chil||!a||!S||!S.alive||!a.opts||a.opts.length<2)return a;if((++chN)%2&&a.opts.length<3)return a;const t=strip(String(a.title||'')+' '+String(a.text||''));const u=chIllus(t);if(u&&typeof a.text==='string'&&a.text.indexOf('pxsChI')<0)a=Object.assign({},a,{text:`<div class="pxsChI"><img src="${u}" alt=""></div>`+a.text})}catch(e){}return a})}catch(e){}
 // ---------- ตอนจบชีวิต: สไลด์ภาพสำคัญ + เก็บภาพสุดท้ายไว้หน้าแรก ----------
-try{H.on('death','pxs',S0=>{try{const sn=window.__pxSnap&&window.__pxSnap();if(sn&&S0){const sm=document.createElement('canvas');sm.width=240;sm.height=84;const x=sm.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(sn,0,0,240,84);let u=sm.toDataURL('image/webp',.7);if(!u||u.indexOf('image/webp')<0)u=sm.toDataURL('image/png');LS.set('murim_pxsLast',{n:S0.name,w:wk(),a:S0.age|0,u,t:Date.now()})}}catch(e){}
- setTimeout(()=>{try{const E=document.getElementById('end'),A=(S0&&S0.album||[]).filter(z=>z&&z.u);if(!E||A.length<2||E.querySelector('.pxsSl'))return;const d=document.createElement('div');d.className='pxsSl';d.innerHTML=`<div class="pxsSlI"><img alt=""><span></span></div><small>ภาพสำคัญของชีวิตนี้ · ${A.length} ภาพ</small>`;E.prepend(d);let i=0;const im=d.querySelector('img'),cp=d.querySelector('span');
-  const go=()=>{if(!d.isConnected)return;const z=A[i%A.length];im.classList.remove('on');setTimeout(()=>{im.src=z.u;cp.textContent=`อายุ ${z.a} · ${z.c||''}`;im.classList.add('on')},180);i++;if(i<A.length*2)setTimeout(go,2400)};go()}catch(e){}},700)})}catch(e){}
+try{H.on('death','pxs',S0=>{try{const sn=window.__pxSnap&&window.__pxSnap();if(sn&&S0){const sm=document.createElement('canvas');sm.width=240;sm.height=84;const x=sm.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(sn,0,0,240,84);let u=sm.toDataURL('image/webp',.7);if(!u||u.indexOf('image/webp')<0)u=sm.toDataURL('image/png');LS.set('murim_pxsLast',{n:S0.name,w:wk(),a:S0.age|0,u,t:Date.now()})}}catch(e){}})}catch(e){}
 // ---------- หน้าแรก: ชีวิตล่าสุด ----------
 function titleCard(){try{const T=document.getElementById('title');if(!T||!T.classList.contains('on'))return;const L=LSg('murim_pxsLast',null);if(!L||!L.u)return;let c=T.querySelector('.pxsLast');const big=T.querySelector('.big');if(!big)return;
  if(!c){c=document.createElement('div');c.className='pxsLast';big.insertAdjacentElement('afterend',c)}const h=`<div class="pxsLI"><img src="${L.u}" alt=""></div><div><b>ชีวิตล่าสุด</b><small>${String(L.n||'').replace(/[<>&]/g,'')} · ${WNM[L.w]||''} · อายุ ${L.a} ปี</small></div>`;if(c._h!==h){c.innerHTML=h;c._h=h}}catch(e){}}
@@ -250,11 +250,11 @@ function glass(hb){try{const t=document.querySelector('#game .box.top');if(!t)re
 window.pxsSet=function(){const B=(k,v,t)=>`<button class="opt${CF[k]===v?' on':''}" onclick="pxsCf('${k}',${v})">${t}</button>`;
  modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>🎨 ตั้งค่าฉากพิกเซล</h3><button class="opt${ON?' on':''}" onclick="pxsToggle();pxsSet()">${ON?'✅ ใช้ฉากแบบใหม่':'⬜ ใช้ฉากแบบเดิม'}<small>แตะเพื่อสลับ</small></button>
  <h4>🎨 ความเข้มของชุดสีประจำโลก</h4><div class="pxsRow">${B('pal',0,'อ่อน')}${B('pal',1,'ปกติ')}${B('pal',2,'เข้ม')}</div>
- <h4>อื่นๆ</h4>${[['light','🌙 แสงตามเวลาจริง (กลางคืนฉากมืดลง)'],['pose','🧍 ท่าทาง · คนรอบตัว · ของตามวัย'],['cut','🎬 ฉากคัตซีนตอนเหตุการณ์ใหญ่'],['chil','🖼️ ภาพประกอบในตัวเลือก'],['glass','🪟 การ์ดสถานะโปร่งให้เห็นฟ้า']].map(([k,t])=>`<button class="opt${CF[k]?' on':''}" onclick="pxsCf('${k}',${CF[k]?0:1})">${CF[k]?'✅':'⬜'} ${t}</button>`).join('')}`,'pxsset')};
+ <h4>อื่นๆ</h4>${[['light','🌙 แสงตามเวลาจริง (กลางคืนฉากมืดลง)'],['pose','🧍 ท่าทาง · คนรอบตัว · ของตามวัย'],['cut','🎬 ฉากคัตซีนตอนเหตุการณ์ใหญ่'],['chil','🖼️ ภาพประกอบในตัวเลือก'],['glass','🪟 การ์ดสถานะโปร่งให้เห็นฟ้า'],['evx','🎭 ฉากตามเหตุการณ์ (คนในเรื่อง · ร่องรอย · ความทรงจำ · ลางบอกเหตุ)']].map(([k,t])=>`<button class="opt${CF[k]?' on':''}" onclick="pxsCf('${k}',${CF[k]?0:1})">${CF[k]?'✅':'⬜'} ${t}</button>`).join('')}`,'pxsset')};
 window.pxsCf=(k,v)=>{CF[k]=v;cfSave();VIEW.sig='';GL.sig='';for(const w in PALS)PALS[w].q.fill(-1);window.pxsSet()};
 // ---------- ผูกกับ drawScene ----------
 {const _ds=drawScene;drawScene=function(ctx,type){const r=_ds.apply(this,arguments);try{const host=ctx&&ctx.canvas;if(!host||host.id!=='scene'||!host.isConnected)return r;
-  if(ON&&!DEAD&&type!=='death'){try{companions(ctx,type)}catch(e){}}
+  VIEW.type=type;if(ON&&!DEAD&&type!=='death'){let used=false;if(CF.evx&&S&&S.alive)for(const f of EXT.host){try{used=f(ctx,type)||used}catch(e){console.error('pxe host',e)}}try{if(!used)companions(ctx,type)}catch(e){}}
   if(!ON||DEAD||type==='death'){hostVis(host,true);return r}
   if(!ensure(host)){hostVis(host,true);return r}const lite=(typeof fxQ!=='undefined'&&fxQ<2);let ok=!VIEW.op0;if(ok&&(!lite||((VIEW.k=(VIEW.k|0)+1)&1)||!VIEW.hidden))ok=compose(host)!==false;else if(ok)ok=!VIEW.bypass;VIEW.bypass=!ok;hostVis(host,!ok)}catch(e){DEAD++;console.error('pxs',e);try{hostVis(ctx.canvas,true)}catch(x){}}return r}}
 // ---------- สวิตช์ในเมนู ----------
@@ -262,6 +262,7 @@ window.pxsToggle=()=>{ON=!ON;try{LS.set('murim_pxs',ON?1:0)}catch(e){}DEAD=0;if(
 try{H.on('menu','pxs',m=>{const g=m&&m.querySelector('.mgrid');if(!g||g.querySelector('.pxsB'))return;g.insertAdjacentHTML('beforeend',`<button class="opt pxsB" onclick="closeM();pxsSet()">🎨 ฉากพิกเซล<small>${ON?'แบบใหม่':'แบบเดิม'} · ตั้งค่า</small></button>`)})}catch(e){}
 try{H.on('life','pxs',()=>{PROPS.length=0;MOOD.k='';PT.length=0;CUT.n=0;POSE.o=null})}catch(e){}
 {const st=document.createElement('style');st.textContent=`#sceneBox #pxsView{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;object-fit:fill;z-index:0}#sceneBox .pfxL{z-index:1}#sceneBox .pxsCut{position:absolute;left:0;right:0;bottom:14%;z-index:2;text-align:center;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s;color:#fff;text-shadow:2px 2px 0 #000,-1px -1px 0 #000}#sceneBox .pxsCut.on{opacity:1;transform:none}#sceneBox .pxsCut b{display:block;font-size:20px;letter-spacing:1px}#sceneBox .pxsCut small{display:block;font-size:11.5px;opacity:.9;padding:0 14px}#modal .pxsChI{margin:-2px 0 8px;border-radius:10px;overflow:hidden;line-height:0}#modal .pxsChI img{width:100%;image-rendering:pixelated;display:block}#end .pxsSl{margin:8px 0 10px;text-align:center}#end .pxsSlI{position:relative;border-radius:10px;overflow:hidden;line-height:0;background:#000}#end .pxsSlI img{width:100%;aspect-ratio:240/84;image-rendering:pixelated;opacity:0;transition:opacity .35s}#end .pxsSlI img.on{opacity:1}#end .pxsSlI span{position:absolute;left:0;right:0;bottom:0;padding:4px 8px;font-size:11.5px;line-height:1.3;color:#fff;background:linear-gradient(transparent,#000c);text-align:left}#title .pxsLast{display:flex;gap:10px;align-items:center;margin:8px auto;max-width:420px;padding:7px;border-radius:12px;background:#0006;border:1px solid #ffffff22}#title .pxsLast .pxsLI{width:120px;flex:0 0 120px;border-radius:8px;overflow:hidden;line-height:0}#title .pxsLast img{width:100%;image-rendering:pixelated;animation:pxsKB 9s ease-in-out infinite alternate}@keyframes pxsKB{from{transform:scale(1.05) translateX(-3%)}to{transform:scale(1.15) translateX(3%)}}#title .pxsLast small{display:block;opacity:.8;font-size:11.5px}#modal[data-k="pxsset"] .pxsRow{display:flex;gap:6px}#modal[data-k="pxsset"] .pxsRow .opt{flex:1;text-align:center}@media (prefers-reduced-motion:reduce){#title .pxsLast img{animation:none}}`;document.head.appendChild(st)}
-window._pxs={compose:h=>compose(h),pal,PALS,VIEW,setMood,propAdd,MOOD,PROPS,weather,tod,wk,on:()=>ON&&!DEAD};
+window._pxs={compose:h=>compose(h),pal,PALS,VIEW,setMood,propAdd,MOOD,PROPS,PROP,PW,PKW,POSE,CF,EXT,CUTS,CUT,U,lookOf,hsh,moodOn,weather,tod,wk,on:()=>ON&&!DEAD};
 try{wReady('pxs')}catch(e){}
+try{setTimeout(()=>{try{wLoad('pxe').catch(()=>{})}catch(e){}},400)}catch(e){}
 })();

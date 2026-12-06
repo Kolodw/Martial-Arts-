@@ -20,13 +20,22 @@ const ids = new Map(); for (const e of all) { if (!e.id) { err.push(`[${e._p}] �
 const pointed = new Set();
 const phChk = (e, t, where) => { for (const m of String(t || '').matchAll(/\{(\w+)\}/g)) if (!PH.has(m[1])) err.push(`${e.id}: ${where} มีตัวแทน {${m[1]}} ที่ไม่รู้จัก`) };
 const effChk = (e, o, where) => { if (o && typeof o === 'object') for (const k in o) if (!EK.has(k)) err.push(`${e.id}: ${where} มีคีย์ผล "${k}" ที่ตัวคิดผลไม่รู้จัก`) };
+// ภาพฉาก sc (pxe.js): คีย์/ค่าที่รู้จัก
+const SCK = new Set(['who','crowd','act','mood','prop','wx','storm','bolts','brew','show','mem','back','past','place']), SCW = new Set(['nem','master','parents','spouse','kid','beggar','merchant','monk','taoist','soldier','police','bandit','official','doctor','elder','beauty','youth','child']);
+const SCV = { crowd: ['wedding','funeral','arena','festival'], act: ['help','flee','fight','bow','refuse','take'], mood: ['joy','fight','sad','hurt','shock','train'], wx: ['snow','rain','leaves','petals'], brew: ['gold','good','bad'], place: ['burn','raid'] };
+const SCP = new Set((fs.readFileSync(path.join(root, 'w/pxs.js'), 'utf8').match(/^ (\w+):\{w:\d+/gm) || []).map(x => x.trim().split(':')[0]).concat(['car','phone','rocket','lens','trophy']));
+const scChk = (e, sc, where) => { if (sc == null) return; if (typeof sc !== 'object') { err.push(`${e.id}: ${where} sc ต้องเป็นออบเจกต์`); return }
+  for (const k in sc) { if (!SCK.has(k)) { err.push(`${e.id}: ${where} sc มีคีย์ "${k}" ที่ฉากไม่รู้จัก`); continue } const v = sc[k];
+    if (k === 'who') [].concat(v).forEach(r => { if (!SCW.has(r)) err.push(`${e.id}: ${where} sc.who "${r}" ไม่รู้จัก`) });
+    else if (k === 'prop') [].concat(v).forEach(r => { if (!SCP.has(r)) err.push(`${e.id}: ${where} sc.prop "${r}" ไม่มีภาพ`) });
+    else if (SCV[k] && !SCV[k].includes(v)) err.push(`${e.id}: ${where} sc.${k} = "${v}" ไม่รู้จัก`) } };
 for (const e of all) {
   if (e.w !== '*' && !(Array.isArray(e.w) && e.w.every(x => W.has(x)))) err.push(`${e.id}: โลก w=${JSON.stringify(e.w)} ไม่ถูกต้อง`);
   if (!Array.isArray(e.o) || !e.o.length) { err.push(`${e.id}: ไม่มีตัวเลือก`); continue }
-  phChk(e, e.t, 'หัวเรื่อง'); phChk(e, e.x, 'เนื้อเรื่อง');
+  phChk(e, e.t, 'หัวเรื่อง'); phChk(e, e.x, 'เนื้อเรื่อง'); scChk(e, e.sc, 'เรื่อง');
   if (e.age && !(e.age.length === 2 && e.age[0] <= e.age[1])) err.push(`${e.id}: ช่วงอายุผิด ${JSON.stringify(e.age)}`);
   e.o.forEach((o, i) => { const w = `ตัวเลือก ${i + 1}`;
-    if (!o.t) err.push(`${e.id}: ${w} ไม่มีข้อความ`); phChk(e, o.t, w); phChk(e, o.log, w + ' log'); effChk(e, o.e, w);
+    if (!o.t) err.push(`${e.id}: ${w} ไม่มีข้อความ`); scChk(e, o.sc, w); phChk(e, o.t, w); phChk(e, o.log, w + ' log'); effChk(e, o.e, w);
     if (o.chance) { if (!Array.isArray(o.chance) || o.chance.length < 3) err.push(`${e.id}: ${w} chance ไม่ครบ`); else { effChk(e, o.chance[1], w + ' ผลสำเร็จ'); effChk(e, o.chance[2], w + ' ผลพลาด'); if (o.chance.length < 5) warn.push(`${e.id}: ${w} chance ไม่มี log สำเร็จ/พลาด (จะขึ้นแค่ชื่อตัวเลือก)`); phChk(e, o.chance[3], w); phChk(e, o.chance[4], w) } }
     if (o.fx === 'mg') { const m = o.mg || {}; if (!MG.has(m.id)) err.push(`${e.id}: ${w} มินิเกม "${m.id}" ไม่มีใน w/wmg.js`); effChk(e, m.win, w + ' มินิเกมผ่าน'); effChk(e, m.lose, w + ' มินิเกมพลาด'); phChk(e, m.wl, w); phChk(e, m.ll, w); if (!m.wl || !m.ll) warn.push(`${e.id}: ${w} มินิเกมไม่มีข้อความผล`) }
     if (o.fx && !['mg', 'san', 'okset', 'strike', 'hum'].includes(o.fx) && !/_evfx\.|_evfx\[|\.(\w+)=\(ctx/.test('')) warn.push(`${e.id}: ${w} fx "${o.fx}" — ตรวจว่ามีตัวจัดการใน window._evfx`)
