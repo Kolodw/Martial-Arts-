@@ -3,7 +3,7 @@
 //  {ตัวแทน} ที่ไม่รู้จัก · โลกที่ไม่มีจริง · ชุดใน FILES ของ evd.js ที่ไม่มีไฟล์ · เรื่อง root ที่ไม่มีใครชี้มา (ไม่มีทางเกิด)
 import fs from 'fs'; import vm from 'vm'; import path from 'path'; import { fileURLToPath } from 'url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const W = new Set(['murim', 'xian', 'god', 'mw', 'sky', 'soul', 'beast']), PH = new Set(['npc', 'cur', 'law', 'home', 'pw', 'sect', 'big', 'prev', 'ago']);
+const W = new Set(['murim', 'xian', 'god', 'mw', 'sky', 'soul', 'beast']), PH = new Set(['npc', 'cur', 'law', 'home', 'pw', 'sect', 'big', 'prev', 'ago', 'pvM', 'pvA', 'pvV']); // pv* = ชื่อที่ผู้สร้างภพตั้ง (pv.js ใส่ลง WN)
 const EK = new Set(['pw', 'hp', 'mp', 'fame', 'karma', 'int', 'cha']);
 const all = [], err = [], warn = [];
 const ctx = { setTimeout() {}, setInterval() {}, H: { on() {}, filter() {} }, EVD: { pack(n, l) { for (const e of l) all.push(Object.assign({ _p: n }, e)) } }, wReady() {}, window: {}, console };
