@@ -347,7 +347,7 @@ function mount(){try{const P=$i('wPick');if(!P)return;let e=$i('pvEnt');const an
  else if(e.previousElementSibling!==anchor)anchor.insertAdjacentElement('afterend',e)}catch(x){}}
 // ปุ่มในแถบล่างหน้าแรก (ชะตาวันนี้ · สมุดตำนาน · ออนไลน์ · กลุ่มผู้เล่น) — บอสหาทางเข้าไม่เจอจากการ์ดในหน้าเลือกโลก
 function mountNav(){try{for(const n of D.querySelectorAll('.nav')){if(!n.querySelector('[onclick^="goDaily"]')||n.querySelector('.navPv'))continue;
- const b=D.createElement('button');b.type='button';b.className='navPv';b.innerHTML='<i>🏯</i>ภพผู้เล่น';b.onclick=()=>home();
+ const b=D.createElement('button');b.type='button';b.className='navPv';b.innerHTML='<i>🏯</i>Custom';b.onclick=()=>home();
  const g=n.querySelector('.navGd');if(g)g.insertAdjacentElement('afterend',b);else n.appendChild(b)}}catch(e){}}
 setInterval(()=>{mount();mountNav()},1500);mount();mountNav();
 H.on('menu','pv',m=>{try{const g=m&&m.querySelector('.mgrid');if(!g||g.querySelector('.pvM'))return;const b=D.createElement('button');b.className='opt pvM';b.innerHTML='🏯 ภพของผู้เล่น<small>เล่นภพที่ผู้เล่นสร้าง หรือสร้างเอง</small>';b.onclick=()=>{closeM();setTimeout(()=>home(),80)};g.appendChild(b)}catch(e){}});
