@@ -41799,6 +41799,9 @@ ${R}>#frCont>.ic,${R}>#frCont>.tx,${R}>#frCont>.ch{display:none!important}
 ${R} .tbc{display:block}
 ${R} .tbc .tbh{display:flex;align-items:center;gap:8px}
 ${R} .tbc .tbh .tbl{flex:1;min-width:0;display:block}
+${R} .tbc .tbh .tbAv{flex:none;width:52px;height:58px;border-radius:12px;border:2px solid #b08a4a;background:linear-gradient(#efe2c2,#e2cf9e);image-rendering:pixelated;box-shadow:inset 0 0 0 1px #fff6;align-self:center}
+${R} .tbc .tbh .tbAv.bst{display:flex;align-items:center;justify-content:center;font-size:28px}
+${R} .tbc .tbu{display:block;font-size:11.5px;color:#6a4a22;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 ${R} .tbc .tbe{display:block;font-size:11px;color:#7a5a2a;line-height:1.3}
 ${R} .tbc .tbn{display:flex;align-items:baseline;gap:8px;line-height:1.25}
 ${R} .tbc .tbn b{font-family:Mitr,'IBM Plex Sans Thai',sans-serif;font-size:21px;font-weight:600;color:#2a1f14;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -41850,7 +41853,11 @@ html:root body.tbC.tbC.tbC.tbC.tbC.tbC #tDock .nav{border:2px solid #6b4f2a!impo
   L.push(['ชื่อเสียง',F(fame),fame>0?Math.log10(fame+1)*25:0,'#2f7fb4','#1f5f8a']);
   L.push(['เงินทอง',F(mon),mon>0?Math.log10(mon+1)*12:0,'#4a9a3a','#2f6a2a']);
   const ln=lastLine(d);
-  return `<span class="tbc"><span class="tbh"><span class="tbl"><span class="tbe">${E(I.w||'')}${s.era&&!/ปกติ/.test(s.era)?' · '+E(s.era):''}</span><span class="tbn"><b>${E(s.name)}</b><i>อายุ ${F(s.age)}</i></span></span>${I.rl?`<span class="tbR">${E(I.rl)}</span>`:''}</span>
+  const sub=[];try{const nm=x=>x&&(x.n||x.name);if(s.ownSect&&nm(s.ownSect))sub.push('เจ้าสำนัก'+(/^สำนัก/.test(nm(s.ownSect))?nm(s.ownSect).slice(5):nm(s.ownSect)));else if(s.faction&&nm(s.faction))sub.push(nm(s.faction));
+   const jb=s.mw&&s.mw.job&&s.mw.job.id;if(jb){let jn='';try{const J=MW_JOBS[jb];jn=J&&(J.n||J.t)||''}catch(e){}if(typeof jn==='string'&&jn&&jn.length<24)sub.push(jn)}
+   if(s.spouse&&nm(s.spouse))sub.push('คู่ครอง '+nm(s.spouse));const kc=(s.children||s.kids||[]).length|0;if(kc)sub.push('ลูก '+kc+' คน')}catch(e){}
+  const bst=s.beastMode&&!s.beastMode.human;
+  return `<span class="tbc"><span class="tbh">${bst?'<span class="tbAv bst">🐾</span>':'<canvas class="tbAv" width="56" height="62"></canvas>'}<span class="tbl"><span class="tbe">${E(I.w||'')}${s.era&&!/ปกติ/.test(s.era)?' · '+E(s.era):''}</span><span class="tbn"><b>${E(s.name)}</b><i>อายุ ${F(s.age)}</i></span>${sub.length?`<span class="tbu">${E(sub.slice(0,2).join(' · '))}</span>`:''}</span>${I.rl?`<span class="tbR">${E(I.rl)}</span>`:''}</span>
 <span class="tbS">${L.slice(0,4).map(x=>`<span><span class="tbT"><span>${x[0]}</span><b style="color:${x[4]}">${E(x[1])}</b></span>${bar(x[2],x[3])}</span>`).join('')}</span>
 ${ln?`<span class="tbL"><i>ล่าสุด</i><span>${E(ln)}</span></span>`:''}</span>`}
  function worlds(T){let w=document.getElementById('tbcW');const tabs=document.querySelectorAll('#wPick .wcT>button');if(!tabs.length)return;
@@ -41867,6 +41874,7 @@ ${ln?`<span class="tbL"><i>ล่าสุด</i><span>${E(ln)}</span></span>`:'
   const k=(d.t||0)+'|'+d.S.name+'|'+d.S.age;
   let c=fc.querySelector('.tbcIn');if(!c){c=document.createElement('span');c.className='tbcIn';fc.appendChild(c);key=''}
   if(k!==key){key=k;c.innerHTML=card(d);
+   try{const cv=c.querySelector('canvas.tbAv'),s0=d.S;if(cv){const hp=s0.maxHp>0?s0.hp/s0.maxHp:1,hap=typeof s0.happy==='number'?s0.happy:50;const lk=Object.assign({},s0.look||{},{age:s0.age|0,mood:hp<.35?'hurt':hap<30?'sad':hap>=75?'happy':'neutral'});if(!s0.look){lk.g=s0.gender||'ชาย';lk.seed=(String(s0.name||'').length*7)|0}svDraw(cv,lk)}}catch(e){}
    let y=document.getElementById('tbcYr');if(!y){y=document.createElement('div');y.id='tbcYr';T.appendChild(y)}
    y.textContent='ชีวิตล่าสุด · อายุ '+F(d.S.age)+' ปี';
    const go=document.querySelector('#title>.frAct .go');if(go)go.dataset.nx='ไปอายุ '+F((d.S.age|0)+1)}
