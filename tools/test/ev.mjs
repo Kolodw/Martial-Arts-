@@ -3,7 +3,7 @@
 //  {ตัวแทน} ที่ไม่รู้จัก · โลกที่ไม่มีจริง · ชุดใน FILES ของ evd.js ที่ไม่มีไฟล์ · เรื่อง root ที่ไม่มีใครชี้มา (ไม่มีทางเกิด)
 import fs from 'fs'; import vm from 'vm'; import path from 'path'; import { fileURLToPath } from 'url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const W = new Set(['murim', 'xian', 'god', 'mw', 'sky', 'soul', 'beast']), PH = new Set(['npc', 'cur', 'law', 'home', 'pw', 'sect', 'big', 'prev', 'ago', 'pvM', 'pvA', 'pvV']); // pv* = ชื่อที่ผู้สร้างภพตั้ง (pv.js ใส่ลง WN)
+const W = new Set(['murim', 'xian', 'god', 'mw', 'sky', 'soul', 'beast']), PH = new Set(['npc', 'cur', 'law', 'home', 'pw', 'sect', 'big', 'prev', 'ago', 'pvM', 'pvA', 'pvV', 'pvR', 'pvL', 'pvD']); // pv* = ชื่อที่ผู้สร้างภพตั้ง (pv.js ใส่ลง WN)
 const EK = new Set(['pw', 'hp', 'mp', 'fame', 'karma', 'int', 'cha']);
 const all = [], err = [], warn = [];
 const MG = new Set((fs.readFileSync(path.join(root, 'w/wmg.js'), 'utf8').match(/^ (\w+):\{n:'/gm) || []).map(x => x.trim().split(':')[0]));

@@ -64,8 +64,8 @@ const TN=['ฟรี','🏮 ผู้สนับสนุน','🏯 ผู้�
 function chips(P,full){const f=(P.f||[]).map(k=>FOC[k]?`<span class="pvCh">${FOC[k].ic} ${FOC[k].n}</span>`:'').join('');
  const r=(P.r||[]).map(k=>RUL[k]?`<span class="pvCh pvR">${RUL[k].ic}${full?' '+RUL[k].n:''}</span>`:'').join('');return f+r}
 function cover(P,big){const b=BASE[P.b]||BASE.murim,s=STA[P.st];
- return`<div class="pvCv${big?' pvBig':''}${P.tr>=1?' pvF'+Math.min(3,P.tr):''}" style="--pvc:${COLS.includes(P.col)?P.col:COLS[0]}">
-  <div class="pvCvT"><span class="pvB">${b.ic} ${b.n}</span>${P.x&&P.x.ic?`<span class="pvCI">${E(P.x.ic)}</span>`:''}${P.tr>=3?'<span class="pvFd">👑</span>':''}</div>
+ return`<div class="pvCv${big?' pvBig':''}${P.tr>=1?' pvF'+Math.min(3,P.tr):''}${P.x&&BGP[P.x.bgp]&&P.x.bgp?' pvBg_'+P.x.bgp:''}" style="--pvc:${COLS.includes(P.col)?P.col:COLS[0]}">
+  <div class="pvCvT"><span class="pvB">${b.ic} ${b.n}</span>${P.c&&isUpd(P)?'<span class="pvNewB">🆕 อัปเดต</span>':''}${P.fk?'<span class="pvB">🔀</span>':''}${P.x&&P.x.ic?`<span class="pvCI">${E(P.x.ic)}</span>`:''}${P.tr>=3?'<span class="pvFd">👑</span>':''}</div>
   <b class="pvN">${E(P.n||'โลกไร้นาม')}</b>${P.d?`<i class="pvD">${E(P.d)}</i>`:''}
   <div class="pvChs">${chips(P,big)}</div>
   <div class="pvChs">${P.e&&ERA[P.e]&&P.e!=='none'?`<span class="pvCh pvE">${ERA[P.e].ic} ${ERA[P.e].n}</span>`:''}${GOAL[P.g]?`<span class="pvCh pvG">🎯 ${GOAL[P.g].n}</span>`:''}${P.df&&P.df!=='normal'&&DIFF[P.df]?`<span class="pvCh pvR">${P.df==='hard'?'💀':'🌱'} ${DIFF[P.df].n}</span>`:''}</div>
@@ -88,45 +88,75 @@ function dayCfg(){const dt=new Date(Date.now()+7*3600e3).toISOString().slice(0,1
 let dayP=null;
 async function dayCard(){const el=$i('pvDay');if(!el)return;try{if(!dayP){const j=await api('pvday',{cfg:dayCfg()});if(j&&j.ok)dayP=j.P}}catch(e){}
  if(!dayP){el.remove();return}el.innerHTML=`<div class="pvDayH">🌅 โลกประจำวัน <small>ทุกคนเล่นโลกเดียวกัน · เปลี่ยนเที่ยงคืน</small></div><div class="pvItem" onclick="_pv.view('${E(dayP.c)}')">${cover(dayP)}</div>`}
-// ---------------------------------------------------------------- หน้ารวม
-let tab=LSg('murim_pvTab','hot');
+// ---------------------------------------------------------------- หน้ารวม: 🔥 มาแรง · 🆕 ใหม่ · ⭐ แนะนำ · 📜 ของฉัน · (🛡️ รออนุมัติ = แอดมิน) · ตัวกรองโลก/เป้าหมาย
+let tab=LSg('murim_pvTab','hot'),LST=[],FW='',FG='';
+const played=()=>LSg('murim_pvPlayed',{});
+const isUpd=P=>{const t=played()[P.c];return !!t&&(P.ver||1)>1&&(P.upt||0)>t};
 async function home(t){tab=t||tab;LSs('murim_pvTab',tab);
- const tb=k=>`<button type="button" class="pvTab${tab===k?' on':''}" onclick="_pv.home('${k}')">${{hot:'🔥 มาแรง',new:'🆕 ใหม่',mine:'📜 ของฉัน'}[k]}</button>`;
- shell(`<h3>🏯 การสร้างโลก</h3><p class="pvSub">ยุทธภพหรือโลกเซียนที่ผู้เล่นตั้งแนวเอง เล่นจนจบแล้วจะได้อันดับในโลกนั้น และอาจกลายเป็น "คนรุ่นก่อน" ให้คนเล่นทีหลังเจอ</p>
-  <div id="pvDay"></div><div class="pvTabs">${tb('hot')}${tb('new')}${tb('mine')}<button type="button" class="pvNew" onclick="_pv.make()">➕ สร้างโลก</button></div><div id="pvList">${busyT('กำลังเปิดม้วนคัมภีร์…')}</div>`);
+ const TB={hot:'🔥 มาแรง',new:'🆕 ใหม่',pick:'⭐ แนะนำ',mine:'📜 ของฉัน'};if(adm())TB.rev='🛡️ รออนุมัติ';
+ const tb=k=>`<button type="button" class="pvTab${tab===k?' on':''}" onclick="_pv.home('${k}')">${TB[k]}</button>`;
+ shell(`<h3>🏯 การสร้างโลก</h3><p class="pvSub">โลกที่ผู้เล่นออกแบบเองทุกโลกในเกม เล่นจนจบแล้วได้อันดับในโลกนั้น และกลายเป็น "คนรุ่นก่อน" ให้คนเล่นทีหลังเจอ</p>
+  <div id="pvDay"></div>${wkCard()}<div class="pvTabs">${Object.keys(TB).map(tb).join('')}<button type="button" class="pvNew" onclick="_pv.make()">➕ สร้างโลก</button></div>
+  <div class="pvFil" id="pvFil"></div><div id="pvList">${busyT('กำลังเปิดม้วนคัมภีร์…')}</div>`);
  try{dayCard()}catch(e){}
- let j=null;try{j=await api('pvls',{k:tab})}catch(e){}
+ let j=null;try{j=await api('pvls',{k:tab,key:ak()})}catch(e){}
  const L=$i('pvList');if(!L)return;
  if(!j||!j.ok){L.innerHTML=busyT('ต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง');return}
- if(!j.L.length){L.innerHTML=busyT(tab==='mine'?'ยังไม่มีโลกของคุณ<br><button type="button" class="pvGo" onclick="_pv.make()">➕ สร้างโลกแรก</button>':'ยังไม่มีโลกในหน้านี้<br>โลกแรกของเว็บอาจเป็นของคุณ<br><button type="button" class="pvGo" onclick="_pv.make()">➕ สร้างโลก</button>');return}
- if(tab==='mine')seenMark(j.L);
- L.innerHTML=j.L.map(P=>`<div class="pvItem" onclick="_pv.view('${E(P.c)}')">${cover(P)}${P.h?'<div class="pvHid">🚩 ถูกรายงานจนซ่อนจากหน้ารวม (เปิดผ่านลิงก์ได้เฉพาะคุณ)</div>':''}</div>`).join('')}
+ if(tab==='mine'){seenMark(j.L);const tt=LSg('murim_pvTitles',[]);if(tt.length)L.insertAdjacentHTML('beforebegin',`<div class="pvTT">🏆 ฉายาจากการสร้างโลก: ${tt.slice(-12).reverse().map(x=>`<span title="${E(x.w)}">${E(x.t)}</span>`).join('')}</div>`)}
+ LST=j.L;list()}
+function list(){const L=$i('pvList');if(!L)return;const fl=$i('pvFil');
+ if(fl){const ws=[...new Set(LST.map(P=>P.b))],gs=[...new Set(LST.map(P=>P.g))];
+  fl.innerHTML=LST.length>3?`<button type="button" class="${!FW?'on':''}" onclick="_pv.fil('w','')">ทุกโลก</button>${ws.map(w=>`<button type="button" class="${FW===w?'on':''}" onclick="_pv.fil('w','${w}')">${(BASE[w]||{}).ic||''} ${(BASE[w]||{}).n||w}</button>`).join('')}<span class="pvFs"></span>${gs.map(g=>GOAL[g]?`<button type="button" class="${FG===g?'on':''}" onclick="_pv.fil('g','${g}')">🎯 ${GOAL[g].n}</button>`:'').join('')}`:''}
+ const V=LST.filter(P=>(!FW||P.b===FW)&&(!FG||P.g===FG));
+ if(!V.length){L.innerHTML=busyT(tab==='mine'?'ยังไม่มีโลกของคุณ<br><button type="button" class="pvGo" onclick="_pv.make()">➕ สร้างโลกแรก</button>':tab==='rev'?'ไม่มีโลกรออนุมัติ':LST.length?'ไม่มีโลกที่ตรงกับตัวกรอง':'ยังไม่มีโลกในหน้านี้<br>โลกแรกของเว็บอาจเป็นของคุณ<br><button type="button" class="pvGo" onclick="_pv.make()">➕ สร้างโลก</button>');return}
+ L.innerHTML=V.map(P=>`<div class="pvItem" onclick="_pv.view('${E(P.c)}')">${cover(P)}${P.h?'<div class="pvHid">🚩 ถูกรายงานจนซ่อนจากหน้ารวม (เปิดผ่านลิงก์ได้เฉพาะคุณ)</div>':''}${P.mine&&P.evn&&!P.eva?'<div class="pvHid">⏳ เหตุการณ์ที่เขียนเอง รอแอดมินอนุมัติ</div>':''}</div>`).join('')}
+function fil(k,v){if(k==='w')FW=FW===v?'':v;else FG=FG===v?'':v;list()}
+// 👤 หน้าคนสร้าง
+async function prof(uh,un){shell(busyT('กำลังเปิดหน้าคนสร้าง…'));let j=null;try{j=await api('pvls',{k:'by',uh})}catch(e){}
+ const L=(j&&j.L)||[],sum=k=>L.reduce((a,P)=>a+(P[k]|0),0);
+ shell(`<button type="button" class="pvBack" onclick="_pv.home()">‹ หน้ารวม</button><h3>👤 ${E(un||'ผู้สร้าง')}</h3>
+  <div class="pvStat"><div><b>${L.length}</b><small>โลก</small></div><div><b>${fmt(sum('pl'))}</b><small>เข้าเล่น</small></div><div><b>${fmt(sum('fin'))}</b><small>เล่นจบ</small></div><div><b>${fmt(sum('lk'))}</b><small>❤️ ถูกใจ</small></div></div>
+  ${L.length?L.map(P=>`<div class="pvItem" onclick="_pv.view('${E(P.c)}')">${cover(P)}</div>`).join(''):busyT('ยังไม่มีโลกที่เปิดอยู่')}`)}
 
-// ---------------------------------------------------------------- หน้าภพ
-let cur=null;
-async function view(c){shell(busyT('กำลังเปิดโลก…'));let j=null;try{j=await api('pvget',{c})}catch(e){}
+// ---------------------------------------------------------------- หน้าโลก
+let cur=null,VS=null;
+async function view(c,vs){shell(busyT('กำลังเปิดโลก…'));let j=null;try{j=await api('pvget',{c,vs:vs||undefined,key:ak()})}catch(e){}
  if(!j||!j.ok){shell(`<h3>🏯 การสร้างโลก</h3>${busyT(j&&j.hid?'โลกนี้ถูกซ่อนเพราะมีคนรายงาน':'ไม่พบโลกนี้ อาจถูกลบหรือหมดอายุแล้ว')}<button type="button" class="pvGo" onclick="_pv.home()">กลับหน้ารวม</button>`);return}
- cur=j;const P=j.P;
- const top=j.top.length?`<ol class="pvTop">${j.top.slice(0,10).map(x=>`<li class="${x.me?'me':''}"><b>${E(x.n)}</b>${x.ep?` <small>${E(x.ep)}</small>`:''}<span>${scTxt(P.g,x)}</span>${x.c?`<em>${E(x.c)}</em>`:''}</li>`).join('')}</ol>`:'<p class="pvSub">ยังไม่มีใครเล่นจบ คนแรกจะได้ชื่ออยู่บนสุด และกลายเป็นศิลาจารึกให้คนต่อๆ ไปเจอ</p>';
+ cur=j;const P=j.P;if(j.vs){VS={c:P.c,n:j.vs.n,a:j.vs.a,sc:j.vs.sc,ok:j.vs.ok,g:P.g};LSs('murim_pvVs',VS)}
+ const top=j.top.length?`<ol class="pvTop">${j.top.slice(0,10).map(x=>`<li class="${x.me?'me':''}"><b>${E(x.n)}</b>${x.tt?` <span class="pvTt">🏆 ${E(x.tt)}</span>`:''}${x.ep?` <small>${E(x.ep)}</small>`:''}<span>${scTxt(P.g,x)}</span>${x.c?`<em>${E(x.c)}</em>`:''}</li>`).join('')}</ol>`:'<p class="pvSub">ยังไม่มีใครเล่นจบ คนแรกจะได้ชื่ออยู่บนสุด และกลายเป็นศิลาจารึกให้คนต่อๆ ไปเจอ</p>';
  const era=P.e&&ERA[P.e]&&P.e!=='none'?`<li>${ERA[P.e].ic} <b>ยุค${ERA[P.e].n}</b> — ${ERA[P.e].d}</li>`:'';
- const gl=GOAL[P.g]?`<li>🎯 <b>เป้าหมาย: ${GOAL[P.g].n}</b> — ${GOAL[P.g].d}</li>`:'';
- const vl=P.v&&P.v.n?`<li>👹 <b>ตัวร้าย ${E(P.v.n)}</b> — จะโผล่ในชีวิตคุณหลายครั้ง แต่ละครั้งคุณเลือกได้ว่าจะเป็นศัตรู เพื่อน หรือเข้าใจเขา ตอนจบจึงไม่เหมือนกัน</li>`:'';
+ const gl=GOAL[P.g]?`<li>🎯 <b>เป้าหมาย: ${GOAL[P.g].n}</b> — ${GOAL[P.g].d}${P.x&&P.x.ttl?` · ทำสำเร็จได้ฉายา <b>「${E(P.x.ttl)}」</b>`:''}</li>`:'';
+ const vl=P.v&&P.v.n?`<li>👹 <b>ตัวร้าย ${E(P.v.n)}</b> — จะโผล่ในชีวิตคุณหลายครั้ง แต่ละครั้งคุณเลือกได้ว่าจะเป็นศัตรู เพื่อน หรือเข้าใจเขา ตอนจบจึงไม่เหมือนกัน${P.vk?` · <b>ถูกปราบในโลกนี้มาแล้ว ${fmt(P.vk)} ครั้ง เขาแข็งขึ้นทุกครั้ง</b>`:''}</li>`:'';
+ const x=P.x||{},extra=[x.cap?`<li>⏳ <b>อายุขัยสูงสุด ${x.cap} ปี</b></li>`:'',x.tw&&ERA[x.tw.e]?`<li>🌀 <b>มีจุดหักมุมกลางชีวิต</b> — ไม่บอกว่าเมื่อไหร่</li>`:'',P.evn&&P.eva?`<li>✍️ <b>เหตุการณ์ที่ผู้สร้างเขียนเอง ${P.evn} เรื่อง</b></li>`:''].join('');
  const rules=(P.r||[]).map(k=>RUL[k]?`<li>${RUL[k].ic} <b>${RUL[k].n}</b> — ${RUL[k].d}</li>`:'').join('');
  const foc=(P.f||[]).map(k=>FOC[k]?`<li>${FOC[k].ic} <b>${FOC[k].n}</b> — ${FOC[k].d}</li>`:'').join('');
- shell(`<button type="button" class="pvBack" onclick="_pv.home()">‹ หน้ารวม</button>${cover(P,1)}
-  <ul class="pvRl">${gl}${vl}${era}${foc}${rules}</ul>
-  <div class="pvAct"><button type="button" class="pvGo" onclick="_pv.play()">▶ เกิดในโลกนี้</button><button type="button" onclick="_pv.share()">🔗 แชร์ลิงก์</button></div>
+ const upd=(P.ver||1)>1?`<div class="pvUpd${isUpd(P)?' new':''}">🆕 อัปเดตครั้งที่ ${P.ver-1} · ${ago(P.upt)}${P.upn?` — ${E(P.upn)}`:''}</div>`:'';
+ const vsb=VS&&VS.c===P.c?`<div class="pvVs">⚔️ คำท้าจาก <b>${E(VS.n)}</b>: ${scTxt(P.g,VS)} — เล่นจบแล้วจะเทียบผลให้</div>`:'';
+ const admB=adm()?`<div class="pvFoot"><button type="button" onclick="_pv.pick2(0)">⭐ ปักแนะนำ</button><button type="button" onclick="_pv.pick2(1)">ถอนแนะนำ</button>${P.evn&&!P.eva?`<button type="button" onclick="_pv.rev(0)">✅ อนุมัติเหตุการณ์</button><button type="button" onclick="_pv.rev(1)">❌ ไม่อนุมัติ</button>`:''}</div>${(j.ev||[]).length?`<div class="pvEvL">${j.ev.map(e=>`<div><b>${E(e.t)}</b><p>${E(e.x)}</p>${e.o.map(o=>`<small>• ${E(o.t)} (${o.k})${o.l?' → '+E(o.l):''}</small>`).join('')}</div>`).join('')}</div>`:''}`:'';
+ shell(`<button type="button" class="pvBack" onclick="_pv.home()">‹ หน้ารวม</button>${upd}${vsb}${cover(P,1)}
+  ${P.fk?`<p class="pvSub">🔀 แตกมาจาก「${E(P.fk.n)}」ของ ${E(P.fk.un||'นิรนาม')} · <a href="#" onclick="event.preventDefault();_pv.view('${E(P.fk.c)}')">ดูต้นฉบับ</a></p>`:''}
+  <p class="pvSub"><a href="#" onclick="event.preventDefault();_pv.prof('${E(P.uh||'')}','${E((P.un||'').replace(/'/g,''))}')">👤 ดูโลกทั้งหมดของ ${E(P.un||'นิรนาม')}</a>${P.pl?` · 🌍 มีคนเกิดในโลกนี้แล้ว ${fmt(P.pl)} คน`:''}</p>
+  <ul class="pvRl">${gl}${vl}${era}${extra}${foc}${rules}</ul>
+  <div class="pvAct"><button type="button" class="pvGo" onclick="_pv.play()">▶ เกิดในโลกนี้</button><button type="button" onclick="_pv.share()">🔗 แชร์ลิงก์</button>${P.day?'':`<button type="button" onclick="_pv.fork()">🔀 แตกโลกนี้</button>`}</div>
   <h4>🏆 ${GOAL[P.g]&&P.g!=='power'?'อันดับ: '+GOAL[P.g].n:'คนที่ไปได้ไกลที่สุด'} <small>(${fmt(j.cnt)} คนเล่นจบ)</small></h4>${top}
-  <div class="pvFoot">${P.mine?`<button type="button" onclick="_pv.make('${E(P.c)}')">✏️ แก้ไข</button><button type="button" onclick="_pv.del()">🗑️ ลบโลก</button>`:`${(j.done||adm())&&!j.liked?`<button type="button" onclick="_pv.like()">❤️ ถูกใจโลกนี้</button>`:j.liked?'<span>❤️ คุณถูกใจแล้ว</span>':'<span class="pvSub">เล่นจบแล้วกดถูกใจได้</span>'}<button type="button" class="pvRep" onclick="_pv.rep()">🚩 รายงาน</button>`}</div>`)}
+  <div class="pvFoot">${P.mine?`<button type="button" onclick="_pv.make('${E(P.c)}')">✏️ แก้ไข / อัปเดต</button><button type="button" onclick="_pv.del()">🗑️ ลบโลก</button>`:`${(j.done||adm())&&!j.liked?`<button type="button" onclick="_pv.like()">❤️ ถูกใจโลกนี้</button>`:j.liked?'<span>❤️ คุณถูกใจแล้ว</span>':'<span class="pvSub">เล่นจบแล้วกดถูกใจได้</span>'}<button type="button" class="pvRep" onclick="_pv.rep()">🚩 รายงาน</button>`}</div>${admB}`)}
+async function pick2(off){if(!cur)return;try{await api('pvpick',{c:cur.P.c,key:ak(),off:off?1:0});toast(off?'ถอนแนะนำแล้ว':'⭐ ปักแนะนำแล้ว')}catch(e){toast('ไม่สำเร็จ')}}
+async function rev(no){if(!cur)return;try{await api('pvok',{c:cur.P.c,key:ak(),no:no?1:0});toast(no?'ไม่อนุมัติ · ล้างเหตุการณ์แล้ว':'✅ อนุมัติแล้ว');view(cur.P.c)}catch(e){toast('ไม่สำเร็จ')}}
+function fork(){if(!cur)return;make(null,null,cur.P)}
 
 // ---------------------------------------------------------------- สร้าง/แก้ไข: 🌱 โหมดง่าย (แม่แบบ/สุ่ม + ตั้งชื่อ) · 🛠️ โหมดละเอียด (ทุกอย่าง + ค่าขั้นสูง)
 let F=null,MODE=LSg('murim_pvMode','easy');
-const X0=()=>({sp:{pw:0,mp:0,int:0,cha:0,karma:0,fame:0},lg:['','',''],ic:'',it:{}});
+const X0=()=>({sp:{pw:0,mp:0,int:0,cha:0,karma:0,fame:0},lg:['','',''],ic:'',it:{},ch:{rv:'',lv:'',dp:''},en:{ok:'',no:''},cap:0,tw:null,bgp:'',ttl:''});
+const BGP={'':'ปกติ',night:'🌙 คืนเดือนมืด',dawn:'🌅 รุ่งสาง',snow:'❄️ หิมะ',neon:'🌃 นีออน',mist:'🌫️ หมอก',blood:'🩸 จันทร์เลือด',jade:'🍃 ป่าหยก'};
+const EVK={good:'😇 ผลดี',bad:'💀 ผลร้าย',risk:'🎲 เสี่ยง (50/50)',money:'💰 ได้เงิน',power:'⚡ ได้พลัง',karma:'☯ กรรมดี',love:'💗 เสน่ห์/ความรัก',wise:'🧠 ปัญญา',fame:'⭐ ชื่อเสียง'},EVN=[1,3,5,8];
 const SPK={pw:{ic:'⚡',n:'พลัง'},mp:{ic:'💰',n:'เงิน'},int:{ic:'🧠',n:'ปัญญา'},cha:{ic:'💬',n:'เสน่ห์'},karma:{ic:'☯',n:'กรรม'},fame:{ic:'⭐',n:'ชื่อเสียง'}},SPB=6;
 const CIC=['🏯','🗡️','🐉','🌙','🔥','🌸','💀','👑','🌊','⚙️','🕯️','🧬','🐺','🎭','🌠','🏙️'];
-function blank(b){return{c:'',n:'',d:'',b:b||'murim',f:[],r:[],st:'',bg:'',col:COLS[0],e:'none',g:'power',df:'normal',m:'',a:'',v:{n:'',ep:'',tr:'cruel',rel:'stranger'},x:X0()}}
-function make(c,b){
- if(c&&cur&&cur.P&&cur.P.c===c){const P=cur.P;F=Object.assign(blank(P.b),{c,n:P.n,d:P.d,b:P.b,f:P.f.slice(),r:P.r.slice(),st:P.st,bg:P.bg,col:P.col,e:P.e||'none',g:P.g||'power',df:P.df||'normal',m:P.m||'',a:P.a||'',v:Object.assign({n:'',ep:'',tr:'cruel',rel:'stranger'},P.v||{})});F.x=Object.assign(X0(),P.x||{});F.x.sp=Object.assign(X0().sp,(P.x||{}).sp||{});F.x.lg=((P.x||{}).lg||[]).concat(['','','']).slice(0,3)}
+function blank(b){return{c:'',n:'',d:'',b:b||'murim',f:[],r:[],st:'',bg:'',col:COLS[0],e:'none',g:'power',df:'normal',m:'',a:'',v:{n:'',ep:'',tr:'cruel',rel:'stranger'},x:X0(),ev:[],upn:'',fk:''}}
+function xfill(x){const o=Object.assign(X0(),x||{});o.sp=Object.assign(X0().sp,(x||{}).sp||{});o.lg=((x||{}).lg||[]).concat(['','','']).slice(0,3);o.ch=Object.assign({rv:'',lv:'',dp:''},(x||{}).ch||{});o.en=Object.assign({ok:'',no:''},(x||{}).en||{});o.it=Object.assign({},(x||{}).it||{});return o}
+function make(c,b,fkP){
+ const src=fkP||(c&&cur&&cur.P&&cur.P.c===c?cur.P:null);
+ if(src){const P=src;F=Object.assign(blank(P.b),{c:fkP?'':c,n:fkP?(P.n+' ภาค 2').slice(0,24):P.n,d:P.d,b:P.b,f:P.f.slice(),r:P.r.slice(),st:P.st,bg:P.bg,col:P.col,e:P.e||'none',g:P.g||'power',df:P.df||'normal',m:P.m||'',a:P.a||'',v:Object.assign({n:'',ep:'',tr:'cruel',rel:'stranger'},P.v||{}),fk:fkP?P.c:''});
+  F.x=xfill(P.x);F.ev=fkP?[]:JSON.parse(JSON.stringify((cur&&cur.ev)||[]));if(fkP){MODE='adv';toast(`🔀 แตกจาก「${P.n}」 แก้ได้ทุกอย่าง ต้นฉบับจะขึ้นเครดิตให้`)}}
  else F=blank(b||F&&F.b);fix();draw()}
 function keys(O){return Object.keys(O).filter(k=>avail(O[k],F.b))}
 function fix(){const t=tier(),L0=LIM[t];F.f=F.f.filter(k=>FOC[k]&&avail(FOC[k],F.b)).slice(0,L0.f);F.r=F.r.filter(k=>RUL[k]&&avail(RUL[k],F.b)).slice(0,L0.r);
@@ -141,7 +171,7 @@ function rnd(keepB){const t=tier(),L0=LIM[t],pk=(O,n,ok)=>{const k=keys(O).filte
  F.n=`${FOC[F.f[0]].n}${F.e!=='none'?' · '+ERA[F.e].n:''}`.slice(0,24);F.d='';fix();draw();toast('🎲 สุ่มแล้ว ปรับต่อได้ทุกข้อ')}
 // 📜 แม่แบบ (จาก pvw.js · window._pvT) — เลือกแล้วได้ภพที่คิดเรื่องมาให้ครบ แก้ต่อได้
 function tpl(i){const T=(window._pvT||[]).filter(x=>x.b===F.b)[i];if(!T)return;const t=tier(),L0=LIM[t];
- F=Object.assign(blank(T.b),JSON.parse(JSON.stringify(T)));F.x=Object.assign(X0(),T.x||{});F.v=Object.assign({n:'',ep:'',tr:'cruel',rel:'stranger'},T.v||{});
+ F=Object.assign(blank(T.b),JSON.parse(JSON.stringify(T)));F.x=xfill(T.x);F.ev=[];F.v=Object.assign({n:'',ep:'',tr:'cruel',rel:'stranger'},T.v||{});
  if(t<1){F.v.ep='';F.v.rel='stranger';F.m='';F.a=''}if(t<2){F.df='normal';F.bg=''}fix();draw();toast(`📜 ใช้แม่แบบ「${T.n}」 แก้ต่อได้ทุกข้อ`)}
 function setMode(m){MODE=m;LSs('murim_pvMode',m);draw()}
 function lockMsg(need){return`<span class="pvLk" role="button" tabindex="0" onclick="event.stopPropagation();_pv.lock(${need})">🔒 ${TN[need]}</span>`}
@@ -160,13 +190,16 @@ function draw(){const t=tier(),L0=LIM[t],G=gen(F.b);
   ${tpls?`<h4>📜 แม่แบบของ${BASE[F.b].n}</h4>${tpls}`:''}
   <button type="button" class="pvRnd" onclick="_pv.rnd(1)">🎲 สุ่มโลก${BASE[F.b].n}ให้ แล้วค่อยปรับ</button>
   <div class="pvPrev">${cover(prev,1)}</div>`;
- const name=`<h4>${MODE==='easy'?'2':'11'}. ชื่อและปก</h4>
+ const name=`<h4>${MODE==='easy'?'2':'15'}. ชื่อและปก</h4>
   <label class="pvLb">ชื่อโลก${inp('n',24,G.ph[0],F.n,0)}</label>
   <label class="pvLb">คำโปรย${inp('d',70,G.ph[1],F.d,0)}</label>
   ${MODE==='adv'?`<label class="pvLb${t<2?' lk':''}">ภูมิหลังตัวละคร (ขึ้นตอนเริ่มชีวิต)${inp('bg',80,G.ph[2],F.bg,2)}</label>
   <div class="pvIc">${CIC.map(c=>`<button type="button" class="${F.x.ic===c?'on':''}" onclick="_pv.pick('ic','${c}')">${c}</button>`).join('')}</div>`:''}
-  <div class="pvCols">${cols}</div><div id="pvErr" class="pvErr"></div>
-  <div class="pvAct"><button type="button" class="pvGo" onclick="_pv.save()">${F.c?'💾 บันทึก':'🏯 เปิดโลก'}</button></div>`;
+  <div class="pvCols">${cols}</div>
+  ${MODE==='adv'?`<p class="pvSub">🎨 ฉากหลังปก</p><div class="pvTw">${Object.entries(BGP).map(([k,n])=>`<button type="button" class="${(F.x.bgp||'')===k?'on':''}" onclick="_pv.xs('bgp','${k}')">${n}</button>`).join('')}</div>`:''}
+  ${F.c?`<label class="pvLb">📝 บันทึกอัปเดต (คนที่เคยเล่นจะเห็น)<input maxlength="80" placeholder="เพิ่มตัวร้ายใหม่ ปรับยุคให้โหดขึ้น" value="${E(F.upn||'')}" oninput="_pv.txt('upn',this.value)"></label>`:''}
+  <div id="pvErr" class="pvErr"></div>
+  <div class="pvAct"><button type="button" class="pvGo" onclick="_pv.save()">${F.c?'💾 บันทึก + แจ้งอัปเดต':'🏯 เปิดโลก'}</button></div>`;
  if(MODE==='easy'){shell(head+`<h4>เป้าหมายของโลก</h4><div class="pvOps">${ops('g',GOAL,F.g,0,1)}</div>`+name);return}
  const sp=F.x.sp,used=Object.values(sp).reduce((a,v)=>a+Math.abs(v|0),0);
  const spRow=Object.entries(SPK).map(([k,o])=>`<div class="pvSp"><span>${o.ic} ${o.n}</span><button type="button" onclick="_pv.sp('${k}',-1)">−</button><b>${(sp[k]|0)>0?'+':''}${sp[k]|0}</b><button type="button" onclick="_pv.sp('${k}',1)">+</button></div>`).join('');
@@ -191,9 +224,35 @@ function draw(){const t=tier(),L0=LIM[t],G=gen(F.b);
   ${its?`<p class="pvSub" style="margin-top:10px">🌀 ความถี่เหตุการณ์ของแต่ละแนว</p><div class="pvSpG">${its}</div>`:''}
   <p class="pvSub" style="margin-top:10px">📜 ตำนานของโลก — ประโยคสั้นๆ ที่คนในโลกเล่าต่อกัน จะโผล่ระหว่างชีวิตทีละประโยค${t<1?' '+lockMsg(1):''}</p>
   ${[0,1,2].map(i=>i>(t>=2?2:t>=1?0:-1)?'':`<label class="pvLb">${inp('lg'+i,60,G.ph[3+i]||G.ph[3],F.x.lg[i]||'',0)}</label>`).join('')}
+  <p class="pvSub" style="margin-top:10px">⏳ อายุขัยสูงสุดในโลกนี้</p><div class="pvTw">${[0,40,60,80,100].map(v=>`<button type="button" class="${(F.x.cap|0)===v?'on':''}" onclick="_pv.xs('cap',${v})">${v?v+' ปี':'ไม่จำกัด'}</button>`).join('')}</div>
+  <p class="pvSub" style="margin-top:10px">🌀 จุดหักมุม — ถึงอายุนี้ ยุคของโลกจะเปลี่ยนกะทันหัน (คนเล่นไม่รู้ล่วงหน้า)</p>
+  <div class="pvTw">${[0,30,40,50,60].map(v=>`<button type="button" class="${((F.x.tw||{}).a|0)===v?'on':''}" onclick="_pv.xs('twa',${v})">${v?'อายุ '+v:'ไม่มี'}</button>`).join('')}</div>
+  ${F.x.tw&&F.x.tw.a?`<div class="pvOps" style="margin-top:6px">${keys(ERA).filter(k=>k!=='none'&&k!==F.e).map(k=>opt('twe',k,ERA[k],F.x.tw.e===k,0)).join('')}</div>`:''}
+  <h4>12. 👥 ตัวละครเพิ่ม${t<1?' '+lockMsg(1):''}</h4>${t>=1?`<p class="pvSub">ตั้งชื่อแล้วตัวละครนี้จะมีเรื่องของตัวเองในชีวิตคนเล่น</p>
+  <label class="pvLb">⚡ คู่แข่ง<input maxlength="20" placeholder="หลินเฟย" value="${E(F.x.ch.rv)}" oninput="_pv.txt('crv',this.value)"></label>
+  <label class="pvLb">💗 คนรัก<input maxlength="20" placeholder="เสี่ยวเหมย" value="${E(F.x.ch.lv)}" oninput="_pv.txt('clv',this.value)"></label>
+  <label class="pvLb">🧒 ลูกศิษย์<input maxlength="20" placeholder="อาจื่อ" value="${E(F.x.ch.dp)}" oninput="_pv.txt('cdp',this.value)"></label>`:''}
+  <h4>13. 🏁 ตอนจบ & ฉายา</h4>
+  <label class="pvLb">🏆 ฉายาให้คนที่ทำเป้าหมายสำเร็จ<input maxlength="16" placeholder="ผู้รอดจากจอกพิษ" value="${E(F.x.ttl||'')}" oninput="_pv.txt('ttl',this.value)"></label>
+  ${t>=1?`<label class="pvLb">✅ ประโยคตอนจบเมื่อทำสำเร็จ<input maxlength="90" placeholder="และแล้วเมืองนี้ก็ได้ดื่มเหล้าโดยไม่ต้องกลัวอีก" value="${E(F.x.en.ok)}" oninput="_pv.txt('eok',this.value)"></label>
+  <label class="pvLb">❌ ประโยคตอนจบเมื่อไม่สำเร็จ<input maxlength="90" placeholder="จอกสุดท้ายยังวางอยู่บนโต๊ะ รอคนต่อไป" value="${E(F.x.en.no)}" oninput="_pv.txt('eno',this.value)"></label>`:`<p class="pvSub">ประโยคตอนจบ 2 แบบ ${lockMsg(1)}</p>`}
+  <h4>14. ✍️ เหตุการณ์ที่เขียนเอง <small>${F.ev.length}/${EVN[t]}</small></h4><p class="pvSub">เขียนเรื่องของโลกคุณเอง แอดมินต้องอนุมัติก่อนถึงจะขึ้นในเกม (แก้ไขแล้วต้องรออนุมัติใหม่)</p>
+  ${F.ev.map((e,i)=>`<div class="pvEvE"><div class="pvEvH"><b>เรื่องที่ ${i+1}</b><button type="button" onclick="_pv.evx(${i})">🗑️</button></div>
+   <input maxlength="40" placeholder="หัวเรื่อง เช่น 🍶 จอกที่สามสิบ" value="${E(e.t)}" oninput="_pv.evs(${i},'t',this.value)">
+   <textarea maxlength="220" rows="3" placeholder="เกิดอะไรขึ้น เขียนให้คนเล่นต้องตัดสินใจ" oninput="_pv.evs(${i},'x',this.value)">${E(e.x)}</textarea>
+   <div class="pvTw">${[0,10,20,30,40,60].map(v=>`<button type="button" class="${(e.a|0)===v?'on':''}" onclick="_pv.evs(${i},'a',${v})">${v?'อายุ '+v+'+':'อายุไหนก็ได้'}</button>`).join('')}</div>
+   ${e.o.map((o,k)=>`<div class="pvEvO"><input maxlength="40" placeholder="ตัวเลือก ${k+1}" value="${E(o.t)}" oninput="_pv.evo(${i},${k},'t',this.value)"><select onchange="_pv.evo(${i},${k},'k',this.value)">${Object.entries(EVK).map(([kk,n])=>`<option value="${kk}"${o.k===kk?' selected':''}>${n}</option>`).join('')}</select>
+    <input maxlength="90" placeholder="ผลที่เกิดขึ้น (ไม่ใส่ก็ได้)" value="${E(o.l||'')}" oninput="_pv.evo(${i},${k},'l',this.value)"></div>`).join('')}
+   ${e.o.length<3?`<button type="button" class="pvSm" onclick="_pv.evo(${i},${e.o.length},'add')">➕ ตัวเลือกที่ ${e.o.length+1}</button>`:''}</div>`).join('')}
+  ${F.ev.length<EVN[t]?`<button type="button" class="pvRnd" onclick="_pv.evadd()">➕ เพิ่มเหตุการณ์</button>`:t<3?`<p class="pvSub">เขียนได้มากขึ้นในระดับถัดไป ${lockMsg(t+1)}</p>`:''}
   `+name)}
+function xs(k,v){if(k==='twa'){F.x.tw=v?{a:v,e:(F.x.tw&&F.x.tw.e)||keys(ERA).filter(x=>x!=='none'&&x!==F.e)[0]||'none'}:null}else F.x[k]=v;redraw()}
+function evadd(){if(F.ev.length>=EVN[tier()])return;F.ev.push({t:'',x:'',a:0,o:[{t:'',k:'good',l:''},{t:'',k:'bad',l:''}]});redraw()}
+function evx(i){F.ev.splice(i,1);redraw()}
+function evs(i,k,v){const e=F.ev[i];if(!e)return;e[k]=v;if(k==='a')redraw()}
+function evo(i,k,f,v){const e=F.ev[i];if(!e)return;if(f==='add'){if(e.o.length<3)e.o.push({t:'',k:'risk',l:''});redraw();return}const o=e.o[k];if(o)o[f]=v}
 function pick(g,k){const t=tier(),L0=LIM[t];
- if(g==='b'){F.b=k;fix()}else if(g==='e')F.e=k;else if(g==='vt')F.v.tr=k;else if(g==='vr')F.v.rel=k;else if(g==='ic')F.x.ic=F.x.ic===k?'':k;
+ if(g==='b'){F.b=k;fix()}else if(g==='e')F.e=k;else if(g==='vt')F.v.tr=k;else if(g==='vr')F.v.rel=k;else if(g==='ic')F.x.ic=F.x.ic===k?'':k;else if(g==='twe'){if(F.x.tw)F.x.tw.e=k}
  else if(g==='g'){if(k==='villain'&&!(F.v.n||'').trim()){if(MODE==='easy'){F.v.n=rp(gen(F.b).vn);F.v.tr=rp(Object.keys(VTR))}else{toast('ตั้งชื่อตัวร้ายในข้อ 5 ก่อน');return}}F.g=k}
  else if(g==='df'){if(k!=='normal'&&t<2)return lock(2);F.df=k}
  else if(g==='st'){if((STA[k]||{}).t>t)return lock(STA[k].t);F.st=k}
@@ -204,7 +263,7 @@ function pick(g,k){const t=tier(),L0=LIM[t];
 function redraw(){const m=D.querySelector('#modal'),sy=m?m.scrollTop:0;draw();try{const m2=D.querySelector('#modal');if(m2&&sy)m2.scrollTop=sy}catch(e){}}
 function sp(k,d){const s0=F.x.sp,v=(s0[k]|0)+d;if(v<-3||v>4)return;const used=Object.entries(s0).reduce((a,[kk,x])=>a+Math.max(0,kk===k?v:(x|0)),0);if(used>SPB){toast(`แต้มชะตาเต็ม ${SPB} แต้ม`);return}s0[k]=v;redraw()}
 function it(k,v){F.x.it[k]=v;redraw()}
-function txt(k,v){if(k==='vn'){F.v.n=v;if(!v.trim()&&F.g==='villain')F.g='power'}else if(k==='ve')F.v.ep=v;else if(/^lg\d$/.test(k))F.x.lg[+k[2]]=v;else F[k]=v;
+function txt(k,v){if(k==='vn'){F.v.n=v;if(!v.trim()&&F.g==='villain')F.g='power'}else if(k==='ve')F.v.ep=v;else if(/^lg\d$/.test(k))F.x.lg[+k[2]]=v;else if(k==='crv')F.x.ch.rv=v;else if(k==='clv')F.x.ch.lv=v;else if(k==='cdp')F.x.ch.dp=v;else if(k==='eok')F.x.en.ok=v;else if(k==='eno')F.x.en.no=v;else if(k==='ttl')F.x.ttl=v;else F[k]=v;
  const p=D.querySelector('.pvPrev');if(p){const t=tier();p.innerHTML=cover({...F,un:(LSg('murim_pname','')||'คุณ'),tr:t,pl:0,fin:0,lk:0,n:F.n||'ชื่อโลกของคุณ'},1)}}
 function lock(n){modal(`<button class="xbtn" onclick="closeM()">✕</button><div class="pvW"><h3>🔒 สิทธิ์สร้างโลกของ${TN[n]}</h3>
   <ul class="pvRl">${[1,2,3].map(i=>`<li${i===n?' class="on"':''}><b>${TN[i]}</b> — โลกพร้อมกัน ${LIM[i].sl} · แนวเน้น ${LIM[i].f} · กฎ ${LIM[i].r}${i>=1?' · ชะตาเริ่มต้นทุกแบบ · ฉายาและความสัมพันธ์ของตัวร้าย · ตั้งชื่ออาจารย์/คนสำคัญ · ตำนานของโลก 1 ประโยค · สีปกครบ':''}${i>=2?' · เลือกความยาก · เขียนภูมิหลังเอง · ตำนานของโลก 3 ประโยค':''}${i>=3?' · กฎหายาก · 👑 บนปก':''}</li>`).join('')}</ul>
@@ -212,9 +271,9 @@ function lock(n){modal(`<button class="xbtn" onclick="closeM()">✕</button><div
   <div class="pvAct"><button type="button" class="pvGo" onclick="closeM();try{vipMenu()}catch(e){}">🏮 ดูผู้สนับสนุน</button>${F?'<button type="button" onclick="_pv.back()">กลับไปสร้าง</button>':''}</div></div>`)}
 async function save(){const er=$i('pvErr');const set=t=>{if(er)er.textContent=t};
  if((F.n||'').trim().length<2)return set('ตั้งชื่อโลกอย่างน้อย 2 ตัวอักษร');if(!F.f.length)return set('เลือกแนวเน้นอย่างน้อย 1 แนว');
- set('กำลังเปิดโลก…');let j=null;try{j=await api('pvnew',{key:ak(),x:MODE==='adv'||F.x.ic?{sp:F.x.sp,lg:F.x.lg.map(x=>(x||'').trim()),ic:F.x.ic,it:F.x.it}:null,c:F.c,n:F.n.trim(),d:(F.d||'').trim(),b:F.b,f:F.f,r:F.r,st:F.st||'',bg:(F.bg||'').trim(),col:F.col,un:LSg('murim_pname','')||'',e:F.e,g:F.g,df:F.df,m:(F.m||'').trim(),a:(F.a||'').trim(),v:{n:(F.v.n||'').trim(),ep:(F.v.ep||'').trim(),tr:F.v.tr,rel:F.v.rel}})}catch(e){}
+ set('กำลังเปิดโลก…');let j=null;try{j=await api('pvnew',{key:ak(),x:{sp:F.x.sp,lg:F.x.lg.map(x=>(x||'').trim()),ic:F.x.ic,it:F.x.it,ch:F.x.ch,en:F.x.en,cap:F.x.cap|0,tw:F.x.tw,bgp:F.x.bgp,ttl:(F.x.ttl||'').trim()},ev:F.ev.filter(e=>e.t.trim()&&e.x.trim()&&e.o.filter(o=>o.t.trim()).length>=2),upn:(F.upn||'').trim(),fk:F.fk||'',c:F.c,n:F.n.trim(),d:(F.d||'').trim(),b:F.b,f:F.f,r:F.r,st:F.st||'',bg:(F.bg||'').trim(),col:F.col,un:LSg('murim_pname','')||'',e:F.e,g:F.g,df:F.df,m:(F.m||'').trim(),a:(F.a||'').trim(),v:{n:(F.v.n||'').trim(),ep:(F.v.ep||'').trim(),tr:F.v.tr,rel:F.v.rel}})}catch(e){}
  if(!j||!j.ok){return set(j&&j.err==='slot'?`โลกของคุณเต็มโควตาแล้ว (${j.sl} โลก) ลบโลกเก่าในแท็บ "ของฉัน" ก่อน`:j&&j.err==='name'?'ชื่อนี้ใช้ไม่ได้ ลองชื่ออื่น':j&&j.rate?'ช้าลงหน่อย รอสักครู่แล้วกดอีกครั้ง':'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง')}
- const link=location.origin+'/?pv='+j.c;
+ wkAdd('make');const link=location.origin+'/?pv='+j.c;
  shell(`<h3>🏯 โลกเปิดแล้ว</h3>${cover(Object.assign({},j.P,{tr:j.P.tr}),1)}
   <p class="pvSub">ส่งลิงก์ให้เพื่อน หรือรอให้คนเจอในหน้ารวม เมื่อมีคนเล่นจบ คุณจะเห็นตัวเลขขึ้นตอนเปิดเกมครั้งถัดไป</p>
   <div class="pvLink"><input readonly value="${E(link)}" onclick="this.select()"><button type="button" onclick="_pv.copy('${E(link)}')">คัดลอก</button></div>
@@ -222,14 +281,15 @@ async function save(){const er=$i('pvErr');const set=t=>{if(er)er.textContent=t}
 function copy(t){try{navigator.clipboard.writeText(t).then(()=>toast('คัดลอกลิงก์แล้ว'),()=>toast(t))}catch(e){toast(t)}}
 async function share(){if(!cur)return;const P=cur.P,u=location.origin+'/?pv='+P.c,t=`🏯 ${P.n} — การสร้างโลกใน 1 ใน นวนิยาย${P.d?' · '+P.d:''}`;
  try{if(navigator.share){await navigator.share({title:P.n,text:t,url:u});return}}catch(e){if(e&&e.name==='AbortError')return}copy(u)}
-async function like(){if(!cur)return;try{const j=await api('pvlike',{c:cur.P.c,key:ak()});if(j&&j.ok){toast('❤️ ถูกใจแล้ว');view(cur.P.c)}else toast(j&&j.need?'เล่นโลกนี้จนจบก่อนถึงจะกดถูกใจได้':'ไม่สำเร็จ')}catch(e){toast('ไม่สำเร็จ')}}
+async function like(){if(!cur)return;try{const j=await api('pvlike',{c:cur.P.c,key:ak()});if(j&&j.ok){toast('❤️ ถูกใจแล้ว');wkAdd('like');view(cur.P.c)}else toast(j&&j.need?'เล่นโลกนี้จนจบก่อนถึงจะกดถูกใจได้':'ไม่สำเร็จ')}catch(e){toast('ไม่สำเร็จ')}}
 async function rep(){if(!cur)return;if(!confirm('รายงานโลกนี้ว่าไม่เหมาะสม?\n(มีคนรายงานครบ 3 คน โลกจะถูกซ่อนจากหน้ารวม)'))return;try{await api('pvrep',{c:cur.P.c});toast('🚩 รับรายงานแล้ว ขอบคุณ')}catch(e){toast('ไม่สำเร็จ')}}
 async function del(){if(!cur)return;if(!confirm(`ลบโลก「${cur.P.n}」? อันดับและสถิติทั้งหมดจะหายไป`))return;try{const j=await api('pvdel',{c:cur.P.c});if(j&&j.ok){toast('ลบแล้ว');home('mine')}else toast('ลบไม่สำเร็จ')}catch(e){toast('ลบไม่สำเร็จ')}}
 
 // ---------------------------------------------------------------- เล่น
 function play(){if(!cur)return;const P=cur.P;
  const g=(cur.top||[]).filter(x=>!x.me).slice(0,8).map(x=>({n:x.n,a:x.a,ep:x.ep,c:x.c}));
- LSs('murim_pvGo',{at:Date.now(),c:P.c,n:P.n,b:P.b,f:P.f,r:P.r,st:P.st,bg:P.bg,un:P.un,col:P.col,gh:g,mine:P.mine?1:0,e:P.e||'none',goal:P.g||'power',df:P.df||'normal',m:P.m||'',a:P.a||'',v:P.v&&P.v.n?P.v:null,x:P.x||null});
+ LSs('murim_pvGo',{at:Date.now(),c:P.c,n:P.n,b:P.b,f:P.f,r:P.r,st:P.st,bg:P.bg,un:P.un,col:P.col,gh:g,mine:P.mine?1:0,e:P.e||'none',goal:P.g||'power',df:P.df||'normal',m:P.m||'',a:P.a||'',v:P.v&&P.v.n?P.v:null,x:P.x||null,ev:P.eva||P.mine?(cur.ev||[]):[],vk:P.vk|0,pl:P.pl|0,day:P.day?1:0});
+ {const pp=played();pp[P.c]=Date.now();const ks=Object.keys(pp);if(ks.length>40)delete pp[ks.sort((a,b)=>pp[a]-pp[b])[0]];LSs('murim_pvPlayed',pp)}
  try{closeM()}catch(e){}
  try{window._pvS0=typeof S!=='undefined'?S:null}catch(e){}
  // ชีวิตที่ค้างอยู่ไม่หาย: ชีวิตใหม่ลงช่องเซฟว่าง (freeSlot) เหมือนกดเกิดใหม่ตามปกติ
@@ -246,9 +306,11 @@ function tryGo(){const G=LSg('murim_pvGo',null);
  if(!G)return;if(Date.now()-G.at>600000||!S){LSs('murim_pvGo',null);return}
  // ชีวิตที่เริ่มต้องเป็นโลกเดียวกับภพ (กันไปติดชีวิตโลกอื่นที่ผู้เล่นกดเกิดเองระหว่างรอ)
  {const want={murim:'murim',xian:'xian',mw:'mw',fog:'mw',sky:'sky',soul:'soul',beast:'beast'}[G.b]||'murim';let w='murim';try{w=X().W()}catch(e){}if(w!==want)return}
- LSs('murim_pvGo',null);if(!BASE[G.b]||BASE[G.b].g!=='wuxia')try{wLoad('evp-pvw').catch(()=>{})}catch(e){}
+ LSs('murim_pvGo',null);try{wLoad('evp-pvw').catch(()=>{})}catch(e){}
  S.pvK={c:G.c,n:G.n,b:G.b,f:G.f,r:G.r,st:G.st,un:G.un,g:G.gh||[],gm:{},gp:{},mine:G.mine,e:G.e||'none',goal:G.goal||'power',df:G.df||'normal',m:G.m||'',a:G.a||'',v:G.v||null,vs:{st:0,p:'',pw:0},mx:0,fx:0,x:G.x||null,lg:0,r0:(()=>{try{return realmIdx()}catch(e){return 0}})()};
- S.edf=S.edf||{};(G.f||[]).forEach(k=>S.edf['pv_'+k]=1);(G.r||[]).forEach(k=>S.edf['pvr_'+k]=1);S.edf['pvs_'+G.st]=1;if(G.e&&G.e!=='none')S.edf['pve_'+G.e]=1;if(G.m)S.edf.pvc_M=1;if(G.a)S.edf.pvc_A=1;
+ S.edf=S.edf||{};(G.f||[]).forEach(k=>S.edf['pv_'+k]=1);(G.r||[]).forEach(k=>S.edf['pvr_'+k]=1);S.edf['pvs_'+G.st]=1;if(G.e&&G.e!=='none')S.edf['pve_'+G.e]=1;if(G.m)S.edf.pvc_M=1;if(G.a)S.edf.pvc_A=1;{const ch=(G.x&&G.x.ch)||{};if(ch.rv)S.edf.pvc_R=1;if(ch.lv)S.edf.pvc_L=1;if(ch.dp)S.edf.pvc_D=1}
+ try{if((G.ev||[]).length&&window.EVD){regEv(G.c,G.ev);S.edf['pvu_'+G.c]=1}}catch(e){console.error('pv ev',e)}
+ if(G.vk&&G.v)S.pvK.vs.pw=Math.min(3,Math.floor(G.vk/3));S.pvK.vk=G.vk|0;S.pvK.day=G.day|0;
  wn(S.pvK);
  const st=STA[G.st];let fx='';
  setTimeout(()=>{try{if(!S||!S.pvK)return;
@@ -268,12 +330,16 @@ function tryGo(){const G=LSg('murim_pvGo',null);
   if(G.v&&G.v.n)log(`👹 ในโลกนี้มีคนชื่อ <b>${E(G.v.n)}</b>${G.v.ep?` 「${E(G.v.ep)}」`:''} ที่ชะตาผูกไว้กับคุณ คุณยังไม่รู้ว่าเขาจะเป็นอะไรในชีวิตคุณ`,'sum');
   if(G.r.length)log(`📜 กฎของโลกนี้: ${G.r.map(k=>RUL[k]?RUL[k].ic+' '+RUL[k].n:'').join(' · ')}`,'sum');
   if(S.pvK.g.length)log(`🪦 มีคน ${S.pvK.g.length} คนเคยใช้ชีวิตในโลกนี้มาก่อนคุณ ร่องรอยของพวกเขายังอยู่`,'sum');
+  if(G.vk&&G.v&&G.v.n)log(`👹 ${E(G.v.n)} ถูกปราบในโลกนี้มาแล้ว ${fmt(G.vk)} ครั้ง ทุกครั้งเขากลับมาแข็งกว่าเดิม`,'sum');
+  if(G.x&&G.x.cap)log(`⏳ ในโลกนี้ไม่มีใครอยู่เกิน ${G.x.cap} ปี`,'sum');
   try{island({ic:'🏯',h:'การสร้างโลก',t:`${G.n} · โดย ${G.un||'นิรนาม'}`,big:1})}catch(e){}
   try{api('pvplay',{c:G.c}).catch(()=>{})}catch(e){}
   try{render()}catch(e){}}catch(e){console.error('pv life',e)}},400)}
 // ทุกปี: กฎรายปี + คนรุ่นก่อน
 H.on('year','pv',()=>{const K=S&&S.pvK;if(!K||!S.alive)return;const a=S.age|0;
  try{legend(K,a)}catch(e){}
+ try{twist(K,a)}catch(e){}
+ try{const cap=K.x&&K.x.cap;if(cap&&a>=cap&&S.alive){S.deathCause=`ครบอายุขัยของโลกนี้ (${cap} ปี)`;S.hp=0;setTimeout(()=>{try{checkDeath()}catch(e){}},300)}}catch(e){}
  try{const it=(K.x&&K.x.it)||{};for(const k of K.f)if(it[k]===-1)S.edf['pv_'+k]=Math.random()<.4?1:0}catch(e){}
  try{const m=mny();if(m>(K.mx||0))K.mx=m;if((+S.fame||0)>(K.fx||0))K.fx=+S.fame||0}catch(e){}
  try{eraYear(K,a)}catch(e){}
@@ -282,8 +348,16 @@ H.on('year','pv',()=>{const K=S&&S.pvK;if(!K||!S.alive)return;const a=S.age|0;
  try{for(const g of K.g){if(!K.gp[g.n]&&a>g.a&&g.a>=5){K.gp[g.n]=1;log(`🏆 คุณมีชีวิตยืนยาวกว่า <b>${E(g.n)}</b>${g.ep?` 「${E(g.ep)}」`:''} แล้ว (เขาอยู่ได้ ${fmt(g.a)} ปี)`,'sum');break}}}catch(e){}
  // ศิลาจารึกของคนรุ่นก่อน (ปีละไม่เกิน 1 · ไม่ทับเหตุการณ์อื่น)
  setTimeout(()=>{try{if(!S||!S.alive||!S.pvK||choice._cur||modalOpen)return;if(villain(K,a))return;if(heavy(K,a))return;if(a<10||Math.random()>.13)return;ghost()}catch(e){console.error('pv ghost',e)}},1600)});
+// ✍️ เหตุการณ์ที่ผู้สร้างเขียนเอง (ผ่านการอนุมัติแล้ว) → แปลงเป็นข้อมูล EVD · ผลเลือกจากรายการ (ไม่ให้ใส่ตัวเลขเอง กันโลกปั๊มของ)
+const EVX={good:{e:{karma:3,cha:2}},bad:{e:{hp:-12,karma:-2}},risk:{c:[.5,{pw:.06,fame:10},{hp:-20}]},money:{e:{mp:.3}},power:{e:{pw:.06}},karma:{e:{karma:6}},love:{e:{cha:4,karma:2}},wise:{e:{int:4}},fame:{e:{fame:12}}};
+function regEv(c,L){const id=i=>'pvu_'+c+'_'+i;if(EVD.get(id(0)))return;
+ EVD.pack('pvu_'+c,L.map((q,i)=>({id:id(i),w:'*',need:'pvu_'+c,age:[Math.max(3,q.a|0),120],p:.16,once:1,t:'✍️ '+q.t,x:q.x,
+  o:q.o.map(o=>{const m=EVX[o.k]||EVX.good;const lg=o.l?`${o.l}`:`${o.t}`;return m.c?{t:o.t,chance:[m.c[0],m.c[1],m.c[2],'🎲 '+lg+' — โชคเข้าข้าง','🎲 '+lg+' — แต่ไม่เป็นอย่างที่หวัง']}:{t:o.t,e:m.e,log:'✍️ '+lg}})})))}
 // เงิน: ยุคปัจจุบัน/นภาเก็บใน S.mw.money
 function mny(d){try{const o=typeof S.money==='number'?S:(S.mw&&typeof S.mw.money==='number'?S.mw:null);if(!o)return 0;if(d)o.money=Math.max(0,o.money+d);return o.money}catch(e){return 0}}
+// 🌀 จุดหักมุม: ถึงอายุที่ตั้ง ยุคเปลี่ยนกะทันหัน
+function twist(K,a){const tw=K.x&&K.x.tw;if(!tw||K.twd||a<tw.a||!ERA[tw.e])return;K.twd=1;if(K.e&&K.e!=='none')delete S.edf['pve_'+K.e];K.e=tw.e;if(tw.e!=='none')S.edf['pve_'+tw.e]=1;
+ log(`🌀 <b>จุดหักมุมของโลก</b> — ${ERA[tw.e].ic} ยุค${ERA[tw.e].n} มาถึงโดยไม่มีใครทันตั้งตัว · ${ERA[tw.e].d}`,'myth');try{island({ic:'🌀',h:'จุดหักมุมของโลก',t:'ยุค'+ERA[tw.e].n,big:1})}catch(e){}}
 // 📜 ตำนานของภพ: ประโยคที่ผู้สร้างเขียน โผล่ทีละประโยคช่วงอายุ 8 / 25 / 45
 function legend(K,a){const L=((K.x&&K.x.lg)||[]).filter(x=>x&&x.trim());const at=[8,25,45];const i=K.lg|0;if(i>=L.length||a<at[i])return;K.lg=i+1;
  log(`📜 ${rp(['คนเฒ่าในละแวกเล่าว่า','มีข่าวลือหนาหูว่า','คุณได้ยินเด็กๆ ร้องเพลงที่มีเนื้อว่า','ในตำราเก่าเล่มหนึ่งเขียนไว้ว่า'])} “${E(L[i])}”`,'sum')}
@@ -300,7 +374,7 @@ function ghost(){const K=S&&S.pvK;if(!K)return;const a=S.age|0;{const left=K.g.f
    {t:'⛏️ ขุดหาของที่ฝังไว้ด้วย',s:'ไม่ให้เกียรติคนตาย',f(){const ok=Math.random()<.5;log(ok?`⛏️ ใต้กล่องมีถุงเงินกับยาเม็ดเก่าที่ยังใช้ได้${eff({mp:.3,pw:.02,karma:-4})}`:`⛏️ ขุดลงไปเจอแต่กระดูก คืนนั้นคุณฝันถึงคนชื่อ ${E(g.n)} ยืนมองอยู่ปลายเตียง${eff({karma:-5,hp:-8})}`,ok?'sum':'')}}])}}
 
 // ---------------------------------------------------------------- ชื่อที่ผู้สร้างตั้ง → ตัวแทนในเหตุการณ์ ({pvM} {pvA} {pvV})
-function wn(K){try{const W=X().WN;if(!W)return;for(const w of Object.keys(W)){if(!W[w])continue;W[w].pvM=K&&K.m?K.m:'อาจารย์';W[w].pvA=K&&K.a?K.a:'เพื่อนเก่า';W[w].pvV=K&&K.v?K.v.n:'คนแปลกหน้า'}}catch(e){}}
+function wn(K){try{const W=X().WN;if(!W)return;for(const w of Object.keys(W)){if(!W[w])continue;W[w].pvM=K&&K.m?K.m:'อาจารย์';W[w].pvA=K&&K.a?K.a:'เพื่อนเก่า';W[w].pvV=K&&K.v?K.v.n:'คนแปลกหน้า';const ch=(K&&K.x&&K.x.ch)||{};W[w].pvR=ch.rv||'คู่แข่ง';W[w].pvL=ch.lv||'คนรัก';W[w].pvD=ch.dp||'ลูกศิษย์'}}catch(e){}}
 // ---------------------------------------------------------------- 🌍 ยุค: ผลเล็กๆ รายปี (เหตุการณ์ใหญ่อยู่ใน evp-pv2.js)
 function eraYear(K,a){const hard=K.df==='hard'?1.5:1,e=K.e;if(!e||e==='none'||a<6)return;if(ERA[e]&&typeof ERA[e].yr==='function'){ERA[e].yr({K,a,hard,eff,log,mny,fmt,rp});return}
  const R=Math.random();
@@ -387,9 +461,20 @@ function me(){let sc=0,ep='',ok=0;try{sc=typeof lifeScore==='function'?+lifeScor
  if(g==='villain'){if(V.d==='kill'||V.d==='redeem'||V.d==='rule'){ok=V.d==='redeem'?2:1;sc=1e6+(200-(V.da|0))*1000}else sc=Math.min(99999,sc)}
  else if(g==='rich')sc=Math.max(K.mx||0,mny());else if(g==='long')sc=(S.age|0)*1000+Math.min(999,Math.round(sc/1000));
  else if(g==='fame')sc=Math.max(K.fx||0,+S.fame||0);else if(g==='saint')sc=1e5+Math.round(+S.karma||0);
- return{n:String(S.name||'นิรนาม').slice(0,24),a:S.age|0,ep:ep.slice(0,30),sc:Math.max(0,Math.round(sc)),ok,cz:String(S.deathCause||'').replace(/<[^>]+>/g,'').slice(0,60)}}
+ const won=g==='villain'?ok>0:g==='long'?(S.age|0)>=70:g==='saint'?(+S.karma||0)>=50:null; // null = ตัดสินจากอันดับ (3 อันดับแรก) หลังเซิร์ฟเวอร์ตอบ
+ return{n:String(S.name||'นิรนาม').slice(0,24),a:S.age|0,ep:ep.slice(0,30),sc:Math.max(0,Math.round(sc)),ok,won,vd:V.d||'',tt:won&&K.x&&K.x.ttl?String(K.x.ttl).slice(0,16):'',cz:String(S.deathCause||'').replace(/<[^>]+>/g,'').slice(0,60)}}
+// 🏆 ฉายาจากการสร้างโลก (เก็บในเครื่อง · ไม่เพิ่มพลัง)
+function giveTitle(K,P){const t=K.x&&K.x.ttl;if(!t)return'';const L=LSg('murim_pvTitles',[]);if(!L.some(x=>x.t===t&&x.c===K.c)){L.push({t,w:P.n,c:K.c,at:Date.now()});while(L.length>60)L.shift();LSs('murim_pvTitles',L)}return t}
+// 📅 ภารกิจประจำสัปดาห์ (เก็บในเครื่อง)
+const WQ=[{k:'fin',n:'เล่นจบโลกของคนอื่น',m:3},{k:'won',n:'ทำเป้าหมายของโลกสำเร็จ',m:1},{k:'like',n:'กดถูกใจโลก',m:2},{k:'make',n:'สร้างหรืออัปเดตโลก',m:1}];
+function wkKey(){const d=new Date(Date.now()+7*3600e3);const day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);return d.toISOString().slice(0,10)}
+function wk(){let o=LSg('murim_pvWk',null);if(!o||o.w!==wkKey())o={w:wkKey(),d:{},got:0};return o}
+function wkAdd(k,n){const o=wk();o.d[k]=(o.d[k]|0)+(n||1);if(!o.got&&WQ.every(q=>(o.d[q.k]|0)>=q.m)){o.got=1;const L=LSg('murim_pvTitles',[]);L.push({t:'🧭 นักท่องโลก',w:'ภารกิจสัปดาห์ '+o.w,c:'wk',at:Date.now()});LSs('murim_pvTitles',L);try{island({ic:'🧭',h:'ภารกิจสัปดาห์ครบแล้ว',t:'ได้ฉายา 🧭 นักท่องโลก',big:1})}catch(e){}}LSs('murim_pvWk',o)}
+function wkCard(){const o=wk();return`<div class="pvWk"><b>📅 ภารกิจสัปดาห์นี้${o.got?' ✅':''}</b>${WQ.map(q=>{const v=Math.min(q.m,o.d[q.k]|0);return`<div><span>${v>=q.m?'✅':'⬜'} ${q.n}</span><small>${v}/${q.m}</small></div>`}).join('')}<small class="pvWkR">ครบทุกข้อ = ฉายา 🧭 นักท่องโลก</small></div>`}
 H.on('death','pv',()=>{const K=S&&S.pvK;if(!K)return;endJ=null;const R=me();const k0=K;
- api('pvres',Object.assign({c:K.c},R)).then(j=>{if(j&&j.ok){endJ={j,K:k0,R};cur=j;endBox()}}).catch(()=>{});
+ api('pvres',Object.assign({c:K.c},R)).then(j=>{if(j&&j.ok){if(R.won===null)R.won=j.rank>0&&j.rank<=3&&j.cnt>=1;if(R.won)R.ttl=giveTitle(k0,j.P);if(!j.P.mine)wkAdd('fin');if(R.won)wkAdd('won');
+  const en=k0.x&&k0.x.en;if(en&&(R.won?en.ok:en.no))try{log(`🏁 ${E(R.won?en.ok:en.no)}`,'myth')}catch(e){}
+  endJ={j,K:k0,R};cur=j;endBox()}}).catch(()=>{});
  clearInterval(endIv);let n=0;endIv=setInterval(()=>{try{endBox()}catch(e){}if(++n>100)clearInterval(endIv)},800)});
 function endBox(){if(!endJ)return;const e=$i('end');if(!e||!e.offsetParent)return;let b=$i('pvEndBox');if(b&&e.contains(b))return;if(b)b.remove();
  const{j,K,R}=endJ,P=j.P;b=D.createElement('div');b.id='pvEndBox';b.className='pvW';
@@ -397,19 +482,27 @@ function endBox(){if(!endJ)return;const e=$i('end');if(!e||!e.offsetParent)retur
  b.innerHTML=`<div class="pvEB" style="--pvc:${COLS.includes(P.col)?P.col:COLS[0]}"><small>🏯 จบชีวิตในโลก</small><b>${E(P.n)}</b>
   <div class="pvRk">${j.rank?`อันดับ <em>${j.rank}</em> จาก ${fmt(j.cnt)} คน`:'บันทึกผลแล้ว'}${passed?` · อยู่ได้นานกว่าคนรุ่นก่อน ${passed} คน`:''}</div>
   ${GOAL[K.goal]?`<div class="pvGl">🎯 ${GOAL[K.goal].n}: ${scTxt(K.goal,R)}</div>`:''}${K.v&&K.v.n?`<div class="pvGl">👹 ${E(K.v.n)} — ${{kill:'ถูกคุณปราบ',redeem:'กลับใจเพราะคุณ',rule:'ถูกคุณแทนที่',serve:'คุณรับใช้เขาจนวันสุดท้าย',lose:'ชนะคุณ'}[(K.vs||{}).d]||'ศึกระหว่างคุณสองคนยังไม่จบ'}</div>`:''}
-  <div class="pvAct">${!P.mine&&!j.liked?`<button type="button" onclick="_pv.likeEnd(this)">❤️ ถูกใจโลกนี้</button>`:''}<button type="button" class="pvGo" onclick="_pv.again()">🔁 เกิดในโลกนี้อีกรอบ</button><button type="button" onclick="_pv.view('${E(P.c)}')">🏆 อันดับ</button></div></div>`;
+  ${R.ttl?`<div class="pvGl">🏆 ได้ฉายา <b>「${E(R.ttl)}」</b></div>`:''}${(()=>{const en=K.x&&K.x.en;const t=en&&(R.won?en.ok:en.no);return t?`<div class="pvEnd">“${E(t)}”</div>`:''})()}
+  ${(()=>{const v=LSg('murim_pvVs',null);if(!v||v.c!==P.c)return'';const win=R.sc>v.sc;return`<div class="pvGl">⚔️ เทียบกับ <b>${E(v.n)}</b>: ${win?'🏆 คุณชนะ':'😤 เขายังนำอยู่'} (${scTxt(P.g,R)} vs ${scTxt(P.g,v)})</div>`})()}
+  <div class="pvAct">${!P.mine&&!j.liked?`<button type="button" onclick="_pv.likeEnd(this)">❤️ ถูกใจโลกนี้</button>`:''}<button type="button" class="pvGo" onclick="_pv.again()">🔁 เกิดในโลกนี้อีกรอบ</button><button type="button" onclick="_pv.dare()">⚔️ ท้าเพื่อน</button><button type="button" onclick="_pv.view('${E(P.c)}')">🏆 อันดับ</button></div></div>`;
  e.insertBefore(b,e.firstChild)}
-async function likeEnd(btn){if(!endJ)return;try{const j=await api('pvlike',{c:endJ.j.P.c,key:ak()});if(j&&j.ok){btn.textContent='❤️ ถูกใจแล้ว';btn.disabled=true}}catch(e){}}
+async function likeEnd(btn){if(!endJ)return;try{const j=await api('pvlike',{c:endJ.j.P.c,key:ak()});if(j&&j.ok){btn.textContent='❤️ ถูกใจแล้ว';btn.disabled=true;wkAdd('like')}}catch(e){}}
+// ⚔️ ท้าเพื่อน: ลิงก์โลกนี้ + รหัสผลของเรา (rf) → เพื่อนเห็นคำท้าตอนเปิด และเทียบผลตอนจบ
+async function dare(){const j=endJ&&endJ.j;if(!j)return;const mine=(j.top||[]).find(x=>x.me);const u=location.origin+'/?pv='+j.P.c+(mine&&mine.rf?'&vs='+mine.rf:'');const R=endJ.R;
+ const t=`⚔️ ฉันเล่นโลก「${j.P.n}」ได้ ${scTxt(j.P.g,R)} — เล่นให้ดีกว่านี้ได้ไหม?`;try{if(navigator.share){await navigator.share({title:j.P.n,text:t,url:u});return}}catch(e){if(e&&e.name==='AbortError')return}copy(t+' '+u)}
 function again(){if(!endJ)return;cur=endJ.j;play()}
 
 // ---------------------------------------------------------------- เปิดเกม: ลิงก์ ?pv= · ข่าวภพของฉัน
 function seenMark(L){const s=LSg('murim_pvSeen',{});L.forEach(P=>{s[P.c]=[P.fin|0,P.lk|0]});LSs('murim_pvSeen',s)}
-async function news(){const s=LSg('murim_pvSeen',null);if(!s||!Object.keys(s).length)return;let j=null;try{j=await api('pvls',{k:'mine'})}catch(e){}if(!j||!j.ok||!j.L.length)return;
+async function updNews(){const pp=played(),ids=Object.keys(pp).sort((a,b)=>pp[b]-pp[a]).slice(0,20);if(!ids.length)return;let j=null;try{j=await api('pvls',{k:'ids',ids})}catch(e){}if(!j||!j.ok)return;
+ const U=j.L.filter(P=>!P.mine&&isUpd(P)),seen=LSg('murim_pvUpSeen',{});const nw=U.filter(P=>seen[P.c]!==P.ver);if(!nw.length)return;nw.forEach(P=>seen[P.c]=P.ver);LSs('murim_pvUpSeen',seen);
+ const P=nw[0];try{island({ic:'🆕',h:`โลกที่คุณเคยเล่นอัปเดต${nw.length>1?` (${nw.length} โลก)`:''}`,t:`「${P.n}」${P.upn?' — '+P.upn:''}`,big:1,ms:8000,act:{t:'ดู',f(){view(P.c)}}})}catch(e){}}
+async function news(){setTimeout(updNews,4000);const s=LSg('murim_pvSeen',null);if(!s||!Object.keys(s).length)return;let j=null;try{j=await api('pvls',{k:'mine'})}catch(e){}if(!j||!j.ok||!j.L.length)return;
  let df=0,dl=0,top=null;j.L.forEach(P=>{const o=s[P.c]||[0,0];const f=(P.fin|0)-o[0],l=(P.lk|0)-o[1];if(f>0||l>0){df+=Math.max(0,f);dl+=Math.max(0,l);if(!top||f>top.f)top={P,f}}});
  if(!df&&!dl)return;seenMark(j.L);
  try{island({ic:'🏯',h:'โลกของคุณมีคนเล่น',t:`${df?`🏁 เล่นจบเพิ่ม ${df} คน`:''}${df&&dl?' · ':''}${dl?`❤️ +${dl}`:''}${top?` · 「${top.P.n}」`:''}`,big:1,ms:7000,act:{t:'ดู',f(){home('mine')}}})}catch(e){}}
 try{const q=new URLSearchParams(location.search),c=(q.get('pv')||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8);
- if(c.length===6){try{q.delete('pv');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}catch(e){}setTimeout(()=>view(c),2500)}else setTimeout(news,9000)}catch(e){}
+ if(c.length===6){const vs=(q.get('vs')||'').replace(/[^a-z0-9]/g,'').slice(0,8);try{q.delete('pv');q.delete('vs');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}catch(e){}setTimeout(()=>view(c,vs),2500)}else setTimeout(news,9000)}catch(e){}
 
 // ---------------------------------------------------------------- ทางเข้า: การ์ดในหน้าเลือกโลก + เมนู
 function mount(){try{const P=$i('wPick');if(!P)return;let e=$i('pvEnt');const anchor=$i('uaEnt')||P.querySelector('.wpNote')||P.querySelector('.wpC');if(!anchor)return;
@@ -484,6 +577,27 @@ body.pvAdm.ttl.nbOn #tDock{display:block!important}
 .pvW .pvRnd{width:100%;margin:4px 0 10px;padding:10px;border-radius:12px;border:1px dashed #f2c46d88;background:#f2c46d12;color:#f2c46d;font:inherit;font-size:13.5px;cursor:pointer}
 #pvEndBox .pvGl{font-size:12.5px;margin-top:4px;opacity:.9}
 #pvEndBox{margin:0 0 12px}
+.pvW .pvFil{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px}.pvW .pvFil button{flex:none;padding:5px 10px;border-radius:999px;border:1px solid #ffffff22;background:#ffffff0a;color:inherit;font:inherit;font-size:12px;cursor:pointer}.pvW .pvFil button.on{background:#f2c46d;color:#2a1a12;border-color:#f2c46d}.pvW .pvFs{flex:none;width:1px;background:#ffffff22}
+.pvW .pvTT{margin:4px 0 8px;font-size:12.5px;line-height:1.9}.pvW .pvTT span{display:inline-block;margin:0 4px 0 0;padding:1px 8px;border-radius:999px;background:#f2c46d22;border:1px solid #f2c46d55}
+.pvW .pvStat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 12px}.pvW .pvStat div{text-align:center;padding:8px 4px;border-radius:10px;background:#ffffff0a}.pvW .pvStat b{display:block;font-size:16px}.pvW .pvStat small{font-size:11px;opacity:.7}
+.pvW .pvUpd{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#ffffff0d;font-size:12.5px}.pvW .pvUpd.new{background:#2c5d3d;border:1px solid #6fd39a}
+.pvW .pvVs{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#5a2a1a;border:1px solid #ff9a6a;font-size:12.5px}
+.pvW .pvEvL div{margin:6px 0;padding:8px;border-radius:8px;background:#ffffff0a;font-size:12px}.pvW .pvEvL p{margin:4px 0}.pvW .pvEvL small{display:block;opacity:.8}
+.pvW .pvTw{display:flex;flex-wrap:wrap;gap:6px}.pvW .pvTw button{padding:6px 10px;border-radius:10px;border:1px solid #ffffff22;background:#ffffff0a;color:inherit;font:inherit;font-size:12.5px;cursor:pointer}.pvW .pvTw button.on{background:#f2c46d;color:#2a1a12;border-color:#f2c46d}
+.pvW .pvEvE{margin:8px 0;padding:10px;border-radius:12px;border:1px solid #ffffff1f;background:#ffffff08;display:flex;flex-direction:column;gap:6px}.pvW .pvEvH{display:flex;justify-content:space-between;align-items:center}.pvW .pvEvH button{background:none;border:0;color:inherit;font-size:16px;cursor:pointer}
+.pvW .pvEvE input,.pvW .pvEvE textarea,.pvW .pvEvE select{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid #ffffff2a;background:#0005;color:inherit;font:inherit;font-size:13px}
+.pvW .pvEvO{display:grid;grid-template-columns:1fr auto;gap:4px}.pvW .pvEvO input:last-child{grid-column:1/-1}.pvW .pvEvO select{width:auto}
+.pvW .pvSm{align-self:flex-start;padding:6px 10px;border-radius:8px;border:1px dashed #ffffff33;background:none;color:inherit;font:inherit;font-size:12px;cursor:pointer}
+.pvW .pvNewB{padding:1px 8px;border-radius:8px;background:#2c9d5b;color:#fff;font-weight:700}.pvW .pvTt{font-size:11px;color:#f2c46d}
+.pvW .pvEnd{margin:6px 0 0;font-style:italic;font-size:13px;opacity:.95}
+.pvW .pvWk{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff14;font-size:12.5px}.pvW .pvWk>b{display:block;margin-bottom:4px}.pvW .pvWk div{display:flex;justify-content:space-between;margin:2px 0}.pvW .pvWkR{opacity:.65}
+.pvW .pvCv.pvBg_night{background:radial-gradient(circle at 80% 15%,#ffffff22 0 2px,transparent 3px),linear-gradient(160deg,#0b1030,#120c10 85%)}
+.pvW .pvCv.pvBg_dawn{background:linear-gradient(160deg,#ff9a6a88,#5a2a4a 55%,#120c10)}
+.pvW .pvCv.pvBg_snow{background:linear-gradient(160deg,#cfe3ff55,#2a3a55 60%,#120c10)}
+.pvW .pvCv.pvBg_neon{background:linear-gradient(160deg,#ff3fa466,#2a0a4a 50%,#05101a)}
+.pvW .pvCv.pvBg_mist{background:linear-gradient(160deg,#9aa3a866,#30363a 60%,#120c10)}
+.pvW .pvCv.pvBg_blood{background:radial-gradient(circle at 78% 22%,#ff3b3b88 0 18px,transparent 40px),linear-gradient(160deg,#3a0a0a,#120c10 85%)}
+.pvW .pvCv.pvBg_jade{background:linear-gradient(160deg,#3fb98b77,#0f3a2a 60%,#120c10)}
 .pvW #pvDay{margin:6px 0 4px}.pvW .pvDayH{font-size:13.5px;font-weight:700;margin:0 0 6px;color:#ffd38a}.pvW .pvDayH small{font-weight:400;opacity:.7;margin-left:4px}
 .pvW .pvMode{display:flex;gap:6px;margin:6px 0}.pvW .pvMode button{flex:1;padding:9px;border-radius:12px;border:1px solid #ffffff26;background:#ffffff0d;color:inherit;font:inherit;font-size:13.5px;cursor:pointer}.pvW .pvMode button.on{background:#f2c46d;color:#2a1a12;border-color:#f2c46d;font-weight:800}
 .pvW .pvOps.pvW3{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -498,7 +612,7 @@ body.pvAdm.ttl.nbOn #tDock{display:block!important}
 #pvEndBox .pvRk{font-size:13px}#pvEndBox .pvRk em{font-style:normal;font-size:18px;font-weight:800;color:#f2c46d}
 #pvEndBox .pvAct{margin:10px 0 0}
 `;D.head.appendChild(st);
-window._pv={_ghost:ghost,_vil:()=>villain(S.pvK,S.age|0),rnd,tpl,setMode,sp,it,D:{BASE,FOC,STA,ERA,RUL,GOAL},back:()=>draw(),home,view,make,pick,txt,lock,save,copy,share,like,rep,del,play,likeEnd,again};
+window._pv={fil,prof,pick2,rev,fork,xs,evadd,evx,evs,evo,dare,_ghost:ghost,_vil:()=>villain(S.pvK,S.age|0),rnd,tpl,setMode,sp,it,D:{BASE,FOC,STA,ERA,RUL,GOAL},back:()=>draw(),home,view,make,pick,txt,lock,save,copy,share,like,rep,del,play,likeEnd,again};
 // โหลดเซฟชีวิตภพกลับมา (ไม่ผ่าน H life) → เติมชื่อตัวละคร + ชุดเหตุการณ์โลกนั้นให้ใหม่
 let lastK=null;setInterval(()=>{try{const K=typeof S!=='undefined'&&S&&S.pvK;if(!K||K===lastK)return;lastK=K;wn(K);if(BASE[K.b]&&BASE[K.b].g!=='wuxia')wLoad('evp-pvw').catch(()=>{})}catch(e){}},4000);
 try{wLoad('pvw').catch(()=>setTimeout(()=>{try{wLoad('pvw')}catch(e){}},4000))}catch(e){}
