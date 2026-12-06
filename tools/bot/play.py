@@ -7,13 +7,22 @@ world = murim xian mw soul loop beast sky fog hell short junk
 ไม่แตะเซฟจริงของใคร — ใช้โปรไฟล์เบราว์เซอร์ชั่วคราวทุกครั้ง"""
 import json,sys,time,random,collections,os
 from playwright.sync_api import sync_playwright
+# TRACE=1 → จดลำดับ choice/modal/closeM/choiceShow ไว้แนบตอนค้าง (หาว่าใครปิด/ทับหน้าต่าง)
+TR=r"""()=>{window.__tr=[];const T=m=>{__tr.push((Date.now()%100000)+' '+m)};
+const oc=choice;choice=function(t,x,o){T('choice('+String(t).slice(0,24)+') cur='+(choice._cur?String(choice._cur.title).slice(0,20):'-')+' mo='+modalOpen+' k='+document.getElementById('modal').dataset.k);const r=oc.apply(this,arguments);T('  ->cur='+(choice._cur?String(choice._cur.title).slice(0,20):'-')+' q='+(choice._q||[]).length);return r};Object.assign(choice,oc);
+{let cv=choice._cur;Object.defineProperty(choice,'_cur',{get(){return cv},set(v){if(v&&v!==cv)T('SETCUR '+String(v.title).slice(0,20)+' '+new Error().stack.split('\n').slice(2,5).join('|').replace(/blob:[^:]+:/g,'b:').replace(/http:\/\/localhost:8765\//g,''));cv=v},configurable:true,enumerable:true});let lc=choice;setInterval(()=>{if(choice!==lc){lc=choice;T('REWRAP choice')}},200)}
+const om=modal;modal=function(h,k){T('modal k='+k+' h3='+((/<h3>(.*?)<\/h3>/.exec(h)||[])[1]||'').slice(0,24));return om.apply(this,arguments)};window.modal=modal;
+const ocm=closeM;closeM=function(){T('closeM cur='+(choice._cur?String(choice._cur.title).slice(0,20):'-')+' '+(new Error().stack.split('\n').slice(2,4).join('|').replace(/http:\/\/localhost:8765\//g,'')));return ocm.apply(this,arguments)};window.closeM=closeM;
+const ocr=choiceRun;choiceRun=function(i){T('choiceRun '+i+' cur='+(choice._cur?String(choice._cur.title).slice(0,20):'-'));return ocr.apply(this,arguments)};window.choiceRun=choiceRun;
+const osh=choiceShow;choiceShow=function(){T('choiceShow cur='+(choice._cur?String(choice._cur.title).slice(0,20):'-'));return osh.apply(this,arguments)};window.choiceShow=choiceShow;
+}"""
 W=sys.argv[1] if len(sys.argv)>1 else 'murim';DUR=int(sys.argv[2]) if len(sys.argv)>2 else 180;OUT=sys.argv[3] if len(sys.argv)>3 else f'/tmp/bot_{W}.json'
 URL=os.environ.get('BOT_URL','http://localhost:8765/index.html')
 CH={'hell':1,'short':2,'junk':3}
 STATE=r"""()=>{try{const m=document.getElementById('modal');return{alive:!!(S&&S.alive),age:S?S.age:null,name:S?S.name:null,cur:choice._cur?String(choice._cur.title||'').replace(/<[^>]+>/g,'').slice(0,60):null,
  mo:!!modalOpen,mk:m?m.dataset.k||'':'',paused:!!paused,hid:document.hidden,rq:(typeof revealQ!=='undefined'&&revealQ)?revealQ.length:-1,pm:(typeof pendModal!=='undefined')?!!pendModal:null,acc:typeof acc!=='undefined'?acc:null,len:CFG.len,rdU:Math.round(((window._rdU||0)-Date.now())/1000),ck:(typeof CK!=='undefined')?JSON.stringify(CK).slice(0,80):null,mdv:!!(document.getElementById('mask')&&document.getElementById('mask').classList.contains('on')),q:(choice._q||[]).length,min:!!choice._min,auto:!!auto,spd:speed,off:!!(window._offGame&&window._offGame()),w:(S&&S.mw)?(S.mw.sky?'sky':S.mw.fog?'fog':'mw'):S?(S.beastMode?'beast':S.xian?'xian':S.ch||'murim'):null}}catch(e){return{err:String(e)}}}"""
 CLICK=r"""()=>{const vis=b=>b&&b.offsetParent&&!b.disabled&&getComputedStyle(b).pointerEvents!=='none';
- document.querySelectorAll('[data-bot]').forEach(e=>e.removeAttribute('data-bot'));const hov=document.getElementById('hrtOv');if(hov){const hb=[...hov.querySelectorAll('button')].filter(vis);if(hb.length){const x=hb[Math.floor(Math.random()*hb.length)];x.setAttribute('data-bot','1');return'hrt'}}const rdy=document.querySelector('#mgRdy button');if(rdy){rdy.setAttribute('data-bot','1');return'ready'}const m0=document.getElementById('modal');if(choice._cur&&!modalOpen){try{choiceShow()}catch(e){}return'show'}if(!m0)return'';const all=[...document.querySelectorAll('button,[onclick]')].filter(vis);const txt=b=>(b.textContent||'').trim();const oc=b=>b.getAttribute('onclick')||'';
+ document.querySelectorAll('[data-bot]').forEach(e=>e.removeAttribute('data-bot'));const hov=document.getElementById('hrtOv');if(hov){const hb=[...hov.querySelectorAll('button')].filter(vis);if(hb.length){const x=hb[Math.floor(Math.random()*hb.length)];x.setAttribute('data-bot','1');return'hrt'}}const rdy=document.querySelector('#mgRdy button');if(rdy&&vis(rdy)){rdy.setAttribute('data-bot','1');return'ready'}const m0=document.getElementById('modal');if(choice._cur&&!modalOpen){try{choiceShow()}catch(e){}return'show'}if(!m0)return'';const all=[...document.querySelectorAll('button,[onclick]')].filter(vis);const txt=b=>(b.textContent||'').trim();const oc=b=>b.getAttribute('onclick')||'';
  const skipTour=all.find(b=>/ไม่ต้องสอนแล้ว/.test(txt(b)));if(skipTour){skipTour.setAttribute('data-bot','1');return'tour'}
  const m=document.getElementById('modal');const inM=m?all.filter(b=>m.contains(b)):[];
  const opts=inM.filter(b=>b.matches('.opt[data-i]'));if(opts.length){const b=opts[Math.floor(Math.random()*opts.length)];b.setAttribute('data-bot','1');return'opt:'+txt(b).slice(0,24)}
@@ -44,7 +53,11 @@ def main():
       js=SJ.get(W,f"wpSel('{k}');"+(f"CFG.chm={CH[W]};" if W in CH else '')+"qStart()")
       pg.evaluate("()=>{try{document.querySelectorAll('#cpOv,#coach').forEach(e=>e.remove());closeM();choice._cur=null;"+js+"}catch(e){console.error('BOTSTART '+e)}}")
       pg.wait_for_timeout(5000)
-    start();t0=time.time();last_age=None;last_change=time.time();life_titles=collections.Counter();same_mk=0;prev_mk=None;lives=0
+    start()
+    if os.environ.get('TRACE'):
+      try:pg.evaluate(TR)
+      except Exception:pass
+    t0=time.time();last_age=None;last_change=time.time();life_titles=collections.Counter();same_mk=0;prev_mk=None;lives=0
     while time.time()-t0<DUR:
       pg.wait_for_timeout(250)
       try:st=pg.evaluate(STATE)
@@ -80,6 +93,13 @@ def main():
           except Exception as e:
             m=str(e);i=m.find('intercepts pointer events')
             if i>0:rep['errors']['BLOCKED-CLICK '+m[max(0,i-160):i].split('\n')[-1].strip()[:160]]+=1
+            elif 'stable' in m:
+              # ปุ่มที่มีแอนิเมชันวนไม่หยุด (กะพริบ/เต้น) → playwright รอ "นิ่ง" ไม่จบ · คนจริงกดได้ปกติ → กดแบบไม่รอนิ่ง
+              try:pg.click('[data-bot="1"]',timeout=1500,force=True);rep['errors']['CLICK-FORCED (ปุ่มขยับตลอด) '+str(t)[:30]]+=1
+              except Exception as e2:
+                gone=pg.evaluate("()=>{const b=document.querySelector('[data-bot=\"1\"]');return !b||!b.offsetParent}")
+                if not gone:rep['errors']['CLICK-FAIL '+str(t)[:30]+' :: '+str(e2)[:160]]+=1
+            elif pg.evaluate("()=>{const b=document.querySelector('[data-bot=\"1\"]');return !!(b&&b.offsetParent)}"):rep['errors']['CLICK-FAIL '+str(t)[:30]+' :: '+' / '.join(l.strip() for l in m.split('\n')[1:6])[-260:]]+=1
           if st.get('cur') and t and t.startswith('opt:') and st['cur']!=getattr(main,'_lastc',None):life_titles[st['cur']]+=1;main._lastc=st['cur']
       if st.get('alive'):
         if st.get('age')!=last_age:
@@ -87,7 +107,7 @@ def main():
           last_age=st.get('age');last_change=time.time()
         elif time.time()-last_change>float(os.environ.get('STUCK','12')) and not (st.get('mo') and st.get('mk') in ('duel','play','c2mg','mhmg','qigame','mg','mg2','mgame','mgx','skymg','fogmg','chmg','bwmg','mgp','mghall','mgd','aianim','rlm')):  # มินิเกม/หน้าต่างรอคนกด = ไม่ใช่ปีค้าง
           try:
-            extra=pg.evaluate("()=>({mc:(document.getElementById('modal')||{}).className+' | mask:'+(document.getElementById('mask')||{}).className+' | btn:'+document.querySelectorAll('#modal button').length+' | opt:'+[...document.querySelectorAll('#modal button')].slice(0,3).map(b=>{const cs=getComputedStyle(b);return (b.textContent||'').trim().slice(0,8)+'/'+cs.display+'/'+cs.visibility+'/'+b.offsetParent}).join(';'),top:[...document.querySelectorAll('#modal button')].filter(b=>b.offsetParent).slice(0,4).map(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return (b.textContent||'').trim().slice(0,10)+' → '+(e?(e===b||b.contains(e)?'OK':(e.id||'')+'.'+String(e.className||'').slice(0,40)+' in '+((e.closest('[id]')||{}).id||'')):'none')}),tmr:typeof timer!=='undefined'?!!timer:null,body:document.body.className.slice(0,120),vis:[...document.querySelectorAll('#game button,#game [onclick]')].filter(b=>b.offsetParent).slice(-12).map(b=>(b.textContent||'').trim().slice(0,18)),log:[...document.querySelectorAll('#log > *, #feed > *')].slice(-3).map(e=>e.textContent.slice(0,80))})")
+            extra=pg.evaluate("()=>({mc:(document.getElementById('modal')||{}).className+' | mask:'+(document.getElementById('mask')||{}).className+' | btn:'+document.querySelectorAll('#modal button').length+' | opt:'+[...document.querySelectorAll('#modal button')].slice(0,3).map(b=>{const cs=getComputedStyle(b);return (b.textContent||'').trim().slice(0,8)+'/'+cs.display+'/'+cs.visibility+'/'+b.offsetParent}).join(';'),top:[...document.querySelectorAll('#modal button')].filter(b=>b.offsetParent).slice(0,4).map(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return (b.textContent||'').trim().slice(0,10)+' → '+(e?(e===b||b.contains(e)?'OK':(e.id||'')+'.'+String(e.className||'').slice(0,40)+' in '+((e.closest('[id]')||{}).id||'')):'none')}),tmr:typeof timer!=='undefined'?!!timer:null,body:document.body.className.slice(0,120),vis:[...document.querySelectorAll('#game button,#game [onclick]')].filter(b=>b.offsetParent).slice(-12).map(b=>(b.textContent||'').trim().slice(0,18)),log:[...document.querySelectorAll('#log > *, #feed > *')].slice(-3).map(e=>e.textContent.slice(0,80)),tr:(window.__tr||[]).slice(-30),rdy:(()=>{const g=document.getElementById('mgRdy');if(!g)return null;const cs=getComputedStyle(g);return cs.display+'/'+cs.visibility+'/'+cs.opacity+'/'+g.getBoundingClientRect().height+' in '+(g.parentElement&&g.parentElement.id)})(),ov:[...document.querySelectorAll('body > div')].filter(e=>{const z=+getComputedStyle(e).zIndex;return z>=1000&&e.offsetParent!==null&&e.getBoundingClientRect().height>200}).map(e=>e.id+'.'+String(e.className).slice(0,30)).slice(0,6)})")
           except Exception:extra=None
           shot=f'/tmp/bot_{W}_stuck{len(rep["stucks"])}.png'
           try:pg.screenshot(path=shot)

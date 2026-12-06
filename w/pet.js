@@ -44,7 +44,7 @@ function meet(){const C0=ld(),w=wk(),F=CH(FORM[w]||FORM.murim),cp=S._cp;cp.f=F;
   {t:'📣 เรียกชื่อ “'+C0.nm+'”',s:'เสี่ยงแต่เร็ว',f(){if(P_(.4)){cp.met=1;cp.bond=Math.round((C0.bond|0)*.5);cp.rem=1;say(`${F[0]} หูมันกระดิกทันทีที่ได้ยินชื่อ — วิ่งพุ่งเข้าใส่คุณจนล้มหงาย <b>${E(C0.nm)}</b> จำได้แล้ว!`,'myth',true);T_(()=>joy(15))}else{cp.at=S.age+RI(3,7);C0.mem=Math.max(0,(C0.mem|0)-5);sv(C0);say(`${F[0]} มันสะดุ้งแล้ววิ่งหนีไปไกล`,'')}}}])}
 // ---------- รายปี ----------
 function tick(){try{if(!alive())return;if(!S._cp)lifeInit();const cp=S._cp,C=ld();
- if(!cp.met){if(S.age>=cp.at&&!T_(()=>choice._cur)&&!(S.beastMode&&!S.beastMode.human&&(S.beastMode.st|0)<1))meet();return}
+ if(!cp.met){if(S.age>=cp.at&&!T_(()=>choice._cur)&&!T_(()=>modalOpen)&&!T_(()=>(choice._q||[]).length)&&!(S.beastMode&&!S.beastMode.human&&(S.beastMode.st|0)<1))meet();return}
  if(cp.dead||!C||!cp.f)return;cp.age++;cp.bond=Math.min(100,cp.bond+RI(1,3));C.xp=(C.xp|0)+1;
  // นิสัยโตตามคุณ
  const k=S.karma|0;if(k>=60&&P_(.15))C.tr.kind=(C.tr.kind|0)+1;if(k<=-40&&P_(.15))C.tr.greedy=(C.tr.greedy|0)+1;if((S.int|0)>=120&&P_(.1))C.tr.wise=(C.tr.wise|0)+1;sv(C);
@@ -53,7 +53,7 @@ function tick(){try{if(!alive())return;if(!S._cp)lifeInit();const cp=S._cp,C=ld(
  // แก่ตาย
  if(cp.age>=cp.f[3]&&P_(.35)){cp.dead=1;C.dead={a:S.age};C.mem=Math.min(100,(C.mem|0)+Math.round(cp.bond/10));sv(C);
   say(`${cp.f[0]} <b>${E(C.nm)}</b>จากไปอย่างสงบในอ้อมแขนคุณ อายุ ${cp.age} ปีในร่าง${cp.f[1]} — ก่อนหลับตา มัน ${cp.f[2]} เป็นครั้งสุดท้าย<br><span class="tag2">🐾 มันจะกลับมาในชาติหน้า (ความจำต่อคุณ ${C.mem})</span>`,'myth',true);T_(()=>joy(-18));return}
- if(T_(()=>choice._cur))return;if(S.age<(cp.ev|0))return;if(!P_(.22))return;cp.ev=S.age+RI(2,6);
+ if(T_(()=>choice._cur||modalOpen))return;if(S.age<(cp.ev|0))return;if(!P_(.22))return;cp.ev=S.age+RI(2,6);
  const t=trTop(C),ev=CH(['find','fight','lost','sick','show','gift'].concat(t==='greedy'?['steal']:t==='brave'?['fight']:t==='wise'?['wise']:t==='kind'?['help']:[]));
  const N=`${cp.f[0]} <b>${E(C.nm)}</b>`;
  if(ev==='find'){const g=RI(50,600)*(1+lvOf(C.xp)*.2);S.money=(S.money||0)+Math.round(g);say(`${N}คาบ${CH(['ถุงเงินเก่าๆ','ปิ่นหยก','แหวนทอง','กล่องเหล็กขึ้นสนิม'])}มาวางตรงหน้า หางกระดิกภูมิใจ · ได้ ${T_(()=>fmtM(Math.round(g)))||Math.round(g)}`,'good')}
@@ -69,7 +69,8 @@ function tick(){try{if(!alive())return;if(!S._cp)lifeInit();const cp=S._cp,C=ld(
  else if(ev==='sick')choice(`🐾 ${C.nm}ป่วย`,`${cp.f[1]}ของคุณซึม ไม่กินอะไรมาสองวัน`,[
   {t:'💊 ทุ่มเงินรักษา',s:'',f(){const c=Math.round((S.money||0)*.1+80);S.money=Math.max(0,(S.money||0)-c);cp.bond=Math.min(100,cp.bond+8);say(`💊 ใช้ไป ${T_(()=>fmtM(c))||c} ${N}หายดี กลับมา ${cp.f[2]} เหมือนเดิม · ความผูกพัน +8`,'good')}},
   {t:'🌿 รักษาเองแบบบ้านๆ',s:'',f(){if(P_(.6))say(`🌿 ${N}ค่อยๆ ดีขึ้น`,'');else{cp.age+=3;say(`🌿 ${N}รอด แต่ดูแก่ลงไปเยอะ`,'bad')}}}])}catch(e){console.error('cpTick',e)}}
-{const _py=passYear;const w=function(){const r=_py.apply(this,arguments);try{setTimeout(tick,700)}catch(e){}return r};try{passYear=w}catch(e){}window.passYear=w}
+// จบปีจริงเท่านั้น (เดิมห่อ passYear → นับอายุสัตว์แม้ปีถูกพักไว้ และชนคิวหน้าต่างของระบบอื่น)
+H.on('year','pet',()=>{setTimeout(tick,700)});
 // ---------- เริ่ม/จบชีวิต ----------
 {let la=false;setInterval(()=>{try{const a=alive();if(a&&!la){if(!S._cp||S._cp.w!==wk()&&!S._cp.met)lifeInit();const C=ld();if(C&&(C.bond|0)>=50&&!S._cpB){S._cpB=1;S.luck=(S.luck|0)+Math.min(5,Math.floor(C.bond/20))}}la=a}catch(e){}},2500)}
 setInterval(()=>{try{const e=$('end');if(!e||!e.classList.contains('on')||!hasS()||S._cpRec)return;S._cpRec=1;const cp=S._cp,C=ld();if(!C||!cp||!cp.met)return;
