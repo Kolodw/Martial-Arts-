@@ -42960,3 +42960,5 @@ try{setTimeout(()=>{try{wLoad('bwild').catch(()=>setTimeout(()=>wLoad('bwild').c
 // BLOCK 350: 🏝️ ติดเกาะ เบต้า (w/isle.js) — ทะเลไทยยุคปัจจุบัน · 1 วัน = 1 เหตุการณ์ · การ์ดอยู่ในหมวด 🏙️ ยุคปัจจุบัน — ทางเข้าเท่านั้น
 // ============================================================
 try{setTimeout(()=>{try{wLoad('isle').catch(()=>setTimeout(()=>wLoad('isle').catch(()=>{}),6000))}catch(e){}},2000)}catch(e){console.error('block350',e)}
+// BLOCK 351: 🧭 แถบบนแบบใหม่ (ป้ายอายุใต้รูป · แถบชีวิต/ทะลวงมีป้าย · ปุ่ม ▾ ดูสถานะเต็ม · UI Moments: Tide Progress / Bell Toggle) — โหลด /w/top2.js
+try{setTimeout(()=>{try{wLoad('top2').catch(()=>setTimeout(()=>{try{wLoad('top2').catch(()=>{})}catch(e){}},5000))}catch(e){}},700)}catch(e){console.error('block351',e)}

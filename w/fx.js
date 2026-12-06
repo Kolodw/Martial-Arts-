@@ -63,7 +63,8 @@ let gP=null,gM=null,gT=0;
 const fmtN=n=>{try{return Math.round(n).toLocaleString('en-US')}catch(e){return String(Math.round(n))}};
 function gainChip(){try{if(!S||!S.alive){gP=gM=null;return}const pw=+(S.power||0),mo=+((S.mw&&typeof S.mw.money==='number'&&typeof S.money!=='number')?S.mw.money:(S.money||0));
  const dp=gP==null?0:pw-gP,dm=gM==null?0:mo-gM;gP=pw;gM=mo;if(quiet())return;
- const bigP=dp>=Math.max(50,(pw-dp)*.05),bigM=false; // เงินมีป้าย 💰 ของเดิมอยู่แล้ว ไม่ขึ้นซ้ำif(!bigP&&!bigM)return;const now=Date.now();if(now-gT<2500)return;gT=now;
+ const bigP=dp>=Math.max(50,(pw-dp)*.05),bigM=false; // เงินมีป้าย 💰 ของเดิมอยู่แล้ว ไม่ขึ้นซ้ำ
+ if(!bigP&&!bigM)return;const now=Date.now();if(now-gT<2500)return;gT=now;
  const a=$i('gAge');if(!a||!a.offsetParent)return;const r=a.getBoundingClientRect();
  const c=D.createElement('div');c.className='fxGain';c.setAttribute('aria-hidden','true');c.textContent=[bigP?'⚡ +'+fmtN(dp):'',bigM?'💰 +'+fmtN(dm):''].filter(Boolean).join(' · ');
  c.style.left=Math.round(r.left)+'px';c.style.top=Math.round(r.bottom+6)+'px';D.body.appendChild(c);
