@@ -42759,7 +42759,7 @@ try{setTimeout(()=>{try{wLoad('gd27').catch(()=>setTimeout(()=>wLoad('gd27').cat
 // ============================================================
 // BLOCK 357: 📚 ชุดทั้งเว็บ ธ.ค. รอบ 3 (w/life3.js · H ล้วน) — ติดเกาะเป็นบทในชีวิตหลัก · 📖 นิยายชีวิต · 🌠 ธีมเดือน · 📊 สถิติของฉัน · 🟩 ตารางชะตาประจำวัน
 // ============================================================
-try{setTimeout(()=>{try{wLoad('life3').catch(()=>setTimeout(()=>wLoad('life3').catch(()=>{}),5000))}catch(e){}},2800)}catch(e){console.error('block357',e)}
+try{setTimeout(()=>{try{wLoad('life3').catch(()=>setTimeout(()=>wLoad('life3').catch(()=>{}),5000))}catch(e){}},2800)}catch(e){console.error('block358',e)}
 // BLOCK 354: 🏯 ภพของผู้เล่น ระยะ 1 (สร้างภพจากตัวเลือก · เล่น · อันดับ · คนรุ่นก่อน) — โหลด /w/pv.js · เหตุการณ์ใน /w/evp-pv.js · api pv* ใน api/online.js
 try{setTimeout(()=>{try{wLoad('pv').catch(()=>setTimeout(()=>{try{wLoad('pv').catch(()=>{})}catch(e){}},5000))}catch(e){}},1200)}catch(e){console.error('block354',e)}
 
@@ -42772,3 +42772,8 @@ try{setTimeout(()=>{try{wLoad('guard').catch(()=>{})}catch(e){}},2500)}catch(e){
 // BLOCK 356: 🛒 ร้านค้ากรอบเดียวจบ (w/stflow.js) — หน้าจ่ายเงิน/หยก วาดลงกรอบร้านเดิม · ปุ่มดัดแปลงจาก UI Moments (MIT) — ทางเข้าเท่านั้น
 // ============================================================
 try{setTimeout(()=>{try{wLoad('stflow').catch(()=>setTimeout(()=>wLoad('stflow').catch(()=>{}),5000))}catch(e){}},1200)}catch(e){console.error('block356',e)}
+
+// ============================================================
+// BLOCK 358: 🎨 ฉากพิกเซลแบบใหม่ (w/pxs.js) — สัดส่วนตรงกรอบ · ชุดสีประจำโลก · แสงตามเวลา · อากาศ · ฟ้าประจำโลก · ท่าทาง/อีโมต · พร็อพจากบันทึก — ทางเข้าเท่านั้น
+// ============================================================
+try{setTimeout(()=>{try{wLoad('pxs').catch(()=>setTimeout(()=>{try{wLoad('pxs').catch(()=>{})}catch(e){}},5000))}catch(e){}},900)}catch(e){console.error('block358',e)}
