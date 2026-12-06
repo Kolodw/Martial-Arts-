@@ -5206,6 +5206,36 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
         const out = []; while (L.length && out.length < 2) { const x = L.splice(Math.floor(Math.random() * L.length), 1)[0]; out.push({ m: x.m, n: x.n || '' }) }
         return res.json({ m: out });
       }
+      // 🤝 ติดเกาะคู่: dnew (สร้างห้อง · seed สุ่มจากเซิร์ฟเวอร์) · dget (เข้าห้อง/ดึงของฝาก) · dput (ฝากของ/ข้อความ/สถานะ) — ห้องอยู่ 7 วัน
+      if (o === 'dnew' || o === 'dget' || o === 'dput') {
+        const DK = c => 'isl:duo:' + c, IT = ['wood', 'rope', 'bottle', 'knife', 'fishd', 'herb', 'vine', 'stone', 'leaf', 'kit', 'torch', 'coco', 'egg'];
+        if (o === 'dnew') {
+          if (!(await cmd('SET', 'isldn:' + id, 1, 'NX', 'EX', 30))) return res.json({ ok: 0, rate: 1 });
+          const AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = ''; for (let i = 0; i < 6; i++) c += AL[Math.floor(Math.random() * AL.length)];
+          const R = { s: Math.floor(Math.random() * 4294967295), a: id, b: '', da: [], db: [], sa: null, sb: null, t: now };
+          await cmd('SET', DK(c), JSON.stringify(R), 'EX', 86400 * 7);
+          return res.json({ ok: 1, c, s: R.s });
+        }
+        const c = String(b.c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); if (c.length !== 6) return res.json({ ok: 0 });
+        const R = jp(await cmd('GET', DK(c))); if (!R) return res.json({ ok: 0, none: 1 });
+        let side = R.a === id ? 'a' : R.b === id ? 'b' : '';
+        if (!side && !R.b) { R.b = id; side = 'b' }
+        if (!side) return res.json({ ok: 0, full: 1 });
+        const ot = side === 'a' ? 'b' : 'a';
+        if (o === 'dget') {
+          const mine = R['d' + side] || []; R['d' + side] = [];
+          await cmd('SET', DK(c), JSON.stringify(R), 'KEEPTTL');
+          return res.json({ ok: 1, s: R.s, side, drops: mine, other: R['s' + ot] || null, joined: !!R.b });
+        }
+        if (!(await cmd('SET', 'isldp:' + id, 1, 'NX', 'EX', 4))) return res.json({ ok: 0, rate: 1 });
+        if (b.it || b.m) {
+          const it = IT.includes(b.it) ? b.it : '', m = noAdm(clean(b.m, 60)).replace(/[0-9๐-๙][0-9๐-๙\s\-.]{5,}/g, '***');
+          const L = R['d' + ot] || []; if (L.length < 30) L.push({ it, m, day: Math.max(1, Math.min(31, Math.floor(+b.day || 1))) }); R['d' + ot] = L;
+        }
+        if (b.st && typeof b.st === 'object') R['s' + side] = { day: Math.max(1, Math.min(31, Math.floor(+b.st.day || 1))), end: String(b.st.end || '').replace(/[^a-z]/g, '').slice(0, 8), n: noAdm(clean(b.st.n, 16)) || '' };
+        await cmd('SET', DK(c), JSON.stringify(R), 'KEEPTTL');
+        return res.json({ ok: 1 });
+      }
       const d = Math.floor(+b.d || 0), td = +new Date(now + 7 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
       if (!(d >= 20260101 && d <= 20991231) || Math.abs(d - td) > 1) return res.json({ ok: 0 });
       if (o === 'tput') {
@@ -5215,6 +5245,20 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
         const x = { b: bl, d: Math.max(1, Math.min(30, Math.floor(+b.dd || 1))), n: noAdm(clean(b.n, 16)) || '', u: id };
         await pipe([['LPUSH', 'isl:tr:' + d, JSON.stringify(x)], ['LTRIM', 'isl:tr:' + d, 0, 99], ['EXPIRE', 'isl:tr:' + d, 86400 * 3]]);
         return res.json({ ok: 1 });
+      }
+      // 🪦 ผีเกาะ: ผู้เล่นที่ตายบนเกาะประจำวัน ทิ้งคำสุดท้ายไว้ให้คนอื่นเจอ
+      if (o === 'gput') {
+        if (!(await cmd('SET', 'islg:' + id, 1, 'NX', 'EX', 300))) return res.json({ ok: 0, rate: 1 });
+        if (await isBanned()) return res.json({ ok: 1 });
+        const m = noAdm(clean(b.m, 80)).replace(/[0-9๐-๙][0-9๐-๙\s\-.]{5,}/g, '***').trim();
+        const x = { m, n: noAdm(clean(b.n, 16)) || '', dd: Math.max(1, Math.min(30, Math.floor(+b.dd || 1))), c: clean(b.cz, 20), u: id };
+        await pipe([['LPUSH', 'isl:gh:' + d, JSON.stringify(x)], ['LTRIM', 'isl:gh:' + d, 0, 99], ['EXPIRE', 'isl:gh:' + d, 86400 * 3]]);
+        return res.json({ ok: 1 });
+      }
+      if (o === 'gget') {
+        const L = ((await cmd('LRANGE', 'isl:gh:' + d, 0, 99)) || []).map(jp).filter(x => x && x.u !== id);
+        if (!L.length) return res.json({ g: null });
+        const x = L[Math.floor(Math.random() * L.length)]; return res.json({ g: { m: x.m, n: x.n, dd: x.dd, c: x.c } });
       }
       if (o === 'tget') {
         const L = ((await cmd('LRANGE', 'isl:tr:' + d, 0, 99)) || []).map(jp).filter(x => x && x.u !== id && Array.isArray(x.b));

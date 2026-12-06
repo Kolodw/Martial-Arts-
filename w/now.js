@@ -56,7 +56,7 @@ window._now={open,set,fc,todo,extra,xgo,tipsReset(){LSs('murim_tips',{});try{toa
 // 🌟 ระบบเสริม: ปลดทีละขั้นตามจำนวนชีวิตที่จบ (คนใหม่ไม่โดนเทใส่ทีเดียว) · ปลดใหม่แจ้งตอนเริ่มชีวิต · ป้าย "ใหม่" จนกว่าจะกดเข้า
 //  [ไอคอน, ชื่อ, ตัวแปรที่ต้องมี, คำสั่ง, ชื่ออังกฤษ, ปลดเมื่อจบครบกี่ชีวิต, คำอธิบาย, คำอธิบายอังกฤษ]
 const XB=[['🏡','บ้านตระกูล','_idl',"_idl.hub('home')",'Family Home',1,'ชีวิตเดินต่อตอนปิดเกม · ต้นไม้ชะตา · ส่งคนเดินทาง','Idle life · fate tree · travel'],
- ['🌳','ต้นตระกูลข้ามชาติ','treeOpen',"treeOpen()",'Family Tree',1,'ทุกชีวิตที่จบต่อกันเป็นต้นไม้','Every life joined as one tree'],
+ ['🌳','ต้นตระกูลข้ามชาติ','treeOpen',"treeOpen()",'Family Tree',1,'ทุกชีวิตที่จบต่อกันเป็นต้นไม้','Every life joined as one tree'],['📖','นิยายชีวิต','lnovOpen',"lnovOpen()",'Life Novels',1,'ชีวิตที่จบแล้วเรียบเรียงเป็นนิยาย แชร์ได้','Finished lives retold as novels'],['📊','สถิติของฉัน','pstOpen',"pstOpen()",'My Stats',1,'ตายเพราะอะไรบ่อย ชอบเลือกทางไหน','How you die, how you choose'],['🏝️','ติดเกาะ','isleOpen',"isleOpen()",'Castaway',0,'เอาตัวรอดบนเกาะร้างทะเลไทย','Survive a deserted Thai island'],
  ['🏮','ตลาดยุทธภพ','_mkt',"_mkt.open('mk')",'Jianghu Market',2,'ของตกทอด · วิญญาณรับจ้าง · สายเลือด','Relics · ghosts · bloodlines'],
  ['🗓️','ฤดูกาล','ssnOpen',"ssnOpen()",'Season',3,'ภารกิจสัปดาห์ · เป้าหมายร่วมทั้งเซิร์ฟ','Weekly missions · server goal'],
  ['📅','ปฏิทิน · ทัวร์รายวัน','calOpen',"calOpen('ev')",'Calendar · Daily Cup',3,'เทศกาล · ทัวร์มินิเกมแข่งทั้งเว็บ','Festivals · daily minigame cup'],

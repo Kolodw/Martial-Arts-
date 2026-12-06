@@ -42756,6 +42756,10 @@ try{setTimeout(()=>{try{wLoad('jade').catch(()=>setTimeout(()=>wLoad('jade').cat
 // BLOCK 353: 📚 คู่มือ + 📖 สารานุกรม ชุดอัปเดต ธ.ค. 2026 (w/gd27.js · ข้อมูลล้วน · การ์ดคู่มือ 25 ใบ + หมวดสารานุกรม 6 หมวด)
 // ============================================================
 try{setTimeout(()=>{try{wLoad('gd27').catch(()=>setTimeout(()=>wLoad('gd27').catch(()=>{}),5000))}catch(e){}},1200)}catch(e){console.error('block353',e)}
+// ============================================================
+// BLOCK 357: 📚 ชุดทั้งเว็บ ธ.ค. รอบ 3 (w/life3.js · H ล้วน) — ติดเกาะเป็นบทในชีวิตหลัก · 📖 นิยายชีวิต · 🌠 ธีมเดือน · 📊 สถิติของฉัน · 🟩 ตารางชะตาประจำวัน
+// ============================================================
+try{setTimeout(()=>{try{wLoad('life3').catch(()=>setTimeout(()=>wLoad('life3').catch(()=>{}),5000))}catch(e){}},2800)}catch(e){console.error('block357',e)}
 // BLOCK 354: 🏯 ภพของผู้เล่น ระยะ 1 (สร้างภพจากตัวเลือก · เล่น · อันดับ · คนรุ่นก่อน) — โหลด /w/pv.js · เหตุการณ์ใน /w/evp-pv.js · api pv* ใน api/online.js
 try{setTimeout(()=>{try{wLoad('pv').catch(()=>setTimeout(()=>{try{wLoad('pv').catch(()=>{})}catch(e){}},5000))}catch(e){}},1200)}catch(e){console.error('block354',e)}
 

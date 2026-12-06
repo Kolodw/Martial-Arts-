@@ -659,9 +659,11 @@ function shareCard(){const g=RUN();if(!g)return;const D=END[g.end]||END.dead,t=T
  cv.toBlob(async bl=>{if(!bl)return;const f=new File([bl],'isle.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'ติดเกาะ'});return}}catch(e){if(e&&e.name==='AbortError')return}
   const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download='isle.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1500)},'image/png')}
 
+// ส่วนขยายชั้นถัดไป (w/isle3.js) ใช้ตัวช่วยภายในเหล่านี้
+X._={G,pk,clamp,cpH,cpG,cpN,inv,eat,gath,pkOn,P,TTL,TT,ITEM,PERK,PERKO,NIGHT,ENDTX,DEATH,ARC,SMALL,EVX,mg,snd,drawScene,netPost,myName,loseCp,sim,RUN,MG,H};
 return X};
 // 🌀 ประตูมิติ: เกิดในยุทธภพต่อ → บรรทัดเปิดเรื่อง + ของขวัญเล็กๆ (ชีวิตละครั้ง)
 try{const hook=()=>{if(!window.H)return setTimeout(hook,1500);H.on('life','isle-portal',S=>{try{if(!localStorage.getItem('murim_isle_portal'))return;localStorage.removeItem('murim_isle_portal');
- setTimeout(()=>{try{if(typeof log==='function')log('🌀 คุณจำได้รางๆ ว่าเคยติดอยู่บนเกาะร้างกลางทะเลไทย ก่อนเดินเข้าวงหินที่สลักอักษรโบราณ… แล้วตื่นขึ้นมาในยุทธภพ','myth',true);if(window.S){S.int=(S.int||0)+3;S.fame=(S.fame||0)+5}}catch(e){}},1200)}catch(e){}})};hook()}catch(e){}
+ setTimeout(()=>{try{if(typeof log==='function')log('🌀 คุณจำได้รางๆ ว่าเคยติดอยู่บนเกาะร้างกลางทะเลไทย ก่อนเดินเข้าวงหินที่สลักอักษรโบราณ… แล้วตื่นขึ้นมาในยุทธภพ','myth',true);if(typeof S!=='undefined'&&S){S.int=(S.int||0)+3;S.fame=(S.fame||0)+5}}catch(e){}},1200)}catch(e){}})};hook()}catch(e){}
 try{wReady('isle2')}catch(e){}
 })();

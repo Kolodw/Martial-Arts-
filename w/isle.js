@@ -147,7 +147,7 @@ function newGame(seed,daily,opt){
  log('— วันที่ 1 · ⛅ เมฆครึ้มหลังพายุ —','n');
  if(X)X.init(G,opt||{});
 }
-const save=()=>{if(G&&!G.end&&!G.sim)LP('murim_isle_run',Object.assign({},G,{ev:null}))};
+const save=()=>{if(G&&!G.end&&!G.sim&&!G.life)LP('murim_isle_run',Object.assign({},G,{ev:null}))};
 
 // ---------- เดินวัน ----------
 // 1 วัน = 1 เหตุการณ์: dawn(อากาศ/ผลตามนัด) → pickDay() เลือกเรื่องของวัน → ผู้เล่นเลือก → done(ผล) → ▶ วันถัดไป → nextDay(ลดค่า/พักฟื้น)
@@ -524,10 +524,10 @@ function intro(){
 const newPeek=seed=>['longtail','squid','dive'][Math.floor(rngOf(seed^0x51ED)()*3)];
 function startRun(rnd,opt){const run=LG('murim_isle_run',null);if(!opt&&run&&!run.end&&!confirm('ทิ้งรอบที่เล่นค้างไว้แล้วเริ่มใหม่?'))return;
  if(X&&!opt)return X.pickItem(o=>startRun(rnd,o));
- newGame(rnd?(Math.random()*4294967295)>>>0:today(),!rnd,opt);pickDay();save();draw();$$('isS').scrollTop=0;vb(30);if(X)X.onStart()}
-function xInit(){if(X||typeof window._isle2!=='function')return;try{X=window._isle2(A())}catch(e){console.error('isle2',e);X=null}}
+ const fixed=opt&&opt.seed!=null;newGame(fixed?(opt.seed>>>0):rnd?(Math.random()*4294967295)>>>0:today(),!rnd&&!fixed,opt);pickDay();save();draw();$$('isS').scrollTop=0;vb(30);if(X)X.onStart()}
+function xInit(){if(X||typeof window._isle2!=='function')return;try{X=window._isle2(A());if(typeof window._isle3==='function')window._isle3(X,A())}catch(e){console.error('isle2',e);X=null}}
 window.isleOpen=function(){root();G=null;xInit();if(X)return intro();const M=$$('isMain');if(M)M.innerHTML='<button class="isX" data-a="x">✕</button><div class="note" style="margin-top:40px">🌊 กำลังพาเรือเข้าฝั่ง…</div>';
- let did=0;const go=()=>{if(did)return;did=1;xInit();if($$('isS')&&!G)intro()};try{(window.wLoad?wLoad('isle2'):Promise.reject()).then(go,go)}catch(e){go()}setTimeout(go,6000)};
+ let did=0;const go=()=>{if(did)return;did=1;xInit();if($$('isS')&&!G)intro()};try{(window.wLoad?wLoad('isle2').then(()=>wLoad('isle3').catch(()=>{})):Promise.reject()).then(go,go)}catch(e){go()}setTimeout(go,6000)};
 window.isleClose=function(){save();if(X)try{X.onClose()}catch(e){}G=null;const s=$$('isS');if(s)s.remove()};
 
 // ---------- การ์ดหน้าแรก ----------
@@ -560,6 +560,8 @@ function mount(){try{const P=$$('wPick');if(!P)return;const S0=P.querySelector('
  const go=e.querySelector('.go');if(go&&go.textContent!==lbl)go.textContent=lbl;
  if(isMod&&vis&&!document.hidden&&!document.body.classList.contains('mRM')&&FR){fr^=1;const c=e.querySelector('canvas'),x=c.getContext('2d');x.drawImage(FR[fr],0,0)}}catch(x){}}
 setInterval(mount,800);mount();
+// 🤝 ลิงก์ติดเกาะคู่ /?isl=รหัส → เปิดหน้าติดเกาะให้เอง (isle3 จัดการเข้าห้อง)
+try{const q=new URLSearchParams(location.search).get('isl');if(q&&/^[A-Z0-9]{6}$/.test(q)){window._islDuo=q;setTimeout(()=>{try{isleOpen()}catch(e){}},2600)}}catch(e){}
 
 // ---------- ดีบัก/จำลอง ----------
 function sim(n,seed){const out={},days=[];const keep=G;for(let r=0;r<(n||50);r++){newGame(seed!=null?seed+r:(Math.random()*1e9)>>>0,false,{item:['knife','lighter','phone','repel','doll'][r%5],sim:1});G.sim=1;pickDay();let g=0;
