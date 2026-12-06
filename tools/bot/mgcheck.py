@@ -23,7 +23,7 @@ with sync_playwright() as p:
     except Exception: b = p.chromium.launch()
     for w in WORLDS:
         pg = b.new_page(viewport={'width': 390, 'height': 844}); errs = []
-        pg.on('pageerror', lambda e: errs.append(str(e)[:160]))
+        pg.on('pageerror', lambda e: errs.append((str(e)[:160]+' @ '+' | '.join([l.strip() for l in str(getattr(e,'stack','') or '').split('\n')[1:3]]))[:420]))
         pg.add_init_script('try{localStorage.setItem("murim_coach","\\"done\\"");["murim_ctour","murim_ctour2","murim_coOff"].forEach(k=>localStorage.setItem(k,"1"))}catch(e){}')
         pg.goto(URL); pg.wait_for_timeout(6000)
         pg.evaluate("()=>{try{document.querySelectorAll('#cpOv,#coach').forEach(e=>e.remove());closeM();choice._cur=null;" + SJ.get(w, f"wpSel('{w}');qStart()") + "}catch(e){}}")
