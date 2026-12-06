@@ -19342,9 +19342,9 @@ function maGhost(sn,cls,ms,inMask){if(!sn)return null;const g0=sn.c;g0.classList
  (inMask?$('mask'):document.body).appendChild(g0);try{g0.scrollTop=sn.sc}catch(e){}setTimeout(()=>{try{g0.remove()}catch(e){}},ms);return g0}
 function maKind(k,M){if(MA_LOCK(k))return'sheet';if(MA_ALERT.test(k||''))return'alert';const big=M.querySelector('.tabs,.mgrid,.tmgrid,.sysbox,#chatBox,.gdc,.item');if(!big&&(M.textContent||'').length<420&&M.querySelector('.brow'))return'alert';
  const t=MA.tap;if(t&&!t.inM&&Date.now()-t.t<600&&t.y<innerHeight*.58)return'zoom';return'sheet'}
-function maStagger(M){let i=0;[...M.children].forEach(ch=>{if(ch.classList.contains('xbtn')||ch.classList.contains('maGrab')||ch.classList.contains('maGhost'))return;ch.style.setProperty('--i',Math.min(i++,14))})}
+function maStagger(M){let i=0;[...M.children].forEach(ch=>{if(ch.classList.contains('xbtn')||ch.classList.contains('maGrab')||ch.classList.contains('maGhost'))return;ch.style.setProperty('--i',Math.min(i++,7))})}
 function maGrab(M,k){if(M.querySelector(':scope>.maGrab'))return;M.insertAdjacentHTML('afterbegin',`<div class="maGrab${MA_LOCK(k)?' lock':''}"><i></i></div>`)}
-function maRun(M,cls){M.classList.remove('maSheet','maZoom','maAlert','maPush','maPop','maIn','maLite','maDone');void M.offsetWidth;cls.split(' ').forEach(c=>c&&M.classList.add(c));clearTimeout(M._maT);M._maT=setTimeout(()=>{M.classList.add('maDone');M.classList.remove('maSheet','maZoom','maAlert','maPush','maPop','maLite');M.style.transformOrigin=''},700)}
+function maRun(M,cls){M.classList.remove('maSheet','maZoom','maAlert','maPush','maPop','maIn','maLite','maDone');void M.offsetWidth;cls.split(' ').forEach(c=>c&&M.classList.add(c));clearTimeout(M._maT);M._maT=setTimeout(()=>{M.classList.add('maDone');M.classList.remove('maSheet','maZoom','maAlert','maPush','maPop','maLite');M.style.transformOrigin=''},480)}
 {const _mdA=modal;modal=function(html,k){const M=$('modal'),on=maOn();let wasOpen=modalOpen&&$('mask').classList.contains('on'),prevK=M.dataset.k||'',sn=null;
  const cl=MA.closed;if(!wasOpen&&cl&&Date.now()-cl.t<120){wasOpen=true;prevK=cl.k;sn=cl.sn;try{cl.g&&cl.g.remove();cl.bd&&cl.bd.remove()}catch(e){}MA.closed=null}
  else if(wasOpen&&on&&(k||'')!==prevK)sn=maSnap();
@@ -19356,10 +19356,10 @@ function maRun(M,cls){M.classList.remove('maSheet','maZoom','maAlert','maPush','
    if(shown)maRun(M,'ma'+kind[0].toUpperCase()+kind.slice(1)+(kind==='alert'?'':' maIn'))}
   else if(k===prevK){M.classList.remove('maIn');if(MA.mode!=='alert')maGrab(M,k)}
   else{const st=MA.stack,pop=st.length>=2&&st[st.length-2]===k;if(pop)st.pop();else{st.push(k);if(st.length>8)st.shift()}
-   if(MA.mode!=='alert'&&!MA_ALERT.test(k))maGrab(M,k);maStagger(M);maGhost(sn,pop?'maPopOut':'maPushOut',360,true);maRun(M,(pop?'maPop':'maPush')+' maIn')}}catch(e){console.error(e)}return r}}
+   if(MA.mode!=='alert'&&!MA_ALERT.test(k))maGrab(M,k);maStagger(M);maGhost(sn,pop?'maPopOut':'maPushOut',260,true);maRun(M,(pop?'maPop':'maPush')+' maIn')}}catch(e){console.error(e)}return r}}
 {const _cmA=closeM;closeM=function(){const M=$('modal'),on=maOn()===2,was=$('mask').classList.contains('on')&&modalOpen,k=M.dataset.k||'';const sn=on&&was?maSnap():null;const r=_cmA.apply(this,arguments);
- try{if(sn){const mode=MA.mode||'sheet',bd=document.createElement('div');bd.className='maBdOut';document.body.appendChild(bd);setTimeout(()=>{try{bd.remove()}catch(e){}},300);
-  const cls=mode==='zoom'?'maZoomOut':mode==='alert'?'maAlertOut':'maSheetOut';if(mode==='zoom')sn.c.style.transformOrigin=M.style.transformOrigin||'50% 50%';const g=maGhost(sn,cls,300,false);MA.closed={t:Date.now(),k,sn:maSnap0(sn),g,bd};MA.stack=[]}}catch(e){}return r}}
+ try{if(sn){const mode=MA.mode||'sheet',bd=document.createElement('div');bd.className='maBdOut';document.body.appendChild(bd);setTimeout(()=>{try{bd.remove()}catch(e){}},220);
+  const cls=mode==='zoom'?'maZoomOut':mode==='alert'?'maAlertOut':'maSheetOut';if(mode==='zoom')sn.c.style.transformOrigin=M.style.transformOrigin||'50% 50%';const g=maGhost(sn,cls,220,false);MA.closed={t:Date.now(),k,sn:maSnap0(sn),g,bd};MA.stack=[]}}catch(e){}return r}}
 function maSnap0(sn){try{const c=sn.c.cloneNode(true);c.classList.remove('maGhost','maSheetOut','maZoomOut','maAlertOut');['position','left','top','width','height','maxHeight','margin','pointerEvents','overflow','transformOrigin'].forEach(p=>c.style[p]='');return{c,r:sn.r,sc:sn.sc}}catch(e){return null}}
 // ปัดลงเพื่อปิด (ที่ขีดจับ/หัวข้อ) · ปัดจากขอบซ้ายเพื่อย้อนกลับ
 (()=>{let d=null;const M=()=>$('modal');
@@ -19378,32 +19378,33 @@ function maSnap0(sn){try{const c=sn.c.cloneNode(true);c.classList.remove('maGhos
   else{m.style.transform='';m.style.opacity='';setTimeout(()=>{if(m)m.style.transition=''},340)}};
  document.addEventListener('pointerup',up,{passive:true});document.addEventListener('pointercancel',up,{passive:true})})();
 (()=>{const st=document.createElement('style');st.textContent=`
-body.tuOn .mask.on{animation:maBd .3s ease both}@keyframes maBd{from{background-color:rgba(0,0,0,0)}}
+body.tuOn .mask.on{animation:maBd .2s ease-out both}@keyframes maBd{from{background-color:rgba(0,0,0,0)}}
 body.tuOn.fxHi .mask.on{backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-.maBdOut{position:fixed;inset:0;z-index:49;background:#000a;pointer-events:none;animation:maBdO .28s ease forwards}@keyframes maBdO{to{background-color:rgba(0,0,0,0)}}
-#modal.maSheet{animation:maSheet .46s cubic-bezier(.18,.9,.25,1) both!important}@keyframes maSheet{0%{transform:translateY(58vh);opacity:.3}62%{transform:translateY(-7px);opacity:1}82%{transform:translateY(2px)}100%{transform:none}}
-#modal.maZoom{animation:maZoom .42s cubic-bezier(.2,.9,.3,1) both!important}@keyframes maZoom{0%{transform:scale(.18);opacity:0;border-radius:40px}65%{transform:scale(1.025);opacity:1}100%{transform:none}}
-#modal.maAlert{animation:maAlert .24s cubic-bezier(.2,.9,.3,1) both!important}@keyframes maAlert{from{transform:scale(1.12);opacity:0}to{transform:none;opacity:1}}
-#modal.maPush{animation:maPushIn .34s cubic-bezier(.2,.9,.3,1) both!important}@keyframes maPushIn{from{transform:translateX(40%);opacity:0}to{transform:none;opacity:1}}
-#modal.maPop{animation:maPopIn .34s cubic-bezier(.2,.9,.3,1) both!important}@keyframes maPopIn{from{transform:translateX(-30%);opacity:0}to{transform:none;opacity:1}}
-#modal.maLite{animation:maLite .2s ease both!important}@keyframes maLite{from{opacity:0}}
+.maBdOut{position:fixed;inset:0;z-index:49;background:#000a;pointer-events:none;animation:maBdO .18s ease-in forwards}@keyframes maBdO{to{background-color:rgba(0,0,0,0)}}
+#modal.maSheet{animation:maSheet .32s cubic-bezier(.22,1,.36,1) both!important}@keyframes maSheet{0%{transform:translateY(42vh);opacity:.4}60%{opacity:1}100%{transform:none}}
+#modal.maZoom{animation:maZoom .28s cubic-bezier(.22,1,.36,1) both!important}@keyframes maZoom{0%{transform:scale(.3);opacity:0;border-radius:40px}55%{opacity:1}100%{transform:none}}
+#modal.maAlert{animation:maAlert .2s cubic-bezier(.22,1,.36,1) both!important}@keyframes maAlert{from{transform:scale(1.12);opacity:0}to{transform:none;opacity:1}}
+#modal.maPush{animation:maPushIn .26s cubic-bezier(.22,1,.36,1) both!important}@keyframes maPushIn{from{transform:translateX(40%);opacity:0}to{transform:none;opacity:1}}
+#modal.maPop{animation:maPopIn .26s cubic-bezier(.22,1,.36,1) both!important}@keyframes maPopIn{from{transform:translateX(-30%);opacity:0}to{transform:none;opacity:1}}
+#modal.maLite{animation:maLite .16s ease-out both!important}@keyframes maLite{from{opacity:0}}
 #modal.maDone{animation:none!important}#modal.maDone.maIn>*{animation-play-state:running}.maGhost{z-index:0;box-sizing:border-box}.mask>#modal{z-index:1}
-.maPushOut{animation:maPushOut .34s cubic-bezier(.4,0,.6,1) forwards}@keyframes maPushOut{to{transform:translateX(-26%) scale(.96);opacity:0}}
-.maPopOut{animation:maPopOut .34s cubic-bezier(.4,0,.6,1) forwards}@keyframes maPopOut{to{transform:translateX(38%);opacity:0}}
-.maSheetOut{z-index:51;animation:maSheetOut .28s cubic-bezier(.4,0,.8,.6) forwards}@keyframes maSheetOut{to{transform:translateY(46vh);opacity:0}}
-.maZoomOut{z-index:51;animation:maZoomOut .26s cubic-bezier(.4,0,.8,.6) forwards}@keyframes maZoomOut{to{transform:scale(.2);opacity:0}}
-.maAlertOut{z-index:51;animation:maAlertOut .18s ease forwards}@keyframes maAlertOut{to{transform:scale(.94);opacity:0}}
-#modal.maIn>*:not(.xbtn):not(.maGrab):not(.maGhost){animation:maItem .4s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--i,0) * 28ms + 70ms)}@keyframes maItem{from{opacity:0;transform:translateY(10px)}}
+.maPushOut{animation:maPushOut .22s cubic-bezier(.55,0,1,.45) forwards}@keyframes maPushOut{to{transform:translateX(-26%) scale(.96);opacity:0}}
+.maPopOut{animation:maPopOut .22s cubic-bezier(.55,0,1,.45) forwards}@keyframes maPopOut{to{transform:translateX(38%);opacity:0}}
+.maSheetOut{z-index:51;animation:maSheetOut .18s cubic-bezier(.55,0,1,.45) forwards}@keyframes maSheetOut{to{transform:translateY(30vh);opacity:0}}
+.maZoomOut{z-index:51;animation:maZoomOut .16s cubic-bezier(.55,0,1,.45) forwards}@keyframes maZoomOut{to{transform:scale(.5);opacity:0}}
+.maAlertOut{z-index:51;animation:maAlertOut .14s ease-in forwards}@keyframes maAlertOut{to{transform:scale(.94);opacity:0}}
+#modal.maIn>*:not(.xbtn):not(.maGrab):not(.maGhost){animation:maItem .28s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0) * 22ms + 40ms)}@keyframes maItem{from{opacity:0;transform:translateY(8px)}}
 #modal>.maGrab{position:sticky;top:-16px;margin:-12px auto 4px;width:100%;height:16px;display:flex;justify-content:center;align-items:center;touch-action:none;cursor:grab;z-index:3}
 #modal>.maGrab i{display:block;width:38px;height:5px;border-radius:999px;background:color-mix(in srgb,var(--ink,#ccc) 30%,transparent)}#modal>.maGrab.lock i{opacity:.35}
-body:not(.tuOn) #modal>.maGrab{display:none}`;document.head.appendChild(st)})();
+body:not(.tuOn) #modal>.maGrab{display:none}
+@media (prefers-reduced-motion:reduce){#mask.on #modal{animation:maRdF .12s ease-out both!important}.maGhost,.maBdOut{display:none!important}}@keyframes maRdF{from{opacity:0}}`;document.head.appendChild(st)})();
 setInterval(()=>{try{document.body.classList.toggle('fxHi',typeof fxQ!=='undefined'&&fxQ>=2)}catch(e){}},1500);
 
 
 // หน้าจอคอม: หน้าต่างลอยขึ้นเบาๆ แทนการไถจากขอบล่าง · ไม่แสดงขีดจับ (ใช้เมาส์)
 (()=>{const st=document.createElement('style');st.textContent=`@media (min-width:900px) and (hover:hover){
-#modal.maSheet{animation:maDesk .34s cubic-bezier(.2,.9,.3,1) both!important}@keyframes maDesk{from{transform:translateY(26px) scale(.97);opacity:0}to{transform:none;opacity:1}}
-.maSheetOut{animation:maDeskOut .22s ease forwards!important}@keyframes maDeskOut{to{transform:translateY(18px) scale(.97);opacity:0}}
+#modal.maSheet{animation:maDesk .24s cubic-bezier(.22,1,.36,1) both!important}@keyframes maDesk{from{transform:translateY(26px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.maSheetOut{animation:maDeskOut .16s ease-in forwards!important}@keyframes maDeskOut{to{transform:translateY(18px) scale(.97);opacity:0}}
 #modal>.maGrab{display:none}}`;document.head.appendChild(st)})();
 
 

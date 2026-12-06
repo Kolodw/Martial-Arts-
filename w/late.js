@@ -6050,11 +6050,11 @@ body.mUI.mImm #mAgeC{opacity:1;transform:none}
 body.mUI.mImm #mSwp{display:block}
 #mSwp:after{content:'';position:absolute;left:50%;bottom:6px;width:46px;height:5px;margin-left:-23px;border-radius:3px;background:#ffffff40}
 /* ---------- หน้าต่างเลื่อนจากล่าง ---------- */
-body.mUI #mask.on.mSh{align-items:flex-end!important;padding:0!important;animation:mFade .22s ease-out}
-body.mUI #mask.mSh #modal{width:100%!important;max-width:620px!important;margin:0 auto!important;border-radius:24px 24px 0 0!important;max-height:90vh;max-height:90dvh;padding-top:24px!important;padding-bottom:calc(18px + env(safe-area-inset-bottom))!important;animation:mShUp .34s cubic-bezier(.2,.95,.3,1.06)!important;border-bottom:0!important;overscroll-behavior:contain;will-change:transform}
+body.mUI #mask.on.mSh{align-items:flex-end!important;padding:0!important;animation:mFade .2s ease-out}
+body.mUI #mask.mSh #modal{width:100%!important;max-width:620px!important;margin:0 auto!important;border-radius:24px 24px 0 0!important;max-height:90vh;max-height:90dvh;padding-top:24px!important;padding-bottom:calc(18px + env(safe-area-inset-bottom))!important;animation:mShUp .3s cubic-bezier(.22,1,.36,1)!important;border-bottom:0!important;overscroll-behavior:contain;will-change:transform}
 body.mUI #mask.mSh #modal.mDrag{animation:none!important;transition:none!important}
 body.mUI #mask.mSh #modal.mBack{transition:transform .3s cubic-bezier(.2,1.3,.4,1)!important}
-body.mUI #mask.mSh #modal.mOut{transition:transform .22s ease-in!important;transform:translateY(105%)!important}
+body.mUI #mask.mSh #modal.mOut{transition:transform .18s cubic-bezier(.55,0,1,.45)!important;transform:translateY(105%)!important}
 .mGrab{position:absolute;left:50%;top:9px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:currentColor;opacity:.28;pointer-events:none}
 @keyframes mShUp{from{transform:translateY(100%)}to{transform:none}}
 @keyframes mFade{from{background:#0000}}
@@ -6066,7 +6066,8 @@ body.mUI #mask.mSh #modal.mOut{transition:transform .22s ease-in!important;trans
 .mEmpty{text-align:center;opacity:.65;padding:18px 6px;font-size:13px}
 /* ---------- หน้าต่างลอย (ค่าเริ่มต้น) ---------- */
 body.mUI #mask.on:not(.mSh){backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-body.mUI #mask.on:not(.mSh) #modal{border-radius:20px!important;box-shadow:0 18px 50px #000c,0 0 0 1px #ffffff14!important;animation:mPop .3s cubic-bezier(.2,1.25,.4,1)!important}
+body.mUI #mask.on:not(.mSh) #modal{border-radius:20px!important;box-shadow:0 18px 50px #000c,0 0 0 1px #ffffff14!important}
+body.mUI:not(.tuOn) #mask.on:not(.mSh) #modal{animation:mPop .24s cubic-bezier(.22,1,.36,1)!important}
 @keyframes mPop{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
 /* ---------- บันทึกแบ่งตามปี ---------- */
 body.mUI #feed .yr{position:sticky;top:0;z-index:3;margin:8px 0 5px!important;cursor:pointer;pointer-events:none}
@@ -6142,7 +6143,7 @@ function decorate(k){try{const mk=$$('mask'),m=$$('modal');const on=shOk(k);mk.c
 (function(){const m=$$('modal');if(!m)return;let y0=null,dy=0,ok=false;
  m.addEventListener('touchstart',e=>{if(!$$('mask').classList.contains('mSh'))return;const t=e.touches[0];const top=m.getBoundingClientRect().top;ok=(m.scrollTop<=0)&&(t.clientY-top<120||m.scrollTop<=0);y0=ok?t.clientY:null;dy=0},{passive:true});
  m.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(m.scrollTop>0&&dy<=0){y0=null;return}if(dy>6){m.classList.add('mDrag');m.style.transform=`translateY(${Math.max(0,dy*.85)}px)`}},{passive:true});
- m.addEventListener('touchend',()=>{if(y0===null)return;y0=null;m.classList.remove('mDrag');if(dy>110){const act=dismissAct();if(act){m.classList.add('mOut');setTimeout(()=>{m.classList.remove('mOut');m.style.transform='';act()},200);return}}m.classList.add('mBack');m.style.transform='';setTimeout(()=>m.classList.remove('mBack'),320)},{passive:true});
+ m.addEventListener('touchend',()=>{if(y0===null)return;y0=null;m.classList.remove('mDrag');if(dy>110){const act=dismissAct();if(act){m.classList.add('mOut');setTimeout(()=>{m.classList.remove('mOut');m.style.transform='';act()},170);return}}m.classList.add('mBack');m.style.transform='';setTimeout(()=>m.classList.remove('mBack'),320)},{passive:true});
 })();
 function dismissAct(){const m=$$('modal');const vis=x=>x&&x.offsetParent!==null;const mn=m.querySelector('.minb');if(vis(mn))return()=>mn.click();const x=m.querySelector('.xbtn');if(vis(x))return()=>x.click();const b=[...m.querySelectorAll('button')].find(b=>vis(b)&&/^\s*(✕|×|ปิด|เสร็จแล้ว|ปิดหน้าต่าง)\s*$/.test(b.textContent));if(b)return()=>b.click();if(/^(mfoc|mbell|menu|bag|quests)$/.test(m.dataset.k||''))return()=>closeM();return null}
 
