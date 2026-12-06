@@ -37826,8 +37826,8 @@ openSpecSet=function(){};specAsk=function(){};
 {const _osMe=openSpectate;openSpectate=function(k){if(k==='@me'||adm())return _osMe.apply(this,arguments);toast('👁 ดูการเล่นของผู้เล่นอื่นได้เฉพาะแอดมิน')}}
 try{const _sp=window.spList;if(_sp)window.spList=function(){if(adm())return _sp.apply(this,arguments);toast('👁 ดูการเล่นของผู้เล่นอื่นได้เฉพาะแอดมิน')}}catch(e){}
 let LIVE=null;try{LIVE=ONL_NAV.live}catch(e){}
-const sync=()=>{try{const a=adm();document.body.classList.toggle('admLive',a);if(LIVE){if(a&&!ONL_NAV.live)ONL_NAV.live=LIVE;if(!a&&ONL_NAV.live)delete ONL_NAV.live}}catch(e){}};sync();setInterval(sync,2000);
-const st=document.createElement('style');st.textContent=`#watchBadge{display:none!important}body:not(.admLive) #modal [onclick*="openLiveList"],body:not(.admLive) #modal [onclick*="openSpectate"]:not([onclick*="@me"]),body:not(.admLive) #modal [onclick*="spList"],#modal [onclick*="openSpecSet"],body:not(.admLive) #modal [data-t="live"],body:not(.admLive) #modal [onclick*="'live'"]{display:none!important}`;document.head.appendChild(st);
+const sync=()=>{try{const a=adm();document.body.classList.toggle('admLive',a);if(ONL_NAV.live)delete ONL_NAV.live}catch(e){}};sync();setInterval(sync,2000);
+const st=document.createElement('style');st.textContent=`#watchBadge{display:none!important}#modal [onclick*="openLiveList"],body:not(.admLive) #modal [onclick*="openSpectate"]:not([onclick*="@me"]),body:not(.admLive) #modal [onclick*="spList"],#modal [onclick*="openSpecSet"],#modal [data-t="live"],#modal [onclick*="'live'"]{display:none!important}`;document.head.appendChild(st);
 })()}catch(e){console.error('block150',e)}
 
 // ============================================================
