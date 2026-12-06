@@ -6,13 +6,15 @@
 //  ไม่มีเหรียญในระยะ 1 · ไม่แตะเซฟ (ข้อมูลภพอยู่บนเซิร์ฟเวอร์ · ในชีวิตที่เล่นภพ เก็บแค่ S.pvK) · ไม่ห่อฟังก์ชันกลาง
 //  LS: murim_pvGo (ภพที่กดเล่น รอเริ่มชีวิต ≤2 นาที) · murim_pvSeen (สถิติภพของฉันที่เห็นล่าสุด) · murim_pvTab
 try{(()=>{if(window._pv)return;
-const D=document,$i=id=>D.getElementById(id);
+const D=document,B=D.body,$i=id=>D.getElementById(id);
 const LSg=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const E=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const X=()=>window._story||{};const eff=o=>{try{return X().eff?X().eff(o):''}catch(e){return''}};
 const rp=a=>a[Math.floor(Math.random()*a.length)];
-const tier=()=>{try{return Math.max(0,Math.min(3,+window.vipT()||0))}catch(e){return 0}};
+const adm=()=>{try{return typeof ADM!=='undefined'&&!!ADM.ok}catch(e){return false}};
+const ak=()=>{try{return adm()?String(LS.get('murim_admk','')||''):''}catch(e){return''}};
+const tier=()=>{try{return adm()?3:Math.max(0,Math.min(3,+window.vipT()||0))}catch(e){return 0}};
 const fmt=n=>{try{return Math.round(+n||0).toLocaleString('en-US')}catch(e){return String(n)}};
 const ago=t=>{const d=(Date.now()-t)/864e5;return d<1?'วันนี้':d<2?'เมื่อวาน':d<30?Math.floor(d)+' วันก่อน':Math.floor(d/30)+' เดือนก่อน'};
 
@@ -103,7 +105,7 @@ async function view(c){shell(busyT('กำลังเปิดภพ…'));let 
   <ul class="pvRl">${gl}${vl}${era}${foc}${rules}</ul>
   <div class="pvAct"><button type="button" class="pvGo" onclick="_pv.play()">▶ เกิดในภพนี้</button><button type="button" onclick="_pv.share()">🔗 แชร์ลิงก์</button></div>
   <h4>🏆 ${GOAL[P.g]&&P.g!=='power'?'อันดับ: '+GOAL[P.g].n:'คนที่ไปได้ไกลที่สุด'} <small>(${fmt(j.cnt)} คนเล่นจบ)</small></h4>${top}
-  <div class="pvFoot">${P.mine?`<button type="button" onclick="_pv.make('${E(P.c)}')">✏️ แก้ไข</button><button type="button" onclick="_pv.del()">🗑️ ลบภพ</button>`:`${j.done&&!j.liked?`<button type="button" onclick="_pv.like()">❤️ ถูกใจภพนี้</button>`:j.liked?'<span>❤️ คุณถูกใจแล้ว</span>':'<span class="pvSub">เล่นจบแล้วกดถูกใจได้</span>'}<button type="button" class="pvRep" onclick="_pv.rep()">🚩 รายงาน</button>`}</div>`)}
+  <div class="pvFoot">${P.mine?`<button type="button" onclick="_pv.make('${E(P.c)}')">✏️ แก้ไข</button><button type="button" onclick="_pv.del()">🗑️ ลบภพ</button>`:`${(j.done||adm())&&!j.liked?`<button type="button" onclick="_pv.like()">❤️ ถูกใจภพนี้</button>`:j.liked?'<span>❤️ คุณถูกใจแล้ว</span>':'<span class="pvSub">เล่นจบแล้วกดถูกใจได้</span>'}<button type="button" class="pvRep" onclick="_pv.rep()">🚩 รายงาน</button>`}</div>`)}
 
 // ---------------------------------------------------------------- สร้าง/แก้ไข
 let F=null;
@@ -170,7 +172,7 @@ function lock(n){modal(`<button class="xbtn" onclick="closeM()">✕</button><div
   <div class="pvAct"><button type="button" class="pvGo" onclick="closeM();try{vipMenu()}catch(e){}">🏮 ดูผู้สนับสนุน</button>${F?'<button type="button" onclick="_pv.back()">กลับไปสร้าง</button>':''}</div></div>`)}
 async function save(){const er=$i('pvErr');const set=t=>{if(er)er.textContent=t};
  if((F.n||'').trim().length<2)return set('ตั้งชื่อภพอย่างน้อย 2 ตัวอักษร');if(!F.f.length)return set('เลือกแนวเน้นอย่างน้อย 1 แนว');
- set('กำลังเปิดภพ…');let j=null;try{j=await api('pvnew',{c:F.c,n:F.n.trim(),d:(F.d||'').trim(),b:F.b,f:F.f,r:F.r,st:F.st,bg:(F.bg||'').trim(),col:F.col,un:LSg('murim_pname','')||'',e:F.e,g:F.g,df:F.df,m:(F.m||'').trim(),a:(F.a||'').trim(),v:{n:(F.v.n||'').trim(),ep:(F.v.ep||'').trim(),tr:F.v.tr,rel:F.v.rel}})}catch(e){}
+ set('กำลังเปิดภพ…');let j=null;try{j=await api('pvnew',{key:ak(),c:F.c,n:F.n.trim(),d:(F.d||'').trim(),b:F.b,f:F.f,r:F.r,st:F.st,bg:(F.bg||'').trim(),col:F.col,un:LSg('murim_pname','')||'',e:F.e,g:F.g,df:F.df,m:(F.m||'').trim(),a:(F.a||'').trim(),v:{n:(F.v.n||'').trim(),ep:(F.v.ep||'').trim(),tr:F.v.tr,rel:F.v.rel}})}catch(e){}
  if(!j||!j.ok){return set(j&&j.err==='slot'?`ภพของคุณเต็มโควตาแล้ว (${j.sl} ภพ) ลบภพเก่าในแท็บ "ของฉัน" ก่อน`:j&&j.err==='name'?'ชื่อนี้ใช้ไม่ได้ ลองชื่ออื่น':j&&j.rate?'ช้าลงหน่อย รอสักครู่แล้วกดอีกครั้ง':'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง')}
  const link=location.origin+'/?pv='+j.c;
  shell(`<h3>🏯 ภพเปิดแล้ว</h3>${cover(Object.assign({},j.P,{tr:j.P.tr}),1)}
@@ -180,7 +182,7 @@ async function save(){const er=$i('pvErr');const set=t=>{if(er)er.textContent=t}
 function copy(t){try{navigator.clipboard.writeText(t).then(()=>toast('คัดลอกลิงก์แล้ว'),()=>toast(t))}catch(e){toast(t)}}
 async function share(){if(!cur)return;const P=cur.P,u=location.origin+'/?pv='+P.c,t=`🏯 ${P.n} — ภพของผู้เล่นใน 1 ใน นวนิยาย${P.d?' · '+P.d:''}`;
  try{if(navigator.share){await navigator.share({title:P.n,text:t,url:u});return}}catch(e){if(e&&e.name==='AbortError')return}copy(u)}
-async function like(){if(!cur)return;try{const j=await api('pvlike',{c:cur.P.c});if(j&&j.ok){toast('❤️ ถูกใจแล้ว');view(cur.P.c)}else toast(j&&j.need?'เล่นภพนี้จนจบก่อนถึงจะกดถูกใจได้':'ไม่สำเร็จ')}catch(e){toast('ไม่สำเร็จ')}}
+async function like(){if(!cur)return;try{const j=await api('pvlike',{c:cur.P.c,key:ak()});if(j&&j.ok){toast('❤️ ถูกใจแล้ว');view(cur.P.c)}else toast(j&&j.need?'เล่นภพนี้จนจบก่อนถึงจะกดถูกใจได้':'ไม่สำเร็จ')}catch(e){toast('ไม่สำเร็จ')}}
 async function rep(){if(!cur)return;if(!confirm('รายงานภพนี้ว่าไม่เหมาะสม?\n(มีคนรายงานครบ 3 คน ภพจะถูกซ่อนจากหน้ารวม)'))return;try{await api('pvrep',{c:cur.P.c});toast('🚩 รับรายงานแล้ว ขอบคุณ')}catch(e){toast('ไม่สำเร็จ')}}
 async function del(){if(!cur)return;if(!confirm(`ลบภพ「${cur.P.n}」? อันดับและสถิติทั้งหมดจะหายไป`))return;try{const j=await api('pvdel',{c:cur.P.c});if(j&&j.ok){toast('ลบแล้ว');home('mine')}else toast('ลบไม่สำเร็จ')}catch(e){toast('ลบไม่สำเร็จ')}}
 
@@ -328,7 +330,7 @@ function endBox(){if(!endJ)return;const e=$i('end');if(!e||!e.offsetParent)retur
   ${GOAL[K.goal]?`<div class="pvGl">🎯 ${GOAL[K.goal].n}: ${scTxt(K.goal,R)}</div>`:''}${K.v&&K.v.n?`<div class="pvGl">👹 ${E(K.v.n)} — ${{kill:'ถูกคุณปราบ',redeem:'กลับใจเพราะคุณ',rule:'ถูกคุณแทนที่',serve:'คุณรับใช้เขาจนวันสุดท้าย',lose:'ชนะคุณ'}[(K.vs||{}).d]||'ศึกระหว่างคุณสองคนยังไม่จบ'}</div>`:''}
   <div class="pvAct">${!P.mine&&!j.liked?`<button type="button" onclick="_pv.likeEnd(this)">❤️ ถูกใจภพนี้</button>`:''}<button type="button" class="pvGo" onclick="_pv.again()">🔁 เกิดในภพนี้อีกรอบ</button><button type="button" onclick="_pv.view('${E(P.c)}')">🏆 อันดับ</button></div></div>`;
  e.insertBefore(b,e.firstChild)}
-async function likeEnd(btn){if(!endJ)return;try{const j=await api('pvlike',{c:endJ.j.P.c});if(j&&j.ok){btn.textContent='❤️ ถูกใจแล้ว';btn.disabled=true}}catch(e){}}
+async function likeEnd(btn){if(!endJ)return;try{const j=await api('pvlike',{c:endJ.j.P.c,key:ak()});if(j&&j.ok){btn.textContent='❤️ ถูกใจแล้ว';btn.disabled=true}}catch(e){}}
 function again(){if(!endJ)return;cur=endJ.j;play()}
 
 // ---------------------------------------------------------------- เปิดเกม: ลิงก์ ?pv= · ข่าวภพของฉัน
@@ -349,10 +351,11 @@ function mount(){try{const P=$i('wPick');if(!P)return;let e=$i('pvEnt');const an
 function mountNav(){try{for(const n of D.querySelectorAll('.nav')){if(!n.querySelector('[onclick^="goDaily"]')||n.querySelector('.navPv'))continue;
  const b=D.createElement('button');b.type='button';b.className='navPv';b.innerHTML='<i>🏯</i>Custom';b.onclick=()=>home();
  const g=n.querySelector('.navGd');if(g)g.insertAdjacentElement('afterend',b);else n.appendChild(b)}}catch(e){}}
-setInterval(()=>{mount();mountNav()},1500);mount();mountNav();
+setInterval(()=>{mount();mountNav();try{const a=adm();if(B.classList.contains('pvAdm')!==a)B.classList.toggle('pvAdm',a)}catch(e){}},1500);mount();mountNav();
 H.on('menu','pv',m=>{try{const g=m&&m.querySelector('.mgrid');if(!g||g.querySelector('.pvM'))return;const b=D.createElement('button');b.className='opt pvM';b.innerHTML='🏯 ภพของผู้เล่น<small>เล่นภพที่ผู้เล่นสร้าง หรือสร้างเอง</small>';b.onclick=()=>{closeM();setTimeout(()=>home(),80)};g.appendChild(b)}catch(e){}});
 
 const st=D.createElement('style');st.id='pvCss';st.textContent=`
+body.pvAdm.ttl.nbOn #tDock{display:block!important}
 #pvEnt{margin:10px 0;padding:12px 14px;border-radius:14px;cursor:pointer;background:linear-gradient(135deg,#2a1a12,#3d2316);border:1px solid #e0a14a66;color:#f6e7cf}
 #pvEnt .pvET{display:flex;align-items:center;gap:8px}#pvEnt .pvET b{font-size:15.5px}#pvEnt .pvET span{font-size:10.5px;padding:1px 7px;border-radius:8px;background:#e0a14a;color:#2a1a12;font-weight:800}
 #pvEnt small{display:block;margin-top:3px;font-size:12px;opacity:.85;line-height:1.45}

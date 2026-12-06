@@ -1761,7 +1761,7 @@ module.exports = async (req, res) => {
       if (a === 'pvnew') {
         if (req.method !== 'POST' || !okId(id)) return res.status(400).json({ err: 'id' });
         if (!(await cmd('SET', 'pvrl:' + id, 1, 'NX', 'EX', 10))) return res.json({ ok: 0, rate: 1 });
-        let tr = 0; try { tr = Math.max(0, Math.min(3, vipTier(jp(await cmd('GET', 'vip:' + id))) || 0)) } catch (e) {} const L0 = LIM[tr];
+        let tr = 0; try { tr = isAdmKey(b.key) ? 3 : Math.max(0, Math.min(3, vipTier(jp(await cmd('GET', 'vip:' + id))) || 0)) } catch (e) {} const L0 = LIM[tr];
         const n = clean(b.n, 24), d = clean(b.d, 70);
         if (!n || n.replace(/\*/g, '').trim().length < 2) return res.json({ ok: 0, err: 'name' });
         const base = PVB.includes(b.b) ? b.b : 'murim';
@@ -1810,7 +1810,7 @@ module.exports = async (req, res) => {
       }
       if (a === 'pvlike') {
         if (req.method !== 'POST' || !okId(id) || P.u === id) return res.json({ ok: 0 });
-        if (!(await cmd('EXISTS', 'pvrd:' + c + ':' + id))) return res.json({ ok: 0, need: 1 });
+        if (!isAdmKey(b.key) && !(await cmd('EXISTS', 'pvrd:' + c + ':' + id))) return res.json({ ok: 0, need: 1 }); // แอดมินกดถูกใจได้โดยไม่ต้องเล่นจบ
         if (await cmd('SADD', 'pvlk:' + c, id)) await pipe([['HINCRBY', 'pvs:' + c, 'lk', 1], ['ZINCRBY', wk, 3, c], ['EXPIRE', wk, 86400 * 21], ['ZINCRBY', 'pvz:all', 3, c], ['EXPIRE', 'pvlk:' + c, TTL]]);
         return res.json({ ok: 1, lk: 1 });
       }
