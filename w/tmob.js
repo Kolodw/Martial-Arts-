@@ -18,7 +18,7 @@ const KEEP=new Set(['tTop','frTopR','tmTabs','tbg2','frTint','titleBg','tSup']);
 const ic=p=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const css=`
 #tmTabs,#tmMoreB{display:none}
-html:root body.tmb.tmb.tmb.tmb.tmb #title{gap:10px!important}
+html:root body.tmb.tmb.tmb.tmb.tmb #title.on:not(#tmZ){gap:10px!important;justify-content:flex-start!important}
 html:root body.tmb.tmb.tmb.tmb.tmb #title #tHero,html:root body.tmb.tmb.tmb.tmb.tmb #title #tHeroCap,html:root body.tmb.tmb.tmb.tmb.tmb #title #tdTitle,html:root body.tmb.tmb.tmb.tmb.tmb #wPick .wcH,html:root body.tmb.tmb.tmb.tmb.tmb #wPick .wpH small,html:root body.tmb.tmb.tmb.tmb.tmb #title #legends,html:root body.tmb.tmb.tmb.tmb.tmb #title.on>#tNews:not(#tmZ):not(#tmZ){display:none!important}
 html:root body.tmb.tmb.tmb.tmb.tmb #title .big{margin:2px 0 0!important}
 html:root body.tmb.tmb.tmb.tmb.tmb #title .big .gold{font-size:31px!important;line-height:1.15!important}
