@@ -4884,7 +4884,7 @@ function tickScene(){
  {const now=performance.now();fdt=lastTs?Math.min(4,(now-lastTs)/150):1;lastTs=now;frame+=fdt}const t=sceneType();const ctx=$('scene').getContext('2d');if(!ctx)return;drawScene(ctx,t);
  const cap=xT(sceneCap(t));if(cap!==lastCap){lastCap=cap;$('scCap').textContent=cap}
 }
-(function loopScene(ts){if(!lastDraw||ts-lastDraw>=33){lastDraw=ts;try{tickScene()}catch(e){}}const g=$('game');if(g&&g.classList.contains('on'))requestAnimationFrame(loopScene);else setTimeout(()=>requestAnimationFrame(loopScene),300)})(0);
+(function loopScene(ts){const px=window._pxs&&window._pxs.on&&window._pxs.on(),em=window._scEma||0;if(!lastDraw||ts-lastDraw>=(px?Math.min(110,Math.max(50,em*4)):Math.min(80,Math.max(33,em*4)))){lastDraw=ts;if(!document.hidden&&!document.getElementById('hrtOv')&&!document.getElementById('ghr')){const a0=performance.now();try{tickScene()}catch(e){}window._scEma=em*.85+(performance.now()-a0)*.15}}const g=$('game');if(g&&g.classList.contains('on'))requestAnimationFrame(loopScene);else setTimeout(()=>requestAnimationFrame(loopScene),300)})(0);
 function toggleScene(){showScene=!showScene;LS.set('murim_scene',showScene);tickScene();openMenu()}
 
 // ============ SAVE / LOAD ============

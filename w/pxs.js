@@ -164,7 +164,10 @@ function compose(host){const w=wk(),P=pal(w),D=PAL_DEF[w]||PAL_DEF.murim,td=tod(
  const sp=(x,y)=>{x=x<0?0:x>=BW?BW-1:x;y=y<0?0:y>=BH?BH-1:y;const i=(y*BW+x)*4;let r=src[i]*tn[0],g=src[i+1]*tn[1],b=src[i+2]*tn[2];if(ps===2){r=(r-128)*1.12+128;g=(g-128)*1.12+128;b=(b-128)*1.12+128}return[r>255?255:r<0?0:r,g>255?255:g<0?0:g,b>255?255:b<0?0:b]};
  const qc=(r,g,b)=>{const c=C[nq(P,r|0,g|0,b|0)];return ps===0?[(c[0]+r)>>1,(c[1]+g)>>1,(c[2]+b)>>1]:c};
  let acc=[0,0,0,0];
- for(let y=Math.max(0,top);y<Math.min(OH,bot);y++){const syy=y-oy;for(let x=0;x<OW;x++){const s2=sp(x+x0,syy),c=qc(s2[0],s2[1],s2[2]);px(x,y,c);if(syy<3){acc[0]+=c[0];acc[1]+=c[1];acc[2]+=c[2];acc[3]++}}}
+ {const t0=tn[0],t1=tn[1],t2=tn[2],k2=ps===2,k0=ps===0;for(let y=Math.max(0,top),ye=Math.min(OH,bot);y<ye;y++){const syy=y-oy,sy=syy<0?0:syy>=BH?BH-1:syy,rb=sy*BW*4;let o=y*OW*4;
+  for(let x=0;x<OW;x++,o+=4){let sx2=x+x0;sx2=sx2<0?0:sx2>=BW?BW-1:sx2;const i=rb+sx2*4;let r=src[i]*t0,g=src[i+1]*t1,b=src[i+2]*t2;if(k2){r=(r-128)*1.12+128;g=(g-128)*1.12+128;b=(b-128)*1.12+128}
+   r=r>255?255:r<0?0:r;g=g>255?255:g<0?0:g;b=b>255?255:b<0?0:b;const c=C[nq(P,r|0,g|0,b|0)];let cr=c[0],cg=c[1],cb2=c[2];if(k0){cr=(cr+r)>>1;cg=(cg+g)>>1;cb2=(cb2+b)>>1}
+   out[o]=cr;out[o+1]=cg;out[o+2]=cb2;out[o+3]=255;if(syy<3){acc[0]+=cr;acc[1]+=cg;acc[2]+=cb2;acc[3]++}}}}
  // พื้นด้านล่าง (ถ้ามี): ต่อแถวล่างสุด มืดลงทีละนิด
  for(let y=Math.max(0,bot);y<OH;y++){const k=Math.min(.55,(y-bot+1)/40);for(let x=0;x<OW;x++){const s2=sp(x+x0,BH-1-((y-bot)&1)),c=C[nq(P,(s2[0]*(1-k))|0,(s2[1]*(1-k))|0,(s2[2]*(1-k*.8))|0)];px(x,y,c)}}
  // ฟ้าด้านบน: ต่อจากแถวบนสุด ไล่ไปหาสีฟ้าของโลก (ดิเธอร์ 2×2) · เก็บแคชไว้จนฉากด้านบนเปลี่ยน
@@ -246,7 +249,7 @@ setInterval(titleCard,1500);
 const GL={el:null,orig:'',sig:''};
 function glass(hb){try{const t=document.querySelector('#game .box.top');if(!t)return;const want=ON&&!DEAD&&CF.glass&&hb>0;const sig=document.body.className+(want?1:0);if(GL.sig===sig&&GL.el===t)return;GL.sig=sig;
  if(GL.el&&GL.el!==t){GL.el.style.backgroundColor='';GL.el.style.backdropFilter=''}GL.el=t;t.style.backgroundColor='';t.style.backdropFilter='';if(!want)return;const bg=getComputedStyle(t).backgroundColor,m=bg.match(/rgba?\(([^)]+)\)/);if(!m)return;const v=m[1].split(',').map(x=>+x);if(v.length>3&&v[3]<.95)return;
- t.style.backgroundColor=`rgba(${v[0]},${v[1]},${v[2]},.8)`;t.style.backdropFilter='blur(2px)'}catch(e){}}
+ t.style.backgroundColor=`rgba(${v[0]},${v[1]},${v[2]},.86)`}catch(e){}}
 // ---------- หน้าตั้งค่า ----------
 window.pxsSet=function(){const B=(k,v,t)=>`<button class="opt${CF[k]===v?' on':''}" onclick="pxsCf('${k}',${v})">${t}</button>`;
  modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>🎨 ตั้งค่าฉากพิกเซล</h3><button class="opt${ON?' on':''}" onclick="pxsToggle();pxsSet()">${ON?'✅ ใช้ฉากแบบใหม่':'⬜ ใช้ฉากแบบเดิม'}<small>แตะเพื่อสลับ</small></button>
