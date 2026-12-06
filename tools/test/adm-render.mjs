@@ -1,0 +1,21 @@
+// 🧪 เรนเดอร์หน้าผู้ดูแล (a=admin) ด้วย redis ปลอม → เขียนไฟล์ html ให้ดูหน้าตา · ใช้: node tools/test/adm-render.mjs <out.html>
+import { startFake } from './fakeredis.mjs';
+import { createRequire } from 'module';
+import path from 'path'; import fs from 'fs'; import { fileURLToPath } from 'url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const port = 16900 + Math.floor(Math.random() * 500);
+await startFake(port);
+process.env.VALKEY_URL = 'redis://127.0.0.1:' + port; process.env.ADMIN_KEY2 = 'admk'; process.env.VAPID_PUB = '';
+const _log = console.log; console.log = () => {};
+const Hd = createRequire(import.meta.url)(path.join(root, 'api/online.js'));
+const call = (a, body, q, ua) => new Promise(r => { const qs = new URLSearchParams(Object.assign({ a }, q || {})).toString();
+  const req = { method: body ? 'POST' : 'GET', url: '/api/online?' + qs, headers: { 'x-forwarded-for': '1.2.' + Math.floor(Math.random() * 250) + '.4', 'content-type': 'application/json', 'user-agent': ua || 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1' }, body };
+  let st = 200; const res = { status(s) { st = s; return res }, setHeader() {}, json(j) { r({ st, j }) }, send(t) { r({ st, t: String(t) }) }, end(t) { r({ st, t }) } };
+  Hd(req, res).catch(e => r({ err: String(e) })) });
+const seed = JSON.parse(process.env.SEED || '[]');
+for (const s of seed) await call(s.a, s.b || null, s.q || {}, s.ua);
+const r = await call('admin', null, { key: 'admk' });
+console.log = _log;
+fs.writeFileSync(process.argv[2] || 'adm.html', r.t || JSON.stringify(r));
+console.log('status', r.st, (r.t || '').length, r.err || '');
+process.exit(0);

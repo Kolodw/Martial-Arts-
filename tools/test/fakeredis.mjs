@@ -16,6 +16,8 @@ export function startFake(port) {
     EXPIRE: () => 1, PEXPIRE: () => 1, PTTL: () => -1, TTL: () => -1, TYPE: k => { const e = S.get(k); return e ? { s: 'string', h: 'hash', z: 'zset', l: 'list', set: 'set' }[e.t] : 'none' },
     INCR: k => H.INCRBY(k, 1), DECR: k => H.INCRBY(k, -1), DECRBY: (k, n) => H.INCRBY(k, -num(n)),
     INCRBY: (k, n) => { const e = g(k, 's', 1); e.v = String((+e.v || 0) + num(n)); return +e.v },
+    PFADD: (k, ...m) => { const e = g(k, 'set', 1), n0 = e.v.size; m.forEach(x => e.v.add(String(x))); return e.v.size > n0 ? 1 : 0 },
+    PFCOUNT: (...ks) => { const u = new Set(); ks.forEach(k => { const e = g(k, 'set'); if (e) e.v.forEach(x => u.add(x)) }); return u.size },
     SADD: (k, ...m) => { const e = g(k, 'set', 1); let n = 0; m.forEach(x => { if (!e.v.has(String(x))) { e.v.add(String(x)); n++ } }); return n },
     SREM: (k, ...m) => { const e = g(k, 'set'); if (!e) return 0; let n = 0; m.forEach(x => { if (e.v.delete(String(x))) n++ }); return n },
     SCARD: k => { const e = g(k, 'set'); return e ? e.v.size : 0 }, SMEMBERS: k => { const e = g(k, 'set'); return e ? [...e.v] : [] }, SISMEMBER: (k, m) => { const e = g(k, 'set'); return e && e.v.has(String(m)) ? 1 : 0 },
