@@ -606,7 +606,7 @@ X.onStart=()=>{const g=RUN();if(!g||g.sim)return;sndStart();scLoop();
  if(!g._net){g._net=1;netPost('mget',{}).then(j=>{if(j&&Array.isArray(j.m)&&RUN()===g)g.pm=j.m.slice(0,2)}).catch(()=>{});
   if(g.daily)netPost('tget',{d:g.seed}).then(j=>{if(j&&j.t&&RUN()===g)g.tr=j.t}).catch(()=>{})}};
 X.onClose=()=>{sndStop();clearTimeout(scT);const m=$$('isMg');if(m)m.remove()};
-function myName(){try{const n=(window.LS&&LS.get('murim_pname',''))||'';return String(n).slice(0,16)}catch(e){return''}}
+function myName(){try{const n=(typeof LS!=='undefined'&&LS.get('murim_pname',''))||'';return String(n).slice(0,16)}catch(e){return''}}
 async function netPost(o,b){try{if(typeof api!=='function')return null;return await api('isl',Object.assign({o},b))}catch(e){return null}}
 // build ตัวนับ
 {const _on={};Object.keys(BU).forEach(k=>{const B=BU[k],f0=B.on;B.on=function(){try{G.f.built=(G.f.built|0)+1;if(k==='fire'&&!has('lighter'))G.f.nofire=1}catch(e){}return f0?f0():''}})}

@@ -67,7 +67,8 @@ window.lnovOpen=function(i){const A=LG('murim_lnov',[]);
  const N=A[i];if(!N)return lnovOpen();
  const body=N.ch.map((c,k)=>`<div class="lnC">บทที่ ${k+1} · ${E(c.n)}<small>「${E(c.q)}」</small></div>`+c.ls.map(l=>`<p class="lnP${l.w?' tw':''}">${l.w?'⚡ ':''}อายุ ${l.a} ปี ${E(l.t)}</p>`).join('')).join('');
  modal(`<button class="xbtn" onclick="lnovOpen()">✕</button><h3>📖 ${E(N.n)}${N.ep?' 「'+E(N.ep)+'」':''}</h3><div class="lnB"><p class="lnP"><b>${E(N.n)}</b> เกิดใน${E(N.w)} และนี่คือเรื่องราวของชีวิตนั้น</p>${body}<p class="lnP" style="margin-top:12px"><b>— ปิดเล่ม —</b> ${E(N.n)}จากไปเมื่ออายุ ${N.a} ปี${N.c?' เพราะ'+E(N.c):''}</p></div>
- <button class="gbtn" style="width:100%;margin-top:10px" onclick="lnovShare(${i})">📤 แชร์นิยายเรื่องนี้</button>`,'lnov')};
+ ${N.alt?`<div class="item">⏳ <b>เส้นเวลาคู่ขนาน</b> — เส้นทางเดิม: ย้อนจากอายุ ${N.alt.at} ปี (เคยเลือก "${E(N.alt.o)}") จากไปเมื่ออายุ ${N.alt.a} ปี${N.alt.c?' เพราะ'+E(N.alt.c):''} · เส้นทางนี้: ${N.a} ปี${N.c?' เพราะ'+E(N.c):''}</div>`:''}
+ <button class="gbtn" style="width:100%;margin-top:10px" onclick="lnovShare(${i})">📤 แชร์นิยายเรื่องนี้</button>${i===0&&typeof altOpen==='function'?'<button class="opt" style="width:100%;margin-top:6px" onclick="altOpen()">⏳ ถ้าตอนนั้นเลือกอีกทาง…</button>':''}`,'lnov')};
 window.lnovShare=function(i){const N=LG('murim_lnov',[])[i];if(!N)return;const tw=N.ch.flatMap(c=>c.ls.filter(l=>l.w)).slice(0,5);
  const t=`📖 ${N.n}${N.ep?' 「'+N.ep+'」':''} — ${N.w} ${N.a} ปี\n`+N.ch.map((c,k)=>`บทที่ ${k+1} ${c.n}: ${c.q}`).join('\n')+(tw.length?'\n\n⚡ จุดหักมุม\n'+tw.map(l=>`· อายุ ${l.a}: ${l.t}`).join('\n'):'')+`\n\n— เขียนชีวิตของคุณเองที่ 1inanovel.com`;
  try{if(navigator.share){navigator.share({title:'นิยายชีวิต',text:t}).catch(()=>{});return}}catch(e){}try{navigator.clipboard.writeText(t);tst('📋 คัดลอกนิยายแล้ว')}catch(e){}};

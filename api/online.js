@@ -1621,6 +1621,92 @@ module.exports = async (req, res) => {
       return res.json({ ok: 1 });
     }
     // 💠 หยก · ✍️ ตัวละครที่ผู้เล่นออกแบบ · 🖋️ เหตุการณ์ตามสั่ง · 🎁 โค้ดของขวัญ — ทุกอย่างตัดสินที่เซิร์ฟเวอร์ (ยอด/ราคา/สิทธิ์) ฝั่งเกมแก้ค่าในเครื่องไม่มีผล
+    // 🧩 ชุด x4 (w/x4.js): สถิติเหตุการณ์ · A/B · นิยายต่อกัน · จดหมายถึงคนแปลกหน้า · ตู้โชว์บ้าน+สมุดเยี่ยม · เซฟแนบบั๊ก
+    if (a === 'x4' || a === 'x4adm') {
+      const x4Ban = async () => !!+(await cmd('SISMEMBER', 'cheaters', id));
+      const q0 = qOf(req), o = String(b.o || q0.o || ''), dk = new Date(now + 7 * 3600e3).toISOString().slice(0, 10);
+      if (a === 'x4adm') {
+        if (!isAdmKey(q0.key) && !isAdmKey(b.key)) return res.status(403).json({ err: 'admin' });
+        if (o === 'abset') { const C = jp(await cmd('GET', 'abcfg')) || {}; const f = String(b.f || q0.f || '').replace(/[^a-z0-9_]/g, '').slice(0, 20); const pc = Math.max(0, Math.min(100, Math.floor(+(b.p ?? q0.p) || 0))); if (!f) return res.json({ err: 'f' }); C[f] = pc; await cmd('SET', 'abcfg', JSON.stringify(C)); return res.json({ ok: 1, C }) }
+        if (o === 'bugsave') { const i = String(q0.i || b.i || '').replace(/[^a-z0-9]/gi, '').slice(0, 20); const v = await cmd('GET', 'bugsave:' + i); res.setHeader('Content-Type', 'text/plain; charset=utf-8'); return res.status(200).send(v || 'ไม่มี (หมดอายุ 30 วัน)') }
+        return res.json({ err: 'o' });
+      }
+      if (o === 'ab') return res.json({ c: jp(await cmd('GET', 'abcfg')) || {} });
+      if (o === 'wx') { // 🌦️ อากาศจริง (พิกัดหยาบ 1 ทศนิยม · แคช 30 นาที · เบราว์เซอร์ต่อเว็บนอกไม่ได้เพราะ CSP)
+        const la = Math.round(Math.max(-90, Math.min(90, +b.la || 0)) * 10) / 10, lo = Math.round(Math.max(-180, Math.min(180, +b.lo || 0)) * 10) / 10, ck = 'wx:' + la + ',' + lo;
+        const c0 = jp(await cmd('GET', ck)); if (c0) return res.json(c0);
+        try { const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=weather_code,is_day,temperature_2m`); const j = await r.json(); const c = j && j.current || {}; const out = { w: +c.weather_code || 0, d: c.is_day ? 1 : 0, t: Math.round(+c.temperature_2m || 0) }; await cmd('SET', ck, JSON.stringify(out), 'EX', 1800); return res.json(out) } catch (e) { return res.json({ err: 'wx' }) }
+      }
+      if (!okId(id)) return res.json({ err: 'id' });
+      const T = x => String(x || '').replace(/[|\u0000-\u001f]/g, '').slice(0, 40);
+      if (o === 'evst') {
+        if (!(await cmd('SET', 'x4ev:' + id, 1, 'NX', 'EX', 25))) return res.json({ ok: 0, rate: 1 });
+        const P = [], K = 'evst:' + dk, Q = 'quit:' + dk; let n = 0;
+        for (const [t, c] of Object.entries(b.s || {})) { if (n++ > 60) break; const v = Math.max(0, Math.min(50, Math.floor(+c || 0))); if (v && T(t)) P.push(['HINCRBY', K, 's|' + T(t), v]) }
+        for (const [t, L] of Object.entries(b.p || {})) { if (n++ > 120) break; if (!L || typeof L !== 'object') continue; for (const [i, c] of Object.entries(L)) { const ii = Math.max(0, Math.min(9, Math.floor(+i || 0))), v = Math.max(0, Math.min(50, Math.floor(+c || 0))); if (v && T(t)) P.push(['HINCRBY', K, 'p|' + T(t) + '|' + ii, v]) } }
+        for (const [k, c] of Object.entries(b.q || {})) { if (n++ > 140) break; const kk = String(k).replace(/[^a-z0-9:]/g, '').slice(0, 24), v = Math.max(0, Math.min(5, Math.floor(+c || 0))); if (kk && v) P.push(['HINCRBY', Q, kk, v]) }
+        if (P.length) { P.push(['EXPIRE', K, 86400 * 14], ['EXPIRE', Q, 86400 * 14]); await pipe(P) }
+        return res.json({ ok: 1 });
+      }
+      if (o === 'abev') {
+        if (!(await cmd('SET', 'x4ab:' + id, 1, 'NX', 'EX', 50))) return res.json({ ok: 0, rate: 1 });
+        const m = Math.max(0, Math.min(120, +b.m || 0)), K = 'abm:' + dk, P = [];
+        for (const [f, v] of Object.entries(b.f || {})) { const ff = String(f).replace(/[^a-z0-9_]/g, '').slice(0, 20); if (!ff) continue; const g = v ? 1 : 0; P.push(['HINCRBYFLOAT', K, ff + '|' + g + '|m', m.toFixed(2)], ['HINCRBY', K, ff + '|' + g + '|n', 1]); if (P.length > 40) break }
+        if (P.length) { P.push(['EXPIRE', K, 86400 * 30]); await pipe(P) }
+        return res.json({ ok: 1 });
+      }
+      if (o === 'cnget') {
+        const [cur, done] = await pipe([['LRANGE', 'cn:cur', 0, 29], ['GET', 'cn:done']]);
+        return res.json({ cur: (cur || []).map(jp).filter(Boolean).map(x => ({ m: x.m, n: x.n })), done: jp(done) || null, mine: !!(await cmd('EXISTS', 'cnu:' + dk + ':' + id)) });
+      }
+      if (o === 'cnadd') {
+        if (await x4Ban()) return res.json({ ok: 1 });
+        const m = noAdm(clean(b.m, 80)).replace(/[0-9๐-๙][0-9๐-๙\s\-.]{5,}/g, '***').trim(); if ([...m].length < 4) return res.json({ ok: 0 });
+        if (!(await cmd('SET', 'cnu:' + dk + ':' + id, 1, 'NX', 'EX', 86400))) return res.json({ ok: 0, rate: 1 });
+        const len = await cmd('RPUSH', 'cn:cur', JSON.stringify({ m, n: noAdm(clean(b.n, 16)) || 'นิรนาม', u: id }));
+        if (+len >= 30) { const L = ((await cmd('LRANGE', 'cn:cur', 0, 29)) || []).map(jp).filter(Boolean); const D = { id: now.toString(36), lines: L.map(x => x.m), authors: [...new Set(L.map(x => x.n))].slice(0, 30), t: now }; await pipe([['SET', 'cn:done', JSON.stringify(D)], ['LPUSH', 'cn:arch', JSON.stringify(D)], ['LTRIM', 'cn:arch', 0, 29], ['DEL', 'cn:cur']]) }
+        return res.json({ ok: 1 });
+      }
+      if (o === 'lput') {
+        if (!(await cmd('SET', 'x4lt:' + id, 1, 'NX', 'EX', 600))) return res.json({ ok: 0, rate: 1 });
+        if (await x4Ban()) return res.json({ ok: 1 });
+        const m = noAdm(clean(b.m, 120)).replace(/[0-9๐-๙][0-9๐-๙\s\-.]{5,}/g, '***').trim(); if ([...m].length < 4) return res.json({ ok: 0 });
+        await pipe([['LPUSH', 'lt:list', JSON.stringify({ m, n: noAdm(clean(b.n, 16)) || '', w: String(b.w || '').replace(/[^a-z]/g, '').slice(0, 8), u: id })], ['LTRIM', 'lt:list', 0, 499]]);
+        return res.json({ ok: 1 });
+      }
+      if (o === 'lget') {
+        const L = ((await cmd('LRANGE', 'lt:list', 0, 499)) || []).map(jp).filter(x => x && x.u !== id);
+        if (!L.length) return res.json({ l: null }); const x = L[Math.floor(Math.random() * L.length)]; return res.json({ l: { m: x.m, n: x.n, w: x.w } });
+      }
+      if (o === 'hput') {
+        if (!(await cmd('SET', 'x4hp:' + id, 1, 'NX', 'EX', 20))) return res.json({ ok: 0, rate: 1 });
+        const d = b.d && typeof b.d === 'object' ? b.d : {}; const D = { n: noAdm(clean(d.n, 20)) || 'นิรนาม', it: (Array.isArray(d.it) ? d.it : []).slice(0, 24).map(x => clean(x, 40)), st: (Array.isArray(d.st) ? d.st : []).slice(0, 8).map(x => clean(x, 40)), t: now };
+        let c = await cmd('GET', 'hcode:' + id); if (!c) { const AL = 'abcdefghjkmnpqrstuvwxyz23456789'; c = ''; for (let i = 0; i < 8; i++) c += AL[Math.floor(Math.random() * AL.length)]; await cmd('SET', 'hcode:' + id, c) }
+        await pipe([['SET', 'hc:' + c, id], ['SET', 'hm:' + id, JSON.stringify(D), 'EX', 86400 * 120]]);
+        return res.json({ ok: 1, c });
+      }
+      if (o === 'hget' || o === 'hmine') {
+        let u = id; if (o === 'hget') { const c = String(b.c || '').replace(/[^a-z0-9]/g, '').slice(0, 8); u = await cmd('GET', 'hc:' + c); if (!u) return res.json({ ok: 0 }) }
+        const [d, sg] = await pipe([['GET', 'hm:' + u], ['LRANGE', 'hs:' + u, 0, 29]]);
+        return res.json({ ok: 1, d: jp(d), sg: (sg || []).map(jp).filter(Boolean).map(x => ({ m: x.m, n: x.n, t: x.t })), me: u === id });
+      }
+      if (o === 'hsign') {
+        const c = String(b.c || '').replace(/[^a-z0-9]/g, '').slice(0, 8), u = await cmd('GET', 'hc:' + c); if (!u || u === id) return res.json({ ok: 0 });
+        if (!(await cmd('SET', 'x4hs:' + id + ':' + u, 1, 'NX', 'EX', 3600))) return res.json({ ok: 0, rate: 1 });
+        if (await x4Ban()) return res.json({ ok: 1 });
+        const m = noAdm(clean(b.m, 80)).replace(/[0-9๐-๙][0-9๐-๙\s\-.]{5,}/g, '***').trim(); if ([...m].length < 2) return res.json({ ok: 0 });
+        await pipe([['LPUSH', 'hs:' + u, JSON.stringify({ m, n: noAdm(clean(b.n, 16)) || 'ผู้มาเยือน', t: now })], ['LTRIM', 'hs:' + u, 0, 49]]);
+        return res.json({ ok: 1 });
+      }
+      if (o === 'bugsv') {
+        const i = String(b.i || '').replace(/[^a-z0-9]/gi, '').slice(0, 20); if (!i) return res.json({ ok: 0 });
+        const own = await cmd('HGET', 'bugown', i); if (own !== id) return res.json({ ok: 0 });
+        const sv = String(b.sv || '').slice(0, 400000), lg = clean(b.lg, 4000);
+        await pipe([['SET', 'bugsave:' + i, sv + '\n\n----- 20 ปีล่าสุด -----\n' + lg, 'EX', 86400 * 30], ['LPUSH', 'bugsv', JSON.stringify({ i, t: now, n: sv.length })], ['LTRIM', 'bugsv', 0, 49]]);
+        return res.json({ ok: 1 });
+      }
+      return res.json({ err: 'o' });
+    }
     if (a === 'evqset' || a === 'ccdel') { // แอดมิน
       if (!isAdmKey(qOf(req).key) && !isAdmKey(b.key)) return res.status(403).json({ err: 'admin' });
       if (a === 'ccdel') { const u = String(qOf(req).u || b.u || '').replace(/[^a-z0-9]/g, '').slice(0, 24); const c = jp(await cmd('GET', 'cc:' + u)); if (c) { c.ban = 1; c.until = 0; await pipe([['SET', 'cc:' + u, JSON.stringify(c), 'EX', 86400 * 90], ['ZREM', 'ccact', u], ['DEL', 'castc']]) } return res.json({ ok: 1 }) }
@@ -2208,6 +2294,25 @@ module.exports = async (req, res) => {
 ${tot.v ? `<p>7 วันล่าสุด (ไม่นับวันนี้): คนใหม่ <b>${tot.v}</b> · เริ่มชีวิตแรก <b>${pc(tot.born, tot.v)}%</b> · จบชีวิตแรก <b>${pc(tot.d1, tot.v)}%</b> · เล่นต่อชีวิตที่ 2 <b>${pc(tot.l2, tot.v)}%</b> · กลับมาวันถัดไป <b>${pc(tot.r1, tot.v)}%</b>${worst ? `<br>🔻 หลุดมากที่สุดช่วง <b>${CL[worst.f]} → ${CL[worst.t]}</b> (หาย ${Math.round(worst.l * 100)}%)` : ''}</p>` : '<p><small>เริ่มเก็บข้อมูลแล้ว · ตัวเลขจะขึ้นเมื่อมีคนใหม่เข้ามา (ครบ 1 วันจะเห็นภาพชัดขึ้น · "กลับมาหลัง 7 วัน" ต้องรอ 7 วัน)</small></p>'}
 <div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:12.5px;min-width:640px"><tr style="color:#aaa"><td style="padding:3px 5px">วันที่เข้า</td>${COH_S.map(k => `<td style="padding:3px 5px">${CL[k]}</td>`).join('')}</tr>${G.filter(o => o.v).map(o => `<tr style="border-top:1px solid #333"><td style="padding:3px 5px;color:#aaa">${o.d.slice(5)}</td>${COH_S.map(k => cell(o, k)).join('')}</tr>`).join('') || '<tr><td colspan="10" style="padding:6px;color:#888">ยังไม่มีข้อมูล</td></tr>'}</table></div>`;
       } catch (e) { cohHtml = '' }
+      let x4Html = ''; // 🧩 x4: เหตุการณ์ที่คนข้าม/ตัวเลือกที่ไม่มีใครเลือก · ชีวิตทิ้งค้างช่วงไหน · A/B · บั๊กพร้อมเซฟ
+      try {
+        const d0 = new Date(now + 7 * 3600e3).toISOString().slice(0, 10), d1 = new Date(now + 7 * 3600e3 - 86400e3).toISOString().slice(0, 10);
+        const [e0, e1, q0, q1, abc, abm, bsv] = await pipe([['HGETALL', 'evst:' + d0], ['HGETALL', 'evst:' + d1], ['HGETALL', 'quit:' + d0], ['HGETALL', 'quit:' + d1], ['GET', 'abcfg'], ['HGETALL', 'abm:' + d0], ['LRANGE', 'bugsv', 0, 9]]);
+        const hm = a0 => { const o = {}; if (Array.isArray(a0)) for (let i = 0; i < a0.length; i += 2) o[a0[i]] = a0[i + 1]; else if (a0 && typeof a0 === 'object') Object.assign(o, a0); return o };
+        const E0 = Object.assign({}, hm(e1)); for (const [k, v] of Object.entries(hm(e0))) E0[k] = (+E0[k] || 0) + (+v || 0);
+        const EV = {}; for (const [k, v] of Object.entries(E0)) { const p = k.split('|'); const t = p[1]; EV[t] = EV[t] || { s: 0, p: {} }; if (p[0] === 's') EV[t].s += +v; else EV[t].p[p[2]] = (EV[t].p[p[2]] || 0) + (+v) }
+        const L = Object.entries(EV).filter(([, x]) => x.s >= 8).map(([t, x]) => { const pk = Object.values(x.p).reduce((a1, b1) => a1 + b1, 0), ps = Object.entries(x.p).sort((a1, b1) => b1[1] - a1[1]); return { t, s: x.s, pk, skip: Math.max(0, 1 - pk / x.s), ps } });
+        const skip = L.slice().sort((a1, b1) => b1.skip - a1.skip).slice(0, 10), lop = L.filter(x => x.ps.length >= 2).map(x => ({ ...x, dom: x.ps[0][1] / Math.max(1, x.pk) })).sort((a1, b1) => b1.dom - a1.dom).slice(0, 8);
+        const Q = Object.assign({}, hm(q1)); for (const [k, v] of Object.entries(hm(q0))) Q[k] = (+Q[k] || 0) + (+v || 0); const QL = Object.entries(Q).sort((a1, b1) => b1[1] - a1[1]).slice(0, 12);
+        const AC = jp(abc) || {}, AM = hm(abm), abRows = Object.keys(AC).map(f => { const g = x => { const n1 = +AM[f + '|' + x + '|n'] || 0; return n1 ? ((+AM[f + '|' + x + '|m'] || 0) / n1).toFixed(1) + ' นาที (' + n1 + ')' : '—' }; return `<tr><td>${f}</td><td>${AC[f]}%</td><td>${g(1)}</td><td>${g(0)}</td></tr>` }).join('');
+        const BS = (bsv || []).map(jp).filter(Boolean);
+        x4Html = `<h2>🧩 คนเล่นติดตรงไหน <small style="font-weight:normal;color:#aaa">· วันนี้+เมื่อวาน · นับจากหน้าต่างเหตุการณ์ที่ขึ้นจริง</small></h2>
+<div class="pl"><b>เหตุการณ์ที่คนข้าม/ปิดทิ้งบ่อย</b> (ขึ้น ≥8 ครั้ง)<br>${skip.length ? skip.map(x => `${x.t.replace(/</g, '&lt;')} — ขึ้น ${x.s} · เลือก ${x.pk} · <b style="color:${x.skip > .5 ? '#ff7a7a' : '#ffd56a'}">ข้าม ${Math.round(x.skip * 100)}%</b>`).join('<br>') : '<small>ข้อมูลยังน้อย</small>'}</div>
+<div class="pl"><b>เหตุการณ์ที่ตัวเลือกหนึ่งชนะขาด</b> (ตัวเลือกอื่นแทบไม่มีคนเลือก)<br>${lop.length ? lop.map(x => `${x.t.replace(/</g, '&lt;')} — ข้อ ${+x.ps[0][0] + 1} ถูกเลือก ${Math.round(x.dom * 100)}%`).join('<br>') : '<small>ข้อมูลยังน้อย</small>'}</div>
+<div class="pl"><b>ชีวิตที่ถูกทิ้งค้าง (ปิดแอประหว่างเล่น)</b> โลก:ช่วงอายุ<br>${QL.length ? QL.map(([k, v]) => `${k} — ${v}`).join(' · ') : '<small>ยังไม่มี</small>'}</div>
+<div class="pl"><b>🧪 ทดสอบฟีเจอร์กับคนบางกลุ่ม (A/B)</b> · ตั้งได้ที่ <code>?a=x4adm&o=abset&f=ชื่อ&p=0-100&key=…</code><table style="font-size:12.5px;margin-top:4px"><tr style="color:#aaa"><td>ฟีเจอร์</td><td>เปิดให้</td><td>กลุ่มเปิด: เวลาเล่นเฉลี่ย</td><td>กลุ่มปิด</td></tr>${abRows || '<tr><td colspan="4"><small>ทุกฟีเจอร์เปิด 100% (ยังไม่ได้ตั้ง)</small></td></tr>'}</table></div>
+<div class="pl"><b>💾 บั๊กที่แนบเซฟมา</b><br>${BS.length ? BS.map(x => `<a style="color:#f0c860" target="_blank" href="?a=x4adm&o=bugsave&i=${x.i}&key=${encodeURIComponent(ADM_KEY)}">${x.i}</a> · ${new Date(x.t + 7 * 3600e3).toISOString().slice(5, 16).replace('T', ' ')} · ${Math.round(x.n / 1024)} KB`).join('<br>') : '<small>ยังไม่มี</small>'}</div>`;
+      } catch (e) { x4Html = '' }
       let sysHtml = ''; // 🧩 ระบบเล่นต่อ (season/idle/cal): เป้าร่วมรายสัปดาห์ · ทัวร์รายวัน · แจ้งเตือนตามเวลา · บ้านเพื่อน
       try {
         const wkOf = t => { const d0 = new Date(t + 7 * 3600e3), wd = (d0.getUTCDay() + 6) % 7; return new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate() - wd)).toISOString().slice(0, 10) };
@@ -2274,6 +2379,7 @@ ${avHtml}
 ${supHtml}
 ${hvHtml}
 ${cohHtml}
+${x4Html}
 ${jdHtml}
 ${sysHtml}
 ${srcHtml}

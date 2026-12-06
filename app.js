@@ -42787,7 +42787,11 @@ try{setTimeout(()=>{try{wLoad('gd27').catch(()=>setTimeout(()=>wLoad('gd27').cat
 // ============================================================
 // BLOCK 357: 📚 ชุดทั้งเว็บ ธ.ค. รอบ 3 (w/life3.js · H ล้วน) — ติดเกาะเป็นบทในชีวิตหลัก · 📖 นิยายชีวิต · 🌠 ธีมเดือน · 📊 สถิติของฉัน · 🟩 ตารางชะตาประจำวัน
 // ============================================================
-try{setTimeout(()=>{try{wLoad('life3').catch(()=>setTimeout(()=>wLoad('life3').catch(()=>{}),5000))}catch(e){}},2800)}catch(e){console.error('block358',e)}
+try{setTimeout(()=>{try{wLoad('life3').catch(()=>setTimeout(()=>wLoad('life3').catch(()=>{}),5000))}catch(e){}},2800)}catch(e){console.error('block357',e)}
+// ============================================================
+// BLOCK 358: 🧩 ชุดทั้งเว็บ ธ.ค. รอบ 4 (w/x4.js · H ล้วน) — ⏳ เส้นเวลาคู่ขนาน · 🧬 มรดกข้ามโลก · 🎯 ภารกิจลับ · 🗝️ ความลับ 7 · 📜 นิยายต่อกัน · 💌 จดหมาย · ⚔️ ศึกวิญญาณ · 🏠 ตู้โชว์ · 🎬 เครดิต · 🌦️ ท้องฟ้า/อากาศ · 🎧 ดนตรี · 📉 สถิติเหตุการณ์ · 🧪 A/B · 🐞 บั๊กพร้อมเซฟ
+// ============================================================
+try{setTimeout(()=>{try{wLoad('x4').catch(()=>setTimeout(()=>wLoad('x4').catch(()=>{}),5000))}catch(e){}},2200)}catch(e){console.error('block358',e)}
 // BLOCK 354: 🏯 ภพของผู้เล่น ระยะ 1 (สร้างภพจากตัวเลือก · เล่น · อันดับ · คนรุ่นก่อน) — โหลด /w/pv.js · เหตุการณ์ใน /w/evp-pv.js · api pv* ใน api/online.js
 try{setTimeout(()=>{try{wLoad('pv').catch(()=>setTimeout(()=>{try{wLoad('pv').catch(()=>{})}catch(e){}},5000))}catch(e){}},1200)}catch(e){console.error('block354',e)}
 
