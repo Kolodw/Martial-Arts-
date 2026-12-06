@@ -18515,9 +18515,10 @@ function chuSetup(){const m=$('modal');if(!m||m.dataset.k!=='choice'||!tuOn())re
  if(!auto&&fateSec()){c._fate=chuPredict(c);clearInterval(m._chuT);m._chuT=setInterval(()=>{if(!m.isConnected||m.dataset.k!=='choice'||choice._cur!==c){clearInterval(m._chuT);return}const e=$('chCd');const n=e&&+((e.textContent.match(/(\d+)\s*วิ/)||[])[1]);
   if(n&&n<=3&&c._fate&&!m.classList.contains('chDragging')&&!m._arm){const b=chuOpts(m).find(x=>+x.dataset.i===c._fate.i);if(b){const p=chuPut(m,b,p0());p.classList.add('show','fate');m.querySelectorAll('.chFateB').forEach(x=>x!==b&&x.classList.remove('chFateB'));b.classList.add('chFateB')}}},250)}
  function p0(){const p=m.querySelector(':scope>.chPill');return!!(p&&p.classList.contains('show'))}
- // แตะ 2 ครั้งเมื่อเสี่ยง
+ // แตะ 2 ครั้งเมื่อเสี่ยง · ผูกตัวฟังกับ #modal ครั้งเดียว (เดิมผูกเพิ่มทุกตัวเลือก → ตัวฟังสะสมเป็นร้อย และเช็คความเสี่ยงจากตัวเลือกเก่า)
+ if(m._chuL)return;m._chuL=1;
  m.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.opt[data-i]');if(!b||b.parentElement!==m)return;if(m._chuNo){e.stopPropagation();e.preventDefault();return}
-  const i=+b.dataset.i;if(!chuOn2()||!chuRisky(c,i)||m._arm===b)return;e.stopPropagation();e.preventDefault();m._arm=b;m.querySelectorAll('.chArm').forEach(x=>x.classList.remove('chArm'));b.classList.add('chArm');const p=chuPut(m,b,p0());p.classList.remove('fate');p.classList.add('show','arm');tuBuzz();try{toast('⚠️ ตัวเลือกนี้เสี่ยง แตะอีกครั้งเพื่อยืนยัน')}catch(x){}},true);
+  const i=+b.dataset.i,c=choice._cur;if(!c||m.dataset.k!=='choice'||!chuOn2()||!chuRisky(c,i)||m._arm===b)return;e.stopPropagation();e.preventDefault();m._arm=b;m.querySelectorAll('.chArm').forEach(x=>x.classList.remove('chArm'));b.classList.add('chArm');const p=chuPut(m,b,p0());p.classList.remove('fate');p.classList.add('show','arm');tuBuzz();try{toast('⚠️ ตัวเลือกนี้เสี่ยง แตะอีกครั้งเพื่อยืนยัน')}catch(x){}},true);
  // กดค้างแล้วลาก
  let st=null,tm=0;const at=(x,y)=>{const t=document.elementFromPoint(x,y);const b=t&&t.closest&&t.closest('.opt[data-i]');if(!b||b.parentElement!==m)return null;const r=b.getBoundingClientRect(),iy=r.height*.12;return(y>r.top+iy&&y<r.bottom-iy)?b:null};
  const hot=b=>{if(b===st.cur)return;const first=!st.cur;if(st.cur)st.cur.classList.remove('chHot');st.cur=b;if(!b){const p=m.querySelector(':scope>.chPill');if(p)p.classList.add('off');return}b.classList.add('chHot');const p=chuPut(m,b,!first);p.classList.remove('fate','arm','off');p.classList.add('show');tuBuzz()};

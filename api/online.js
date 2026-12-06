@@ -1826,7 +1826,7 @@ module.exports = async (req, res) => {
     //  pv:<c> ข้อมูลภพ · pvs:<c> HASH pl(เข้าเล่น) fin(จบ) lk(ถูกใจ) · pvr:<c> ผล ≤100 · pvrd:<c>:<id> ส่งผลแล้ว · pvlk:<c> / pvrp:<c> คนถูกใจ/รายงาน
     //  pvm:<id> ภพของฉัน · pvz:new (เวลา) · pvz:all / pvz:hot:<สัปดาห์> (จบ +1 · ถูกใจ +3) · หมดอายุ 180 วันนับจากมีคนเล่นล่าสุด
     //  ระดับผู้สนับสนุนอ่านจาก vip:<id> ที่เซิร์ฟเวอร์ (vipTier) → กำหนดโควตาการสร้างเท่านั้น ไม่มีผลกับรางวัล/คะแนน/ค่าเข้าเล่น
-    if (/^pv(new|get|ls|play|res|like|del|rep|day|ok|pick|mood|rv)$/.test(a)) {
+    if (/^pv(new|get|ls|play|res|like|del|rep|day|ok|pick|mood|rv|inv|join|coout)$/.test(a)) {
       const TTL = 86400 * 180, cd = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8);
       const PVB = ['murim', 'xian', 'god', 'mw', 'soul', 'beast', 'sky', 'fog'], PVKEY = /^[a-z0-9_]{2,12}$/, PVF0 = ['poison', 'trade', 'love', 'demon', 'blade', 'sect', 'ghost', 'beast', 'court', 'treasure', 'sea'], PVS0 = ['orphan', 'inn', 'disc'], PVS1 = ['demon', 'noble', 'hunter'];
       const PVE = ['none', 'war', 'plague', 'golden', 'fall', 'dark'], PVG = ['power', 'villain', 'rich', 'long', 'fame', 'saint'], PVVT = ['cruel', 'cunning', 'hypo', 'mad', 'grief'], PVVR = ['stranger', 'senior', 'fiance', 'foster', 'blood'], PVD = ['easy', 'normal', 'hard'];
@@ -1835,12 +1835,12 @@ module.exports = async (req, res) => {
       const LIM = [{ sl: 1, f: 1, r: 1, c: 4 }, { sl: 3, f: 2, r: 2, c: 8 }, { sl: 5, f: 3, r: 3, c: 8 }, { sl: 10, f: 4, r: 4, c: 8 }];
       const c = cd(b.c), key = 'pv:' + c;
       const stat = async cs => { if (!cs.length) return []; const r = await pipe(cs.map(x => ['HMGET', 'pvs:' + x, 'pl', 'fin', 'lk', 'vk', 'm_fun', 'm_sad', 'm_dark', 'm_twist'])); return (r || []).map(v => { v = Array.isArray(v) ? v : (v && v.result) || []; return { pl: +v[0] || 0, fin: +v[1] || 0, lk: +v[2] || 0, vk: +v[3] || 0, md: { fun: +v[4] || 0, sad: +v[5] || 0, dark: +v[6] || 0, twist: +v[7] || 0 } } }) };
-      const pub = (P, s) => ({ c: P.c, n: P.n, d: P.d, b: P.b, f: P.f, r: P.r, st: P.st, bg: P.bg || '', col: P.col, tr: P.tr | 0, un: P.un, t: P.t, e: P.e || 'none', g: P.g || 'power', df: P.df || 'normal', m: P.m || '', a: P.a || '', v: P.v || null, x: P.x || null, ver: P.ver || 1, upn: P.upn || '', upt: P.upt || P.t, uh: P.uh || '', fk: P.fk || null, evn: (P.ev || []).length, eva: P.eva ? 1 : 0, vk: s ? s.vk : 0, pl: s ? s.pl : 0, fin: s ? s.fin : 0, lk: s ? s.lk : 0, md: s ? s.md : null });
+      const pub = (P, s) => ({ c: P.c, n: P.n, d: P.d, b: P.b, f: P.f, r: P.r, st: P.st, bg: P.bg || '', col: P.col, tr: P.tr | 0, un: P.un, t: P.t, e: P.e || 'none', g: P.g || 'power', df: P.df || 'normal', m: P.m || '', a: P.a || '', v: P.v || null, x: P.x || null, ver: P.ver || 1, upn: P.upn || '', upt: P.upt || P.t, uh: P.uh || '', fk: P.fk || null, con: P.con || [], evn: (P.ev || []).length, eva: P.eva ? 1 : 0, vk: s ? s.vk : 0, pl: s ? s.pl : 0, fin: s ? s.fin : 0, lk: s ? s.lk : 0, md: s ? s.md : null });
       const wk = 'pvz:hot:' + week();
       if (a === 'pvls') {
         const k = String(b.k || 'hot');
         let cs = [];
-        if (k === 'mine') { if (!okId(id)) return res.json({ ok: 0 }); cs = ((await cmd('SMEMBERS', 'pvm:' + id)) || []).slice(0, 10) }
+        if (k === 'mine') { if (!okId(id)) return res.json({ ok: 0 }); cs = ((await cmd('SMEMBERS', 'pvm:' + id)) || []).slice(0, 10).concat(((await cmd('SMEMBERS', 'pvco:' + id)) || []).slice(0, 6)) }
         else if (k === 'new') cs = (await cmd('ZREVRANGE', 'pvz:new', 0, 29)) || [];
         else if (k === 'pick') cs = (await cmd('ZREVRANGE', 'pvz:pick', 0, 29)) || [];
         else if (k === 'rev') { if (!isAdmKey(b.key)) return res.json({ ok: 0 }); cs = (await cmd('ZREVRANGE', 'pvz:rev', 0, 29)) || [] }
@@ -1849,7 +1849,7 @@ module.exports = async (req, res) => {
         else { cs = (await cmd('ZREVRANGE', wk, 0, 19)) || []; if (cs.length < 12) { const al = (await cmd('ZREVRANGE', 'pvz:all', 0, 29)) || []; for (const x of al) if (!cs.includes(x) && cs.length < 24) cs.push(x) } if (cs.length < 6) { const nw = (await cmd('ZREVRANGE', 'pvz:new', 0, 19)) || []; for (const x of nw) if (!cs.includes(x) && cs.length < 18) cs.push(x) } }
         if (!cs.length) return res.json({ ok: 1, L: [] });
         const raw = (await pipe(cs.map(x => ['GET', 'pv:' + x]))) || [], S2 = await stat(cs), L = [], gone = [];
-        cs.forEach((x, i) => { let v = raw[i]; v = typeof v === 'string' ? v : (v && v.result); const P = jp(v); if (!P) { gone.push(x); return } if (P.h && P.u !== id) return; const o = pub(P, S2[i]); if (P.u === id) o.mine = 1; if (P.h) o.h = 1; L.push(o) });
+        cs.forEach((x, i) => { let v = raw[i]; v = typeof v === 'string' ? v : (v && v.result); const P = jp(v); if (!P) { gone.push(x); return } if (P.h && P.u !== id) return; const o = pub(P, S2[i]); if (P.u === id || (P.co || []).includes(id)) o.mine = 1; if (P.u !== id && (P.co || []).includes(id)) o.co = 1; if (P.h) o.h = 1; L.push(o) });
         if (gone.length && k !== 'ids') { try { await pipe(gone.flatMap(x => [['ZREM', 'pvz:new', x], ['ZREM', 'pvz:all', x], ['ZREM', wk, x], ['ZREM', 'pvz:pick', x], ['ZREM', 'pvz:rev', x]].concat(okId(id) && k === 'mine' ? [['SREM', 'pvm:' + id, x]] : []))) } catch (e) {} }
         return res.json({ ok: 1, L });
       }
@@ -1897,7 +1897,7 @@ module.exports = async (req, res) => {
           // 👹 ตัวร้ายเพิ่ม 2 + บทพูด · 🗺️ สถานที่ · 🧍 อายุเริ่ม/เพศ/เผ่า · 🎨 ลายและกรอบปก
           const vq = A(b.x.vq, 4).map(t => clean(t, 80));
           const vx = A(b.x.vx, XL.vx).map(q => q && clean(q.n, 20) ? { n: clean(q.n, 20), ep: clean(q.ep, 20), tr: PVVT.includes(q.tr) ? q.tr : 'cruel', q: A(q.q, 3).map(t => clean(t, 80)) } : null).filter(Boolean);
-          const pl = A(b.x.pl, XL.pl).map(q => q && clean(q.n, 20) ? { n: clean(q.n, 20), ic: IC(q.ic), d: clean(q.d, 90), k: EK.includes(q.k) ? q.k : 'good' } : null).filter(Boolean);
+          const pl = A(b.x.pl, XL.pl).map(q => q && clean(q.n, 20) ? { n: clean(q.n, 20), ic: IC(q.ic), d: clean(q.d, 90), k: EK.includes(q.k) ? q.k : 'good', px: Math.max(4, Math.min(96, Math.round(+q.px || 50))), py: Math.max(6, Math.min(94, Math.round(+q.py || 50))) } : null).filter(Boolean);
           const sa = Math.max(0, Math.min(40, Math.round(+b.x.sa || 0))), gd = ['', 'ชาย', 'หญิง'].includes(b.x.gd) ? b.x.gd : '';
           const rc = b.x.rc && clean(b.x.rc.n, 20) ? { n: clean(b.x.rc.n, 20), d: clean(b.x.rc.d, 80), k: EK.includes(b.x.rc.k) ? b.x.rc.k : 'power' } : null;
           const pat = PVKEY.test(String(b.x.pat || '')) ? String(b.x.pat) : '', frm = PVKEY.test(String(b.x.frm || '')) ? String(b.x.frm) : '';
@@ -1918,17 +1918,18 @@ module.exports = async (req, res) => {
           x = { sp, lg, ic, it, ch, en, cap, tw, bgp, ttl, cs, ends, sf: sf.length >= 2 ? sf : [], gl, fa: fa.length >= 2 ? fa : [], rl, lo, mg, vq, vx, pl, sa, gd, rc, pat, frm, rn, ce, cst, cf, cr, cg, vrc, vtc, mk };
           // 🎬 ฉากเปิด · 🎵 ดนตรี · 📚 ภาคต่อ · 🧩 ความลับของโลก
           { const MU = ['', 'op', 'sad', 'win', 'arc', 'ed', 'gong', 'drum']; x.op = A(b.x.op, 3).map(t => clean(t, 90)); const mu = b.x.mu || {}; x.mu = { st: MU.includes(mu.st) ? mu.st : '', en: MU.includes(mu.en) ? mu.en : '' };
+            x.mp = ['', 'land', 'sea', 'sky', 'city', 'desert', 'snow'].includes(b.x.mp) ? b.x.mp : '';
             x.nx = /^[a-z0-9]{6,7}$/.test(String(b.x.nx || '')) ? String(b.x.nx) : '';
             const sc0 = b.x.sc || {}; const sk = A(sc0.k, 5).map(t => clean(t, 30)).filter(Boolean); x.sc = clean(sc0.n, 30) && sk.length >= 2 ? { n: clean(sc0.n, 30), k: sk, en: clean(sc0.en, 24), t: clean(sc0.t, 160) } : null } { const kOk = g => !/^k\d$/.test(g) || +g.slice(1) < mk.length; x.mg = x.mg.filter(q => kOk(q.g)) } }
         // ✍️ เหตุการณ์ที่ผู้สร้างเขียนเอง (ฟรี 1 · ผู้สนับสนุน 3 · พิเศษ 5 · ผู้ก่อตั้ง 8) → แอดมินต้องอนุมัติก่อนขึ้นในเกม
         const EVK = ['good', 'bad', 'risk', 'money', 'power', 'karma', 'love', 'wise', 'fame', 'mg', 'cus'];
         const CFX = o => { const r = {}; for (const [k, m] of [['int', 20], ['cha', 20], ['karma', 20], ['fame', 30], ['hp', 30]]) { const v = Math.max(-m, Math.min(m, Math.round(+((o || {})[k]) || 0))); if (v) r[k] = v } return r };
         const ev = (Array.isArray(b.ev) ? b.ev : []).slice(0, [1, 3, 5, 8][tr]).map(q => q && typeof q === 'object' ? { t: clean(q.t, 40), x: clean(q.x, 220), a: Math.max(0, Math.min(120, Math.round(+q.a || 0))), a2: Math.max(0, Math.min(150, Math.round(+q.a2 || 0))), ch: q.ch ? 1 : 0,
-          c: q.c && /^(fame|pw|mp|karma|karmal|int|cha|vil|twd|fac|cs1|cs1l|cs2|cs2l|loc)$/.test(q.c.k) ? { k: q.c.k, v: Math.max(-999, Math.min(9999, Math.round(+q.c.v || 0))) } : null,
+          cr: q.cr && /^[a-z0-9]{6,7}$/.test(String(q.cr.c || '')) ? { c: String(q.cr.c), n: clean(q.cr.n, 40), un: clean(q.cr.un, 24) } : null, c: q.c && /^(fame|pw|mp|karma|karmal|int|cha|vil|twd|fac|cs1|cs1l|cs2|cs2l|loc)$/.test(q.c.k) ? { k: q.c.k, v: Math.max(-999, Math.min(9999, Math.round(+q.c.v || 0))) } : null,
           o: (Array.isArray(q.o) ? q.o : []).slice(0, 3).map(o => ({ t: clean(o && o.t, 40), k: EVK.includes(o && o.k) ? o.k : 'good', g: /^[a-zA-Z0-9]{2,12}$/.test(String(o && o.g || '')) ? String(o.g) : '', l: clean(o && o.l, 90), nx: Number.isInteger(o && o.nx) && o.nx >= 0 && o.nx < 8 ? o.nx : -1, p: [1, 2, 3].includes(+(o && o.p)) ? +o.p : 2, fx: o && o.k === 'cus' ? CFX(o.fx) : undefined, cl: Number.isInteger(o && o.cl) && o.cl >= 0 && o.cl < 5 ? o.cl : -1, s1: Math.max(-20, Math.min(20, Math.round(+(o && o.s1) || 0))), s2: Math.max(-20, Math.min(20, Math.round(+(o && o.s2) || 0))) })).filter(o => o.t) } : null).filter(q => q && q.t && q.x && q.o.length >= 2);
         const fk0 = cd(b.fk), FK = fk0 ? jp(await cmd('GET', 'pv:' + fk0)) : null;
         let P0 = c ? jp(await cmd('GET', key)) : null;
-        if (P0 && P0.u !== id) return res.json({ ok: 0, err: 'own' });
+        const isCo = P0 && P0.u !== id && (P0.co || []).includes(id); if (P0 && P0.u !== id && !isCo) return res.json({ ok: 0, err: 'own' });
         if (!P0) {
           const mine = (await cmd('SMEMBERS', 'pvm:' + id)) || [];
           let live = 0; if (mine.length) { const ex = (await pipe(mine.map(x => ['EXISTS', 'pv:' + x]))) || []; live = ex.filter(v => +(typeof v === 'object' && v ? v.result : v) === 1).length }
@@ -1943,10 +1944,10 @@ module.exports = async (req, res) => {
         const evSame = P0 && JSON.stringify(P0.ev || []) === JSON.stringify(ev);
         // ✅ ผู้สร้างที่ผ่านอนุมัติมาแล้ว 3 ครั้ง (ไม่เคยโดนปัด) → เหตุการณ์ขึ้นเกมเลย (ยังโดนรายงานได้)
         const trust = ev.length && !evSame ? +(await cmd('GET', 'pvtrust:' + id)) || 0 : 0;
-        const P = Object.assign({}, P0 || {}, { c: code, n, d, b: base, f, r, st, bg, col, tr: trS, un, e, g, df, m, a: a2, v, x, ev, eva: ev.length ? (evSame ? (P0.eva ? 1 : 0) : (isAdmKey(b.key) || trust >= 3 ? 1 : 0)) : 0, uh, u: id, t: P0 ? P0.t : now, ed: now,
+        const P = Object.assign({}, P0 || {}, { c: code, n, d, b: base, f, r, st, bg, col, tr: isCo ? P0.tr : trS, un: isCo ? P0.un : un, e, g, df, m, a: a2, v, x, ev, eva: ev.length ? (evSame ? (P0.eva ? 1 : 0) : (isAdmKey(b.key) || trust >= 3 ? 1 : 0)) : 0, uh: isCo ? P0.uh : uh, u: isCo ? P0.u : id, t: P0 ? P0.t : now, ed: now, edBy: isCo ? un : '',
           ver: P0 ? (P0.ver || 1) + 1 : 1, upn: P0 ? clean(b.upn, 80) : '', upt: P0 ? now : 0, fk: P0 ? P0.fk || null : (FK && !FK.h ? { c: FK.c, n: FK.n, un: FK.un } : null) });
         const revQ = ev.length && !P.eva ? [['ZADD', 'pvz:rev', now, code]] : [['ZREM', 'pvz:rev', code]];
-        await pipe([['SET', 'pv:' + code, JSON.stringify(P), 'EX', TTL], ['SADD', 'pvm:' + id, code], ['EXPIRE', 'pvm:' + id, TTL], ['SET', 'pvuh:' + uh, id, 'EX', TTL]].concat(revQ, P0 ? [] : [['ZADD', 'pvz:new', now, code], ['HSET', 'pvs:' + code, 'pl', 0], ['EXPIRE', 'pvs:' + code, TTL]]));
+        await pipe([['SET', 'pv:' + code, JSON.stringify(P), 'EX', TTL]].concat(isCo ? [] : [['SADD', 'pvm:' + id, code], ['EXPIRE', 'pvm:' + id, TTL], ['SET', 'pvuh:' + uh, id, 'EX', TTL]]).concat(revQ, P0 ? [] : [['ZADD', 'pvz:new', now, code], ['HSET', 'pvs:' + code, 'pl', 0], ['EXPIRE', 'pvs:' + code, TTL]]));
         return res.json({ ok: 1, c: code, P: pub(P) });
       }
       if (a === 'pvday') { // 🌅 ภพประจำวัน: ทุกเครื่องสุ่มจากเลขวันเดียวกัน (โค้ดเดียวกันได้ผลเดียวกัน) · คนแรกของวันเป็นคนตั้ง · รหัส z+ปีหลักเดียว+เดือน+วัน
@@ -1960,6 +1961,12 @@ module.exports = async (req, res) => {
           await cmd('SET', 'pv:' + dc, JSON.stringify(D0), 'NX', 'EX', 86400 * 4); D0 = jp(await cmd('GET', 'pv:' + dc)) || D0 }
         const [s1] = await stat([dc]); return res.json({ ok: 1, c: dc, P: Object.assign(pub(D0, s1), { day: 1 }) });
       }
+      if (a === 'pvjoin') { // เข้าร่วมสร้างด้วยรหัสเชิญ
+        if (req.method !== 'POST' || !okId(id)) return res.json({ ok: 0 }); const tk = String(b.tk || '').replace(/[^a-z0-9]/g, '').slice(0, 10), jc = tk && await cmd('GET', 'pvinv:' + tk);
+        const J = jc && jp(await cmd('GET', 'pv:' + jc)); if (!J) return res.json({ ok: 0, gone: 1 }); if (J.u === id) return res.json({ ok: 1, c: jc, own: 1 });
+        J.co = J.co || []; J.con = J.con || []; if (!J.co.includes(id)) { if (J.co.length >= 2) return res.json({ ok: 0, full: 1 }); J.co.push(id); J.con.push(clean(b.un, 24) || 'นิรนาม') }
+        await pipe([['SET', 'pv:' + jc, JSON.stringify(J), 'KEEPTTL'], ['SADD', 'pvco:' + id, jc], ['EXPIRE', 'pvco:' + id, TTL], ['DEL', 'pvinv:' + tk]]); return res.json({ ok: 1, c: jc, n: J.n });
+      }
       if (!c) return res.json({ ok: 0, none: 1 });
       const P = jp(await cmd('GET', key)); if (!P) return res.json({ ok: 0, none: 1 });
       if (P.h && P.u !== id) return res.json({ ok: 0, hid: 1 });
@@ -1971,7 +1978,7 @@ module.exports = async (req, res) => {
       }
       if (a === 'pvdel') {
         if (req.method !== 'POST' || P.u !== id) return res.json({ ok: 0 });
-        await pipe([['DEL', key, 'pvs:' + c, 'pvr:' + c, 'pvlk:' + c, 'pvrp:' + c], ['SREM', 'pvm:' + id, c], ['ZREM', 'pvz:new', c], ['ZREM', 'pvz:all', c], ['ZREM', wk, c], ['ZREM', 'pvz:pick', c], ['ZREM', 'pvz:rev', c]]);
+        await pipe([['DEL', key, 'pvs:' + c, 'pvr:' + c, 'pvlk:' + c, 'pvrp:' + c], ['SREM', 'pvm:' + id, c], ['ZREM', 'pvz:new', c], ['ZREM', 'pvz:all', c], ['ZREM', wk, c], ['ZREM', 'pvz:pick', c], ['ZREM', 'pvz:rev', c]].concat((P.co || []).map(u => ['SREM', 'pvco:' + u, c])));
         return res.json({ ok: 1 });
       }
       if (a === 'pvrep') {
@@ -1980,6 +1987,15 @@ module.exports = async (req, res) => {
         const nr = +(await cmd('SCARD', 'pvrp:' + c)) || 0;
         if (nr >= 3 && !P.h) { P.h = 1; await pipe([['SET', key, JSON.stringify(P), 'KEEPTTL'], ['ZREM', 'pvz:new', c], ['ZREM', 'pvz:all', c], ['ZREM', wk, c]]) }
         return res.json({ ok: 1 });
+      }
+      if (a === 'pvinv') { // 🤝 เจ้าของออกรหัสเชิญร่วมสร้าง (7 วัน · ร่วมได้ 2 คน)
+        if (req.method !== 'POST' || P.u !== id) return res.json({ ok: 0 });
+        const tk = Math.random().toString(36).slice(2, 10); await cmd('SET', 'pvinv:' + tk, c, 'EX', 7 * 86400); return res.json({ ok: 1, tk });
+      }
+      if (a === 'pvcoout') { // เจ้าของถอดผู้ร่วมสร้าง (i) หรือผู้ร่วมออกเอง
+        if (req.method !== 'POST' || !okId(id)) return res.json({ ok: 0 }); const co = P.co || [], i = P.u === id ? Math.round(+b.i) : co.indexOf(id);
+        if (!(i >= 0 && i < co.length)) return res.json({ ok: 0 }); const out = co[i]; co.splice(i, 1); (P.con || []).splice(i, 1); P.co = co;
+        await pipe([['SET', key, JSON.stringify(P), 'KEEPTTL'], ['SREM', 'pvco:' + out, c]]); return res.json({ ok: 1 });
       }
       if (a === 'pvrv') { // 💬 คำวิจารณ์สั้นจากประโยคสำเร็จรูป (คนละ 1 ครั้งต่อโลก)
         const r = Math.round(+b.r); if (req.method !== 'POST' || !okId(id) || !(r >= 0 && r < 10) || P.u === id) return res.json({ ok: 0 });
@@ -2038,7 +2054,7 @@ module.exports = async (req, res) => {
       const me6 = okId(id) ? id.slice(0, 6) : '#';
       const ex = okId(id) ? (await pipe([['SISMEMBER', 'pvlk:' + c, id], ['EXISTS', 'pvrd:' + c + ':' + id]])) || [] : [];
       const v = x => +(x && typeof x === 'object' ? x.result : x) || 0;
-      return res.json({ ok: 1, P: Object.assign(pub(P, s0), P.u === id ? { mine: 1 } : {}), top: L.slice(0, 20).map(x => ({ n: x.n, a: x.a, ep: x.ep, sc: x.sc, ok: x.ok || 0, c: x.c, tt: x.tt || '', rf: x.rf || '', me: x.me === me6 ? 1 : 0 })), vs: b.vs ? ((L.find(x => x.rf && x.rf === String(b.vs).slice(0, 8)) || null) && (({ me, ...o }) => o)(L.find(x => x.rf === String(b.vs).slice(0, 8)))) : null, ev: (P.eva || P.u === id || isAdmKey(b.key)) ? (P.ev || []) : [], st: (P.u === id || isAdmKey(b.key)) ? await (async () => { try { const h = await cmd('HGETALL', 'pvst:' + c); if (Array.isArray(h)) { const o = {}; for (let i = 0; i + 1 < h.length; i += 2) o[h[i]] = +h[i + 1] || 0; return o } return h || {} } catch (e) { return {} } })() : null, myMood: okId(id) ? (await cmd('GET', 'pvmdu:' + c + ':' + id)) || '' : '', myRv: okId(id) ? (await cmd('GET', 'pvrvu:' + c + ':' + id)) : null, rv: await (async () => { try { const h = await cmd('HMGET', 'pvs:' + c, ...Array.from({ length: 10 }, (_, i) => 'r_' + i)); return (Array.isArray(h) ? h : []).map(v => +v || 0) } catch (e) { return [] } })(), cnt: L.length, rank, liked: v(ex[0]), done: v(ex[1]) });
+      return res.json({ ok: 1, P: Object.assign(pub(P, s0), P.u === id || (P.co || []).includes(id) ? { mine: 1 } : {}, P.u !== id && (P.co || []).includes(id) ? { co: 1 } : {}), top: L.slice(0, 20).map(x => ({ n: x.n, a: x.a, ep: x.ep, sc: x.sc, ok: x.ok || 0, c: x.c, tt: x.tt || '', rf: x.rf || '', me: x.me === me6 ? 1 : 0 })), vs: b.vs ? ((L.find(x => x.rf && x.rf === String(b.vs).slice(0, 8)) || null) && (({ me, ...o }) => o)(L.find(x => x.rf === String(b.vs).slice(0, 8)))) : null, ev: (P.eva || P.u === id || (P.co || []).includes(id) || isAdmKey(b.key)) ? (P.ev || []) : [], st: (P.u === id || (P.co || []).includes(id) || isAdmKey(b.key)) ? await (async () => { try { const h = await cmd('HGETALL', 'pvst:' + c); if (Array.isArray(h)) { const o = {}; for (let i = 0; i + 1 < h.length; i += 2) o[h[i]] = +h[i + 1] || 0; return o } return h || {} } catch (e) { return {} } })() : null, myMood: okId(id) ? (await cmd('GET', 'pvmdu:' + c + ':' + id)) || '' : '', myRv: okId(id) ? (await cmd('GET', 'pvrvu:' + c + ':' + id)) : null, rv: await (async () => { try { const h = await cmd('HMGET', 'pvs:' + c, ...Array.from({ length: 10 }, (_, i) => 'r_' + i)); return (Array.isArray(h) ? h : []).map(v => +v || 0) } catch (e) { return [] } })(), cnt: L.length, rank, liked: v(ex[0]), done: v(ex[1]) });
     }
     if (a === 'fn') { // 📊 ตัวนับจุดที่ผู้เล่นไปถึง (ไม่เก็บตัวตน · นับรวมต่อวัน · key เดียวต่อวัน)
       const k = String(b.k || ''); if (!/^(open|born|a16|a40|end1|d2|d7|hint|simple|wkc|wkcok|lives2|lgc)$/.test(k)) return res.json({ ok: 0 });
