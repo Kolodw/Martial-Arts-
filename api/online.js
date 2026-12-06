@@ -1735,16 +1735,16 @@ module.exports = async (req, res) => {
     //  pv:<c> ข้อมูลภพ · pvs:<c> HASH pl(เข้าเล่น) fin(จบ) lk(ถูกใจ) · pvr:<c> ผล ≤100 · pvrd:<c>:<id> ส่งผลแล้ว · pvlk:<c> / pvrp:<c> คนถูกใจ/รายงาน
     //  pvm:<id> ภพของฉัน · pvz:new (เวลา) · pvz:all / pvz:hot:<สัปดาห์> (จบ +1 · ถูกใจ +3) · หมดอายุ 180 วันนับจากมีคนเล่นล่าสุด
     //  ระดับผู้สนับสนุนอ่านจาก vip:<id> ที่เซิร์ฟเวอร์ (vipTier) → กำหนดโควตาการสร้างเท่านั้น ไม่มีผลกับรางวัล/คะแนน/ค่าเข้าเล่น
-    if (/^pv(new|get|ls|play|res|like|del|rep)$/.test(a)) {
+    if (/^pv(new|get|ls|play|res|like|del|rep|day)$/.test(a)) {
       const TTL = 86400 * 180, cd = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8);
-      const PVB = ['murim', 'xian'], PVF = ['poison', 'trade', 'love', 'demon', 'blade', 'sect', 'ghost', 'beast', 'court', 'treasure', 'sea'], PVS0 = ['orphan', 'inn', 'disc'], PVS1 = ['demon', 'noble', 'hunter'];
+      const PVB = ['murim', 'xian', 'mw', 'soul', 'beast', 'sky', 'fog'], PVKEY = /^[a-z0-9_]{2,12}$/, PVF0 = ['poison', 'trade', 'love', 'demon', 'blade', 'sect', 'ghost', 'beast', 'court', 'treasure', 'sea'], PVS0 = ['orphan', 'inn', 'disc'], PVS1 = ['demon', 'noble', 'hunter'];
       const PVE = ['none', 'war', 'plague', 'golden', 'fall', 'dark'], PVG = ['power', 'villain', 'rich', 'long', 'fame', 'saint'], PVVT = ['cruel', 'cunning', 'hypo', 'mad', 'grief'], PVVR = ['stranger', 'senior', 'fiance', 'foster', 'blood'], PVD = ['easy', 'normal', 'hard'];
-      const PVR = ['hunted', 'frail', 'poor', 'genius', 'hot', 'oath', 'rival', 'luck'], PVRR = ['curse', 'memory'];
+      const PVRR = ['curse', 'memory'];
       const PVC = ['#c8553d', '#d4a017', '#3f8f6b', '#3b6ea8', '#7a4fb3', '#a83b6e', '#5a5a5a', '#1f7a8c'];
       const LIM = [{ sl: 1, f: 1, r: 1, c: 4 }, { sl: 3, f: 2, r: 2, c: 8 }, { sl: 5, f: 3, r: 3, c: 8 }, { sl: 10, f: 4, r: 4, c: 8 }];
       const c = cd(b.c), key = 'pv:' + c;
       const stat = async cs => { if (!cs.length) return []; const r = await pipe(cs.map(x => ['HMGET', 'pvs:' + x, 'pl', 'fin', 'lk'])); return (r || []).map(v => { v = Array.isArray(v) ? v : (v && v.result) || []; return { pl: +v[0] || 0, fin: +v[1] || 0, lk: +v[2] || 0 } }) };
-      const pub = (P, s) => ({ c: P.c, n: P.n, d: P.d, b: P.b, f: P.f, r: P.r, st: P.st, bg: P.bg || '', col: P.col, tr: P.tr | 0, un: P.un, t: P.t, e: P.e || 'none', g: P.g || 'power', df: P.df || 'normal', m: P.m || '', a: P.a || '', v: P.v || null, pl: s ? s.pl : 0, fin: s ? s.fin : 0, lk: s ? s.lk : 0 });
+      const pub = (P, s) => ({ c: P.c, n: P.n, d: P.d, b: P.b, f: P.f, r: P.r, st: P.st, bg: P.bg || '', col: P.col, tr: P.tr | 0, un: P.un, t: P.t, e: P.e || 'none', g: P.g || 'power', df: P.df || 'normal', m: P.m || '', a: P.a || '', v: P.v || null, x: P.x || null, pl: s ? s.pl : 0, fin: s ? s.fin : 0, lk: s ? s.lk : 0 });
       const wk = 'pvz:hot:' + week();
       if (a === 'pvls') {
         const k = String(b.k || 'hot');
@@ -1766,14 +1766,20 @@ module.exports = async (req, res) => {
         if (!n || n.replace(/\*/g, '').trim().length < 2) return res.json({ ok: 0, err: 'name' });
         const base = PVB.includes(b.b) ? b.b : 'murim';
         const arr = (x, ok, m) => [...new Set((Array.isArray(x) ? x : []).map(String).filter(v => ok.includes(v)))].slice(0, m);
-        const f = arr(b.f, PVF, L0.f); if (!f.length) return res.json({ ok: 0, err: 'focus' });
-        const r = arr(b.r, PVR.concat(tr >= 3 ? PVRR : []), L0.r);
-        const st = (PVS0.concat(tr >= 1 ? PVS1 : [])).includes(b.st) ? b.st : 'orphan';
+        // คีย์แนว/ชะตา/ยุค/กฎ ตรวจแค่รูปแบบ (ความหมายอยู่ในเครื่องผู้เล่น w/pv.js + w/pvw.js) → เพิ่มของในเกมได้โดยไม่ต้องแก้ไฟล์นี้
+        const arrK = (x, m, ok) => [...new Set((Array.isArray(x) ? x : []).map(String).filter(v => PVKEY.test(v) && (!ok || ok(v))))].slice(0, m);
+        const f = arrK(b.f, L0.f); if (!f.length) return res.json({ ok: 0, err: 'focus' });
+        const r = arrK(b.r, L0.r, v => tr >= 3 || !PVRR.includes(v));
+        const st = PVKEY.test(String(b.st || '')) ? String(b.st) : '';
         const col = PVC.slice(0, L0.c).includes(b.col) ? b.col : PVC[0], bg = tr >= 2 ? clean(b.bg, 80) : '', un = clean(b.un, 24) || 'นิรนาม';
-        const e = PVE.includes(b.e) ? b.e : 'none', df = tr >= 2 && PVD.includes(b.df) ? b.df : 'normal', m = tr >= 1 ? clean(b.m, 20) : '', a2 = tr >= 1 ? clean(b.a, 20) : '';
+        const e = PVKEY.test(String(b.e || '')) ? String(b.e) : 'none', df = tr >= 2 && PVD.includes(b.df) ? b.df : 'normal', m = tr >= 1 ? clean(b.m, 20) : '', a2 = tr >= 1 ? clean(b.a, 20) : '';
         const v0 = b.v && typeof b.v === 'object' ? b.v : {}, vn = clean(v0.n, 20);
         const v = vn ? { n: vn, ep: tr >= 1 ? clean(v0.ep, 20) : '', tr: PVVT.includes(v0.tr) ? v0.tr : 'cruel', rel: tr >= 1 && PVVR.includes(v0.rel) ? v0.rel : 'stranger' } : null;
         let g = PVG.includes(b.g) ? b.g : 'power'; if (g === 'villain' && !v) g = 'power';
+        // ⚙️ ค่าขั้นสูง: แต้มชะตา (รวมบวก ≤ 6 · ช่องละ -3..4) · ตำนาน 0/1/3 ประโยคตามระดับ · ไอคอนปก · ความถี่แนว
+        let x = null; if (b.x && typeof b.x === 'object') { const sp = {}; let used = 0; for (const k of ['pw', 'mp', 'int', 'cha', 'karma', 'fame']) { const v2 = Math.max(-3, Math.min(4, Math.round(+((b.x.sp || {})[k]) || 0))); if (v2 > 0) used += v2; if (v2) sp[k] = v2 } if (used > 6) return res.json({ ok: 0, err: 'sp' });
+          const nl = tr >= 2 ? 3 : tr >= 1 ? 1 : 0, lg = (Array.isArray(b.x.lg) ? b.x.lg : []).slice(0, nl).map(t => clean(t, 60)); const ic = String(b.x.ic || '').slice(0, 8).replace(/[<>&"']/g, '');
+          const it = {}; for (const k of f) { const v3 = Math.round(+((b.x.it || {})[k]) || 0); if (v3 === 1 || v3 === -1) it[k] = v3 } x = { sp, lg, ic, it } }
         let P0 = c ? jp(await cmd('GET', key)) : null;
         if (P0 && P0.u !== id) return res.json({ ok: 0, err: 'own' });
         if (!P0) {
@@ -1784,9 +1790,20 @@ module.exports = async (req, res) => {
         let code = P0 ? P0.c : '';
         for (let k = 0; k < 4 && !code; k++) { const t = Math.random().toString(36).slice(2, 8); if (t.length === 6 && !(await cmd('EXISTS', 'pv:' + t))) code = t }
         if (!code) return res.json({ ok: 0 });
-        const P = Object.assign({}, P0 || {}, { c: code, n, d, b: base, f, r, st, bg, col, tr, un, e, g, df, m, a: a2, v, u: id, t: P0 ? P0.t : now, ed: now });
+        const P = Object.assign({}, P0 || {}, { c: code, n, d, b: base, f, r, st, bg, col, tr, un, e, g, df, m, a: a2, v, x, u: id, t: P0 ? P0.t : now, ed: now });
         await pipe([['SET', 'pv:' + code, JSON.stringify(P), 'EX', TTL], ['SADD', 'pvm:' + id, code], ['EXPIRE', 'pvm:' + id, TTL]].concat(P0 ? [] : [['ZADD', 'pvz:new', now, code], ['HSET', 'pvs:' + code, 'pl', 0], ['EXPIRE', 'pvs:' + code, TTL]]));
         return res.json({ ok: 1, c: code, P: pub(P) });
+      }
+      if (a === 'pvday') { // 🌅 ภพประจำวัน: ทุกเครื่องสุ่มจากเลขวันเดียวกัน (โค้ดเดียวกันได้ผลเดียวกัน) · คนแรกของวันเป็นคนตั้ง · รหัส z+ปีหลักเดียว+เดือน+วัน
+        const dt = new Date(now + 7 * 3600e3).toISOString().slice(2, 10).replace(/-/g, ''), dc = 'z' + dt.slice(1);
+        let D0 = jp(await cmd('GET', 'pv:' + dc));
+        if (!D0) { const q = b.cfg && typeof b.cfg === 'object' ? b.cfg : null; if (!q) return res.json({ ok: 0 });
+          const ak = (x, m) => [...new Set((Array.isArray(x) ? x : []).map(String).filter(v => PVKEY.test(v)))].slice(0, m);
+          const vv = q.v && typeof q.v === 'object' && clean(q.v.n, 20) ? { n: clean(q.v.n, 20), ep: clean(q.v.ep, 20), tr: PVVT.includes(q.v.tr) ? q.v.tr : 'cruel', rel: PVVR.includes(q.v.rel) ? q.v.rel : 'stranger' } : null;
+          D0 = { c: dc, n: clean(q.n, 24) || 'โลกประจำวัน', d: clean(q.d, 70), b: PVB.includes(q.b) ? q.b : 'murim', f: ak(q.f, 3), r: ak(q.r, 2), st: PVKEY.test(String(q.st || '')) ? String(q.st) : '', e: PVKEY.test(String(q.e || '')) ? String(q.e) : 'none', g: PVG.includes(q.g) ? q.g : 'power', df: 'normal', m: '', a: '', v: vv, x: null, bg: '', col: PVC.includes(q.col) ? q.col : PVC[0], tr: 0, un: 'ฟ้าลิขิต', u: 'sys', t: now, day: 1 };
+          if (!D0.f.length) D0.f = ['poison'];
+          await cmd('SET', 'pv:' + dc, JSON.stringify(D0), 'NX', 'EX', 86400 * 4); D0 = jp(await cmd('GET', 'pv:' + dc)) || D0 }
+        const [s1] = await stat([dc]); return res.json({ ok: 1, c: dc, P: Object.assign(pub(D0, s1), { day: 1 }) });
       }
       if (!c) return res.json({ ok: 0, none: 1 });
       const P = jp(await cmd('GET', key)); if (!P) return res.json({ ok: 0, none: 1 });
@@ -1811,7 +1828,7 @@ module.exports = async (req, res) => {
       if (a === 'pvlike') {
         if (req.method !== 'POST' || !okId(id) || P.u === id) return res.json({ ok: 0 });
         if (!isAdmKey(b.key) && !(await cmd('EXISTS', 'pvrd:' + c + ':' + id))) return res.json({ ok: 0, need: 1 }); // แอดมินกดถูกใจได้โดยไม่ต้องเล่นจบ
-        if (await cmd('SADD', 'pvlk:' + c, id)) await pipe([['HINCRBY', 'pvs:' + c, 'lk', 1], ['ZINCRBY', wk, 3, c], ['EXPIRE', wk, 86400 * 21], ['ZINCRBY', 'pvz:all', 3, c], ['EXPIRE', 'pvlk:' + c, TTL]]);
+        if (await cmd('SADD', 'pvlk:' + c, id)) await pipe([['HINCRBY', 'pvs:' + c, 'lk', 1], ['EXPIRE', 'pvlk:' + c, TTL]].concat(P.day ? [] : [['ZINCRBY', wk, 3, c], ['EXPIRE', wk, 86400 * 21], ['ZINCRBY', 'pvz:all', 3, c]]));
         return res.json({ ok: 1, lk: 1 });
       }
       const R0 = x => ({ n: clean(x.n, 24) || 'นิรนาม', a: Math.max(0, Math.min(9999, Math.round(+x.a || 0))), ep: clean(x.ep, 30), sc: Math.max(0, Math.min(1e12, Math.round(+x.sc || 0))), ok: Math.max(0, Math.min(2, Math.round(+x.ok || 0))), c: clean(x.cz, 60), t: now, me: okId(id) ? id.slice(0, 6) : '' });
@@ -1820,8 +1837,8 @@ module.exports = async (req, res) => {
         if (req.method !== 'POST' || !okId(id)) return res.status(400).json({ err: 'id' });
         mineR = R0(b);
         if (await cmd('SET', 'pvrd:' + c + ':' + id, 1, 'NX', 'EX', TTL)) {
-          await pipe([['LPUSH', 'pvr:' + c, JSON.stringify(mineR)], ['LTRIM', 'pvr:' + c, 0, 99], ['EXPIRE', 'pvr:' + c, TTL], ['HINCRBY', 'pvs:' + c, 'fin', 1], ['EXPIRE', 'pvs:' + c, TTL], ['EXPIRE', key, TTL]].concat(P.u !== id ? [['ZINCRBY', wk, 1, c], ['EXPIRE', wk, 86400 * 21], ['ZINCRBY', 'pvz:all', 1, c]] : []));
-          try { if (P.u !== id && VAPID_PRIV && VAPID_PUB && await cmd('SET', 'pvpush:' + P.u, 1, 'NX', 'EX', 10800)) { const hs = await cmd('SMEMBERS', 'push:id:' + P.u); if (hs && hs.length) await withCap(pushHashes(hs, { t: '🏯 มีคนเล่นภพของคุณจนจบ', b: `${mineR.n} ใช้ชีวิตใน「${P.n}」ถึงอายุ ${mineR.a} ปี แตะดูอันดับ`, u: '/?pv=' + c, g: 'pv' + c }), 6000) } } catch (e) {}
+          await pipe([['LPUSH', 'pvr:' + c, JSON.stringify(mineR)], ['LTRIM', 'pvr:' + c, 0, 99], ['EXPIRE', 'pvr:' + c, TTL], ['HINCRBY', 'pvs:' + c, 'fin', 1], ['EXPIRE', 'pvs:' + c, TTL], ['EXPIRE', key, TTL]].concat(P.u !== id && !P.day ? [['ZINCRBY', wk, 1, c], ['EXPIRE', wk, 86400 * 21], ['ZINCRBY', 'pvz:all', 1, c]] : []));
+          try { if (P.u !== id && !P.day && VAPID_PRIV && VAPID_PUB && await cmd('SET', 'pvpush:' + P.u, 1, 'NX', 'EX', 10800)) { const hs = await cmd('SMEMBERS', 'push:id:' + P.u); if (hs && hs.length) await withCap(pushHashes(hs, { t: '🏯 มีคนเล่นโลกของคุณจนจบ', b: `${mineR.n} ใช้ชีวิตในโลก「${P.n}」ถึงอายุ ${mineR.a} ปี แตะดูอันดับ`, u: '/?pv=' + c, g: 'pv' + c }), 6000) } } catch (e) {}
         } else {
           // ส่งซ้ำ (เล่นภพเดิมอีกรอบ) → แทนที่ผลเดิมถ้าดีกว่า
           const L1 = ((await cmd('LRANGE', 'pvr:' + c, 0, 99)) || []).map(jp).filter(Boolean);
