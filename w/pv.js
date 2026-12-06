@@ -86,7 +86,7 @@ function seedR(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=
 function dayCfg(){const dt=new Date(Date.now()+7*3600e3).toISOString().slice(0,10),R=seedR('pv'+dt),pk=a=>a[Math.floor(R()*a.length)],ks=(O,b)=>Object.keys(O).filter(k=>avail(O[k],b)).sort();
  const b=pk(Object.keys(BASE).sort()),G=gen(b),fs=ks(FOC,b),f=[];while(f.length<2&&fs.length)f.push(fs.splice(Math.floor(R()*fs.length),1)[0]);
  const rs=ks(RUL,b).filter(k=>!RUL[k].rare),r=[pk(rs)],e=pk(ks(ERA,b)),st=pk(ks(STA,b).filter(k=>!(STA[k].t>0))),g=pk(Object.keys(GOAL).sort());
- return{b,f,r,e,st,g,col:pk(COLS),n:`โลกประจำวัน · ${FOC[f[0]].n}`.slice(0,24),d:`${BASE[b].ic} ${BASE[b].n}${e!=='none'?' ในยุค'+ERA[e].n:''}`.slice(0,70),v:{n:pk(G.vn),ep:pk(G.ve),tr:pk(Object.keys(VTR).sort()),rel:pk(Object.keys(VREL).sort())}}}
+ return{b,f,r,e,st,g,col:pk(COLS),n:`โลกประจำวัน · ${FOC[f[0]].n}`.slice(0,40),d:`${BASE[b].ic} ${BASE[b].n}${e!=='none'?' ในยุค'+ERA[e].n:''}`.slice(0,70),v:{n:pk(G.vn),ep:pk(G.ve),tr:pk(Object.keys(VTR).sort()),rel:pk(Object.keys(VREL).sort())}}}
 let dayP=null;
 async function dayCard(){const el=$i('pvDay');if(!el)return;try{if(!dayP){const j=await api('pvday',{cfg:dayCfg()});if(j&&j.ok)dayP=j.P}}catch(e){}
  if(!dayP){el.remove();return}el.innerHTML=`<div class="pvDayH">🌅 โลกประจำวัน <small>ทุกคนเล่นโลกเดียวกัน · เปลี่ยนเที่ยงคืน</small></div><div class="pvItem" onclick="_pv.view('${E(dayP.c)}')">${cover(dayP)}</div>`}
@@ -183,7 +183,7 @@ function blank(b){return{c:'',n:'',d:'',b:b||'murim',f:[],r:[],st:'',bg:'',col:C
 function xfill(x){const o=Object.assign(X0(),x||{});o.sp=Object.assign(X0().sp,(x||{}).sp||{});o.lg=((x||{}).lg||[]).concat(['','','']).slice(0,3);o.ch=Object.assign({rv:'',lv:'',dp:''},(x||{}).ch||{});o.en=Object.assign({ok:'',no:''},(x||{}).en||{});o.it=Object.assign({},(x||{}).it||{});XAR.forEach(k=>o[k]=Array.isArray((x||{})[k])?JSON.parse(JSON.stringify(x[k])):[]);o.lo=(x||{}).lo||'';o.vq=((x||{}).vq||[]).concat(['','','','']).slice(0,4);o.rc=(x||{}).rc?Object.assign({},x.rc):null;['ce','cst','cg'].forEach(k=>o[k]=(x||{})[k]?JSON.parse(JSON.stringify(x[k])):null);return o}
 function make(c,b,fkP){
  const src=fkP||(c&&cur&&cur.P&&cur.P.c===c?cur.P:null);
- if(src){const P=src;F=Object.assign(blank(P.b),{c:fkP?'':c,n:fkP?(P.n+' ภาค 2').slice(0,24):P.n,d:P.d,b:P.b,f:P.f.slice(),r:P.r.slice(),st:P.st,bg:P.bg,col:P.col,e:P.e||'none',g:P.g||'power',df:P.df||'normal',m:P.m||'',a:P.a||'',v:Object.assign({n:'',ep:'',tr:'cruel',rel:'stranger'},P.v||{}),fk:fkP?P.c:''});
+ if(src){const P=src;F=Object.assign(blank(P.b),{c:fkP?'':c,n:fkP?(P.n+' ภาค 2').slice(0,40):P.n,d:P.d,b:P.b,f:P.f.slice(),r:P.r.slice(),st:P.st,bg:P.bg,col:P.col,e:P.e||'none',g:P.g||'power',df:P.df||'normal',m:P.m||'',a:P.a||'',v:Object.assign({n:'',ep:'',tr:'cruel',rel:'stranger'},P.v||{}),fk:fkP?P.c:''});
   F.x=xfill(P.x);F.ev=fkP?[]:JSON.parse(JSON.stringify((cur&&cur.ev)||[]));if(fkP){MODE='adv';toast(`🔀 แตกจาก「${P.n}」 แก้ได้ทุกอย่าง ต้นฉบับจะขึ้นเครดิตให้`)}}
  else F=blank(b||F&&F.b);fix();draw()}
 function keys(O){return Object.keys(O).filter(k=>avail(O[k],F.b))}
@@ -196,7 +196,7 @@ function rnd(keepB){const t=tier(),L0=LIM[t],pk=(O,n,ok)=>{const k=keys(O).filte
  F.st=rp(keys(STA).filter(k=>(STA[k].t||0)<=t));F.e=rp(keys(ERA));F.col=COLS[Math.floor(Math.random()*L0.c)];
  F.v={n:rp(G.vn),ep:t>=1?rp(G.ve):'',tr:rp(Object.keys(VTR)),rel:t>=1?rp(Object.keys(VREL)):'stranger'};F.g=rp(Object.keys(GOAL));
  if(t>=1){F.m=Math.random()<.6?rp(G.mn):'';F.a=Math.random()<.6?rp(G.an):''}if(t>=2)F.df=rp(Object.keys(DIFF));
- F.n=`${FOC[F.f[0]].n}${F.e!=='none'?' · '+ERA[F.e].n:''}`.slice(0,24);F.d='';fix();draw();toast('🎲 สุ่มแล้ว ปรับต่อได้ทุกข้อ')}
+ F.n=`${FOC[F.f[0]].n}${F.e!=='none'?' · '+ERA[F.e].n:''}`.slice(0,40);F.d='';fix();draw();toast('🎲 สุ่มแล้ว ปรับต่อได้ทุกข้อ')}
 // 📜 แม่แบบ (จาก pvw.js · window._pvT) — เลือกแล้วได้ภพที่คิดเรื่องมาให้ครบ แก้ต่อได้
 function tpl(i){const T=(window._pvT||[]).filter(x=>x.b===F.b)[i];if(!T)return;const t=tier(),L0=LIM[t];
  F=Object.assign(blank(T.b),JSON.parse(JSON.stringify(T)));F.x=xfill(T.x);F.ev=[];F.v=Object.assign({n:'',ep:'',tr:'cruel',rel:'stranger'},T.v||{});
@@ -221,7 +221,7 @@ function draw(){inj(F.x);const t=tier(),L0=LIM[t],G=gen(F.b);
  const prevC=`<div class="pvPrev">${cover(prev,1)}</div>`;
  const head=headTop+worldPick+prevC;
  const name=`<h4>${MODE==='easy'?'2':'15'}. ชื่อและปก</h4>
-  <label class="pvLb">ชื่อโลก${inp('n',24,G.ph[0],F.n,0)}</label>
+  <label class="pvLb">ชื่อโลก${inp('n',40,G.ph[0],F.n,0)}</label>
   <label class="pvLb">คำโปรย${inp('d',70,G.ph[1],F.d,0)}</label>
   ${MODE==='adv'?`<label class="pvLb${t<2?' lk':''}">ภูมิหลังตัวละคร (ขึ้นตอนเริ่มชีวิต)${inp('bg',80,G.ph[2],F.bg,2)}</label>
   <div class="pvIc">${CIC.map(c=>`<button type="button" class="${F.x.ic===c?'on':''}" onclick="_pv.pick('ic','${c}')">${c}</button>`).join('')}<input class="pvIcI" maxlength="4" placeholder="✏️" value="${E(CIC.includes(F.x.ic)?'':F.x.ic||'')}" oninput="_pv.xs('ic',this.value)" aria-label="ไอคอนพิมพ์เอง"></div>`:''}
@@ -744,7 +744,7 @@ body.pvAdm.ttl.nbOn #tDock{display:block!important}
 .pvW .pvCv.pvF1{border-width:2px}.pvW .pvCv.pvF2{border:2px double color-mix(in srgb,var(--pvc) 80%,#fff)}.pvW .pvCv.pvF3{border:2px solid #f2c46d;box-shadow:inset 0 0 0 1px #f2c46d55}
 .pvW .pvCvT{display:flex;justify-content:space-between;font-size:11.5px;opacity:.85}
 .pvW .pvB{padding:1px 8px;border-radius:8px;background:#0006}
-.pvW .pvN{display:block;font-size:17px;margin:6px 0 2px;line-height:1.3}
+.pvW .pvN{display:block;font-size:17px;margin:6px 0 2px;line-height:1.35;overflow-wrap:anywhere}
 .pvW .pvBig .pvN{font-size:20px}
 .pvW .pvD{display:block;font-style:normal;font-size:12.5px;opacity:.85;line-height:1.45}
 .pvW .pvChs{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}

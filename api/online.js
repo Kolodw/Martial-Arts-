@@ -1857,7 +1857,7 @@ module.exports = async (req, res) => {
         if (req.method !== 'POST' || !okId(id)) return res.status(400).json({ err: 'id' });
         if (!(await cmd('SET', 'pvrl:' + id, 1, 'NX', 'EX', 10))) return res.json({ ok: 0, rate: 1 });
         let tr = 0; try { tr = isAdmKey(b.key) ? 3 : Math.max(0, Math.min(3, vipTier(jp(await cmd('GET', 'vip:' + id))) || 0)) } catch (e) {} const trS = tr, L0 = LIM[tr]; // ฟรีปรับได้น้อยกว่า ผู้สนับสนุนมากกว่า · ช่องพิมพ์เองเปิดทุกระดับ
-        const n = clean(b.n, 24), d = clean(b.d, 70);
+        const n = clean(b.n, 40), d = clean(b.d, 70);
         if (!n || n.replace(/\*/g, '').trim().length < 2) return res.json({ ok: 0, err: 'name' });
         const base = PVB.includes(b.b) ? b.b : 'murim';
         const arr = (x, ok, m) => [...new Set((Array.isArray(x) ? x : []).map(String).filter(v => ok.includes(v)))].slice(0, m);
@@ -1943,7 +1943,7 @@ module.exports = async (req, res) => {
         if (!D0) { const q = b.cfg && typeof b.cfg === 'object' ? b.cfg : null; if (!q) return res.json({ ok: 0 });
           const ak = (x, m) => [...new Set((Array.isArray(x) ? x : []).map(String).filter(v => PVKEY.test(v)))].slice(0, m);
           const vv = q.v && typeof q.v === 'object' && clean(q.v.n, 20) ? { n: clean(q.v.n, 20), ep: clean(q.v.ep, 20), tr: PVVT.includes(q.v.tr) ? q.v.tr : 'cruel', rel: PVVR.includes(q.v.rel) ? q.v.rel : 'stranger' } : null;
-          D0 = { c: dc, n: clean(q.n, 24) || 'โลกประจำวัน', d: clean(q.d, 70), b: PVB.includes(q.b) ? q.b : 'murim', f: ak(q.f, 3), r: ak(q.r, 2), st: PVKEY.test(String(q.st || '')) ? String(q.st) : '', e: PVKEY.test(String(q.e || '')) ? String(q.e) : 'none', g: PVG.includes(q.g) ? q.g : 'power', df: 'normal', m: '', a: '', v: vv, x: null, bg: '', col: PVC.includes(q.col) ? q.col : PVC[0], tr: 0, un: 'ฟ้าลิขิต', u: 'sys', t: now, day: 1 };
+          D0 = { c: dc, n: clean(q.n, 40) || 'โลกประจำวัน', d: clean(q.d, 70), b: PVB.includes(q.b) ? q.b : 'murim', f: ak(q.f, 3), r: ak(q.r, 2), st: PVKEY.test(String(q.st || '')) ? String(q.st) : '', e: PVKEY.test(String(q.e || '')) ? String(q.e) : 'none', g: PVG.includes(q.g) ? q.g : 'power', df: 'normal', m: '', a: '', v: vv, x: null, bg: '', col: PVC.includes(q.col) ? q.col : PVC[0], tr: 0, un: 'ฟ้าลิขิต', u: 'sys', t: now, day: 1 };
           if (!D0.f.length) D0.f = ['poison'];
           await cmd('SET', 'pv:' + dc, JSON.stringify(D0), 'NX', 'EX', 86400 * 4); D0 = jp(await cmd('GET', 'pv:' + dc)) || D0 }
         const [s1] = await stat([dc]); return res.json({ ok: 1, c: dc, P: Object.assign(pub(D0, s1), { day: 1 }) });
