@@ -18,7 +18,12 @@ const M=()=>$('modal');
 let inStore=false,busy=0;
 const SH=()=>window._stShell;
 
-const css=document.createElement('style');css.id='stFlowCss';css.textContent=`
+const css=document.createElement('style');css.id='stFlowCss';css.textContent=`#modal .stWrap .stPromo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+#modal .stWrap .stPromo>.cosent{margin:0!important;width:auto;min-width:0;padding:9px 10px!important;gap:8px;align-items:flex-start;font-size:13px!important;line-height:1.3;border-radius:14px;text-align:left}
+#modal .stWrap .stPromo>.cosent:only-child{grid-column:1/-1}
+#modal .stWrap .stPromo>.cosent .ic{font-size:20px;line-height:1.2}
+#modal .stWrap .stPromo>.cosent small{font-size:11px!important;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
 #modal .stWrap.stFlow .stBody{display:flex;flex-direction:column;gap:10px}
 #modal .stFlow .stSteps{display:flex;align-items:center;gap:8px;margin:10px 0 6px}
 #modal .stFlow .stBack{flex:none;height:38px;padding:0 12px 0 8px;border-radius:999px;border:1px solid #3a2e48;background:#181320;color:#f6efe2;font:inherit;font-size:13px;font-weight:600;display:flex;align-items:center;gap:2px;min-height:0}
@@ -142,9 +147,13 @@ const last={};
 function odo(w){['stBG','stBF'].forEach(id=>{const e=w.querySelector('#'+id);if(!e||e._odo)return;if(!/\d/.test(e.textContent))return;const v=+String(e.textContent).replace(/[^\d]/g,'');const o=last[id];last[id]=v;
  if(o==null||v<=o)return;e._odo=1;const t0=performance.now(),D=700,F=n=>{try{return typeof window.fmt==='function'?window.fmt(n):n.toLocaleString()}catch(x){return String(n)}};
  e.classList.add('up');const step=t=>{const k=Math.min(1,(t-t0)/D),q=1-Math.pow(1-k,3);e.textContent=F(Math.round(o+(v-o)*q));if(k<1)requestAnimationFrame(step);else{e._odo=0;setTimeout(()=>e.classList.remove('up'),900)}};requestAnimationFrame(step)})}
+// ป้ายอีเวนต์/ร้านตกแต่ง ถูกแทรกต่อหัว h3 ในหัวร้าน → หัวร้านสูง 300px+ และไอคอนเพชรโดนตัด · มือถือย้ายลงแถว 2 ช่องบนสุดของเนื้อหา
+function promo(w){if(w.classList.contains('stD'))return;const hd=w.querySelector('.stHd,.stTop');const bd=w.querySelector(':scope>.stBody');if(!hd||!bd)return;
+ const bs=[...hd.querySelectorAll('.cosent')];if(!bs.length)return;let p=bd.querySelector(':scope>.stPromo');if(!p){p=document.createElement('div');p.className='stPromo';bd.prepend(p)}
+ bs.forEach(b=>{if(b.parentNode!==p)p.appendChild(b)});const tk=bd.querySelector(':scope>.tkEnt');if(tk&&tk.previousElementSibling!==p)p.after(tk)}
 function run(){if(busy||off())return;const m=M();if(!m)return;busy=1;try{
  const w=m.querySelector(':scope>.stWrap');
- if(w){inStore=true;const tk=w.querySelector('.stHd .tkEnt,.stTop .tkEnt');if(tk){const bd=w.querySelector(':scope>.stBody');if(bd&&tk.parentNode!==bd)bd.prepend(tk)}if(!w.classList.contains('stFlow'))picker(w);odo(w);return}
+ if(w){inStore=true;const tk=w.querySelector('.stHd .tkEnt,.stTop .tkEnt');if(tk){const bd=w.querySelector(':scope>.stBody');if(bd&&tk.parentNode!==bd)bd.prepend(tk)}promo(w);if(!w.classList.contains('stFlow'))picker(w);odo(w);return}
  if(!inStore||!(typeof modalOpen!=='undefined'&&modalOpen))return;
  const k=m.dataset.k||'';if(/^(choice|duel|talk|recap)$/.test(k)){inStore=false;return}
  if(isPay(m)){wrapPay(m);return}
