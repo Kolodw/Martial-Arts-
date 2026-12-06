@@ -1826,7 +1826,7 @@ module.exports = async (req, res) => {
     //  pv:<c> ข้อมูลภพ · pvs:<c> HASH pl(เข้าเล่น) fin(จบ) lk(ถูกใจ) · pvr:<c> ผล ≤100 · pvrd:<c>:<id> ส่งผลแล้ว · pvlk:<c> / pvrp:<c> คนถูกใจ/รายงาน
     //  pvm:<id> ภพของฉัน · pvz:new (เวลา) · pvz:all / pvz:hot:<สัปดาห์> (จบ +1 · ถูกใจ +3) · หมดอายุ 180 วันนับจากมีคนเล่นล่าสุด
     //  ระดับผู้สนับสนุนอ่านจาก vip:<id> ที่เซิร์ฟเวอร์ (vipTier) → กำหนดโควตาการสร้างเท่านั้น ไม่มีผลกับรางวัล/คะแนน/ค่าเข้าเล่น
-    if (/^pv(new|get|ls|play|res|like|del|rep|day|ok|pick)$/.test(a)) {
+    if (/^pv(new|get|ls|play|res|like|del|rep|day|ok|pick|mood)$/.test(a)) {
       const TTL = 86400 * 180, cd = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8);
       const PVB = ['murim', 'xian', 'mw', 'soul', 'beast', 'sky', 'fog'], PVKEY = /^[a-z0-9_]{2,12}$/, PVF0 = ['poison', 'trade', 'love', 'demon', 'blade', 'sect', 'ghost', 'beast', 'court', 'treasure', 'sea'], PVS0 = ['orphan', 'inn', 'disc'], PVS1 = ['demon', 'noble', 'hunter'];
       const PVE = ['none', 'war', 'plague', 'golden', 'fall', 'dark'], PVG = ['power', 'villain', 'rich', 'long', 'fame', 'saint'], PVVT = ['cruel', 'cunning', 'hypo', 'mad', 'grief'], PVVR = ['stranger', 'senior', 'fiance', 'foster', 'blood'], PVD = ['easy', 'normal', 'hard'];
@@ -1834,8 +1834,8 @@ module.exports = async (req, res) => {
       const PVC = ['#c8553d', '#d4a017', '#3f8f6b', '#3b6ea8', '#7a4fb3', '#a83b6e', '#5a5a5a', '#1f7a8c'];
       const LIM = [{ sl: 1, f: 1, r: 1, c: 4 }, { sl: 3, f: 2, r: 2, c: 8 }, { sl: 5, f: 3, r: 3, c: 8 }, { sl: 10, f: 4, r: 4, c: 8 }];
       const c = cd(b.c), key = 'pv:' + c;
-      const stat = async cs => { if (!cs.length) return []; const r = await pipe(cs.map(x => ['HMGET', 'pvs:' + x, 'pl', 'fin', 'lk', 'vk'])); return (r || []).map(v => { v = Array.isArray(v) ? v : (v && v.result) || []; return { pl: +v[0] || 0, fin: +v[1] || 0, lk: +v[2] || 0, vk: +v[3] || 0 } }) };
-      const pub = (P, s) => ({ c: P.c, n: P.n, d: P.d, b: P.b, f: P.f, r: P.r, st: P.st, bg: P.bg || '', col: P.col, tr: P.tr | 0, un: P.un, t: P.t, e: P.e || 'none', g: P.g || 'power', df: P.df || 'normal', m: P.m || '', a: P.a || '', v: P.v || null, x: P.x || null, ver: P.ver || 1, upn: P.upn || '', upt: P.upt || P.t, uh: P.uh || '', fk: P.fk || null, evn: (P.ev || []).length, eva: P.eva ? 1 : 0, vk: s ? s.vk : 0, pl: s ? s.pl : 0, fin: s ? s.fin : 0, lk: s ? s.lk : 0 });
+      const stat = async cs => { if (!cs.length) return []; const r = await pipe(cs.map(x => ['HMGET', 'pvs:' + x, 'pl', 'fin', 'lk', 'vk', 'm_fun', 'm_sad', 'm_dark', 'm_twist'])); return (r || []).map(v => { v = Array.isArray(v) ? v : (v && v.result) || []; return { pl: +v[0] || 0, fin: +v[1] || 0, lk: +v[2] || 0, vk: +v[3] || 0, md: { fun: +v[4] || 0, sad: +v[5] || 0, dark: +v[6] || 0, twist: +v[7] || 0 } } }) };
+      const pub = (P, s) => ({ c: P.c, n: P.n, d: P.d, b: P.b, f: P.f, r: P.r, st: P.st, bg: P.bg || '', col: P.col, tr: P.tr | 0, un: P.un, t: P.t, e: P.e || 'none', g: P.g || 'power', df: P.df || 'normal', m: P.m || '', a: P.a || '', v: P.v || null, x: P.x || null, ver: P.ver || 1, upn: P.upn || '', upt: P.upt || P.t, uh: P.uh || '', fk: P.fk || null, evn: (P.ev || []).length, eva: P.eva ? 1 : 0, vk: s ? s.vk : 0, pl: s ? s.pl : 0, fin: s ? s.fin : 0, lk: s ? s.lk : 0, md: s ? s.md : null });
       const wk = 'pvz:hot:' + week();
       if (a === 'pvls') {
         const k = String(b.k || 'hot');
@@ -1881,10 +1881,25 @@ module.exports = async (req, res) => {
           const cap = [0, 40, 60, 80, 100].includes(+b.x.cap) ? +b.x.cap : 0;
           const tw0 = b.x.tw || {}, tw = [30, 40, 50, 60].includes(+tw0.a) && PVKEY.test(String(tw0.e || '')) ? { a: +tw0.a, e: String(tw0.e) } : null;
           const bgp = PVKEY.test(String(b.x.bgp || '')) ? String(b.x.bgp) : '', ttl = clean(b.x.ttl, 16);
-          x = { sp, lg, ic, it, ch, en, cap, tw, bgp, ttl } }
+          // 🧩 ชุดเล่าเรื่อง: ค่าพิเศษของโลก · ตอนจบหลายแบบ · ชะตาให้เลือก · คำเรียกในโลก · ฝ่าย · ของวิเศษ · คัมภีร์โลก (จำนวนตามระดับ)
+          const XL = [{ cs: 1, en: 2, sf: 2, gl: 3, fa: 2, rl: 1, lo: 300, mg: 1 }, { cs: 2, en: 3, sf: 3, gl: 6, fa: 3, rl: 2, lo: 600, mg: 2 }, { cs: 2, en: 4, sf: 3, gl: 8, fa: 4, rl: 3, lo: 900, mg: 3 }, { cs: 2, en: 5, sf: 3, gl: 10, fa: 4, rl: 3, lo: 1200, mg: 4 }][tr], MGID = /^[a-zA-Z0-9]{2,12}$/;
+          const A = (v, m) => (Array.isArray(v) ? v : []).slice(0, m), IC = v => String(v || '').slice(0, 8).replace(/[<>&"']/g, ''), EK = ['good', 'bad', 'risk', 'money', 'power', 'karma', 'love', 'wise', 'fame'];
+          const CK = ['goal', 'nogoal', 'age', 'agel', 'vk', 'vr', 'cs1', 'cs1l', 'cs2', 'cs2l', 'fac', 'fame', 'karma', 'karmal', 'rl'];
+          const cond = q => q && CK.includes(q.k) ? { k: q.k, v: Math.max(-999, Math.min(9999, Math.round(+q.v || 0))) } : null;
+          const cs = A(b.x.cs, XL.cs).map(q => q && clean(q.n, 14) ? { n: clean(q.n, 14), ic: IC(q.ic), v0: Math.max(0, Math.min(100, Math.round(+q.v0 || 0))) } : null).filter(Boolean);
+          const ends = A(b.x.ends, XL.en).map(q => q && clean(q.t, 120) ? { n: clean(q.n, 20), t: clean(q.t, 120), c: cond(q.c) } : null).filter(Boolean);
+          const sf = A(b.x.sf, XL.sf).map(q => q && clean(q.n, 20) ? { n: clean(q.n, 20), d: clean(q.d, 80), k: EK.includes(q.k) ? q.k : 'good', s1: Math.max(-20, Math.min(20, Math.round(+q.s1 || 0))) } : null).filter(Boolean);
+          const gl = A(b.x.gl, XL.gl).map(q => q && clean(q.f, 12) && clean(q.t, 12) ? { f: clean(q.f, 12), t: clean(q.t, 12) } : null).filter(Boolean);
+          const fa = A(b.x.fa, XL.fa).map(q => q && clean(q.n, 20) ? { n: clean(q.n, 20), ic: IC(q.ic), d: clean(q.d, 80), k: EK.includes(q.k) ? q.k : 'good' } : null).filter(Boolean);
+          const rl = A(b.x.rl, XL.rl).map(q => q && clean(q.n, 20) ? { n: clean(q.n, 20), ic: IC(q.ic), d: clean(q.d, 90), k: EK.includes(q.k) ? q.k : 'power', a: [0, 10, 20, 30, 40, 50, 60].includes(+q.a) ? +q.a : 0 } : null).filter(Boolean);
+          const lo = clean(b.x.lo, XL.lo);
+          const mg = A(b.x.mg, XL.mg).map(q => q && MGID.test(String(q.g || '')) && clean(q.t, 30) ? { g: String(q.g), t: clean(q.t, 30), x: clean(q.x, 160), w: EK.includes(q.w) ? q.w : 'power', l: EK.includes(q.l) ? q.l : 'bad' } : null).filter(Boolean);
+          x = { sp, lg, ic, it, ch, en, cap, tw, bgp, ttl, cs, ends, sf: sf.length >= 2 ? sf : [], gl, fa: fa.length >= 2 ? fa : [], rl, lo, mg } }
         // ✍️ เหตุการณ์ที่ผู้สร้างเขียนเอง (ฟรี 1 · ผู้สนับสนุน 3 · พิเศษ 5 · ผู้ก่อตั้ง 8) → แอดมินต้องอนุมัติก่อนขึ้นในเกม
-        const EVK = ['good', 'bad', 'risk', 'money', 'power', 'karma', 'love', 'wise', 'fame'];
-        const ev = (Array.isArray(b.ev) ? b.ev : []).slice(0, [1, 3, 5, 8][tr]).map(q => q && typeof q === 'object' ? { t: clean(q.t, 40), x: clean(q.x, 220), a: [0, 10, 20, 30, 40, 60].includes(+q.a) ? +q.a : 0, o: (Array.isArray(q.o) ? q.o : []).slice(0, 3).map(o => ({ t: clean(o && o.t, 40), k: EVK.includes(o && o.k) ? o.k : 'good', l: clean(o && o.l, 90) })).filter(o => o.t) } : null).filter(q => q && q.t && q.x && q.o.length >= 2);
+        const EVK = ['good', 'bad', 'risk', 'money', 'power', 'karma', 'love', 'wise', 'fame', 'mg'];
+        const ev = (Array.isArray(b.ev) ? b.ev : []).slice(0, [1, 3, 5, 8][tr]).map(q => q && typeof q === 'object' ? { t: clean(q.t, 40), x: clean(q.x, 220), a: [0, 10, 20, 30, 40, 60].includes(+q.a) ? +q.a : 0, a2: [0, 20, 30, 40, 60, 80].includes(+q.a2) ? +q.a2 : 0, ch: q.ch ? 1 : 0,
+          c: q.c && /^(fame|pw|mp|karma|karmal|int|cha|vil|twd|fac|cs1|cs1l|cs2|cs2l)$/.test(q.c.k) ? { k: q.c.k, v: Math.max(-999, Math.min(9999, Math.round(+q.c.v || 0))) } : null,
+          o: (Array.isArray(q.o) ? q.o : []).slice(0, 3).map(o => ({ t: clean(o && o.t, 40), k: EVK.includes(o && o.k) ? o.k : 'good', g: /^[a-zA-Z0-9]{2,12}$/.test(String(o && o.g || '')) ? String(o.g) : '', l: clean(o && o.l, 90), nx: Number.isInteger(o && o.nx) && o.nx >= 0 && o.nx < 8 ? o.nx : -1, s1: Math.max(-20, Math.min(20, Math.round(+(o && o.s1) || 0))), s2: Math.max(-20, Math.min(20, Math.round(+(o && o.s2) || 0))) })).filter(o => o.t) } : null).filter(q => q && q.t && q.x && q.o.length >= 2);
         const fk0 = cd(b.fk), FK = fk0 ? jp(await cmd('GET', 'pv:' + fk0)) : null;
         let P0 = c ? jp(await cmd('GET', key)) : null;
         if (P0 && P0.u !== id) return res.json({ ok: 0, err: 'own' });
@@ -1899,7 +1914,9 @@ module.exports = async (req, res) => {
         // uh = รหัสสุ่มของคนสร้าง (ไม่ใช่ส่วนหนึ่งของรหัสผู้เล่น) ใช้เปิดหน้าโปรไฟล์คนสร้าง
         let uh = await cmd('GET', 'pvuhid:' + id); if (!uh) { uh = Math.random().toString(36).slice(2, 10); await cmd('SET', 'pvuhid:' + id, uh, 'EX', TTL) }
         const evSame = P0 && JSON.stringify(P0.ev || []) === JSON.stringify(ev);
-        const P = Object.assign({}, P0 || {}, { c: code, n, d, b: base, f, r, st, bg, col, tr, un, e, g, df, m, a: a2, v, x, ev, eva: ev.length ? (evSame ? (P0.eva ? 1 : 0) : (isAdmKey(b.key) ? 1 : 0)) : 0, uh, u: id, t: P0 ? P0.t : now, ed: now,
+        // ✅ ผู้สร้างที่ผ่านอนุมัติมาแล้ว 3 ครั้ง (ไม่เคยโดนปัด) → เหตุการณ์ขึ้นเกมเลย (ยังโดนรายงานได้)
+        const trust = ev.length && !evSame ? +(await cmd('GET', 'pvtrust:' + id)) || 0 : 0;
+        const P = Object.assign({}, P0 || {}, { c: code, n, d, b: base, f, r, st, bg, col, tr, un, e, g, df, m, a: a2, v, x, ev, eva: ev.length ? (evSame ? (P0.eva ? 1 : 0) : (isAdmKey(b.key) || trust >= 3 ? 1 : 0)) : 0, uh, u: id, t: P0 ? P0.t : now, ed: now,
           ver: P0 ? (P0.ver || 1) + 1 : 1, upn: P0 ? clean(b.upn, 80) : '', upt: P0 ? now : 0, fk: P0 ? P0.fk || null : (FK && !FK.h ? { c: FK.c, n: FK.n, un: FK.un } : null) });
         const revQ = ev.length && !P.eva ? [['ZADD', 'pvz:rev', now, code]] : [['ZREM', 'pvz:rev', code]];
         await pipe([['SET', 'pv:' + code, JSON.stringify(P), 'EX', TTL], ['SADD', 'pvm:' + id, code], ['EXPIRE', 'pvm:' + id, TTL], ['SET', 'pvuh:' + uh, id, 'EX', TTL]].concat(revQ, P0 ? [] : [['ZADD', 'pvz:new', now, code], ['HSET', 'pvs:' + code, 'pl', 0], ['EXPIRE', 'pvs:' + code, TTL]]));
@@ -1922,7 +1939,7 @@ module.exports = async (req, res) => {
       if (a === 'pvok' || a === 'pvpick') { // 🛡️ แอดมิน: อนุมัติ/ไม่อนุมัติเหตุการณ์ที่ผู้สร้างเขียน · ⭐ ปัก/ถอนโลกแนะนำ
         if (req.method !== 'POST' || !isAdmKey(b.key)) return res.json({ ok: 0 });
         if (a === 'pvpick') { if (b.off) await cmd('ZREM', 'pvz:pick', c); else await cmd('ZADD', 'pvz:pick', now, c); return res.json({ ok: 1 }) }
-        if (b.no) { P.ev = []; P.eva = 0 } else P.eva = 1;
+        if (b.no) { P.ev = []; P.eva = 0; try { await cmd('SET', 'pvtrust:' + P.u, -99, 'EX', TTL) } catch (e) {} } else { P.eva = 1; try { await pipe([['INCR', 'pvtrust:' + P.u], ['EXPIRE', 'pvtrust:' + P.u, TTL]]) } catch (e) {} }
         await pipe([['SET', key, JSON.stringify(P), 'KEEPTTL'], ['ZREM', 'pvz:rev', c]]); return res.json({ ok: 1 });
       }
       if (a === 'pvdel') {
@@ -1935,6 +1952,12 @@ module.exports = async (req, res) => {
         await pipe([['SADD', 'pvrp:' + c, id], ['EXPIRE', 'pvrp:' + c, TTL]]);
         const nr = +(await cmd('SCARD', 'pvrp:' + c)) || 0;
         if (nr >= 3 && !P.h) { P.h = 1; await pipe([['SET', key, JSON.stringify(P), 'KEEPTTL'], ['ZREM', 'pvz:new', c], ['ZREM', 'pvz:all', c], ['ZREM', wk, c]]) }
+        return res.json({ ok: 1 });
+      }
+      if (a === 'pvmood') { // 😂😭💀🤯 ป้ายอารมณ์หลังเล่นจบ (คนละ 1 ครั้งต่อโลก)
+        const m = String(b.m || ''); if (req.method !== 'POST' || !okId(id) || !['fun', 'sad', 'dark', 'twist'].includes(m)) return res.json({ ok: 0 });
+        if (!(await cmd('EXISTS', 'pvrd:' + c + ':' + id)) && !isAdmKey(b.key)) return res.json({ ok: 0, need: 1 });
+        if (await cmd('SET', 'pvmdu:' + c + ':' + id, m, 'NX', 'EX', TTL)) await pipe([['HINCRBY', 'pvs:' + c, 'm_' + m, 1], ['EXPIRE', 'pvs:' + c, TTL]]);
         return res.json({ ok: 1 });
       }
       if (a === 'pvplay') {
@@ -1955,6 +1978,12 @@ module.exports = async (req, res) => {
       if (a === 'pvres') {
         if (req.method !== 'POST' || !okId(id)) return res.status(400).json({ err: 'id' });
         mineR = R0(b);
+        // 📊 สถิติให้ผู้สร้าง: ช่วงอายุตาย · ตอนจบ · ฝ่าย · ตัวเลือกในเหตุการณ์ที่เขียนเอง (กันส่งรัว 60 วิ/คน/โลก)
+        try { if (await cmd('SET', 'pvstu:' + c + ':' + id, 1, 'NX', 'EX', 60)) { const ag = Math.max(0, Math.round(+b.a || 0)), bk = ag < 20 ? 0 : ag < 40 ? 1 : ag < 60 ? 2 : ag < 80 ? 3 : 4, Q = [['HINCRBY', 'pvst:' + c, 'a' + bk, 1], ['HINCRBY', 'pvst:' + c, 'n', 1]];
+          const en = Math.round(+b.en); if (en >= -1 && en < 5 && b.en != null) Q.push(['HINCRBY', 'pvst:' + c, 'e' + en, 1]);
+          const fc = Math.round(+b.fc); if (fc >= 0 && fc < 4 && b.fc != null) Q.push(['HINCRBY', 'pvst:' + c, 'f' + fc, 1]);
+          (Array.isArray(b.pk) ? b.pk : []).slice(0, 30).forEach(k => { if (/^[0-7]_[0-2]$/.test(String(k))) Q.push(['HINCRBY', 'pvst:' + c, 'p' + k, 1]) });
+          Q.push(['EXPIRE', 'pvst:' + c, TTL]); await pipe(Q) } } catch (e) {}
         if (b.vd === 'kill' || b.vd === 'redeem') { try { await pipe([['HINCRBY', 'pvs:' + c, 'vk', 1]]) } catch (e) {} }
         // 🔔 ทำลายสถิติอันดับ 1 → แจ้งคนสร้าง (ไม่เกิน 1 ครั้ง/3 ชม.)
         try { const L9 = ((await cmd('LRANGE', 'pvr:' + c, 0, 99)) || []).map(jp).filter(Boolean); const best = L9.reduce((m, x) => Math.max(m, x.sc || 0), 0);
@@ -1975,7 +2004,7 @@ module.exports = async (req, res) => {
       const me6 = okId(id) ? id.slice(0, 6) : '#';
       const ex = okId(id) ? (await pipe([['SISMEMBER', 'pvlk:' + c, id], ['EXISTS', 'pvrd:' + c + ':' + id]])) || [] : [];
       const v = x => +(x && typeof x === 'object' ? x.result : x) || 0;
-      return res.json({ ok: 1, P: Object.assign(pub(P, s0), P.u === id ? { mine: 1 } : {}), top: L.slice(0, 20).map(x => ({ n: x.n, a: x.a, ep: x.ep, sc: x.sc, ok: x.ok || 0, c: x.c, tt: x.tt || '', rf: x.rf || '', me: x.me === me6 ? 1 : 0 })), vs: b.vs ? ((L.find(x => x.rf && x.rf === String(b.vs).slice(0, 8)) || null) && (({ me, ...o }) => o)(L.find(x => x.rf === String(b.vs).slice(0, 8)))) : null, ev: (P.eva || P.u === id || isAdmKey(b.key)) ? (P.ev || []) : [], cnt: L.length, rank, liked: v(ex[0]), done: v(ex[1]) });
+      return res.json({ ok: 1, P: Object.assign(pub(P, s0), P.u === id ? { mine: 1 } : {}), top: L.slice(0, 20).map(x => ({ n: x.n, a: x.a, ep: x.ep, sc: x.sc, ok: x.ok || 0, c: x.c, tt: x.tt || '', rf: x.rf || '', me: x.me === me6 ? 1 : 0 })), vs: b.vs ? ((L.find(x => x.rf && x.rf === String(b.vs).slice(0, 8)) || null) && (({ me, ...o }) => o)(L.find(x => x.rf === String(b.vs).slice(0, 8)))) : null, ev: (P.eva || P.u === id || isAdmKey(b.key)) ? (P.ev || []) : [], st: (P.u === id || isAdmKey(b.key)) ? await (async () => { try { const h = await cmd('HGETALL', 'pvst:' + c); if (Array.isArray(h)) { const o = {}; for (let i = 0; i + 1 < h.length; i += 2) o[h[i]] = +h[i + 1] || 0; return o } return h || {} } catch (e) { return {} } })() : null, myMood: okId(id) ? (await cmd('GET', 'pvmdu:' + c + ':' + id)) || '' : '', cnt: L.length, rank, liked: v(ex[0]), done: v(ex[1]) });
     }
     if (a === 'fn') { // 📊 ตัวนับจุดที่ผู้เล่นไปถึง (ไม่เก็บตัวตน · นับรวมต่อวัน · key เดียวต่อวัน)
       const k = String(b.k || ''); if (!/^(open|born|a16|a40|end1|d2|d7|hint|simple|wkc|wkcok|lives2|lgc)$/.test(k)) return res.json({ ok: 0 });
