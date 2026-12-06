@@ -9,7 +9,7 @@
 // ============================================================
 (function(){
 if(window._guard)return;
-const G={n:{choice:0,pend:0,ov:0,year:0,mask:0,duel:0},log:[]};window._guard=G;
+const G={n:{choice:0,pend:0,ov:0,year:0,mask:0,duel:0,ghost:0},log:[]};window._guard=G;
 const $=id=>document.getElementById(id);
 const vis=e=>{if(!e)return false;if(e.offsetParent===null&&getComputedStyle(e).position!=='fixed')return false;const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth};
 const note=(k,t)=>{G.n[k]++;G.log.push(t+' @'+new Date().toLocaleTimeString());if(G.log.length>20)G.log.shift();try{console.warn('🛟 guard:',t)}catch(e){}};
@@ -29,12 +29,27 @@ function yearChk(now){
  if(!yK){yK=1;note('year','ปีไม่เดิน '+Math.round(lim/1000)+' วิ → ดันนาฬิกา · '+info);
   T_(()=>{if(typeof revealQ!=='undefined'&&revealQ.length&&typeof flushReveal==='function')flushReveal()});
   T_(()=>{if(chDeq._w)chDeq._w=0});T_(()=>{if(S)S._qrY=null});
-  T_(()=>{if(CK.hold&&now>CK.hold+1000)CK.hold=0});T_(()=>{acc=Math.max(acc,CFG.len)});
+  T_(()=>{if(CK.hold)CK.hold=Math.min(CK.hold,now-1)}); // แถบเวลาถูกเลื่อนไปเรื่อยๆ (เช่นบันทึกสำคัญติดกัน) ก็ปล่อยให้จบปีได้
+  T_(()=>{acc=Math.max(acc,CFG.len)});
   T_(()=>{if(choice._q&&choice._q.length)chDeq()})}
  else{yK=0;note('year','ยังไม่เดิน → จบปีให้ · '+info);T_(()=>{CK.hold=0;acc=0;passYear()})}
 }
+// 5) หน้าต่างผี: กรอบหน้าต่างยังโชว์อยู่ แต่เกมคิดว่าปิดไปแล้ว (หรือเป็นตัวเลือกที่ไม่มีเรื่องรองรับ กดตัวเลือกแล้วไม่มีอะไรเกิดขึ้น)
+//    บอตเจอ: ตัวเลือก 5 ข้อโชว์อยู่ · modalOpen=false · choice._cur=null · ปีไม่เดิน → ปิดหน้าต่างให้ (ถ้ามีเรื่องค้างในคิว ข้อ 1 จะเปิดเรื่องนั้นใหม่เอง)
+let gh=0,ghA=null;
+function ghostChk(){const mk=$('mask'),m=$('modal'),g=$('game');if(!mk||!m||!g||!g.classList.contains('on')||!T_(()=>S&&S.alive)){gh=0;return}
+ const shown=getComputedStyle(mk).display!=='none'&&vis(m);if(!shown){gh=0;return}
+ const mo=T_(()=>modalOpen),cur=T_(()=>choice._cur),pm=T_(()=>pendModal),k=m.dataset.k||'';
+ const deadChoice=mo&&k==='choice'&&!cur&&m.querySelector('.opt[data-i]');
+ const ghost=!mo&&!pm;
+ if(!(ghost||deadChoice)){gh=0;return}
+ const age=T_(()=>S.age);if(gh===0)ghA=age;else if(age!==ghA){gh=0;return} // ปียังเดินอยู่ = ไม่ได้ค้าง ไม่ต้องยุ่ง
+ if(++gh<3)return;gh=0;
+ note('ghost',(ghost?'หน้าต่างโชว์ค้างทั้งที่ปิดแล้ว':'ตัวเลือกไม่มีเรื่องรองรับ')+' ['+(k||'-')+'] "'+(m.textContent||'').replace(/\s+/g,' ').trim().slice(0,30)+'" → ปิด');
+ try{closeM()}catch(e){try{mk.classList.remove('on')}catch(x){}}}
 function tick(){try{
  if(document.hidden)return;
+ try{ghostChk()}catch(e){}
  // 2) ฉากเต็มจอค้าง
  const now=Date.now();
  for(const [sel,max,end] of OV){const e=document.querySelector(sel);
