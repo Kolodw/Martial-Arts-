@@ -27,7 +27,11 @@ async function handler() {
 async function api(request, url) {
   const h = await handler();
   const run = h.vkRun ? h.vkRun(() => apiOne(request, url)) : apiOne(request, url);
-  return Promise.race([run, new Promise(r => setTimeout(() => r(new Response('{"err":"timeout"}', { status: 504, headers: { 'content-type': 'application/json' } })), 12000))]);
+  // หน้าผู้ดูแลดึงข้อมูลเยอะกว่าคำขอเกม → รอได้นานกว่า และถ้าเกินเวลาให้ขึ้นหน้าบอกเหตุ + ปุ่มลองใหม่ (เดิมขึ้นแค่ {"err":"timeout"})
+  const adm = url.searchParams.get('a') === 'admin';
+  const late = () => adm ? new Response('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="background:#0d0b12;color:#ddd;font-family:system-ui;padding:24px;text-align:center"><h2>⏳ ฐานข้อมูลตอบช้า</h2><p>หน้าผู้ดูแลโหลดไม่ทันเวลา (เกม/ผู้เล่นไม่กระทบ)</p><button onclick="location.reload()" style="font-size:16px;padding:10px 22px;border-radius:10px;border:0;background:#f0c040">ลองใหม่</button></body>', { status: 504, headers: { 'content-type': 'text/html; charset=utf-8' } })
+    : new Response('{"err":"timeout"}', { status: 504, headers: { 'content-type': 'application/json' } });
+  return Promise.race([run, new Promise(r => setTimeout(() => r(late()), adm ? 25000 : 12000))]);
 }
 
 async function apiOne(request, url) {

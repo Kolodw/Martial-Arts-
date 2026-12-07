@@ -14,8 +14,10 @@ const call = (a, body, q, ua) => new Promise(r => { const qs = new URLSearchPara
   Hd(req, res).catch(e => r({ err: String(e) })) });
 const seed = JSON.parse(process.env.SEED || '[]');
 for (const s of seed) await call(s.a, s.b || null, s.q || {}, s.ua);
+globalThis.__rt = 0; const t0 = Date.now();
 const r = await call('admin', null, { key: 'admk' });
+const ms = Date.now() - t0, rt = globalThis.__rt;
 console.log = _log;
 fs.writeFileSync(process.argv[2] || 'adm.html', r.t || JSON.stringify(r));
-console.log('status', r.st, (r.t || '').length, r.err || '');
+console.log('status', r.st, (r.t || '').length, r.err || '', '· admin', ms + 'ms', rt ? rt + ' รอบฐานข้อมูล' : '');
 process.exit(0);

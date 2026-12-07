@@ -43,7 +43,7 @@ function vkEnc(args) {
   return s;
 }
 function vkDrop(err, V = vkCtx()) {
-  const q = V.q; V.q = []; V.sock = null; V.ready = null; V.cur = null; V.buf = Buffer.alloc(0);
+  const q = V.q; V.q = []; V.sock = null; V.ready = null; V.cur = null; V.buf = Buffer.alloc(0); V.pk = [];
   for (const w of q) w.rej(err || new Error('valkey closed'));
 }
 function vkConnect() {
@@ -61,7 +61,11 @@ function vkConnect() {
     s.on('data', d => {
       if (V.cur !== s) return;
       V.io = Date.now();
-      V.buf = V.buf.length ? Buffer.concat([V.buf, d]) : d;
+      // คำตอบใหญ่ (หลาย MB) มาเป็นหลายร้อยชิ้น: เก็บชิ้นไว้ก่อน แยกคำตอบเมื่อชิ้นจบด้วย \r\n เท่านั้น (เดิมต่อ+แยกใหม่ทุกชิ้น = ช้าแบบกำลังสอง → หน้าผู้ดูแลค้างจน timeout)
+      (V.pk || (V.pk = [])).push(d);
+      if (d.length < 2 || d[d.length - 2] !== 13 || d[d.length - 1] !== 10) return;
+      const pk = V.pk; V.pk = [];
+      V.buf = V.buf.length || pk.length > 1 ? Buffer.concat(V.buf.length ? [V.buf, ...pk] : pk) : pk[0];
       let p = 0;
       for (;;) { const r = vkParse(V.buf, p); if (!r) break; p = r[1]; const w = V.q.shift(); if (w) { r[0] instanceof RErr ? w.rej(new Error(r[0].message)) : w.res(r[0]) } }
       V.buf = p >= V.buf.length ? Buffer.alloc(0) : V.buf.subarray(p);
@@ -2262,10 +2266,11 @@ module.exports = async (req, res) => {
       let brd = []; try { const hid = new Set((await cmd('SMEMBERS', 'bdhide')) || []); hid.add('f18abdmw8fuj8d'); brd = ((await pipe(BD_CATS.map(c => ['ZREVRANGE', bdKey(c, now), 0, 9]))).flat() || []).map(x => { try { return JSON.parse(x) } catch { return null } }).filter(x => x && x.lid && !hid.has(x.lid)) } catch {}
       const e = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
       const K = encodeURIComponent(AK);
-      const avR = (await cmd('HGETALL', 'avq')) || [], avL = [];
+      // รูปรอตรวจเป็นรูปทั้งรูป (ก้อนใหญ่) → ดึงทีละชุดพอ ไม่ดึงทั้งคิว (คิวยาวเคยทำหน้านี้ค้าง)
+      const [avN, avS] = await pipe([['HLEN', 'avq'], ['HSCAN', 'avq', 0, 'COUNT', 24]]), avR = (avS && avS[1]) || [], avL = [];
       for (let i = 0; i < avR.length; i += 2) { const v = jp(avR[i + 1]); if (v) avL.push({ u: avR[i], ...v }) }
       avL.sort((x, y) => x.t - y.t);
-      const avHtml = `<h2>🖼️ รูปโปรไฟล์รอตรวจ <small style="font-weight:normal;color:#aaa">· ${avL.length} รูป · รูปที่อัปโหลดเองจะให้คนอื่นเห็นได้หลังอนุมัติเท่านั้น · ไม่อนุมัติ = เตือนผู้เล่นให้เปลี่ยนรูป (3 ครั้งระงับอัปโหลด 30 วัน)</small></h2>${avL.length ? `<p><small>รูปถูกเบลอไว้ — แตะรูปเพื่อดูชัด</small></p>` + avL.slice(0, 40).map(x => `<div class="pl" id="av_${e(x.u)}" style="display:flex;gap:10px;align-items:center"><img src="${e(x.av)}" onclick="this.style.filter=this.style.filter?'':'blur(10px)'" style="width:72px;height:72px;border-radius:8px;filter:blur(10px);cursor:pointer;flex:none"><div style="flex:1"><b>${e(x.n)}</b><br><small>ไอดี ${e(String(x.id || '').slice(0, 6))}… · ${new Date(x.t).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' })}</small><div style="margin-top:6px;display:flex;gap:6px"><button class="cpb" style="color:#7c7;border-color:#7c7" onclick="avMod('${e(x.u)}',1,this)">✅ อนุมัติ</button><button class="cpb" style="color:#ff8a8a;border-color:#ff8a8a" onclick="avMod('${e(x.u)}',0,this)">⛔ ไม่อนุมัติ + เตือน</button></div></div></div>`).join('') : '<p>ไม่มีรูปรอตรวจ</p>'}
+      const avHtml = `<h2>🖼️ รูปโปรไฟล์รอตรวจ <small style="font-weight:normal;color:#aaa">· ${+avN || avL.length} รูป${+avN > avL.length ? ' (แสดง ' + avL.length + ' · ตรวจแล้วรีเฟรชเพื่อดูชุดถัดไป)' : ''} · รูปที่อัปโหลดเองจะให้คนอื่นเห็นได้หลังอนุมัติเท่านั้น · ไม่อนุมัติ = เตือนผู้เล่นให้เปลี่ยนรูป (3 ครั้งระงับอัปโหลด 30 วัน)</small></h2>${avL.length ? `<p><small>รูปถูกเบลอไว้ — แตะรูปเพื่อดูชัด</small></p>` + avL.slice(0, 40).map(x => `<div class="pl" id="av_${e(x.u)}" style="display:flex;gap:10px;align-items:center"><img src="${e(x.av)}" onclick="this.style.filter=this.style.filter?'':'blur(10px)'" style="width:72px;height:72px;border-radius:8px;filter:blur(10px);cursor:pointer;flex:none"><div style="flex:1"><b>${e(x.n)}</b><br><small>ไอดี ${e(String(x.id || '').slice(0, 6))}… · ${new Date(x.t).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' })}</small><div style="margin-top:6px;display:flex;gap:6px"><button class="cpb" style="color:#7c7;border-color:#7c7" onclick="avMod('${e(x.u)}',1,this)">✅ อนุมัติ</button><button class="cpb" style="color:#ff8a8a;border-color:#ff8a8a" onclick="avMod('${e(x.u)}',0,this)">⛔ ไม่อนุมัติ + เตือน</button></div></div></div>`).join('') : '<p>ไม่มีรูปรอตรวจ</p>'}
 <script>async function avMod(u,ok,b){if(!ok&&!confirm('ไม่อนุมัติรูปนี้ และเตือนผู้เล่นให้เปลี่ยนรูป?'))return;b.disabled=true;try{const r=await fetch('?a=avmod&key=${K}&u='+u+'&ok='+ok);const j=await r.json();const c=b.closest('.pl');if(j.ok){c.style.opacity=.35;b.parentNode.innerHTML=ok?'✅ อนุมัติแล้ว':'⛔ ไม่อนุมัติแล้ว · เตือนครั้งที่ '+(j.strikes||1)}else b.textContent='ไม่สำเร็จ'}catch(x){b.textContent='ไม่สำเร็จ';b.disabled=false}}</script>`;
       const afR = (await cmd('HGETALL', 'achf')) || [], afL = [];
       for (let i = 0; i < afR.length; i += 2) { const v = jp(afR[i + 1]); if (v) afL.push({ id: afR[i], n: v.n, t: v.t, u: v.u, an: (TITLES.a[afR[i]] || [afR[i]])[0], r: (TITLES.a[afR[i]] || [0, 0])[1] }) }

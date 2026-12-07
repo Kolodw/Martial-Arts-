@@ -38,11 +38,15 @@ export function startFake(port) {
     ZCOUNT: (k, lo, hi) => H.ZRANGEBYSCORE(k, lo, hi).length, ZREMRANGEBYRANK: () => 0,
     LPUSH: (k, ...v) => { const e = g(k, 'l', 1); v.forEach(x => e.v.unshift(String(x))); return e.v.length }, RPUSH: (k, ...v) => { const e = g(k, 'l', 1); v.forEach(x => e.v.push(String(x))); return e.v.length },
     LTRIM: (k, a, b) => { const e = g(k, 'l'); if (e) e.v = rng(e.v, a, b); return 'OK' }, LRANGE: (k, a, b) => { const e = g(k, 'l'); return e ? rng(e.v, a, b) : [] }, LLEN: k => { const e = g(k, 'l'); return e ? e.v.length : 0 },
+    HSCAN: (k) => { const e = g(k, 'h'); return ['0', e ? [...e.v.entries()].flat() : []] },
     SCAN: () => ['0', []], KEYS: () => [...S.keys()], FLUSHALL: () => { S.clear(); return 'OK' }, INFO: () => 'used_memory:1', DBSIZE: () => S.size,
   };
   const enc = v => v === null || v === undefined ? '$-1\r\n' : typeof v === 'number' ? `:${Math.trunc(v)}\r\n` : Array.isArray(v) ? `*${v.length}\r\n` + v.map(enc).join('') : v === 'OK' || v === 'PONG' ? `+${v}\r\n` : `$${Buffer.byteLength(String(v))}\r\n${v}\r\n`;
   const srv = net.createServer(sock => {
     let buf = Buffer.alloc(0);
+    const LAT = +process.env.FAKE_LAT || 0; let wq = '';
+    const CH = +process.env.FAKE_CHUNK || 0;
+    const out = t => { if (CH && t.length > CH) { const b = Buffer.from(t); for (let i = 0; i < b.length; i += CH) sock.write(b.subarray(i, i + CH)); return } if (!LAT) return sock.write(t); const f = !wq; wq += t; if (f) setTimeout(() => { globalThis.__rt = (globalThis.__rt || 0) + 1; sock.write(wq); wq = '' }, LAT) };
     sock.on('data', d => { buf = Buffer.concat([buf, d]);
       for (;;) { // แยกคำสั่งแบบ array of bulk strings
         if (!buf.length || buf[0] !== 42) { if (buf.length) buf = Buffer.alloc(0); break }
@@ -50,7 +54,7 @@ export function startFake(port) {
         for (let j = 0; j < n; j++) { const e = buf.indexOf('\r\n', p); if (e < 0) { ok = false; break } const len = +buf.slice(p + 1, e).toString(); if (buf.length < e + 2 + len + 2) { ok = false; break } args.push(buf.slice(e + 2, e + 2 + len).toString()); p = e + 2 + len + 2 }
         if (!ok) break; buf = buf.slice(p);
         const f = H[String(args[0]).toUpperCase()]; let r; try { r = f ? f(...args.slice(1)) : null } catch (er) { r = null }
-        sock.write(enc(r));
+        out(enc(r));
       } });
     sock.on('error', () => {});
   });
