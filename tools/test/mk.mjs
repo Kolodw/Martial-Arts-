@@ -62,6 +62,11 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
   ok(X.fs === 'magic' && X.ms === '' && !X.fx, 'fs ผ่าน · ms มั่วถูกล้าง · กรอบ VIP ไม่ให้สายฟรี');
   const tp = X.p3 && X.p3.tp && X.p3.tp[0] && X.p3.tp[0].o[0];
   ok(tp && tp.ch === 100 && tp.mp === 99999 && tp.sf === 'ธง' && X.p3.sw.cl.length === 2 && !X.p3.sw.bad && X.p3.hc.fam === 'orphan' && X.p3.om === 'roll', 'แท็บลึกถูกตรวจและจำกัดค่า') }
+// 🦸 ตัวเอกของโลก (pv4): ค่าถูกตรวจ · อายุเริ่มถึง 80 · ค่ามั่วถูกล้าง
+{ r = await call('pvnew', P('pvhhh4', { n: 'โลกตัวเอก', d: 'x', b: 'murim', f: ['fq_guild'], r: [], x: { sa: 95, hr: { n: 'หลิวเฟิง<script>', ep: 'เด็กหมู่บ้านไฟ', lk: 'hack', ps: 'wild', lo: { hs: 99, hc: 2, sk: -5, rb: 3, ol: 'xx', hat: 'mask' }, bg: [{ a: 120, t: 'บ้านถูกเผา', x: 'คืนนั้น', k: 'orphan', ch: [{ t: 'หนี', kd: 'risk', k: 'scar' }, { t: 'สู้', kd: 'zzz', k: 'zzz' }, { t: 'ยอม' }, { t: 'เกิน' }] }, { t: '' }], tie: [{ n: 'เสี่ยวเหมย', ic: '👧<b>', rl: 'lover', st: 'lost' }, { n: 'x', rl: 'boss', st: 'zombie' }] } } }, []));
+  ok(r.j && r.j.ok, 'สร้างโลกมีตัวเอกได้: ' + JSON.stringify(r.j).slice(0, 80)); const c = r.j && r.j.c; r = await call('pvget', P('pvbbb2', { c })); const X = (r.j && r.j.P && r.j.P.x) || {}, h = X.hr || {};
+  ok(X.sa === 80 && h.n === 'หลิวเฟิงscript' && h.lk === 'story' && h.ps === 'wild' && h.lo.hs === 8 && h.lo.sk === -1 && h.lo.ol === '' && h.lo.hat === 'mask', 'ตัวเอก: ชื่อถูกล้าง · ค่าถูกจำกัด · อายุเริ่ม ≤80');
+  ok((h.bg||[]).length === 1 && h.bg[0].a === 80 && h.bg[0].ch.length === 3 && h.bg[0].ch[1].kd === '' && h.bg[0].ch[1].k === '' && h.tie.length === 2 && h.tie[1].rl === 'kin' && h.tie[1].st === 'alive' && !/</.test(h.tie[0].ic), 'ตัวเอก: ประวัติ/ทางแยก/คนสำคัญถูกตรวจ') }
 console.log = _log;
 console.log(fail ? `❌ ทดสอบตลาด/เซิร์ฟเวอร์ไม่ผ่าน ${fail}/${n}` : `✅ ทดสอบตลาด/เซิร์ฟเวอร์ ${n} ข้อผ่าน`);
 srv.close(); process.exit(fail ? 1 : 0);
