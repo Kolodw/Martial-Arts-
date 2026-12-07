@@ -1,6 +1,6 @@
 /* 🏆 ทำเนียบประจำโลก · 👣 เกิดตามรอย (แทนลานประลองที่เอาออก · โจทย์ประจำสัปดาห์เคยอยู่ในไฟล์นี้ เอาออกแล้ว 7 ธ.ค. 2026)
    ข้อมูลขึ้นเซิร์ฟเวอร์ผ่าน det ของชีวิต (w/wg.js แนบ d.wb / d.tr) → api: wbd · trc
-   หน้าจอ: #modal[data-k="wb"] · คอม ≥900px กว้างขึ้นเป็น 2 คอลัมน์ */
+   หน้าจอ: #wbIn · คอม ≥900px กว้างขึ้นเป็น 2 คอลัมน์ */
 try{(()=>{
 const E=s=>{try{return esc(String(s==null?'':s))}catch(e){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}};
 const F=n=>{try{return fmt(n)}catch(e){return String(n)}};
@@ -13,26 +13,27 @@ const avOf=(i,me)=>me?'🫵':['🥇','🥈','🥉'][i]||'';
 
 /* ---------- CSS (ขึ้นต้นด้วยตัวจับของตัวเองทุกข้อ) ---------- */
 const st=document.createElement('style');st.textContent=`
-#modal[data-k="wb"]{--wqG:#e8b84a;--wqGl:#ffe08a;--wqC:#ffffff0d;--wqB:#ffffff1f;--wqT2:#c8bfe6}
-#modal[data-k="wb"] .wqTop .wqTop{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
-#modal[data-k="wb"] .wqTop button .wqTop button{min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--wqB);background:var(--wqC);color:inherit;font-weight:700;font-size:13px;cursor:pointer}
-#modal[data-k="wb"] .wqTop button.on .wqTop button.on{background:var(--wqG);border-color:var(--wqG);color:#2a1c00}
-#modal[data-k="wb"] .wbG .wbG{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-#modal[data-k="wb"] .wbW{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
-#modal[data-k="wb"] .wbW button{flex:none;min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--wqB);background:transparent;color:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
-#modal[data-k="wb"] .wbW button.on{background:#ece6ff;color:#17142a;border-color:#ece6ff;font-weight:800}
-#modal[data-k="wb"] .wbW .wbMine{border-color:var(--wqG)}
-#modal[data-k="wb"] .wbCur .wqCard{padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#ffffff12,#ffffff04);border:1px solid #e8b84a55}
-#modal[data-k="wb"] .wbCur b.t{display:block;font-size:17px;color:var(--wqGl)}
-#modal[data-k="wb"] .wbCur small .wqCard small{display:block;font-size:12px;color:var(--wqT2);margin-top:2px}
-#modal[data-k="wb"] .wbPod .wbPod{display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:4px 0}
-#modal[data-k="wb"] .wbPod>div .wbPod>div{flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;min-width:0;cursor:default}
-#modal[data-k="wb"] .wbPod>div.click .wbPod>div.click{cursor:pointer}
+#wbIn{--wqG:#e8b84a;--wqGl:#ffe08a;--wqC:#ffffff0d;--wqB:#ffffff1f;--wqT2:#c8bfe6}
+#wbIn .wqTop{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+#wbIn .wqTop button{min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--wqB);background:var(--wqC);color:inherit;font-weight:700;font-size:13px;cursor:pointer}
+#wbIn .wqTop button.on{background:var(--wqG);border-color:var(--wqG);color:#2a1c00}
+#wbIn .wbG{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#wbIn .wbW{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+#wbIn .wbW button{flex:none;min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--wqB);background:transparent;color:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
+#wbIn .wbW button.on{background:var(--wbOn,#ece6ff);color:var(--wbOnT,#17142a);border-color:transparent;font-weight:800}
+#wbIn .wbMon{margin:2px 0 0}#wbIn .wbMon .tabb{flex:1}
+#wbIn .wbW .wbMine{border-color:var(--wqG)}
+#wbIn .wbCur{padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#ffffff12,#ffffff04);border:1px solid #e8b84a55}
+#wbIn .wbCur b.t{display:block;font-size:17px;color:var(--wqGl)}
+#wbIn .wbCur small{display:block;font-size:12px;color:var(--wqT2);margin-top:2px}
+#wbIn .wbPod{display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:4px 0}
+#wbIn .wbPod>div{flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;min-width:0;cursor:default}
+#wbIn .wbPod>div.click{cursor:pointer}
 #modal .wbPod .nm{font-weight:800;font-size:13px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
 #modal .wbPod .vv{font-size:12px;color:var(--c);font-weight:700;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #modal .wbPod .base{margin-top:6px;width:100%;border-radius:10px 10px 4px 4px;background:var(--wqC);border:1px solid var(--c);display:flex;justify-content:center;padding-top:6px;box-sizing:border-box;font-weight:800;font-size:13px;color:var(--c)}
 #modal .wbPod .md{font-size:30px;line-height:1}
-#modal[data-k="wb"] .wbL .wbL{display:flex;flex-direction:column;gap:6px}
+#wbIn .wbL{display:flex;flex-direction:column;gap:6px}
 #modal .wbL .r{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--wqC);border:1px dashed var(--wqB);min-height:44px;box-sizing:border-box}
 #modal .wbL .r.click{cursor:pointer}#modal .wbL .r.click:hover{border-color:var(--wqG)}
 #modal .wbL .r.me{border:2px solid var(--wqG);background:#e8b84a1a}
@@ -43,12 +44,11 @@ const st=document.createElement('style');st.textContent=`
 #modal .wbMeBox{margin-top:4px;padding:10px 12px;border-radius:14px;border:2px solid var(--wqG);background:#e8b84a14;font-size:13px}
 #modal .wbEmpty{padding:18px 10px;text-align:center;color:var(--wqT2);font-size:13px;border:1px dashed var(--wqB);border-radius:14px}
 @media(min-width:900px){
- #modal[data-k="wb"]{width:min(1040px,calc(100vw - 40px))!important;max-width:none!important;max-height:88vh!important;max-height:88dvh!important}
- #modal[data-k="wb"] .wbG{grid-template-columns:200px minmax(0,1fr);align-items:start}
- #modal[data-k="wb"] .wbW{flex-direction:column;overflow:visible;position:sticky;top:0}
- #modal[data-k="wb"] .wbW button{width:100%;text-align:left;border-radius:12px}
- #modal[data-k="wb"] .wbMain{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:12px;align-items:start}
- #modal[data-k="wb"] .wbMain .wbCur{grid-column:1/-1}
+ #wbIn .wbG{grid-template-columns:200px minmax(0,1fr);align-items:start}
+ #wbIn .wbW{flex-direction:column;overflow:visible}
+ #wbIn .wbW button{width:100%;text-align:left;border-radius:12px}
+ #wbIn .wbMain{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:12px;align-items:start}
+ #wbIn .wbMain .wbCur{grid-column:1/-1}
 }
 #trCard{margin:10px 0;padding:12px 14px;border-radius:16px;background:linear-gradient(160deg,#3a2a12cc,#22182ccc);border:2px solid #e8b84a}
 #trCard b.t{display:block;font-size:17px;color:#ffe08a}#trCard p{margin:4px 0 0;font-size:13px;line-height:1.55;color:#eadfc4}
@@ -62,26 +62,38 @@ const st=document.createElement('style');st.textContent=`
 .trEnd .rw .k{text-align:center;opacity:.85;font-size:12px}.trEnd .rw .a{font-weight:700}.trEnd .rw .b{text-align:right;font-weight:700}
 .trEnd .rw .w{color:#7ad0ff}.trEnd .rw .l{opacity:.6}.trEnd .rw .g{color:#ffe08a}
 .trEnd .bt{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.trEnd .bt button{flex:1;min-width:140px;min-height:44px}
-@media(prefers-reduced-motion:reduce){#modal[data-k="wb"] * *{transition:none!important;animation:none!important}}`;document.head.appendChild(st);
+@media(prefers-reduced-motion:reduce){#wbIn * *{transition:none!important;animation:none!important}}#modal .wbHid{display:none!important}
+#modal .wbSeg{margin:8px 0}
+#modal .wbSeg .tabb{flex:1}
+`;document.head.appendChild(st);
 
 /* ---------- 🏆 ทำเนียบประจำโลก ---------- */
 const WB={w:null,p:'m',c:{}};
 const rowsH=(L,fmtV,me)=>L.map((e,i)=>`<div class="r${e.lid?' click':''}${e.me?' me':''}"${e.lid?` role="button" tabindex="0" onclick="openLifeView('${E(e.lid)}')"`:''}><span class="rk">${i+4}</span><div class="mid"><b>${E(e.n)}${e.me?' · คุณ':''}</b><small>${E(e.d||('อายุ '+F(e.a)+' ปี'))}</small></div><span class="vv">${E(fmtV(e))}</span></div>`).join('');
 const podH=(T,fmtV)=>{const cols=['#ffd54a','#c9ccd4','#e0a070'],h=[84,64,52];return`<div class="wbPod">${[1,0,2].filter(i=>T[i]).map(i=>{const e=T[i];return`<div class="${e.lid?'click':''}" style="--c:${cols[i]}"${e.lid?` role="button" tabindex="0" onclick="openLifeView('${E(e.lid)}')"`:''}><span class="md" aria-hidden="true">${['🥇','🥈','🥉'][i]}</span><span class="nm">${E(e.n)}${e.me?' (คุณ)':''}</span><span class="vv">${E(fmtV(e))}</span><span class="base" style="height:${h[i]}px">${i+1}</span></div>`}).join('')}</div>`};
-async function wbOpen(w){if(w)WB.w=w;if(!WB.w)WB.w=myW()||'murim';const W0=WN(WB.w),mine=myW();
+/* แสดงในกรอบหน้าออนไลน์ แท็บทำเนียบเดิม (ไม่เปิดหน้าต่างใหม่): แถบสลับ 🏆 ทำเนียบรวม | 🌍 ประจำโลก ใต้แถบเมนูออนไลน์ */
+const segH=on=>`<div class="tabs onSeg wbSeg"><button class="tabb ${on?'':'on'}" onclick="wbOff()">🏆 ทำเนียบรวม</button><button class="tabb ${on?'on':''}" onclick="wbOpen()">🌍 ทำเนียบประจำโลก</button></div>`;
+const inBoard=()=>{const m=$('modal');return m&&m.dataset.k==='online'&&m.querySelector('.tabs.onNav, .tabs')?m:null};
+function ensureSeg(m){let sg=m.querySelector('.wbSeg');if(!sg){const nav=m.querySelector('.tabs.onNav')||m.querySelector('.tabs');if(!nav)return null;nav.insertAdjacentHTML('afterend',segH(WB.on));sg=m.querySelector('.wbSeg')}else sg.outerHTML=segH(WB.on),sg=m.querySelector('.wbSeg');return sg}
+async function wbOpen(w){if(w)WB.w=w;if(!WB.w)WB.w=myW()||'murim';WB.on=true;
+ const m=inBoard();if(!m||!m.querySelector('.wbSeg, .bdBar')){openOnline._bp=openOnline._bp||'w';openOnline('board');return}
+ const sg=ensureSeg(m);if(!sg)return;let el=sg.nextElementSibling;while(el){if(el.id!=='wbIn')el.classList.add('wbHid');el=el.nextElementSibling}
+ m.classList.add('wbWide');try{const ob=m.querySelector('.wbSeg .tabb.on');if(ob){const cs=getComputedStyle(ob);m.style.setProperty('--wbOn',cs.backgroundImage&&cs.backgroundImage!=='none'?cs.backgroundImage:cs.backgroundColor);m.style.setProperty('--wbOnT',cs.color)}}catch(e){}let box=m.querySelector('#wbIn');if(!box){sg.insertAdjacentHTML('afterend','<div id="wbIn"></div>');box=m.querySelector('#wbIn')}
+ const W0=WN(WB.w),mine=myW();
  const chips=WL.map(x=>`<button class="${x[0]===WB.w?'on':''}${x[0]===mine?' wbMine':''}" onclick="wbOpen('${x[0]}')">${x[1]} ${x[2]}</button>`).join('');
- const top=`<button class="xbtn" onclick="closeM()" aria-label="ปิด">✕</button><h3>🏆 ทำเนียบประจำโลก</h3><p class="tag2">อันดับแยกตามโลก วัดด้วยค่าของโลกนั้นเอง · เก็บชีวิตที่ดีที่สุดของแต่ละคน · รีเซ็ตทุกต้นเดือน</p>
- <div class="wqTop"><button class="${WB.p==='m'?'on':''}" onclick="WB_p('m')">🌙 เดือนนี้</button><button class="${WB.p==='pm'?'on':''}" onclick="WB_p('pm')">⏮️ เดือนก่อน</button><button onclick="openOnline('board')">🏆 ทำเนียบรวม</button></div>`;
+ const top=`<div class="tabs onSeg wbMon"><button class="tabb ${WB.p==='m'?'on':''}" onclick="WB_p('m')">เดือนนี้</button><button class="tabb ${WB.p==='pm'?'on':''}" onclick="WB_p('pm')">เดือนก่อน</button></div><p class="tag2" style="margin:4px 0 8px">วัดด้วยค่าของแต่ละโลก · เก็บชีวิตที่ดีที่สุดต่อคน · รีเซ็ตทุกต้นเดือน</p>`;
  const cur=`<div class="wbCur"><b class="t">${W0[1]} ${E(W0[2])}</b><small>วัดจาก <b>${E(W0[3])}</b>${mine===WB.w?' · ชีวิตที่คุณเล่นอยู่อยู่ในโลกนี้':''}</small></div>`;
- const shell=body=>modal(top+`<div class="wbG"><nav class="wbW" aria-label="เลือกโลก">${chips}</nav><div class="wbMain">${cur}${body}</div></div>`,'wb');
+ const shell=body=>{const b=document.getElementById('wbIn');if(b)b.innerHTML=top+`<div class="wbG"><nav class="wbW" aria-label="เลือกโลก">${chips}</nav><div class="wbMain">${cur}${body}</div></div>`};
+ const live=()=>WB.on&&document.getElementById('wbIn');
  const key=WB.w+':'+WB.p,c=WB.c[key];
- if(!c||Date.now()-c.t>60000){shell('<div class="wbEmpty">กำลังโหลด…</div>');try{const j=await api('wbd',{w:WB.w,p:WB.p});WB.c[key]={t:Date.now(),j}}catch(e){if($('modal').dataset.k==='wb')shell(`<div class="wbEmpty">โหลดทำเนียบไม่ได้ ${(typeof onlineOK!=='undefined'&&!onlineOK)?'(ยังไม่ได้เชื่อมต่อออนไลน์)':''}<br><button class="gbtn" style="margin-top:8px" onclick="wbOpen()">ลองใหม่</button></div>`);return}
-  if($('modal').dataset.k!=='wb')return;if(WB.w+':'+WB.p!==key)return}
+ if(!c||Date.now()-c.t>60000){shell('<div class="wbEmpty">กำลังโหลด…</div>');try{const j=await api('wbd',{w:WB.w,p:WB.p});WB.c[key]={t:Date.now(),j}}catch(e){if(live())shell(`<div class="wbEmpty">โหลดทำเนียบไม่ได้ ${(typeof onlineOK!=='undefined'&&!onlineOK)?'(ยังไม่ได้เชื่อมต่อออนไลน์)':''}<br><button class="gbtn" style="margin-top:8px" onclick="wbOpen()">ลองใหม่</button></div>`);return}
+  if(!live()||WB.w+':'+WB.p!==key)return}
  const j=WB.c[key].j,T=j.top||[],fv=e=>e.t||F(e.v);
  if(!T.length){shell(`<div class="wbEmpty">ยังไม่มีชีวิตในโลกนี้${WB.p==='m'?'เดือนนี้':'เดือนก่อน'}<br>ชีวิตที่จบในโลกนี้จะขึ้นที่นี่อัตโนมัติ (ชีวิตที่สร้างเองไม่นับ)</div>`);return}
  const meIn=T.some(e=>e.me),me=j.me;
  shell(`<div>${podH(T.slice(0,3),fv)}<p class="tag2" style="text-align:center;margin:4px 0 0">${F(j.n)} คนติดทำเนียบโลกนี้</p>${me&&!meIn?`<div class="wbMeBox">🫵 อันดับของคุณ <b>#${F(me.rk)}</b> · ${E(me.t||F(me.v))}${me.d?'<br><small class="tag2">'+E(me.d)+'</small>':''}</div>`:''}${!me?`<div class="wbMeBox">ยังไม่มีชีวิตของคุณในโลกนี้${WB.p==='m'?'เดือนนี้':''} · จบชีวิตในโลกนี้สักครั้งเพื่อขึ้นทำเนียบ</div>`:''}</div><div class="wbL">${rowsH(T.slice(3),fv)}</div>`)}
 window.wbOpen=wbOpen;window.WB_p=p=>{WB.p=p;wbOpen()};
+window.wbOff=function(){WB.on=false;const m=$('modal');if(m){m.classList.remove('wbWide');const b=m.querySelector('#wbIn');if(b)b.remove();m.querySelectorAll('.wbHid').forEach(e=>e.classList.remove('wbHid'));const sg=m.querySelector('.wbSeg');if(sg)sg.outerHTML=segH(false)}};
 
 /* ---------- 📅 โจทย์ประจำสัปดาห์ ---------- */
 const START_MW="wpSel('mw');mwBornPage();setTimeout(()=>{try{mwBRand();mwBStart()}catch(e){console.error('wqStart mw',e)}},1500)";
@@ -126,8 +138,10 @@ window.trAgain=function(){const p=window._trLast;if(!p)return;if(alive())return 
 /* ---------- ทางเข้า ---------- */
 // เมนู ☰ ในเกม
 try{H.on('menu','wq',m=>{const g=m&&m.querySelector('.mgrid');if(!g||g.querySelector('[data-wq]'))return;g.insertAdjacentHTML('beforeend',`<button class="opt" data-wq="2" onclick="wbOpen()">🏆 ทำเนียบประจำโลก<small>อันดับแยกตามโลกที่คุณเล่น</small></button>`)})}catch(e){}
-// หน้าออนไลน์ แท็บทำเนียบ: ปุ่มไปทำเนียบประจำโลก/โจทย์สัปดาห์
-{const _oo=openOnline;openOnline=function(tab){const r=_oo.apply(this,arguments);const add=()=>{try{if((tab||'chat')!=='board')return;const m=$('modal');if(!m||m.dataset.k!=='online'||m.querySelector('.wqEnt'))return;const t=m.querySelector('.tabs');if(!t)return;t.insertAdjacentHTML('afterend',`<div class="wqEnt" style="display:flex;gap:6px;margin:6px 0"><button class="pbtn" style="flex:1;min-height:42px" onclick="wbOpen()">🌍 ทำเนียบประจำโลก</button></div>`)}catch(e){}};Promise.resolve(r).then(()=>{add();setTimeout(add,300)});return r};window.openOnline=openOnline}
+// หน้าออนไลน์ แท็บทำเนียบ: แถบสลับทำเนียบรวม/ประจำโลก อยู่ในกรอบเดียวกัน · กลับมาจากดูชีวิตคนอื่นแล้วยังอยู่ที่ประจำโลก
+{const _oo=openOnline;openOnline=function(tab){const t=tab||'chat';try{const m=$('modal');if(m)m.classList.remove('wbWide')}catch(e){}if(t!=='board')WB.on=false;const r=_oo.apply(this,arguments);
+ const add=()=>{try{if(t!=='board')return;const m=$('modal');if(!m||m.dataset.k!=='online')return;if(!m.querySelector('.wbSeg'))ensureSeg(m);if(WB.on&&!m.querySelector('#wbIn'))wbOpen()}catch(e){}};Promise.resolve(r).then(()=>{add();setTimeout(add,300)});return r};window.openOnline=openOnline}
+try{const m0=document.getElementById('modal');if(m0)new MutationObserver(()=>{try{if(m0.dataset.k!=='online'){m0.classList.remove('wbWide')}}catch(e){}}).observe(m0,{attributes:true,attributeFilter:['data-k']})}catch(e){}
 // หน้าแรก: ปุ่ม 🏆 ทำเนียบ (ประจำโลก) ในแถบล่าง ที่เดิมของลาน
 setInterval(()=>{try{const nv=document.querySelector('#tDock .nav');if(!nv||nv.querySelector('[data-wq]'))return;const b=document.createElement('button');b.dataset.wq='1';b.setAttribute('onclick','wbOpen()');b.innerHTML='<i>🏆</i>ทำเนียบ';const on=nv.querySelector('[onclick^="openOnline()"]');on?nv.insertBefore(b,on):nv.appendChild(b)}catch(e){}},1500);
 })()}catch(e){console.error('wq',e)}
