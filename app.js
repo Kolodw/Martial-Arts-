@@ -43043,7 +43043,9 @@ try{setTimeout(()=>wLoad('legacy6').catch(()=>setTimeout(()=>wLoad('legacy6').ca
 try{setTimeout(()=>wLoad('wdstory').catch(()=>setTimeout(()=>wLoad('wdstory').catch(()=>{}),5000)),3000)}catch(e){console.error('block380',e)}
 
 // ============================================================
-// BLOCK 382: 📊 ทั้งเว็บเลือกอะไร + 🗳️ โลกเปลี่ยนตามเสียงผู้เล่น (w/crowd.js) · BLOCK 383: 🪦 ข้อความจากผู้ล่วงลับ (w/dmsg.js ต้องมี crowd ก่อน)
-// BLOCK 384: 🎚️ ชะตาบังคับก่อนเกิด (w/hcap.js) · BLOCK 385: 🎬 หนังสั้นชีวิต 9:16 (w/reel.js)
+// BLOCK 382: 📊 ทั้งเว็บเลือกอะไร + 🗳️ โลกเปลี่ยนตามเสียงผู้เล่น (w/crowd.js)
+// BLOCK 383: 🪦 ข้อความจากผู้ล่วงลับ (w/dmsg.js ต้องมี crowd ก่อน)
+// BLOCK 384: 🎚️ ชะตาบังคับก่อนเกิด (w/hcap.js)
+// BLOCK 385: 🎬 หนังสั้นชีวิต 9:16 (w/reel.js)
 // ============================================================
 try{setTimeout(()=>{const go=()=>{try{wLoad('dmsg').catch(()=>{})}catch(e){}};try{wLoad('crowd').then(go,go)}catch(e){go()}try{wLoad('hcap').catch(()=>setTimeout(()=>{try{wLoad('hcap').catch(()=>{})}catch(e){}},5000))}catch(e){}},1400);setTimeout(()=>{try{wLoad('reel').catch(()=>{})}catch(e){}},6000)}catch(e){console.error('block382',e)}
