@@ -87,6 +87,22 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
     q = await call('pvget', P('pvbbb2', { c: q.j && q.j.c })); p = ((q.j && q.j.P && q.j.P.x) || {}).p6 || {};
     ok(p.tl.length === 3 && p.tl[0].on === 'kw' && p.tl[0].kw === 'ไฟ' && p.tl[0].m === 150 && p.tl[0].dx === 'cursed' && p.tl[0].aw === 20 && p.tl[0].ev === 1 && p.sy.an === 2 && p.sy.tw === 'host' && p.sy.sh[0].c === 20 && p.sy.ln.hi === 'สวัสดี' && p.ai.en === 'body' && p.ai.al === 1, 'VIP: ลูกเล่นครบ');
   }
+  { const P7 = { fam: [{ n: 'หลง', cu: 'curse', hb: 'zz' }, { n: 'ไป๋' }, { n: 'สาม' }], rel: [{ n: 'เฟิง', ty: 'alien', ag: 999 }], fac: [{ n: 'ก', ty: 'sect', k: 'kind' }, { n: 'ข', ty: 'cult', k: 'cruel' }], dun: [{ n: 'ถ้ำ', fl: 99 }, { n: 'ถ้ำสอง' }], bf: [{ n: 'ร่างหนึ่ง', ag: 30 }], end: [{ n: 'จบ', c: [{ k: 'age', v: 60 }, { k: 'nokill' }, { k: 'hack' }] }], rlg: { on: 1, god: 'จันทรา', hunt: 1 }, nar: { ps: 'poet', ln: ['ก'] }, wq: { on: 1, k: 'nokill' }, rw: { n: 'กระดิ่ง', ic: '🎐' }, ins: 1 };
+    let q = await call('pvnew', P('pvfre7', { n: 'โลกลึกฟรี', d: 'x', b: 'murim', f: ['fq_guild'], r: [], x: { p7: P7 } })); ok(q.j && q.j.ok, 'สร้างโลกลึก (ฟรี) ได้'); const c7 = q.j && q.j.c;
+    q = await call('pvget', P('pvbbb2', { c: c7 })); let p = ((q.j && q.j.P && q.j.P.x) || {}).p7 || {};
+    ok(p.fam.length === 2 && p.fam[0].cu === 'none' && p.fam[0].hb === 'pw' && p.rel[0].ty === 'friend' && p.rel[0].ag === 200 && p.dun.length === 1 && p.dun[0].fl === 8 && p.bf.length === 0 && p.end[0].c.length === 1 && !p.rlg.hunt && p.nar.ln.length === 0 && p.wq.k === 'nokill' && p.ins === 1, 'โลกลึกฟรี: ค่าถูกตรวจ + ตัดลูกเล่น VIP');
+    q = await call('pvnew', P('pvvip7', { key: 'admk', n: 'โลกลึกวีไอพี', d: 'x', b: 'murim', f: ['fq_guild'], r: [], x: { p7: P7 } })); q = await call('pvget', P('pvbbb2', { c: q.j && q.j.c })); p = ((q.j && q.j.P && q.j.P.x) || {}).p7 || {};
+    ok(p.fam.length === 3 && p.fam[0].cu === 'curse' && p.dun.length === 2 && p.bf.length === 1 && p.end[0].c.length === 2 && p.rlg.hunt === 1 && p.nar.ln[0] === 'ก', 'โลกลึก VIP: ลูกเล่นครบ');
+    q = await call('pvw7', P('pvbbb2', { c: c7, o: 'fac', v: { f0: 2, f1: -9, f9: 3 } })); ok(q.j && q.j.ok, 'ส่งคะแนนฝ่ายได้');
+    q = await call('pvw7', P('pvbbb2', { c: c7, o: 'fac', v: { f0: 2 } })); ok(q.j && q.j.rate, 'ส่งคะแนนฝ่ายถี่เกินถูกจำกัด');
+    q = await call('pvw7', P('pvbbb2', { c: c7, o: 'wk', s: 77, n: 'หลิน' })); ok(q.j && q.j.ok && q.j.r === 1, 'ภารกิจสัปดาห์: ได้อันดับ');
+    await call('pvw7', P('pvccc3', { c: c7, o: 'wk', s: 90, n: 'เฟิง' })); q = await call('pvw7', P('pvbbb2', { c: c7, o: 'wk', s: 10, n: 'หลิน' })); ok(q.j && q.j.r === 2, 'คะแนนต่ำกว่าเดิมไม่ทับ + อันดับขยับ');
+    q = await call('pvw7', P('pvbbb2', { c: c7, o: 'ins', t: 'ข้าเคยอยู่ที่นี่ www.spam.com', a: 70, n: 'หลิน' })); ok(q.j && q.j.ok, 'ทิ้งจารึกได้');
+    q = await call('pvw7', P('pvbbb2', { c: c7, o: 'ins', t: 'อีกอัน' })); ok(q.j && q.j.rate, 'จารึกถี่เกินถูกจำกัด');
+    q = await call('pvw7', P('pvbbb2', { c: c7, o: 'state' })); ok(q.j && q.j.ok && q.j.f.f0 === 2 && q.j.f.f1 === -3 && !q.j.f.f9 && q.j.w.length === 2 && q.j.w[0].n === 'เฟิง' && q.j.i.length === 1 && /ลิงก์/.test(q.j.i[0].t), 'สถานะโลก: ฝ่าย/อันดับ/จารึก (ลิงก์ถูกกรอง)');
+    q = await call('mkmint', P('pvsvv1', { lid: 'sv1', age: 40, w: 'murim', n: 'หลิน', pv: c7 })); const sv = ((q.j && q.j.got) || []).find(x => x.t === 'sv'); ok(sv && sv.n === 'กระดิ่ง', 'ได้ของที่ระลึกจากโลกเข้ากระเป๋าตลาด');
+    q = await call('mkmint', P('pvsvv1', { lid: 'sv2', age: 40, w: 'murim', n: 'หลิน', pv: c7 })); ok(!((q.j && q.j.got) || []).some(x => x.t === 'sv'), 'ของที่ระลึกได้ครั้งเดียวต่อคน');
+  }
   ok(h.an === 'หมาป่า' && h.hx.length === 1 && h.hx[0].ps === '' && h.hx[0].ol === 'sect', 'ตัวเอกเป็นสัตว์ + ตัวเอกหลายคนถูกตรวจ');
   r = await call('pvw5', P('pvbbb2', { c, o: 'tally', v: { v0_1: 1, v9_0: 1, hack: 1, d0_2: 1, d9_1: 1 } })); ok(r.j && r.j.ok, 'ส่งผลโหวตได้');
   r = await call('pvw5', P('pvbbb2', { c, o: 'tally', v: { v0_1: 1 } })); ok(r.j && r.j.rate, 'โหวตรัวถูกกัน');

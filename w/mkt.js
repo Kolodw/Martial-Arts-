@@ -16,7 +16,7 @@ const PN=()=>{try{return String(LSg('murim_pname','')||(S&&S.name)||'นิร�
 const A=(a,o)=>api(a,Object.assign({pn:PN()},o||{}));
 const ARC={bro:['🍶','พี่ใหญ่ใจร้อน'],med:['🌿','สายแพทย์'],riv:['⚔️','คู่ปรับปากแข็ง'],sage:['📜','นักปราชญ์'],mys:['🎭','คนลึกลับ']};
 const TAL={str:['🦴','กระดูกเหล็ก','พลัง +8%'],wit:['🧠','ปัญญาเฉียบ','ปัญญา +4'],luck:['🍀','ดวงมั่งคั่ง','เงินทองตั้งตัว'],qi:['🌬️','ลมปราณบริสุทธิ์','พลัง +5% · เลือด +20'],cha:['🌸','เสน่ห์ตระกูล','เสน่ห์ +4']};
-const TY={wp:'อาวุธตกทอด',bk:'ตำราตกทอด',mv:'คัมภีร์ท่าไม้ตาย',cl:'เบาะแส',cs:'ฉายา'};
+const TY={wp:'อาวุธตกทอด',bk:'ตำราตกทอด',mv:'คัมภีร์ท่าไม้ตาย',cl:'เบาะแส',cs:'ฉายา',sv:'ของที่ระลึกจากโลก'};
 const TIER=['','สามัญ','หายาก','ตำนาน'],TC=['','#b9c2cf','#7fc4ff','#ffc861'];
 const WN={murim:'ยุทธภพ',xian:'เซียน',god:'แดนเทพ',beast:'สัตว์อสูร',mw:'ต่างโลก',sky:'ฟ้า',soul:'วิญญาณยุทธ์'};
 const ERR={coin:'ตำลึงวิญญาณไม่พอ',new:'ต้องจบชีวิตอย่างน้อย 3 ครั้งก่อนจึงจะซื้อ/ลงขายวิญญาณได้',day:'ครบโควตาวันนี้แล้ว',gone:'มีคนซื้อไปก่อนแล้ว',full:'ถุงเต็ม (30 ชิ้น)',self:'ซื้อของตัวเองไม่ได้',pr:'ราคาเกินเพดานของชิ้นนี้',tr:'ของชิ้นนี้เปลี่ยนมือครบ 3 ครั้งแล้ว ขายต่อไม่ได้',busy:'มีคนกำลังทำรายการนี้อยู่ ลองใหม่',item:'ไม่พบของชิ้นนี้',auth:'ยืนยันตัวตนไม่ผ่าน',id:'ต้องออนไลน์ก่อน'};
@@ -28,7 +28,7 @@ const pend=()=>LSg('murim_mkpend',{})||{},setP=p=>LSs('murim_mkpend',p);
 function hist(it){const h=it.h||[];return h.map((x,i)=>`<div class="mkH">${i===0?'🌱':'↳'} ${E(x.n)} · ${WN[x.w]||x.w||''} · อายุ ${x.a|0}${x.x?' · '+E(x.x):''}</div>`).join('')}
 function card(it,act){const tc=TC[Math.min(3,it.tier|0)]||TC[1];
  return `<div class="mkC" style="border-color:${tc}55"><div class="mkT"><span class="mkI">${it.ic||'📦'}</span><div style="flex:1;min-width:0"><b style="color:${tc}">${E(it.n)}</b><div class="tag2">${TY[it.t]||''}${it.t!=='cl'&&it.t!=='cs'?' · '+(TIER[it.tier]||''):''}${(it.tr|0)?' · เปลี่ยนมือ '+it.tr+'/3':''}${it.pr!=null?` · ผู้ขาย ${E(it.sn||'')}`:''}</div></div>${it.pr!=null?`<b class="mkP">🪙${it.pr}</b>`:''}</div>${hist(it)}${act||''}</div>`}
-function eff(it){if(it.t==='wp')return`ตื่นพลังอายุ 18: พลัง +${4*it.tier}% · ชื่อเสียง +${2*it.tier}`;if(it.t==='mv')return`ตื่นพลังอายุ 18: พลัง +${3*it.tier}%`;if(it.t==='bk')return`ตื่นพลังอายุ 18: ปัญญา +${2*it.tier} · พลัง +${2*it.tier}%`;if(it.t==='cl')return'ชาติหน้ามีเหตุการณ์พิเศษแน่นอน 1 ครั้ง (อายุ 18–40)';return'ฉายาตกแต่ง แสดงในตลาด/วิญญาณรับจ้าง'}
+function eff(it){if(it.t==='wp')return`ตื่นพลังอายุ 18: พลัง +${4*it.tier}% · ชื่อเสียง +${2*it.tier}`;if(it.t==='mv')return`ตื่นพลังอายุ 18: พลัง +${3*it.tier}%`;if(it.t==='bk')return`ตื่นพลังอายุ 18: ปัญญา +${2*it.tier} · พลัง +${2*it.tier}%`;if(it.t==='cl')return'ชาติหน้ามีเหตุการณ์พิเศษแน่นอน 1 ครั้ง (อายุ 18–40)';if(it.t==='sv')return`ตื่นพลังอายุ 18: กรรมดี +4 · ชื่อเสียง +4${it.wn?' · จากโลก「'+E(it.wn)+'」':''}`;return'ฉายาตกแต่ง แสดงในตลาด/วิญญาณรับจ้าง'}
 
 // ---------- หน้าหลัก ----------
 async function load(){if(!ON())return null;try{const j=await A('mkget',{});if(j&&j.ok){D=j;return j}er(j)}catch(e){er({err:e.message})}return null}
@@ -107,7 +107,7 @@ H.on('year','mkt',()=>{try{const K=MK();if(!K||!alive())return;const a=S.age|0;
   lg(`🧬 เลือดตระกูล${E(K.bl.fam)}ตื่นขึ้น — ${TAL[t]?TAL[t][0]+' '+TAL[t][1]:''}${M.eff(e)}`,'myth')}
  // ⚔️ ของตกทอดตื่นพลัง
  if(K.eq&&!K.ey&&a>=18){K.ey=1;const it=K.eq,tr=Math.max(1,Math.min(3,it.tier|0)),h=(it.h||[]).slice(-3).map(x=>E(x.n)).join(' → ');
-  const e=it.t==='wp'?{pw:.04*tr,fame:2*tr}:it.t==='mv'?{pw:.03*tr}:{pw:.02*tr,int:2*tr};
+  const e=it.t==='wp'?{pw:.04*tr,fame:2*tr}:it.t==='mv'?{pw:.03*tr}:it.t==='sv'?{karma:4,fame:4}:{pw:.02*tr,int:2*tr};
   try{M.cine({ic:it.ic||'⚔️',pre:'ของตกทอดตื่นขึ้น',big:it.n,sub:h?'สืบทอดจาก '+h:'',k:'gold',ms:2200})}catch(x){}
   lg(`${it.ic||'⚔️'} <b>${E(it.n)}</b> สั่นสะท้านในมือคุณ — ร่องรอยของ ${h||'ผู้คนมากมาย'} ยังอยู่ในนั้น${M.eff(e)}`,'myth')}
  // 👻 วิญญาณรับจ้าง
@@ -135,7 +135,7 @@ H.on('death','mkt',()=>{try{if(!S)return;const K=MK()||{},a=S.age|0,w=M.W();
  if(!ON())return;
  let wp='',mv='';try{const c=LSg('murim_cwp',null);if(c&&c.n)wp=c.n}catch(e){}try{const b=M.best();if(b&&b.n)mv=b.n}catch(e){}
  const lid=String(S._lid||'');
- if(lid)A('mkmint',{lid,age:a,w,n:String(S.name||'').slice(0,20),wp,mv}).then(j=>{if(!j||!j.ok)return;
+ if(lid)A('mkmint',{lid,age:a,w,n:String(S.name||'').slice(0,20),wp,mv,pv:(S.pvK&&S.pvK.c)||''}).then(j=>{if(!j||!j.ok)return;
   const g=(j.got||[]).map(x=>x.ic+' '+x.n).join(' · ');
   setTimeout(()=>{try{island({big:1,ic:'🏮',h:`+${j.earn} ตำลึงวิญญาณ`,t:g?('ของตกทอด: '+g):'ดูได้ที่ 🌟 ระบบเสริม → 🏮 ตลาด',kind:'rainbow',ms:5000})}catch(e){try{toast(`🏮 +${j.earn} ตำลึงวิญญาณ${g?' · '+g:''}`)}catch(x){}}},2600)}).catch(()=>{});
  if(K.eq&&K.eq.i){A('mkhist',{i:K.eq.i,age:a,n:String(S.name||'').slice(0,20),w,x:a>=80?'จากไปอย่างสงบ':''}).catch(()=>{});LSs('murim_mkeq',null)}
