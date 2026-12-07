@@ -4776,7 +4776,7 @@ function person0(x,y,o,pose){
  // face
  const ey=top+Math.floor(hh*.5),blink=(()=>{const bp=(T*1.3+sd)%4;return bp<.24||(sd%3===0&&bp>.42&&bp<.6)})(),mood=o.mood||'neutral';
  const eL=hx+2,eR=hx+hw-4;
- const eg=o.eyeG&&!child&&typeof eyeGlowOn==='function'&&eyeGlowOn(o);
+ const eg=o.eyeG&&!child&&(o.veil||(typeof eyeGlowOn==='function'&&eyeGlowOn(o)));
  if(blink&&!eg){Q(eL,ey+1,2,1,'#2a2030');Q(eR,ey+1,2,1,'#2a2030')}
  else{Q(eL,ey,2,2,eg?o.eyeG:'#2a2030');Q(eR,ey,2,2,eg?o.eyeG:'#2a2030');if(o.eye&&!eg){Q(eL+1,ey+1,1,1,o.eye);Q(eR+1,ey+1,1,1,o.eye)}Q(eL,ey,1,1,'#ffffff');Q(eR,ey,1,1,'#ffffff');
   if(eg){const pu=.55+.45*Math.sin(T*5);g.globalAlpha=.32*pu;Q(eL-1,ey-1,4,4,o.eyeG);Q(eR-1,ey-1,4,4,o.eyeG);g.globalAlpha=.6*pu;Q(eR+2,ey,2+Math.round(3*pu),1,o.eyeG);Q(eL-2-Math.round(2*pu),ey,2+Math.round(2*pu),1,o.eyeG);g.globalAlpha=1}}
@@ -4789,6 +4789,9 @@ function person0(x,y,o,pose){
  if(fem&&!child&&o.hat!=='mask'){Q(eL-1,ey-1,1,1,'#2a2030');Q(eR+2,ey-1,1,1,'#2a2030');if(!blink){Q(eL,ey-1,2,1,'#2a2030');Q(eR,ey-1,2,1,'#2a2030')}if(!['happy','sad','hurt'].includes(mood))Q(mx,my,2,1,'#d0506a');g.globalAlpha=.3;Q(eL-1,ey+2,2,1,'#ff7a9a');Q(eR+1,ey+2,2,1,'#ff7a9a');g.globalAlpha=1}
  if(o.old&&!child){Q(hx+1,top+2,3,1,sD);Q(eR+2,ey+2,1,1,sD)}
  if(o.beard&&!child){Q(hx+2,my+1,hw-4,child?2:5,o.beard);Q(hx+3,my+6,hw-6,2,o.beard);Q(hx+1,my-1,2,2,o.beard);Q(hx+hw-3,my-1,2,2,o.beard)}
+ // 🥷 ผ้าปิดครึ่งหน้า (o.veil) + เงาฮู้ดบังหน้าผาก (o.shade) — ชุดไร้นาม: เห็นแค่ดวงตา (ใส่ eyeG ให้ตาเรือง)
+ if(o.shade&&!child){g.globalAlpha=.72;Q(hx,top+1,hw,Math.max(1,ey-top-1),'#000000');g.globalAlpha=.45;Q(hx,ey-1,hw,3,'#000000');g.globalAlpha=1;if(o.eyeG){const pu=.6+.4*Math.sin(T*3+sd);Q(eL,ey,2,2,'#0a0a0e');Q(eR,ey,2,2,'#0a0a0e');Q(eL,ey+1,2,1,o.eyeG);Q(eR,ey+1,2,1,o.eyeG);g.globalAlpha=.35*pu;Q(eL-1,ey,4,3,o.eyeG);Q(eR-1,ey,4,3,o.eyeG);g.globalAlpha=1}}
+ if(o.veil&&!child){const vy=ey+2,vh=top+hh-vy+1,vD=shd(o.veil,-.3),vf=Math.round(Math.sin(T*2.4+sd)*1);Q(hx,vy,hw,vh,o.veil);Q(hx,vy,hw,1,shd(o.veil,.25));Q(hx+hw-2,vy+1,2,vh-1,vD);Q(cx-1,vy+2,2,1,vD);Q(hx+hw-1+vf,top+hh,2,3,o.veil);Q(hx+hw+vf,top+hh+3,1,2,vD)}
  // hair front
  if(!bald&&!['hood','mask','visor'].includes(o.hat)){Q(hx-1,top-1,hw+2,3,hair);Q(hx-1,top+1,2,4,hair);Q(hx+hw-1,top+1,2,4,hair);Q(hx+1,top+2,3,1,hair);Q(hx+hw-5,top+2,2,1,hair);Q(hx,top-1,hw,1,shd(hair,.2));
   if(child){Q(hx-2,top-2,3,3,hair);Q(hx+hw-1,top-2,3,3,hair)}
@@ -40729,6 +40732,19 @@ try{(function(){if(typeof meLook!=='function')return;
  ['ชุดที่คู่ใจปักวงแหวนให้','s','#f0e8ff','#a060ff',{wx:5,sash:'#a060ff'},['story','spouse']],['โค้ทรอยกระสุน','f','#3a3028','#8a2a2a',{sil2:'cloak',cloak:'#4a3a2e',patch:1,hat:'tophat',hatC:'#2a221c',pant:'#2a2018'},['story','near']],
  ['ผ้าพันคอของคนรักใต้หมอก','f','#4a4a5a','#e87aa0',{sash:'#e87aa0',coat:'#5a5a6a',coatL:'#7a7a8a',pant:'#2a2a34',noSkirt:1},['story','spouse']],['ชุดลำลองไหม้ประกายดาว','k','#5a5a66','#ff8a2a',{patch:1,stripe:1,pant:'#2a2a34',noSkirt:1},['story','near']],
  ['ผ้าคลุมของสหายที่สละชีวิต','v','#4a4a5a','#c8a040',{sil2:'cloak',cloak:'#5a3a2a',pant:'#3a3028'},['story','fallen']],['เกราะผ้าบุบรอยศึก','v','#7a6a5a','#a02020',{patch:1,sil2:'tabard',tab:'#5a4a3a',pauld:'#6a6a70',emblem2:'#a02020',pant:'#3a3028',noSkirt:1},['story','near']]].forEach(w=>W.push(w));
+ // 🥷 ชุดไร้นาม: ฮู้ด + ผ้าปิดครึ่งหน้า + เงาบังหน้า (+ตาเรือง) · ใส่แล้วคนจำไม่ได้ (เหตุการณ์ wr_anon_* ใน evp-wear.js)
+ [['ผ้าคลุมไร้นาม','m','#0e0e12','#5a0a14',{sil2:'cloak',cloak:'#0a0a0e',hat:'hood',hoodC:'#0a0a0e',veil:'#141418',eyeG:'#ff2a3a',shade:1,wx:0,pant:'#0e0e12'},['k',-60]],
+ ['ผ้าคลุมพเนจรไร้สำนัก','m','#5a5650','#8a7a60',{sil2:'cloak',cloak:'#6a645a',hat:'hood',hoodC:'#6a645a',veil:'#4a463e',shade:1,wx:0,patch:1,pant:'#3a3630'},['story','expel']],
+ ['ผ้าคลุมผู้ล่าเงาจันทรา','m','#1a2030','#c8d8ff',{sil2:'cloak',cloak:'#141a28',hat:'hood',hoodC:'#141a28',veil:'#1a2030',eyeG:'#c8e0ff',shade:1,wx:0,pant:'#141a28'},['r',6]],
+ ['ผ้าคลุมเซียนนิรนาม','x','#d8d8d0','#8ac8ff',{sil2:'cloak',cloak:'#c8c8c0',hat:'hood',hoodC:'#c8c8c0',veil:'#e8e8e0',eyeG:'#8ae0ff',shade:1,wx:0},['r',5]],
+ ['ผ้าคลุมจอมมารไร้ใบหน้า','x','#140a14','#c040ff',{sil2:'cloak',cloak:'#0e060e',hat:'hood',hoodC:'#0e060e',veil:'#1a0a1a',eyeG:'#c040ff',shade:1,wx:0},['k',-80]],
+ ['ผ้าคลุมเทพที่ถูกลบชื่อ','g','#2a2a30','#ffd040',{sil2:'cloak',cloak:'#1e1e24',hat:'hood',hoodC:'#1e1e24',veil:'#2a2a30',eyeG:'#ffd040',shade:1,wx:0},['r',8]],
+ ['ฮู้ดดี้ไร้หน้า','n','#1a1a1e','#2aff8a',{hat:'hood',hoodC:'#1a1a1e',veil:'#0e0e10',eyeG:'#2aff8a',shade:1,wx:0,pant:'#141416',noSkirt:1},['$',2500]],
+ ['เสื้อกันฝนคนไร้ตัวตน','n','#2a2a2a','#c82a2a',{sil2:'cloak',cloak:'#1e1e20',hat:'hood',hoodC:'#1e1e20',veil:'#c82a2a',shade:1,wx:0,pant:'#141416'},['k',-30]],
+ ['ผ้าคลุมผู้ไม่มีวิญญาณยุทธ์','s','#202028','#ff3a3a',{sil2:'cloak',cloak:'#16161c',hat:'hood',hoodC:'#16161c',veil:'#202028',eyeG:'#ff3a3a',shade:1,wx:0},['ring',7]],
+ ['ผู้ไร้เงาในหมอก','f','#3a3e48','#a0f0ff',{sil2:'cloak',cloak:'#2e323a',hat:'hood',hoodC:'#2e323a',veil:'#4a4e58',eyeG:'#a0f0ff',shade:1,wx:0,pant:'#22252c'},['case',15]],
+ ['ชุดคลุมผู้ลบตัวตนจากเครือข่าย','k','#101018','#ff3af0',{sil2:'cloak',cloak:'#0a0a12',hat:'hood',hoodC:'#0a0a12',veil:'#14141e',eyeG:'#ff3af0',shade:1,wx:0,pant:'#0a0a12'},['rk',6]],
+ ['ผู้ไร้ชื่อแห่งกิลด์มืด','v','#141418','#8a2aff',{sil2:'cloak',cloak:'#0e0e12',hat:'hood',hoodC:'#0e0e12',veil:'#18181e',eyeG:'#b06aff',shade:1,wx:0,pant:'#0e0e12'},['fgr',7]]].forEach(w=>W.push(w));
  // 🧥 ทรงชุดใหม่ให้ชุดเดิมที่เข้ากัน (หน้าตาเปลี่ยน ไม่เปลี่ยนลำดับ)
  {const SIL={'ชุดราชบัณฑิต':{sil2:'wide'},'ชุดขุนนางแดง':{sil2:'wide'},'ชุดนักฆ่าเงา':{sil2:'short',wrap:'#3a3a4a',sash:'#2a2a34',noSkirt:1,pant:'#16161e'},'ชุดจอมโจรผ้าโพกแดง':{sil2:'short',wrap:'#c8b090',noSkirt:1,pant:'#3a2a1e'},
   'ชุดผู้พิพากษาสวรรค์':{sil2:'wide'},'ชุดจักรพรรดิสวรรค์':{sil2:'wide'},'ชุดปราชญ์คัมภีร์สวรรค์':{sil2:'wide'},'ชุดมารเซียนเงา':{sil2:'cloak',cloak:'#14101a',hat:'hood',hoodC:'#14101a'},
@@ -40761,7 +40777,7 @@ try{(function(){if(typeof meLook!=='function')return;
  const fitsWorld=i=>!!W[i]&&((WOK[wHere()]||'').includes(W[i][1])||(W[i][1]==='o'&&!!S&&!S.mw&&!!S.ow&&!!S.world&&W[i][4].ow===S.world.k));
  window._wdOwIdx=k=>W.findIndex(w=>w[1]==='o'&&w[4].ow===k);
  // ชุดจากเรื่องราว: ระบบ w/wdstory.js เรียกเมื่อเกิดเรื่องจริง → ให้ชุดของโลกนี้ที่ผูกกับเรื่องนั้น (คืนชื่อชุดถ้าได้ใหม่)
- window._wdStory=key=>{try{const i=W.findIndex((w,j)=>w[5]&&w[5][0]==='story'&&w[5][1]===key&&fitsWorld(j));if(i<0)return null;return window._wdGive('a',i)?W[i][0]:null}catch(e){return null}};
+ window._wdStory=key=>{try{const got=[];W.forEach((w,j)=>{if(w[5]&&w[5][0]==='story'&&w[5][1]===key&&fitsWorld(j)&&window._wdGive('a',j))got.push(w[0])});return got.length?got.join(' · '):null}catch(e){return null}};
  window._wdCurName=()=>{try{const i=cur();return i!=null&&W[i]&&fitsWorld(i)&&owned(i)?W[i][0]:''}catch(e){return''}};
  window.wdCheck=function(quiet){if(!S||!S.alive)return;const d=st();const got=[];W.forEach((w,i)=>{if(w[5]!=='f'&&!d.own.includes(i)&&condOk(w)){d.own.push(i);got.push(i)}});if(got.length){put(d);if(!quiet)try{log(`👘 <b>ปลดล็อกชุดใหม่ในตู้เสื้อผ้า:</b> ${got.map(i=>W[i][0]).join(' · ')} <button class="sysb" onclick="wdOpen()">เปิดตู้</button>`,'good')}catch(e){}}};
  const fields=i=>{const w=W[i],x=w[4];const o=Object.assign({robe:w[2],trim:w[3],belt:x.belt||shd(w[2],-.35),hat:null,stripe:0,fur:0,jade:0,patch:0,sash:null,ribbon:null,cape:null,capeT:null,emblem:null,coat:null,coatL:null,eyeG:null,ar:null,wing:null,core:null},x);if(MODN.includes(w[1])){o.pant=x.pant||'#2a2a34'}if(!x.sash)o.sash=w[3];if('mxgs'.includes(w[1])&&!o.ar){o.wsil=w[1];o.wsv=i%3}if(!o.ar&&!('wx' in x))o.wx=1+(i*7)%6+(MODN.includes(w[1])&&w[1]!=='v'?10:0);return o};
