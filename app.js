@@ -30499,7 +30499,7 @@ const gOn=()=>{const g=$$('game');return!!(g&&g.classList.contains('on'))};
 const LB={pauseBtn:()=>paused?'เล่นต่อ':'หยุด',spdBtn:'ความเร็ว',bagBtn:'กระเป๋า',questBtn:'เควส',sysBtn:'ระบบ',autoBtn:'ออโต้',skipBtn:'แสดงหมด',logBtn:'บันทึก',menuBtn:'เมนู'};
 function labels(){if(innerWidth>=700)return;if(Date.now()-(labels._t||0)<1200)return;labels._t=Date.now();for(const id in LB){const b=$$(id);if(!b)continue;const t=typeof LB[id]==='function'?LB[id]():LB[id];let l=b.querySelector('.cbL');if(!l){l=document.createElement('small');l.className='cbL';b.appendChild(l)}if(l.textContent!==t)l.textContent=t}}
 // --- ตำแหน่งเกาะ: เหนือแถวปุ่ม/แถบรอเลือก ---
-function islPos(){try{let v=24;if(gOn()){const c=document.querySelector('#game .ctrl'),pb=$$('pendBar');let top=c?c.getBoundingClientRect().top:innerHeight-118;if(pb&&pb.offsetHeight)top=Math.min(top,pb.getBoundingClientRect().top);v=Math.max(24,Math.round(innerHeight-top+8))}else{let top=innerHeight;document.querySelectorAll('.screen.on .brow,#skB.on .skBar,#fgB.on .fgBar,#mwB .mbBar,.screen.on .rrxB,#mwB .rrxB,#title.on #tDock,#title.on .tDock').forEach(e=>{const r=e.getBoundingClientRect();if(r.height>4&&r.top<innerHeight&&r.bottom>innerHeight-260)top=Math.min(top,r.top)});if(top<innerHeight)v=Math.max(24,Math.round(innerHeight-top+8))}document.documentElement.style.setProperty('--islB',v+'px')}catch(e){}}
+function islPos(){try{let v=24;if(gOn()){const c=document.querySelector('#game .ctrl'),pb=$$('pendBar');let top=c?c.getBoundingClientRect().top:innerHeight-118;if(pb&&pb.offsetHeight)top=Math.min(top,pb.getBoundingClientRect().top);v=Math.max(24,Math.round(innerHeight-top+8))}else{let top=innerHeight;document.querySelectorAll('.screen.on .brow,#skB.on .skBar,#fgB.on .fgBar,#mwB .mbBar,.screen.on .rrxB,#mwB .rrxB,#title.on #tDock,#title.on .tDock').forEach(e=>{const r=e.getBoundingClientRect();if(r.height>4&&r.top<innerHeight&&r.bottom>innerHeight-260)top=Math.min(top,r.top)});try{const td=document.getElementById('tDock'),tt=document.getElementById('title');if(td&&tt&&tt.classList.contains('on')&&td.offsetHeight){const r=td.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>innerHeight-260)top=Math.min(top,r.top)}}catch(e){}if(top<innerHeight)v=Math.max(24,Math.round(innerHeight-top+8))}document.documentElement.style.setProperty('--islB',v+'px')}catch(e){}}
 // --- แถวฝึก: บอกว่าเลื่อนได้ ---
 function fcHint(e){if(!e||e.type!=='scroll'){const t=performance.now();if(t-(fcHint._t||0)<600)return;fcHint._t=t}const f=$$('focus');if(!f)return;const more=f.scrollLeft+f.clientWidth<f.scrollWidth-4,less=f.scrollLeft>4;f.classList.toggle('more',more);f.classList.toggle('less',less);if(!f._fh){f._fh=1;f.addEventListener('scroll',fcHint,{passive:true})}}
 // --- บทสอน: ปิดเองเมื่อหน้าต่างที่สอนอยู่ถูกปิด · ซ่อนเกาะระหว่างสอน ---
@@ -30569,12 +30569,12 @@ body.desk #game .focus .fc{display:flex;flex-direction:column;align-items:center
 body.desk #game .focus .fc small{display:block!important;font-size:10.5px;opacity:.7;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 body.desk #game .focus .fc:hover{transform:translateY(-2px);box-shadow:0 4px 0 var(--line)}
 body.desk #game .focus .tuPill{display:none!important}
-body.islDR:not(.islBottom):not(.islFloat) #isl{left:var(--islDX)!important;top:auto!important;bottom:22px!important}
+body.islDR:not(.islBottom):not(.islFloat) #isl{left:var(--islDX)!important;top:auto!important;bottom:22px!important;max-width:var(--islDW,300px)!important}
 body.islDR:not(.islBottom):not(.islFloat) #islDots{left:var(--islDX)!important;top:auto!important;bottom:12px!important}
 #title.tMid{display:flex!important;flex-direction:column;justify-content:center;min-height:100vh}`;document.head.appendChild(st);
 function upd(){try{if(document.hidden)return;const b=document.body,g=document.getElementById('game'),R=document.getElementById('deskR');
  const on=b.classList.contains('desk')&&g&&g.classList.contains('on')&&R&&R.offsetWidth>0;
- if(on){const r=R.getBoundingClientRect();b.style.setProperty('--islDX',Math.round(r.left+r.width/2)+'px')}b.classList.toggle('islDR',!!on);
+ if(on){const r=R.getBoundingClientRect();const x=Math.round(r.left+r.width/2)+'px',w=Math.round(r.width-16)+'px';if(b.style.getPropertyValue('--islDX')!==x)b.style.setProperty('--islDX',x);if(b.style.getPropertyValue('--islDW')!==w)b.style.setProperty('--islDW',w)}b.classList.toggle('islDR',!!on);
  // หน้าแรกจอกว้าง: ถ้าเนื้อหาสั้น ให้อยู่กลางจอ
  const T=document.getElementById('title');if(T){const wide=innerWidth>=700;if(!wide||!T.classList.contains('on')){T.classList.toggle('tMid',false);return}
   const kids=[...T.children].filter(e=>e.offsetHeight&&!['fixed','absolute'].includes(getComputedStyle(e).position));if(!kids.length)return;
@@ -42864,3 +42864,8 @@ try{let n=0;const iv=setInterval(()=>{try{if(++n>60){clearInterval(iv);return}if
 try{setTimeout(()=>{try{const go=()=>wLoad('hrt').then(()=>wLoad('wld4'));go().catch(()=>setTimeout(()=>go().catch(()=>{}),6000))}catch(e){}},4800)}catch(e){console.error('block367',e)}
 // BLOCK 368: 🩸 เนื้อหา 20+ (w/r20.js + เหตุการณ์ w/evp-r20.js) — คำเตือนตอนเข้าเว็บ · ความเสื่อม/เสพติด · ตอนจบ 20+
 try{let n=0;const iv=setInterval(()=>{try{if(++n>60){clearInterval(iv);return}if(!window._myth)return;clearInterval(iv);wLoad('r20').catch(()=>{})}catch(e){clearInterval(iv)}},700)}catch(e){console.error('block368',e)}
+
+// ============================================================
+// BLOCK 369: 🩹 แก้จากการตรวจ UI (w/uifix.js · CSS อย่างเดียว) — ตัวหนังสือมือถือ ≥11px · ป้าย NEW คอนทราสต์ · วงโฟกัสคีย์บอร์ด
+// ============================================================
+try{wLoad('uifix').catch(()=>setTimeout(()=>wLoad('uifix').catch(()=>{}),4000))}catch(e){console.error('block369',e)}

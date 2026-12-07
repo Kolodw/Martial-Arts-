@@ -18,7 +18,8 @@ html body.cln.cln.ux2.ux2.ux2 #game .crow #skipBtn{order:17!important}
 html body.cln.cln.ux2.ux2.ux2 #game .crow :is(#aqCb,#sysBtn){order:18!important}
 html body.cln.cln.ux2.ux2.ux2 #game .crow #menuBtn{order:19!important}
 html body.cln.cln.ux2.ux2.ux2 #game .crow #skipBtn{flex:1 1 0!important;flex-direction:column!important;align-items:center;justify-content:center;height:48px!important;min-height:48px!important;padding:3px 0 2px!important;border-radius:15px!important;font-size:18px!important;line-height:1.05!important;gap:0!important;min-width:0!important;width:auto!important}
-html body.cln.cln.ux2.ux2.ux2 #game .crow button .cbL{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px!important}
+html body.cln.cln.ux2.ux2.ux2 #game .crow button .cbL{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px!important;letter-spacing:-.1px}
+@media (max-width:359px){html body.cln.cln.ux2.ux2.ux2 #game .crow button .cbL{font-size:10px!important}}
 html body.cln #mwHud.sky.sky .skHB{display:none!important}
 html body.cln #mwHud.sky.sky>.skShB,html body.cln #mwHud.sky.sky>.p1Act{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-top:6px}
 html body.cln #mwHud.sky.sky>.skShB::-webkit-scrollbar,html body.cln #mwHud.sky.sky>.p1Act::-webkit-scrollbar{display:none}
