@@ -49,7 +49,8 @@ function bell(){const b=$i('mBell');if(!b)return;const n=parseInt((b.querySelect
   const bd=b.querySelector('b');if(bd)bd.animate([{transform:'scale(.4)'},{transform:'scale(1.25)',offset:.55},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.34,1.56,.64,1)'})}catch(e){}}
 
 // ---------- อัปเดตทั้งหมด (รวมเป็นรอบเดียว) ----------
-let qd=0;function queue(){if(qd)return;qd=1;requestAnimationFrame(()=>{qd=0;try{upd()}catch(e){console.error('top2',e)}})}
+// ⚡ perf: ระหว่างหน้าต่างเปิด แถบหัวถูกบังอยู่ → ไม่ต้องวัด/อัปเดต (เดิมวัดตำแหน่งทุกครั้งที่ HUD เปลี่ยน ทำให้หน้าต่างเปิดช้า) · ปิดแล้วอัปเดตครั้งเดียว
+let qd=0,qLate=0;function queue(){if(qd)return;try{if(modalOpen&&!B.classList.contains('desk')){if(!qLate){qLate=1;const w=()=>{if(modalOpen)return setTimeout(w,250);qLate=0;queue()};setTimeout(w,250)}return}}catch(e){}qd=1;requestAnimationFrame(()=>{qd=0;try{upd()}catch(e){console.error('top2',e)}})}
 function upd(){const T=top();const on=!!T&&want();if(B.classList.contains('t2On')!==on)B.classList.toggle('t2On',on);if(!on)return;
  if(!build(T))return;
  // ชีวิต: ใส่ตัวเลขเฉพาะเมื่อความกว้างแถบตรงกับ S.hp/S.maxHp (โลกที่ใช้แถบนี้กับค่าอื่น → ป้ายเฉยๆ ไม่มีตัวเลข)

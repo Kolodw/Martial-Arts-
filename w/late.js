@@ -6293,7 +6293,8 @@ function reset(){V={x:0,y:0,w:0,h:0};put(V);apply();try{toast('↺ คืนต�
 bar.querySelector('.mvS').onclick=()=>step(.85);bar.querySelector('.mvL').onclick=()=>step(1.15);bar.querySelector('.mvR').onclick=reset;bar.querySelector('.mvX').onclick=()=>bar.classList.remove('open');
 window.mvReset=reset;
 // ติดตามทุกเฟรมแบบเบาๆ (เฉพาะตอนหน้าต่างเปิด)
-let raf=0,wasOn=false;const loop=()=>{raf=0;try{if(dev()!==lastDev){lastDev=dev();V=get()}if(apply()){try{window._mfUpd&&window._mfUpd()}catch(e){}}const on=bar.classList.contains('on');if(on&&!wasOn)setTimeout(()=>{try{clampV(false)}catch(e){}},120);if(!on)bar.classList.toggle('open',false);wasOn=on}catch(e){}if(modalOpen||bar.classList.contains('on'))raf=requestAnimationFrame(loop)};
+let raf=0,wasOn=false;const loop=()=>{raf=0;try{if(dev()!==lastDev){lastDev=dev();V=get()}if(apply()){try{window._mfUpd&&window._mfUpd()}catch(e){}}const on=bar.classList.contains('on');if(on&&!wasOn)setTimeout(()=>{try{clampV(false)}catch(e){}},120);if(!on)bar.classList.toggle('open',false);wasOn=on}catch(e){}if(modalOpen||bar.classList.contains('on'))raf=setTimeout(()=>requestAnimationFrame(loop),drag?0:110)};
+// ⚡ perf: เดิมวนทุกเฟรม (อ่านขนาดหน้าต่างทุกเฟรม = บังคับคำนวณเลย์เอาต์ระหว่างหน้าต่างกำลังเปิด) → ทุก ~110ms เว้นตอนลาก
 const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
 let lastC=0;{const _md=modal;modal=function(){const was=modalOpen||Date.now()-lastC<700;const r=_md.apply(this,arguments);try{const m=M();if(m){if(was&&ok())m.classList.add('mvNo');else m.classList.remove('mvNo')}}catch(e){}kick();return r}}
 {const _cm=closeM;closeM=function(){lastC=Date.now();const r=_cm.apply(this,arguments);kick();return r}}

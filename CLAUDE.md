@@ -35,6 +35,7 @@ H.on('menu','ชื่อระบบ',m=>{ ... })             // เปิด�
 - skill ใน `.claude/skills/` (จาก jakubkrehel/skills · MIT): `better-interface` ตรวจทั้งหน้าแล้วจัดอันดับ · `better-ui` `better-layout` `better-typography` `better-colors` `better-motion` `better-accessibility` `better-writing` · `break` ทดสอบคอมโพเนนต์ทุกสถานการณ์ (ข้อความยาว จอ 320px ข้อมูลว่าง) · `interface-review` ตรวจเฉพาะส่วนที่แก้
 - ตัวตรวจแบบเรนเดอร์จริง: `node tools/ui/lint.mjs [url]` (sloplint ของ Hallmark กรองเหลือข้อที่ใช้กับเกม: คอนทราสต์ วงโฟกัส reduced-motion ตัวอักษรถูกทับ/ชิดขอบ/เล็กเกิน ป้ายปุ่มตัดบรรทัด) · ครั้งแรก `npm i --prefix tools/ui puppeteer-core`
 - เอกลักษณ์เกม = พิกเซล + อีโมจิเป็นไอคอน + ไทย → ห้ามเปลี่ยนธีม/ฟอนต์ตามรสนิยมแลนดิ้งเพจ · แก้เฉพาะสิ่งที่ผู้เล่นเจอจริง (ปุ่มทับ ลอย อ่านไม่ออก กดไม่ถึง กระตุก)
+- แอนิเมชัน/การสลับหน้า: ใช้แค่ transform/opacity · ระยะ `--tx-s` 120ms (เล็ก) / `--tx-m` 200ms (ใหญ่) · เส้นโค้ง `--tx-ez` · ต้องมี prefers-reduced-motion · ห้ามวนอ่านขนาด (getBoundingClientRect) ทุกเฟรมระหว่างหน้าต่างเปิด · สลับแท็บในหน้าต่าง w/tx.js ล็อกความสูงให้แล้ว
 - แผนผังโค้ด: `docs/map.html` (สร้างใหม่ด้วย `node tools/map.mjs`)
 
 ## พจนานุกรมชิ้นส่วน UI (บอสใช้คำเว็บทั่วไป → ชิ้นไหนในเกม)
