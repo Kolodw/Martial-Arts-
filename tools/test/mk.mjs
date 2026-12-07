@@ -1,6 +1,7 @@
 // 🧪 ทดสอบ api ตลาด (mk*) + error 10 อันดับ แบบไม่ต้องมี redis จริง (ใช้ tools/test/fakeredis.mjs)
 // ใช้: node tools/test/mk.mjs   (check.mjs เรียกให้เอง) · ผ่าน = exit 0
 import { startFake } from './fakeredis.mjs';
+import * as _net from 'net'; const require_net = () => _net;
 import { createRequire } from 'module';
 import path from 'path'; import { fileURLToPath } from 'url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -144,6 +145,19 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
   ok((await call('wbd', P(A, { w: 'xx' }))).j.err === 'w', 'wb: โลกที่ไม่มีถูกปฏิเสธ');
   const rT = await call('life', P(B, { n: B, s: 1, age: 20, r: 'x', ver: '23.2', lid: 'trb3xx', pub: 1, det: JSON.stringify({ st: { pow: 5 }, tr: { lid: 'wba1xx' } }) })); if (process.env.DBG) _log(JSON.stringify(rT));
   const rC = await call('trc', P(A, { lid: 'wba1xx' })); if (process.env.DBG) _log(JSON.stringify(rC)); ok(rC.j.n === 1, 'trc: นับคนตามรอย') }
+// 👣 ตามรอยแบบนับอันดับ: ตรวจ/จ่ายตั๋ว + ชีวิตที่มีตั๋วขึ้นทำเนียบ
+{ const C = 'ccc333', life = (id, lid, o, cu) => call('life', P(id, Object.assign({ n: id, s: 100, age: 40, r: 'x', ver: '23.2', lid, pub: 1, cu: cu ? 1 : 0, det: JSON.stringify(Object.assign({ st: { pow: 50 } }, o || {})) })));
+  await life(A, 'srca1xx', {});
+  let r = (await call('trpay', P(A, { src: 'srca1xx', op: 'chk' }))).j; ok(r.err === 'own', 'trpay: ชีวิตตัวเองไม่ได้');
+  r = (await call('trpay', P(C, { src: 'srca1xx', op: 'chk' }))).j; ok(r.ok && r.lk === 0, 'trpay chk: ผ่าน ตั๋ว 0');
+  r = (await call('trpay', P(C, { src: 'srca1xx', op: 'pay', k: 'lk' }))).j; ok(r.err === 'none', 'trpay: ตั๋วไม่พอจ่ายไม่ได้');
+  await call('trpay', P(C, { src: 'srca1xx', op: 'chk' }));
+  // เติมตั๋วล็อกให้ C ผ่านคำสั่งตรง (fake redis)
+  await new Promise(res => { const so = require_net().connect(port, '127.0.0.1', () => { so.write('*3\r\n$3\r\nSET\r\n$10\r\nlkc:ccc333\r\n$1\r\n1\r\n'); setTimeout(() => { so.end(); res() }, 80) }) });
+  r = (await call('trpay', P(C, { src: 'srca1xx', op: 'pay', k: 'lk' }))).j; ok(r.ok && r.tok && r.lk === 0, 'trpay: จ่ายตั๋วล็อกได้ token: ' + JSON.stringify(r).slice(0, 80));
+  const r2 = (await call('trpay', P(C, { src: 'srca1xx', op: 'chk' }))).j; ok(r2.err === 'day', 'trpay: วันละครั้ง');
+  const lr = await life(C, 'trcc1xx', { tr: { lid: 'srca1xx', n: A, tk: r.tok } }, 1); ok(lr.j.ok && !lr.j.skip, 'ชีวิตตามรอยที่มีตั๋ว ขึ้นทำเนียบ (ไม่ skip): ' + JSON.stringify(lr.j));
+  const lr2 = await life(C, 'trcc2xx', { tr: { lid: 'srca1xx', n: A, tk: r.tok } }, 0); ok(lr2.j.skip, 'ใช้ตั๋วซ้ำไม่ได้ → ถือเป็นชีวิตสร้างเอง') }
 console.log = _log;
 console.log(fail ? `❌ ทดสอบตลาด/เซิร์ฟเวอร์ไม่ผ่าน ${fail}/${n}` : `✅ ทดสอบตลาด/เซิร์ฟเวอร์ ${n} ข้อผ่าน`);
 srv.close(); process.exit(fail ? 1 : 0);

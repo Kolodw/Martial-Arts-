@@ -4566,9 +4566,29 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       const mk = bdMon(now, String(q0.p || b.p || '') === 'pm' ? 1 : 0), K = 'wb:' + w + ':' + mk, me = okId(id) ? id.slice(0, 12) : '';
       const [z, n, mr, ms] = await pipe([['ZREVRANGE', K, 0, 49, 'WITHSCORES'], ['ZCARD', K], me ? ['ZREVRANK', K, me] : ['GET', '__none__'], me ? ['ZSCORE', K, me] : ['GET', '__none__']]);
       const ids = []; for (let i = 0; i < (z || []).length; i += 2) ids.push(z[i]);
-      const info = ids.length ? await cmd('HMGET', 'wbi:' + w + ':' + mk, ...ids) : [], top = ids.map((u, i) => { let o = {}; try { o = JSON.parse(info[i] || '{}') } catch {} const hid = o.pv === 2; return { n: hid ? 'ผู้ไม่ประสงค์ออกนาม' : o.n || 'นิรนาม', v: +z[i * 2 + 1], t: o.t || '', d: hid ? '' : o.d || '', a: o.a || 0, lid: o.pv === 1 ? o.lid || '' : '', pu: hid ? '' : u, me: u === me ? 1 : 0 } });
+      const info = ids.length ? await cmd('HMGET', 'wbi:' + w + ':' + mk, ...ids) : [], top = ids.map((u, i) => { let o = {}; try { o = JSON.parse(info[i] || '{}') } catch {} const hid = o.pv === 2; return { n: hid ? 'ผู้ไม่ประสงค์ออกนาม' : o.n || 'นิรนาม', v: +z[i * 2 + 1], t: o.t || '', d: hid ? '' : o.d || '', a: o.a || 0, lid: o.pv === 1 ? o.lid || '' : '', pu: hid ? '' : u, me: u === me ? 1 : 0, tr: o.tr || '' } });
       let mine = null; if (me && mr != null && mr !== '') { let o = {}; try { o = JSON.parse(await cmd('HGET', 'wbi:' + w + ':' + mk, me) || '{}') } catch {} mine = { rk: +mr + 1, v: +ms, t: o.t || '', d: o.d || '' } }
       return res.json({ w, mk, n: +n || 0, top, me: mine }) }
+    // 👣 เกิดตามรอยแบบเหมือนเป๊ะ นับอันดับ: ตรวจ (op=chk) / จ่าย (op=pay) ด้วยตั๋วล็อกชะตา 1 ใบ หรือตั๋วทอง 3 ใบ · วันละครั้ง · ห้ามชีวิตตัวเอง · ชีวิตต้นทางต้องขึ้นมาแล้ว 24 ชม.
+    if (a === 'trpay') { if (req.method !== 'POST' || !okId(id)) return res.status(400).json({ err: 'id' });
+      const src = String(b.src || '').replace(/[^a-z0-9]/g, '').slice(0, 16), k = b.k === 'gold' ? 'gold' : 'lk', day = new Date(now + 7 * 3600e3).toISOString().slice(0, 10), DK = 'trday:' + id + ':' + day;
+      if (src.length < 6) return res.json({ err: 'src' });
+      const [own, ttl, used, lk0, g0, c0] = await pipe([['GET', 'lifeo:' + src], ['TTL', 'lifed:' + src], ['GET', DK], ['GET', 'lkc:' + id], ['GET', 'rrg:' + id], ['GET', 'rrc:' + id]]);
+      const lk = Math.max(0, +lk0 || 0), gold = Math.max(0, +g0 || 0) + Math.max(0, +c0 || 0), base = { lk, gold };
+      if (!own) return res.json({ err: 'gone', ...base }); if (own === id) return res.json({ err: 'own', ...base });
+      const age = +ttl > 0 ? 86400 * 40 - +ttl : 1e9; if (age < 86400) return res.json({ err: 'new', h: Math.ceil((86400 - age) / 3600), ...base });
+      if (used) return res.json({ err: 'day', ...base });
+      if (b.op !== 'pay') return res.json({ ok: 1, ...base });
+      if ((await cmd('SET', DK, 1, 'NX', 'EX', 86400 * 2)) !== 'OK') return res.json({ err: 'day', ...base });
+      let paid = false;
+      if (k === 'lk') { const left = +(await cmd('DECRBY', 'lkc:' + id, 1)); if (left >= 0) paid = true; else await cmd('INCRBY', 'lkc:' + id, 1) }
+      else { let got = 0; const took = []; for (const key of ['rrg:' + id, 'rrc:' + id]) { if (got >= 3) break; const have = Math.max(0, +(await cmd('GET', key)) || 0), t = Math.min(have, 3 - got); if (t > 0) { const left = +(await cmd('DECRBY', key, t)); if (left < 0) { await cmd('INCRBY', key, -left); got += t + left; took.push([key, t + left]) } else { got += t; took.push([key, t]) } } }
+        if (got >= 3) paid = true; else for (const [key, t] of took) if (t > 0) await cmd('INCRBY', key, t) }
+      if (!paid) { await cmd('DEL', DK); return res.json({ err: 'none', ...base }) }
+      const tok = (now.toString(36) + Math.random().toString(36).slice(2, 10)).replace(/[^a-z0-9]/g, '').slice(0, 20);
+      await cmd('SET', 'trt:' + tok, JSON.stringify({ id, src, k, t: now }), 'EX', 86400 * 3);
+      const [l1, g1, c1] = await pipe([['GET', 'lkc:' + id], ['GET', 'rrg:' + id], ['GET', 'rrc:' + id]]);
+      return res.json({ ok: 1, tok, lk: Math.max(0, +l1 || 0), gold: Math.max(0, +g1 || 0) + Math.max(0, +c1 || 0) }) }
     // 👣 ตามรอย: นับคนที่ตามรอยชีวิตนี้จนจบ
     if (a === 'trc') { const tl = String(qOf(req).lid || b.lid || '').replace(/[^a-z0-9]/g, '').slice(0, 16); if (tl.length < 6) return res.json({ n: 0 }); return res.json({ n: +(await cmd('GET', 'trd:' + tl)) || 0 }) }
     if (a === 'cg' || a === 'cgget') {
@@ -4734,6 +4754,9 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       if (e.ch === 'sky') { try { const ag = +e.age || 0, hs = Math.max(0, Math.min(999999, Math.round(+e.s || 0))); let rk = Math.floor(+b.skr); rk = isFinite(rk) ? Math.max(-1, Math.min(35, rk)) : -1; if (ag < 12) rk = -1; const sb = Math.max(0, Math.min(10, Math.floor(+b.sks || 0))); e.skr = rk; e.sks = rk >= 0 ? sb : 0; ejC = JSON.stringify(Object.assign({}, e, { s: hs, hs })) } catch {} }
       if (/^mw_/.test(e.ch || '')) { try { e.mw = e.ch.slice(3); const hs = Math.max(0, Math.round(+e.s || 0)); ejC = JSON.stringify(Object.assign({}, e, { s: hs, hs })) } catch {} }
       if (e.ch === 'regress') { try { const D0 = JSON.parse(String(b.det || '{}')), G = D0.rg || {}, rl = Math.max(1, Math.min(999, Math.floor(+G.loop || 1))), rf = G.free && (+e.age || 0) >= 15 ? 1 : 0; e.rl = rl; e.rf = rf; const vn = { r5: ' ⏪', nomem: ' 🧠', lim10: ' 🔟' }[String(G.var || '')] || ''; e.c = (rf ? '🔁 หลุดพ้นวงจรใน ' + rl + ' รอบ' : '🔁 ย้อนกาล ' + rl + ' รอบ') + vn + (e.c ? ' · ' + e.c : ''); e.c = e.c.slice(0, 80); ejC = JSON.stringify(Object.assign({}, e, { s: (rf ? 5e8 - rl * 1e6 : 0) + Math.min(4e8, bdScore(D0, e)), rg: 1 })) } catch {} }
+      // 👣 เกิดตามรอยแบบเหมือนเป๊ะที่จ่ายตั๋วแล้ว (trpay) → นับเป็นชีวิตปกติ ขึ้นทำเนียบได้ + ป้าย 👣 · ตั๋วผิด/ใช้แล้ว → ถือเป็นชีวิตสร้างเอง
+      try { const D8 = JSON.parse(String(b.det || '{}')), T8 = D8 && D8.tr; if (T8 && T8.tk) { const tk = String(T8.tk).replace(/[^a-z0-9]/g, '').slice(0, 24), raw = tk ? await cmd('GET', 'trt:' + tk) : null; let o = null; try { o = JSON.parse(raw || 'null') } catch {}
+        const tl = String(T8.lid || '').replace(/[^a-z0-9]/g, '').slice(0, 16); if (o && o.id === id && o.src === tl) { e.cu = 0; e.trn = clean(String(T8.n || ''), 20) || '?'; await cmd('DEL', 'trt:' + tk) } else e.cu = 1 } } catch {}
       const cat = bdCat(e), ej = JSON.stringify(e), L = [['INCR', 'lives']];
       let rjB = null; if (e.ch === 'regress' && e.rf) { try { const G0 = (JSON.parse(String(b.det || '{}')).rg) || {}, en0 = ['breaker', 'protector', 'lonely'].includes(G0.end) ? G0.end : 'lonely', vr0 = ['normal', 'r5', 'nomem', 'lim10'].includes(G0.var) ? G0.var : 'normal'; rjB = Object.assign({}, e, { end: en0, var: vr0, s: ({ breaker: 3, protector: 2, lonely: 1 })[en0] * 1e8 - Math.min(999, e.rl || 1) * 1e5 + ({ lim10: 3, nomem: 2, r5: 1, normal: 0 })[vr0] * 1e4 }) } catch {} }
       if (e.ch === 'junk') { try { ejC = JSON.stringify(Object.assign({}, e, { s: e.s })) } catch {} }
@@ -4780,7 +4803,7 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       // 🏆 ทำเนียบประจำโลก (เก็บชีวิตที่ดีที่สุดต่อคน) + 👣 นับคนตามรอย
       try { if (okId(id) && det) { const D9 = JSON.parse(det), pu9 = id.slice(0, 12), nm9 = e.n, pv9 = +b.pub === 2 ? 2 : b.pub ? 1 : 0;
         const wb = D9.wb; if (wb && WB_OK.includes(String(wb.w))) { const v = Math.max(0, Math.min(1e300, +wb.v || 0)); if (isFinite(v) && v > 0) { const mk = bdMon(now), K = 'wb:' + wb.w + ':' + mk, old = await cmd('ZSCORE', K, pu9);
-          if (old == null || v > +old) await pipe([['ZADD', K, v, pu9], ['HSET', 'wbi:' + wb.w + ':' + mk, pu9, JSON.stringify({ n: nm9, v, t: clean(String(wb.t || ''), 40), d: clean(String(wb.d || ''), 60), a: Math.round(+e.age || 0), lid: lid.length >= 6 ? lid : '', pv: pv9 })], ['EXPIRE', K, 86400 * 75], ['EXPIRE', 'wbi:' + wb.w + ':' + mk, 86400 * 75]]) } }
+          if (old == null || v > +old) await pipe([['ZADD', K, v, pu9], ['HSET', 'wbi:' + wb.w + ':' + mk, pu9, JSON.stringify({ n: nm9, v, t: clean(String(wb.t || ''), 40), d: clean(String(wb.d || ''), 60), a: Math.round(+e.age || 0), lid: lid.length >= 6 ? lid : '', pv: pv9, tr: e.trn || '' })], ['EXPIRE', K, 86400 * 75], ['EXPIRE', 'wbi:' + wb.w + ':' + mk, 86400 * 75]]) } }
         if (D9.tr && D9.tr.lid) { const tl = String(D9.tr.lid).replace(/[^a-z0-9]/g, '').slice(0, 16); if (tl.length >= 6) await pipe([['INCR', 'trd:' + tl], ['EXPIRE', 'trd:' + tl, 86400 * 60]]) }
       } } catch {}
       await pipe(L);

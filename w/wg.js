@@ -20,7 +20,7 @@ const T=x=>String(x==null?'':x).slice(0,40);
  if(g.length)d.wg=g.slice(0,9);
  /* 🏆 ทำเนียบประจำโลก: โลก + ค่าที่ใช้จัดอันดับ (w/wq.js อ่าน · เซิร์ฟเวอร์เก็บชีวิตดีสุดต่อคนต่อเดือน) */
  try{d.wb=wbOf(wk,g)}catch(e){}
- try{if(S.tr&&S.tr.lid)d.tr={lid:String(S.tr.lid).slice(0,16),n:T(S.tr.n||'')}}catch(e){}
+ try{if(S.tr&&S.tr.lid){d.tr={lid:String(S.tr.lid).slice(0,16),n:T(S.tr.n||'')};if(S.tr.tk)d.tr.tk=String(S.tr.tk).slice(0,24)}}catch(e){}
 }catch(e){}return d}}
 function wbOf(wk,g){const num=x=>parseFloat(String(x==null?'':x).replace(/[^0-9.\-]/g,''))||0,first=x=>num(String(x==null?'':x).split('/')[0]),sub=g.filter(x=>!/ตัวตน|แรงก์/.test(x[1])).slice(0,2).map(x=>x[1]+' '+x[2]).join(' · ');
  const pw=()=>{try{return Math.round(total())}catch(e){return Math.round(+S.power||0)}},rl=()=>{try{return realmLabel().base}catch(e){return''}};
