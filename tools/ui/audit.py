@@ -29,7 +29,7 @@ for(const b of btns){const r=b.getBoundingClientRect();if(r.right>vw+1||r.left<-
 // 5) ป้ายปุ่มถูกตัด (ไม่มี ellipsis)
 for(const b of btns){if(b.scrollWidth>b.clientWidth+2){const s=getComputedStyle(b);if(s.overflow!=='visible'&&s.textOverflow!=='ellipsis'&&(b.innerText||'').trim())R.push({k:'clipped',sev:'MEDIUM',el:nm(b),at:sc(b)})}}
 // 6) ตัวหนังสือเล็ก + คอนทราสต์ (เฉพาะพื้นสีทึบที่หาได้)
-const lum=c=>{const m=c.match(/[\d.]+/g);if(!m)return null;const [r,g,b]=m.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b};
+const lum=c=>{const m=c.match(/[\d.]+/g);if(!m)return null;const sc=/^color\(srgb/.test(c)?1:255;const [r,g,b]=m.slice(0,3).map(v=>{v/=sc;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b};
 const bgOf=e=>{let x=e;while(x){const s=getComputedStyle(x);if(s.backgroundImage&&s.backgroundImage!=='none')return null;const c=s.backgroundColor;const m=c.match(/[\d.]+/g);if(m&&(m.length<4||+m[3]>.92))return c;if(m&&m.length>=4&&+m[3]>.05)return null;x=x.parentElement}return 'rgb(15,12,24)'};
 const seen=new Set();let small=0,low=0;
 const walker=document.createTreeWalker(base,NodeFilter.SHOW_TEXT);let n;

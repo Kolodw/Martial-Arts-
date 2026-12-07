@@ -13100,7 +13100,7 @@ const nb=(k,i)=>` <button onclick="nameAsk('${k}',${i})" style="font-size:12px;p
    if(roll.t.v.id||tg[0]==='UR'||tg[0]==='SSR')L.push({k:'พรสวรรค์',n:roll.t.v.n,d:roll.t.v.d,gr:tg,p:tp});
    L.sort((a,b)=>a.p-b.p);const ck=roll.f.v.oid&&roll.t.v.id&&COMBO[roll.f.v.oid+'+'+roll.t.v.id];if(ck)L.unshift({k:'🌟 คอมโบลับ',n:ck[0],d:ck[1],gr:['UR','#ff3df0'],p:0});
    const n=document.querySelectorAll('#traits .trait').length;let sv=false;try{sv=CH_KEYS[CFG.chm]==='soul'&&!CFG.mw&&!CFG.daily}catch(e){}if(L.length&&!sv){const rr=roll;setTimeout(()=>{const bs=$('birth');if(!(bs&&bs.classList.contains('on')&&roll===rr))return;try{const R=[...document.querySelectorAll('#traits .trait')].map(e=>({k:((e.querySelector('.k')||{}).textContent||'').trim(),v:((e.querySelector('.v')||{}).textContent||'').trim(),d:((e.querySelector('.d')||{}).textContent||'').trim()}));L.forEach(x=>{const ks=x.k==='ชาติกำเนิด'?['ชาติกำเนิด']:x.k==='พรสวรรค์'?['พรสวรรค์','รากวิญญาณ']:[];const m=R.find(y=>ks.includes(y.k));if(m&&m.v){x.k=m.k;x.n=m.v;if(m.d)x.d=m.d}})}catch(e){}gachaShow(L)},220*n+300)}
-   const lk=Object.keys(ULK).filter(k=>!oUnl(k));if(lk.length)$('traits').insertAdjacentHTML('beforeend',`<div class="tag2" style="margin:6px 4px;font-size:11px;opacity:.75">🔒 ชาติกำเนิดลับที่ยังไม่ปลดล็อก ${lk.length} แบบ — ${lk.map(k=>ULK[k].t).join(' · ')}</div>`)}catch(e){console.error(e)}return r}}
+   const lk=Object.keys(ULK).filter(k=>!oUnl(k));if(lk.length)$('traits').insertAdjacentHTML('beforeend',`<div class="tag2" style="margin:6px 4px;font-size:11px;opacity:.75">🔒 ชาติกำเนิดลับที่ยังไม่ปลดล็อก ${lk.length} แบบ: ${lk.map(k=>ULK[k].t).join(', ')}</div>`)}catch(e){console.error(e)}return r}}
  // ---- ปลดล็อกชาติลับ ----
  {const _c=checkDeath;checkDeath=function(){const r=_c.apply(this,arguments);try{if(S&&!S.alive&&!S._oc){S._oc=1;const o=OUN(),b={};for(const k in ULK)b[k]=oUnl(k);if(S.beastMode||S.family&&S.family.beast)o.beast=(o.beast||0)+1;o.rmax=Math.max(o.rmax||0,S.xian||S.xt?7:realmIdx());o.amax=Math.max(o.amax||0,S.age);if(S.flags&&S.flags.rb_capital)o.cap=1;ounSet(o);
     for(const k in ULK)if(!b[k]&&oUnl(k)){const f=NF.find(x=>x.oid===k);setTimeout(()=>{try{toast('🔓 ปลดล็อกชาติกำเนิดลับ: '+f.n)}catch(e){}},1500)}}}catch(e){}return r}}
@@ -32719,7 +32719,7 @@ try{const st=document.createElement('style');st.textContent=`#bLockRow{display:n
 try{window._bLock=null;window.bLockSet=function(){toast('ใช้ 🔒 ล็อกชะตาแบบใหม่ด้านล่างแทน')}}catch(e){}
 function ui(){try{const b=$('traits');if(!b||!$('birth')||!$('birth').classList.contains('on')||!roll){return}let el=$('lkRow');if(off()){if(el)el.remove();return}
  if(!el){(($('bLockRow'))||b).insertAdjacentHTML('afterend','<div id="lkRow"></div>');el=$('lkRow')}
- const n=nOn();el.innerHTML=`<div class="lkh">🔒 <b>ล็อกชะตา</b> ล็อกแล้วอยู่ไปจนกดเริ่มชีวิต สุ่มใหม่กี่ครั้งก็ไม่เปลี่ยน · ล็อกได้ 2 อย่าง<br>ตั๋วล็อก <b>${LK.c==null?'…':fmt(LK.c)}</b> ใบ · <a href="#" onclick="lkMenu();return false" style="color:#7a5a10">ซื้อเพิ่ม</a></div>`+
+ const n=nOn();el.innerHTML=`<div class="lkh">🔒 <b>ล็อกชะตา</b> ของที่ล็อกจะอยู่จนกดเริ่มชีวิต สุ่มใหม่กี่ครั้งก็ไม่เปลี่ยน ล็อกได้ 2 อย่าง<br>ตั๋วล็อก <b>${LK.c==null?'…':fmt(LK.c)}</b> ใบ · <a href="#" onclick="lkMenu();return false" style="color:#7a5a10">ซื้อเพิ่ม</a></div>`+
   Object.keys(KN).map(k=>{const on=!!LK.on[k];return`<button class="lkb${on?' on':''}" onclick="lkTap('${k}')">${on?'🔒':KN[k][0]} ${KN[k][1]}<small>${esc(on?LK.on[k].n:vOf(k))}</small></button>`}).join('')+
   (LK.prev&&LK.prev!==roll?`<button class="lkx" onclick="lkUndo()">⏪ ย้อนกลับไปชะตาก่อนหน้า (ตั๋วล็อก 1 ใบ) <small>— ${esc(vOf('t',LK.prev))} · ${esc(vOf('f',LK.prev))}</small></button>`:'')}catch(e){console.error('lkui',e)}}
 async function spend(n){if(LK.busy)return false;LK.busy=1;try{const j=await api('lkuse',{n});LK.c=Math.max(0,+j.c||0);return true}catch(e){if(e.message==='none'){LK.c=0;toast('ตั๋วล็อกไม่พอ');lkMenu()}else toast('ใช้ตั๋วไม่สำเร็จ ลองใหม่อีกครั้ง');return false}finally{LK.busy=0;ui()}}
@@ -33362,14 +33362,14 @@ body.hzWPick #tGrid{grid-template-columns:repeat(3,1fr)}body.hzWPick #tGrid #tgM
 const $$=id=>document.getElementById(id);
 const tried=()=>{try{return LS.get('murim_mtried',{})||{}}catch(e){return{}}};
 const W=[
- {k:'murim',ic:'⚔️',n:'ยุทธภพ',d:'สำนักธรรมะ อธรรม และมาร · ฝึกจากไร้ระดับสู่แซงซากยอง',tg:['อายุ 60–200 ปี','คลาสสิก'],bd:'#e8b54a',bg:'radial-gradient(120% 120% at 100% 0%,#8a3a1a,#3a1608 60%,#1c0a06)',x:0,c:0,ch:1},
- {k:'xian',ic:'☁️',n:'โลกเทพเซียน',d:'รากวิญญาณ ถ้ำบ่มเพาะ ทัณฑ์สวรรค์ · ขึ้นสู่โลกเทพ',tg:['อายุหลายร้อยปี','ระบบบ่อย'],bd:'#b49aff',bg:'radial-gradient(120% 120% at 100% 0%,#5a4ab8,#22184a 60%,#120c26)',x:1,c:0,ch:1},
- {k:'mw',ic:'🏙️',n:'ยุคปัจจุบัน',d:'เกิดเป็นคนยุค 2026 · อาจสุ่มได้โลกฮันเตอร์ ซอมบี้ หมอผี วันซ้ำ',tg:['มินิเกมเยอะ','ไม่ต้องรู้ระบบยุทธ์'],bd:'#7ad0ff',bg:'radial-gradient(120% 120% at 100% 0%,#1a6ab8,#0e2a5a 60%,#08142e)',mw:1},
- {k:'soul',ic:'⭕',n:'จิตวิญญาณยุทธ์',d:'อายุ 6 ขวบปลุกวิญญาณยุทธ์ · ล่าวงแหวนวิญญาณ ไต่ระดับจิต',tg:['ทีม · ดูโอ · โซโล่'],bd:'#3ad0b0',bg:'radial-gradient(120% 120% at 100% 0%,#0f8a7a,#0a3a36 60%,#06201e)',x:0,c:5,tk:'soul'},
- {k:'loop',ic:'🔁',n:'ผู้ย้อนกาล',d:'ตายแล้วย้อนไปอายุ 15 · ใช้ความรู้จากรอบก่อนช่วยเพื่อนร่วมชะตา',tg:['เล่าเรื่องต่อเนื่อง'],bd:'#8aa8ff',bg:'radial-gradient(120% 120% at 100% 0%,#3a5ad0,#18245a 60%,#0c1230)',x:0,c:4,tk:'regress'},
+ {k:'murim',ic:'⚔️',n:'ยุทธภพ',d:'สำนักธรรมะ อธรรม และมาร ไต่จากไร้ระดับขึ้นไปถึงแซงซากยอง',tg:['อายุ 60–200 ปี','คลาสสิก'],bd:'#e8b54a',bg:'radial-gradient(120% 120% at 100% 0%,#8a3a1a,#3a1608 60%,#1c0a06)',x:0,c:0,ch:1},
+ {k:'xian',ic:'☁️',n:'โลกเทพเซียน',d:'บ่มเพาะรากวิญญาณในถ้ำ ฝ่าทัณฑ์สวรรค์ แล้วขึ้นไปโลกเทพ',tg:['อายุหลายร้อยปี','ระบบบ่อย'],bd:'#b49aff',bg:'radial-gradient(120% 120% at 100% 0%,#5a4ab8,#22184a 60%,#120c26)',x:1,c:0,ch:1},
+ {k:'mw',ic:'🏙️',n:'ยุคปัจจุบัน',d:'เกิดเป็นคนไทยยุค 2026 บางชีวิตจะเจอประตูมิติ ซอมบี้ ผี หรือวันที่วนซ้ำ',tg:['มินิเกมเยอะ','ไม่ต้องรู้ระบบยุทธ์'],bd:'#7ad0ff',bg:'radial-gradient(120% 120% at 100% 0%,#1a6ab8,#0e2a5a 60%,#08142e)',mw:1},
+ {k:'soul',ic:'⭕',n:'จิตวิญญาณยุทธ์',d:'ปลุกวิญญาณยุทธ์ตอนหกขวบ แล้วล่าวงแหวนวิญญาณเพื่อไต่ระดับ',tg:['เดี่ยว คู่ หรือทีม'],bd:'#3ad0b0',bg:'radial-gradient(120% 120% at 100% 0%,#0f8a7a,#0a3a36 60%,#06201e)',x:0,c:5,tk:'soul'},
+ {k:'loop',ic:'🔁',n:'ผู้ย้อนกาล',d:'ตายแล้วตื่นที่อายุ 15 พร้อมความจำ รอบนี้ต้องช่วยเพื่อนให้รอด',tg:['เล่าเรื่องต่อเนื่อง'],bd:'#8aa8ff',bg:'radial-gradient(120% 120% at 100% 0%,#3a5ad0,#18245a 60%,#0c1230)',x:0,c:4,tk:'regress'},
  {k:'beast',ic:'🐾',n:'เกิดเป็นสัตว์',d:'เริ่มจากลูกสัตว์ในป่า บำเพ็ญจนเป็นอสูร แล้วเลือกแปลงกายหรือครองป่า',tg:['อายุยืนมาก'],bd:'#6ad08a',bg:'radial-gradient(120% 120% at 100% 0%,#2a8a4a,#103a1e 60%,#081e10)',beast:1,tk:'beast'},
- {k:'sky',ic:'🌠',n:'ทะลุฟ้าดารา',d:'ประเทศไทยหลังมหันตภัยดาวตก · นครกำแพง ยีนอสูร ไต่ 36 ขั้นสู่ดวงดาว',tg:['โลกใหม่','มินิเกม'],bd:'#ff8a3d',bg:'radial-gradient(120% 120% at 100% 0%,#c8501a,#3a1a0c 55%,#0a1016)',sky:1,tk:'sky'},
- {k:'fog',ic:'🌉',n:'นครม่านหมอก',d:'เมืองไอน้ำใต้หมอกที่ไม่เคยจาง · สืบคดีประหลาด 8 เส้นทาง 9 ธรณี · ยิ่งแกร่งยิ่งเสี่ยงเสียตัวตน',tg:['โลกใหม่','สืบสวน'],bd:'#9fb4c8',bg:'radial-gradient(120% 120% at 100% 0%,#5a6878,#1e242c 55%,#0c0f14)',fog:1,tk:'fog'}];
+ {k:'sky',ic:'🌠',n:'ทะลุฟ้าดารา',d:'ไทยหลังดาวตก ผู้คนอยู่ในนครกำแพง ฝืนยีนอสูรไต่ 36 ขั้นขึ้นสู่ดวงดาว',tg:['โลกใหม่','มินิเกม'],bd:'#ff8a3d',bg:'radial-gradient(120% 120% at 100% 0%,#c8501a,#3a1a0c 55%,#0a1016)',sky:1,tk:'sky'},
+ {k:'fog',ic:'🌉',n:'นครม่านหมอก',d:'เมืองไอน้ำใต้หมอกที่ไม่เคยจาง สืบคดีประหลาด ยิ่งแกร่งขึ้นยิ่งเสี่ยงลืมว่าตัวเองเป็นใคร',tg:['โลกใหม่','สืบสวน'],bd:'#9fb4c8',bg:'radial-gradient(120% 120% at 100% 0%,#5a6878,#1e242c 55%,#0c0f14)',fog:1,tk:'fog'}];
 const CHAL=[[0,'🙂','ปกติ'],[1,'🔥','นรก'],[2,'⏳','ชีวิตสั้น'],[3,'🗑️','รากขยะ']];
 const abU=()=>{try{return(+LS.get('murim_hlbest',0)||0)>=100||(+LS.get('murim_abbest',0)||0)>0||!!LS.get('murim_abunl',0)}catch(e){return false}};
 const abSet=v=>{try{LS.set('murim_abyss',v?1:0);if(typeof abPaint==='function')abPaint();updateHints()}catch(e){}};
@@ -36350,13 +36350,13 @@ wSlot('late93',["goalInfo","render","adviceList"]);
 // BLOCK 110: 🌍 สมุดโลก — บอกว่ามีโลกอะไรบ้าง แบบใบ้ ไม่บอกหมด
 // ============================================================
 try{(()=>{
-const MAIN=[['murim','⚔️','ยุทธภพ','สำนักธรรมะ อธรรม และมาร · ฝึกจากไร้ระดับสู่ยอดฝีมือ','จุดเริ่มต้นของทุกตำนาน'],
+const MAIN=[['murim','⚔️','ยุทธภพ','สำนักธรรมะ อธรรม และมาร ไต่จากไร้ระดับสู่ยอดฝีมือ','จุดเริ่มต้นของทุกตำนาน'],
  ['xian','☁️','โลกเซียน','รากวิญญาณ ถ้ำบ่มเพาะ ทัณฑ์สวรรค์','ที่ที่อยู่เหนือยุทธภพขึ้นไปอีกชั้น'],
  ['god','✨','แดนเทพ','ผู้ศรัทธา บัลลังก์เทพ และสงครามสวรรค์','สูงกว่าเซียน มีแต่คนที่ทะลวงได้ถึงจะไปถึง'],
  ['beast','🐾','เกิดเป็นสัตว์','จากลูกสัตว์ในป่า บำเพ็ญจนเป็นอสูร แปลงกายหรือครองป่า','ไม่ใช่ทุกตำนานจะเริ่มจากมนุษย์'],
  ['soul','⭕','จิตวิญญาณยุทธ์','ปลุกดวงจิต ล่าวงแหวน ไต่ระดับจิต','ทวีปที่เด็กหกขวบทุกคนต้องปลุกบางอย่าง'],
  ['loop','🔁','ผู้ย้อนกาล','ตายแล้วย้อนไปอายุ 15 พร้อมความทรงจำ','ความตายไม่ใช่จุดจบเสมอไป'],
- ['sky','🌠','ทะลุฟ้าดารา','ประเทศไทยหลังดาวตก · 36 ขั้นสู่ดวงดาว','ดาวตกลงโคราช แล้วทุกอย่างก็เปลี่ยนไป'],
+ ['sky','🌠','ทะลุฟ้าดารา','ไทยหลังดาวตก ไต่ 36 ขั้นขึ้นสู่ดวงดาว','ดาวตกลงโคราช แล้วทุกอย่างก็เปลี่ยนไป'],
  ['mw','🏙️','ยุคปัจจุบัน','เกิดเป็นคนยุค 2026 และอาจไม่ใช่โลกธรรมดา','โลกที่ดูคุ้นตา แต่ซ่อนโลกอื่นไว้ข้างใน']];
 const SUBH={normal:'ชีวิตธรรมดาที่สุด ที่บางครั้งก็ไม่ธรรมดา',hunter:'ประตูประหลาดเปิดกลางเมือง ใครจะเข้าไป?',hunterhi:'ที่ที่คนคนเดียวมีค่าเท่าอาวุธนิวเคลียร์',under:'ซอยแคบ ก๊ก และคนที่ตำรวจไม่กล้าแตะ',ghost:'ศาลตายาย หมอผี และสิ่งที่มองไม่เห็น',loop:'วันเดิม ซ้ำแล้วซ้ำเล่า',zombie:'โลกที่คนตายแล้วไม่ยอมนอนนิ่ง',tower:'อาคารสีขาวที่ไม่มีใครรู้ว่าสูงแค่ไหน',game:'วันเกิดอายุ 18 มีหน้าต่างลอยขึ้นมา',gatewon:'มนุษย์แพ้ไปแล้ว เหลือแค่กำแพงสุดท้าย',doom:'นาฬิกานับถอยหลังบนท้องฟ้า'};
 const TIP={hunter:['ประตูมิติเปิดทั่วโลก ถ้าปลุกพลังได้จะกลายเป็นฮันเตอร์','แรงก์ E–S ขึ้นด้วยการเข้าเกตและล่าสัตว์ประหลาด','เกตบางบานเข้าแล้วออกไม่ได้จนกว่าจะชนะ ดูแรงก์ก่อนเข้า'],
