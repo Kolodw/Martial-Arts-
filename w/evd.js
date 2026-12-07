@@ -23,7 +23,7 @@ const W=()=>{try{return X.W?X.W():'murim'}catch(e){return'murim'}};
 const P={},ALL=[],BYID={};
 const EVD=window.EVD={pack(name,list){P[name]=list;for(const e of list){if(!e||!e.id||BYID[e.id])continue;BYID[e.id]=e;ALL.push(e)}},list:()=>ALL.map(e=>e.id),get:id=>BYID[id],run:id=>fire(BYID[id],true)};
 // ชุดที่โหลดตามโลก (ชื่อไฟล์ w/evp-<ชื่อ>.js) · '*' = ทุกโลก
-const FILES={'*':['evp-any','evp-nx','evp-fate','evp-late','evp-mth','evp-x4'],beast:['evp-beast','evp-wx','evp-w3','evp-bst2','evp-w5','evp-bst3'],xian:['evp-god','evp-xian','evp-zx','evp-slap','evp-pv','evp-pv2'],murim:['evp-zx','evp-slap','evp-pv','evp-pv2'],mw:['evp-mlg','evp-zx','evp-wx','evp-w2','evp-isle','evp-fog2','evp-fan2','evp-w3','evp-w5'],sky:['evp-wx','evp-w2','evp-w3','evp-w5'],soul:['evp-wx','evp-w2','evp-w3','evp-w5']};
+const FILES={'*':['evp-any','evp-nx','evp-fate','evp-late','evp-mth','evp-x4','evp-r20'],beast:['evp-beast','evp-wx','evp-w3','evp-bst2','evp-w5','evp-bst3'],xian:['evp-god','evp-xian','evp-zx','evp-slap','evp-pv','evp-pv2'],murim:['evp-zx','evp-slap','evp-pv','evp-pv2'],mw:['evp-mlg','evp-zx','evp-wx','evp-w2','evp-isle','evp-fog2','evp-fan2','evp-w3','evp-w5'],sky:['evp-wx','evp-w2','evp-w3','evp-w5'],soul:['evp-wx','evp-w2','evp-w3','evp-w5']};
 const loaded=new Set();function need(){const w=W();for(const f of(FILES['*']||[]).concat(FILES[w]||[])){if(loaded.has(f))continue;loaded.add(f);try{wLoad(f).catch(()=>loaded.delete(f))}catch(e){loaded.delete(f)}}}
 // ---------- ข้อความ ----------
 // แฟนตาซี/หมอก ถูกนับเป็น 'mw' → ใช้คำเฉพาะโลกจากธง wk_fan/wk_fog (ตั้งโดย will.js)

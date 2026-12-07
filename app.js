@@ -42862,3 +42862,5 @@ try{let n=0;const iv=setInterval(()=>{try{if(++n>60){clearInterval(iv);return}if
 // BLOCK 367: 🌐 อุดโลกที่ยังบาง (w/wld4.js · ใช้จุดเกาะ H) — สัตว์: ข้ามแม่น้ำอพยพ/วัยลูกสัตว์ · นรก: ยมทูตประจำตัว/วิญญาณชาติก่อน/ใยแมงมุม
 // ============================================================
 try{setTimeout(()=>{try{const go=()=>wLoad('hrt').then(()=>wLoad('wld4'));go().catch(()=>setTimeout(()=>go().catch(()=>{}),6000))}catch(e){}},4800)}catch(e){console.error('block367',e)}
+// BLOCK 368: 🩸 เนื้อหา 20+ (w/r20.js + เหตุการณ์ w/evp-r20.js) — คำเตือนตอนเข้าเว็บ · ความเสื่อม/เสพติด · ตอนจบ 20+
+try{let n=0;const iv=setInterval(()=>{try{if(++n>60){clearInterval(iv);return}if(!window._myth)return;clearInterval(iv);wLoad('r20').catch(()=>{})}catch(e){clearInterval(iv)}},700)}catch(e){console.error('block368',e)}
