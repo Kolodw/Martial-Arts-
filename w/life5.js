@@ -118,7 +118,7 @@ function writeOwn(){try{if(document.getElementById('hrtOv'))return;const o=docum
 // =================================================================
 // ⑤ หลุมศพผู้เล่นจริง
 // =================================================================
-let GR=null,grT=0;async function graves(){if(GR||Date.now()-grT<600e3)return GR;grT=Date.now();try{const j=await api('graves');GR=(j&&(j.l||j.L||j.graves))||null}catch(e){}return GR}
+let GR=null,grT=0;async function graves(){if(GR||Date.now()-grT<600e3)return GR;grT=Date.now();try{const j=await api('graves');GR=(j&&(j.g||j.l||j.L))||null}catch(e){}return GR}
 function graveTick(){const l=L(),a=S.age|0;if(!human()||l.gr||a<18||a>70||!P(.05))return false;let on=false;try{on=!!onlineOK}catch(e){}if(!on)return false;
  graves().then(G=>{try{if(!G||!G.length||busy()||L().gr)return;const g=rp(G.filter(x=>x&&x.n&&x.n!==S.name))||null;if(!g)return;L().gr=1;
   const ep=g.e?`「${E(g.e)}」`:'',cause=g.r||g.c?`<br><small>${E(g.r||'')}${g.c?' · '+E(g.c):''}</small>`:'';

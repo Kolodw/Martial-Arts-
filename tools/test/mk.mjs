@@ -204,6 +204,12 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
   const r2 = (await call('trpay', P(C, { src: 'srca1xx', op: 'chk' }))).j; ok(r2.err === 'day', 'trpay: วันละครั้ง');
   const lr = await life(C, 'trcc1xx', { tr: { lid: 'srca1xx', n: A, tk: r.tok } }, 1); ok(lr.j.ok && !lr.j.skip, 'ชีวิตตามรอยที่มีตั๋ว ขึ้นทำเนียบ (ไม่ skip): ' + JSON.stringify(lr.j));
   const lr2 = await life(C, 'trcc2xx', { tr: { lid: 'srca1xx', n: A, tk: r.tok } }, 0); ok(lr2.j.skip, 'ใช้ตั๋วซ้ำไม่ได้ → ถือเป็นชีวิตสร้างเอง') }
+// 🧬 มรดกข้ามผู้เล่น: ฝาก/รับของ · ไม่ได้ของตัวเอง · กันสแปม · ชนิด/โลกผิดถูกปฏิเสธ
+{ r = await call('l6put', P('lga111', { k: 'gift', w: 'murim', n: 'หลินเฟิง', it: 'กระบี่หยก', m: 'ใช้มันให้ดีกว่าข้า' })); ok(r.j && r.j.ok, 'ฝากของได้');
+  r = await call('l6put', P('lga111', { k: 'gift', w: 'murim', n: 'x' })); ok(r.j && r.j.err === 'rate', 'ฝากซ้ำทันทีไม่ได้');
+  r = await call('l6get', P('lga111', { k: 'gift', w: 'murim' })); ok(r.j && r.j.ok && r.j.x === null, 'ไม่ได้ของที่ตัวเองฝาก '+JSON.stringify(r).slice(0,120));
+  r = await call('l6get', P('lgb222', { k: 'gift', w: 'murim' })); ok(r.j && r.j.x && r.j.x.it === 'กระบี่หยก' && !('id' in r.j.x), 'คนอื่นได้ของ (ไม่มีรหัสผู้เล่นติดมา)');
+  r = await call('l6get', P('lgb222', { k: 'hack', w: 'murim' })); ok(r.j && r.j.err === 'k', 'ชนิดแปลกถูกปฏิเสธ') }
 console.log = _log;
 console.log(fail ? `❌ ทดสอบตลาด/เซิร์ฟเวอร์ไม่ผ่าน ${fail}/${n}` : `✅ ทดสอบตลาด/เซิร์ฟเวอร์ ${n} ข้อผ่าน`);
 srv.close(); process.exit(fail ? 1 : 0);

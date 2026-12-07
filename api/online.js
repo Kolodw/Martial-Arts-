@@ -583,7 +583,7 @@ const cip = req => (String(req.headers['x-real-ip'] || '') || String(req.headers
 // ต่อ IP ต่อนาที: เกิน SOFT ตอบ 429 · เกิน HARD แบน 30 นาที · คำสั่งที่เขียนข้อความให้คนอื่นเห็นจำกัดแยก
 // เน็ตมือถือไทยใช้ IP ร่วมกัน (CGNAT) → จำกัดหลักต่อ 'ไอดีผู้เล่น' ส่วนต่อ IP เผื่อไว้สูงมาก (กันแค่ยิงถล่มจริง)
 const IP_SOFT = 8000, IP_HARD = 25000, IP_WMAX = 2000, ID_SOFT = 240, ID_WMAX = 30, NOID_SOFT = 900;
-const IP_WRITE = new Set(['say', 'bug', 'bugedit', 'mtmsg', 'pachat', 'life', 'profile', 'idea', 'fb', 'mtopen', 'meet', 'migput', 'csave', 'save', 'achfirst', 'glogin', 'gunlink', 'profack', 'pushsub', 'psput']);
+const IP_WRITE = new Set(['say', 'bug', 'bugedit', 'mtmsg', 'pachat', 'life', 'profile', 'idea', 'fb', 'mtopen', 'meet', 'migput', 'csave', 'save', 'achfirst', 'glogin', 'gunlink', 'profack', 'pushsub', 'psput', 'l6put']);
 // รหัสแอดมิน: ใช้ ADMIN_KEY2 ถ้ามี (รหัสเก่า ADMIN_KEY ใช้ไม่ได้อีก)
 const ADM_KEY = process.env.ADMIN_KEY2 || process.env.ADMIN_KEY || '';
 const zlib = require('zlib');
@@ -5648,6 +5648,24 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       const out = { ok: 1, w, t: now };
       await cmd('SET', 'wpopc', JSON.stringify(out), 'EX', 600);
       return res.json(out);
+    }
+    // 🧬 มรดกข้ามผู้เล่น (w/legacy6.js): ของฝากถึงคนแปลกหน้า (gift) · ตัวร้ายจากชีวิตผู้เล่นจริง (vil) · นายที่เราไปเกิดเป็นคนรับใช้ (lord)
+    if (a === 'l6put' || a === 'l6get') {
+      const K = ['gift', 'vil', 'lord'], WS = ['murim', 'xian', 'soul', 'mw', 'sky', 'fog', 'fan', 'beast'];
+      const k = String(b.k || qOf(req).k || ''), w = String(b.w || qOf(req).w || '');
+      if (!K.includes(k) || !WS.includes(w)) return res.json({ ok: 0, err: 'k' });
+      const LK = 'lg6:' + k + ':' + w, me = okId(id) ? crypto.createHash('sha1').update(String(id)).digest('hex').slice(0, 10) : '';
+      if (a === 'l6put') {
+        if (req.method !== 'POST' || !okId(id)) return res.json({ ok: 0, err: 'id' });
+        if (!(await cmd('SET', 'lg6r:' + k + ':' + id, 1, 'NX', 'EX', 120))) return res.json({ ok: 0, err: 'rate' });
+        const N = v => Math.max(0, Math.min(1e9, Math.round(+v || 0)));
+        const x = { u: me, n: noAdm(clean(b.n, 24)) || 'นิรนาม', m: clean(b.m, 90), it: clean(b.it, 30), ep: clean(b.ep, 30), d: clean(b.d, 60), a: N(b.a), pw: N(b.pw), kl: Math.min(999, N(b.kl)), t: now };
+        await pipe([['LPUSH', LK, JSON.stringify(x)], ['LTRIM', LK, 0, 199], ['EXPIRE', LK, 86400 * 120]]);
+        return res.json({ ok: 1 });
+      }
+      const L = ((await cmd('LRANGE', LK, 0, 199)) || []).map(jp).filter(x => x && x.u !== me);
+      if (!L.length) return res.json({ ok: 1, x: null });
+      return res.json({ ok: 1, x: L[Math.floor(Math.random() * Math.min(L.length, 60))] });
     }
     if (a === 'graves') {
       const [list, hidden] = await pipe([['LRANGE', 'graves', 0, 299], ['SMEMBERS', 'chat:hidden']]);
