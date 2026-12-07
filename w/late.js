@@ -6080,7 +6080,8 @@ body.mUI #feed .popin{animation:mIn .34s cubic-bezier(.2,.9,.3,1.12) both!import
 @keyframes mIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
 .mBump{animation:mBp .45s cubic-bezier(.3,1.7,.5,1)}@keyframes mBp{40%{transform:scale(1.18);filter:brightness(1.5)}}
 /* ---------- ลดแอนิเมชัน ---------- */
-body.mRM *,body.mRM *:before,body.mRM *:after{animation-duration:.001s!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001s!important}
+/* มินิเกมใช้ transition เป็นการเคลื่อนที่จริง (คอมเมนต์ลอย คนเดิน แถบเวลา) → ยกเว้น ไม่งั้นของพุ่งหายทันที เล่นไม่ได้ */
+body.mRM *:not(#modal[data-k="mg2"] *):not(#modal[data-k="mgx"] *):not(#hrtOv *):not(#ghr *),body.mRM *:not(#modal[data-k="mg2"] *):not(#modal[data-k="mgx"] *):not(#hrtOv *):not(#ghr *):before,body.mRM *:not(#modal[data-k="mg2"] *):not(#modal[data-k="mgx"] *):not(#hrtOv *):not(#ghr *):after{animation-duration:.001s!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001s!important}
 /* ---------- แนวนอน 2 คอลัมน์ ---------- */
 body.mUI.mLand #game.on{display:grid!important;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);grid-template-rows:auto auto auto auto auto auto minmax(0,1fr) auto auto;column-gap:10px;padding:6px 10px 0!important;max-width:none!important}
 body.mUI.mLand #game.on>*{grid-column:1;min-width:0}
