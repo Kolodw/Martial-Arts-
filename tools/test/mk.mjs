@@ -120,6 +120,24 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
     q = await call('pvw8', P('pvvip8', { c: c9, o: 'god', t: 'ครั้งที่หก' })); ok(q.j && q.j.day, 'ปาฏิหาริย์จำกัดวันละ 5');
     q = await call('pvw8', P('pvbbb2', { c: c9, o: 'state' })); ok(q.j && q.j.g.length === 5 && q.j.g[0].k === 'bless', 'ผู้เล่นเห็นปาฏิหาริย์');
   }
+  { const nd = k => ({ id: 'n' + k, t: 'เหตุ ' + k, x: 'x', ag: [5, 50], p: 10, o: [{ t: 'ก', to: 'n' + (k + 1), w: [0, 2], e: [{ k: 'hp', f: '-hp/2' }, { k: 'int', f: 'eval(1)' }, { k: 'v:v0', f: 'age*2' }] }] });
+    const P9 = { vars: [...Array(9)].map((_, i) => ({ id: 'v' + i, n: 'ค่า' + i, ty: 'stat', mx: 100 })).concat([{ id: 'BAD', n: 'x' }]), nodes: [...Array(9)].map((_, i) => nd(i + 1)), rules: [{ n: 'r', c: { op: 'or', it: [{ k: 'v:v0', c: '>=', v: 5 }, { k: 'age', c: '>', v: 1 }, { k: 'tal', c: '==', v: 'ตาทิพย์' }, { k: 'x', c: '<', v: 1 }] }, e: [{ k: 'pw', f: 'min(10,age)' }] }], gen: { on: 1, car: 300 }, role: { p8: 'ฟ้า', zz: 'x' }, cr: [{ n: 'กฎ', by: 'ใคร' }] };
+    let q = await call('pvnew', P('pvown9', { n: 'โลกขั้นสูง', d: 'x', b: 'murim', f: ['fq_guild'], r: [], un: 'เจ้าของ', x: { p9: P9, p8: { law: [{ n: 'กฎเดิม' }] } } })); ok(q.j && q.j.ok, 'สร้างโลกขั้นสูง (ฟรี) ได้'); const c9 = q.j && q.j.c;
+    q = await call('pvget', P('pvbbb2', { c: c9 })); let p = ((q.j && q.j.P && q.j.P.x) || {}).p9 || {};
+    ok(p.vars.length === 4 && p.nodes.length === 6 && p.rules[0].c.it.length === 3 && p.rules[0].c.op === 'or' && p.nodes[0].o[0].e.length === 3 && p.gen.car === 100 && !p.role.zz && p.role.p8 === 'ฟ้า' && p.cr.length === 1, 'โลกขั้นสูงฟรี: จำกัดจำนวน + ตรวจค่า');
+    ok(p.nodes[0].o[0].e.some(e => e.f === 'eval(1)') && !p.nodes[0].o[0].e.some(e => /[;{}]/.test(e.f)), 'สูตรเก็บแค่ตัวอักษรที่อนุญาต (ตัวประเมินฝั่งเครื่องไม่รู้จัก eval จึงได้ 0)');
+    q = await call('pvinv', P('pvown9', { c: c9 })); const tk = q.j && q.j.tk; await call('pvjoin', P('pvco1x', { tk, un: 'ฝน' })); { const t2 = (await call('pvinv', P('pvown9', { c: c9 }))).j.tk; await call('pvjoin', P('pvco2x', { tk: t2, un: 'ฟ้า' })) }
+    q = await call('pvnew', P('pvco1x', { c: c9, n: 'โลกขั้นสูง', d: 'x', b: 'murim', f: ['fq_guild'], r: [], un: 'ฝน', x: { p9: Object.assign({}, P9, { role: {} }), p8: { law: [{ n: 'ฝนแก้' }] } } })); ok(q.j && q.j.ok, 'ผู้ร่วมสร้างบันทึกได้');
+    q = await call('pvget', P('pvbbb2', { c: c9 })); let X = (q.j && q.j.P && q.j.P.x) || {};
+    ok(X.p8.law[0].n === 'กฎเดิม' && X.p9.role.p8 === 'ฟ้า', 'ส่วนที่มอบให้คนอื่นดูแล: ผู้ร่วมสร้างคนอื่นแก้ไม่ได้ และแก้บทบาทเองไม่ได้');
+    await new Promise(r => setTimeout(r, 10)); q = await call('pvnew', P('pvco2x', { c: c9, n: 'โลกขั้นสูง', d: 'x', b: 'murim', f: ['fq_guild'], r: [], un: 'ฟ้า', x: { p9: P9, p8: { law: [{ n: 'ฟ้าแก้' }] } } }));
+    q = await call('pvget', P('pvown9', { c: c9 })); X = (q.j && q.j.P && q.j.P.x) || {}; const hi = (q.j && q.j.P && q.j.P.hist) || []; { const q2 = await call('pvget', P('pvbbb2', { c: c9 })); ok(!(q2.j && q2.j.P && q2.j.P.hist), 'คนนอกไม่เห็นประวัติการแก้') }
+    ok(X.p8.law[0].n === 'ฟ้าแก้', 'ผู้ดูแลส่วนนั้นแก้ได้'); ok(hi.length >= 3 && hi[0].by === 'ฟ้า' && hi[0].k.includes('p8'), 'ประวัติการแก้บอกว่าใครแก้ส่วนไหน');
+    q = await call('pvlib', P('pvown9', { o: 'put', ty: 'node', n: 'บ่อน้ำ', by: 'เจ้าของ', d: { id: 'n1', t: '<b>บ่อ</b>', o: [] } })); ok(q.j && q.j.ok, 'แชร์ชิ้นส่วนเข้าคลังได้');
+    q = await call('pvlib', P('pvown9', { o: 'put', ty: 'node', n: 'อีก', d: { t: 'x' } })); ok(q.j && q.j.rate, 'แชร์ถี่เกินถูกจำกัด');
+    q = await call('pvlib', P('pvown9', { o: 'put', ty: 'hack', n: 'x', d: {} })); ok(q.j && !q.j.ok, 'ประเภทแปลกถูกปฏิเสธ');
+    q = await call('pvlib', P('pvbbb2', { o: 'ls', ty: 'node' })); ok(q.j && q.j.ok && q.j.L.length === 1 && q.j.L[0].by === 'เจ้าของ' && !/<b>/.test(q.j.L[0].d.t), 'ดูคลังได้ + ข้อความถูกกรอง');
+  }
   ok(h.an === 'หมาป่า' && h.hx.length === 1 && h.hx[0].ps === '' && h.hx[0].ol === 'sect', 'ตัวเอกเป็นสัตว์ + ตัวเอกหลายคนถูกตรวจ');
   r = await call('pvw5', P('pvbbb2', { c, o: 'tally', v: { v0_1: 1, v9_0: 1, hack: 1, d0_2: 1, d9_1: 1 } })); ok(r.j && r.j.ok, 'ส่งผลโหวตได้');
   r = await call('pvw5', P('pvbbb2', { c, o: 'tally', v: { v0_1: 1 } })); ok(r.j && r.j.rate, 'โหวตรัวถูกกัน');
