@@ -43068,3 +43068,8 @@ try{setTimeout(()=>wLoad('wdstory').catch(()=>setTimeout(()=>wLoad('wdstory').ca
 // BLOCK 385: 🎬 หนังสั้นชีวิต 9:16 (w/reel.js)
 // ============================================================
 try{setTimeout(()=>{const go=()=>{try{wLoad('dmsg').catch(()=>{})}catch(e){}};try{wLoad('crowd').then(go,go)}catch(e){go()}try{wLoad('hcap').catch(()=>setTimeout(()=>{try{wLoad('hcap').catch(()=>{})}catch(e){}},5000))}catch(e){}},1400);setTimeout(()=>{try{wLoad('reel').catch(()=>{})}catch(e){}},6000)}catch(e){console.error('block382',e)}
+
+// ============================================================
+// BLOCK 386: 🕯️ ชีวิตที่ย้อนกลับมาหา (w/life7.js · ส่วนเสริมทุกโลก) — ข่าวลือเพี้ยน · คนปลอมใช้ชื่อ · บัญชีบุญคุณ · ลูกโตตามที่เห็น · คนรู้จักชาติก่อน · ช่วงสุดท้าย · งานศพ · ถ้าย้อนได้ · ร่างพิกเซลตามจริง · อากาศประจำปี
+// ============================================================
+try{setTimeout(()=>wLoad('life7').catch(()=>setTimeout(()=>wLoad('life7').catch(()=>{}),5000)),3000)}catch(e){console.error('block386',e)}

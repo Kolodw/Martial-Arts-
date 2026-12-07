@@ -10,6 +10,7 @@
 //    o:[{t:'ตัวเลือก', s:'คำใบ้ (ไม่ใส่ก็ได้)', e:{pw:.05,hp:-5,mp:.1,fame:3,karma:2,int:1,cha:1}, set:'ธง', log:'ข้อความผล', next:['id ถัดไป',ต่ำสุดกี่ปี,สูงสุดกี่ปี], chance:[0.6,{ผลถ้าสำเร็จ},{ผลถ้าพลาด},'log สำเร็จ','log พลาด']}]
 //  }])
 //  wear:'ชุดนักฆ่า|ชุดโจร' = ขึ้นเฉพาะตอนใส่ชุดในตู้เสื้อผ้าที่ชื่อมีคำใดคำหนึ่ง
+//  all:['ธง1','ธง2'] = ต้องมีทุกธง · wsub:'fog'|'fan'|'' = เฉพาะโลกหมอก/แฟนตาซี/ยุคปัจจุบันแท้ (สองโลกนั้นนับเป็น w:'mw')
 //  ow:'modern' = เฉพาะผู้ข้ามมิติที่ตื่นความทรงจำแล้วและมาจากโลกนั้น (S.world.k)
 //  เพิ่มเติม: grow:1 (ใช้กับ chance) = โอกาสสำเร็จบวกตามขั้นพลังที่เพิ่มขึ้นตั้งแต่ตอนแรกของเส้นเรื่อง (ctx.r0) · nextF:[...] = ภาคต่อเมื่อ chance พลาด · fx:'ชื่อ' = เรียก window._evfx[ชื่อ](ctx,o,e) หลังเลือก (เช่น ฉากตะโกนชื่อท่า)
 //  ธงเก็บใน S.fx (ชีวิตนี้) · คิวภาคต่อใน S.edq
@@ -34,7 +35,7 @@ const sub=()=>{try{const f=(S&&S.edf)||{};return f.wk_fan?'fan':f.wk_fog?'fog':'
 function tx(s,ctx){const w=W(),u=w==='mw'?sub():'';const N=(u&&WX[u])||(X.WN&&X.WN[w])||{};return String(s||'').replace(/\{(\w+)\}/g,(m,k)=>ctx[k]!=null?E(ctx[k]):N[k]!=null?N[k]:m)}
 function fx(){S.edf=S.edf||{};return S.edf}
 function ok(e){if(!e||e.root)return false;try{if(window._wg&&!window._wg.ev(e))return false}catch(x){}const w=W();if(e.w!=='*'&&!(e.w||[]).includes(w))return false;const a=S.age|0;if(e.age&&(a<e.age[0]||a>e.age[1]))return false;
- const f=fx();if(f.r20_in&&!/^r20/.test(e.id))return false;try{const bf=S.pvK&&S.pvK.x&&S.pvK.x.p3&&S.pvK.x.p3.bf;if(bf&&bf<100&&!/^(pvu_|r20)/.test(e.id)&&Math.random()*100>bf)return false}catch(x){}if(e.ow&&!(S.ow&&S.awake&&S.world&&S.world.k===e.ow))return false;if(e.wear){let n='';try{n=window._wdCurName?window._wdCurName():''}catch(x){}if(!n||!String(e.wear).split('|').some(t=>n.includes(t)))return false}if(e.need&&!f[e.need])return false;if(e.not&&f[e.not])return false;const l=(S.edcd||{})[e.id];if(l!=null&&(e.once||a-l<(e.cd==null?25:e.cd)))return false;return true}
+ const f=fx();if(f.r20_in&&!/^r20/.test(e.id))return false;try{const bf=S.pvK&&S.pvK.x&&S.pvK.x.p3&&S.pvK.x.p3.bf;if(bf&&bf<100&&!/^(pvu_|r20)/.test(e.id)&&Math.random()*100>bf)return false}catch(x){}if(e.ow&&!(S.ow&&S.awake&&S.world&&S.world.k===e.ow))return false;if(e.wear){let n='';try{n=window._wdCurName?window._wdCurName():''}catch(x){}if(!n||!String(e.wear).split('|').some(t=>n.includes(t)))return false}if(e.need&&!f[e.need])return false;if(e.all&&e.all.some(k=>!f[k]))return false;if(e.wsub!=null&&W()==='mw'&&sub()!==e.wsub)return false;if(e.not&&f[e.not])return false;const l=(S.edcd||{})[e.id];if(l!=null&&(e.once||a-l<(e.cd==null?25:e.cd)))return false;return true}
 // ---------- แสดงเหตุการณ์ ----------
 function fire(e,force,ctx){if(!e||!S||!S.alive)return false;try{if(!force&&(choice._cur||modalOpen))return false}catch(x){}
  ctx=Object.assign({},ctx||{});if(ctx.r0==null){try{ctx.r0=realmIdx()}catch(x){ctx.r0=0}}if(!ctx.npc){const u=W()==='mw'?sub():'';const nm=(u&&NX[u])||(X.NAMES&&X.NAMES[W()])||['คนแปลกหน้า'];ctx.npc=rp(nm)}
