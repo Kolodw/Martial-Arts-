@@ -7,34 +7,54 @@
 //  ขอบเขตเนื้อหา: รุนแรง/อบายมุข/ศีลธรรมเทา เล่าดิบได้ · ไม่บรรยายฉากเพศ · ไม่มีเรื่องเพศที่เกี่ยวกับเด็ก · ไม่สอนวิธีทำยา/อาวุธ
 // ============================================================
 (function(){let tries=0;const boot=()=>{const M=window._myth;if(!M||typeof H==='undefined'){if(++tries<80)setTimeout(boot,500);return}if(window._r20)return;
-const {E,lg,eff,alive,busy}=M;const LK='murim_r20';
+const {E,lg,eff,alive,busy,pk}=M;const LK='murim_r20';
 const on=()=>{try{return localStorage.getItem(LK)!=='0'}catch(e){return true}};
 const F=()=>{S.edf=S.edf||{};return S.edf};
-const R2=()=>{if(!S._r20)S._r20={dg:0,ad:0,kill:0,jail:0,rep:0};return S._r20};
+const R2=()=>{if(S._r20&&!S._r20.foes){S._r20.foes=[];S._r20.ht=S._r20.ht|0;S._r20.pr=S._r20.pr|0}if(!S._r20)S._r20={dg:0,ad:0,kill:0,jail:0,rep:0,ht:0,pr:0,foes:[],nm:0};return S._r20};
 const cl=v=>Math.max(0,Math.min(100,Math.round(v)));
 function flags(){if(!S)return;const f=F();let w='';try{w=M.W()}catch(e){}
  if(!on()){Object.keys(f).forEach(k=>{if(k==='r20'||k.startsWith('r20_'))f[k]=0});return}
- const r=R2();f.r20=1;if(w)f['r20_'+w]=1;f.r20_d1=r.dg>=30?1:0;f.r20_d2=r.dg>=60?1:0;f.r20_ad=r.ad>=50?1:0;if(r.jail)f.r20_jail=1;if(r.kill)f.r20_kill=1}
+ const r=R2();f.r20=1;if(w)f['r20_'+w]=1;f.r20_d1=r.dg>=30?1:0;f.r20_d2=r.dg>=60?1:0;f.r20_ad=r.ad>=50?1:0;if(r.jail)f.r20_jail=1;if(r.kill)f.r20_kill=1;f.r20_in=r.pr>0?1:0;f.r20_tr=r.kill>=3?1:0;f.r20_hot=r.ht>=40?1:0;f.r20_fam=(S.spouse||(S.kids&&S.kids.length)||(S.children&&S.children.length))?1:0;f.r20_foe=r.foes.length?1:0;f.r20_famd=f.r20_fam&&r.dg>=30?1:0}
 (window._evfx=window._evfx||{}).r20=(ctx,o)=>{try{const d=o&&o.r20;if(!d||!S)return;const r=R2();
  if(d.dg){const b=r.dg;r.dg=cl(r.dg+d.dg);if(b<60&&r.dg>=60)lg('🖤 <b>ความเสื่อม 60</b> — คุณเลิกนับแล้วว่าทำอะไรไปบ้าง และนั่นคือสิ่งที่น่ากลัวที่สุด','myth');else if(b<30&&r.dg>=30)lg('🖤 <b>ความเสื่อม 30</b> — กระจกเงาบ้านคุณสะท้อนคนที่คุณเคยเกลียด','sum')}
  if(d.ad){const b=r.ad;r.ad=cl(r.ad+d.ad);if(b<50&&r.ad>=50)lg('💊 <b>เสพติด 50</b> — ตื่นมาสิ่งแรกที่คิดไม่ใช่ข้าว ไม่ใช่คน แต่เป็นมัน','sum')}
- if(d.kill)r.kill++;if(d.jail)r.jail++;if(d.rep){r.rep=1;r.dg=cl(r.dg-30)}flags()}catch(e){console.error('r20 fx',e)}};
+ if(d.kill){r.kill++;r.ht=cl(r.ht+12)}if(d.jail)r.jail++;if(d.ht)r.ht=cl(r.ht+d.ht);if(d.dg>0)r.ht=cl(r.ht+d.dg*.35);
+ if(d.foe&&r.foes.length<8){const[n,w]=String(d.foe).split('|');r.foes.push({n:n||'คนที่คุณทำร้าย',w:w||'',y:S.age|0,lv:1})}if(d.in)jail(d.in);if(d.out){r.pr=0;F().r20_in=0}if(d.rep){r.rep=1;r.dg=cl(r.dg-30)}flags()}catch(e){console.error('r20 fx',e)}};
 function yearFx(){const r=R2();if(r.ad>=40){const t=eff({hp:-Math.round(r.ad/8),mp:-.04});lg(`💊 ร่างกายจ่ายค่าของที่คุณเสพทุกวัน มือสั่น เหงื่อออกตอนกลางคืน${t}`,'');}
  if(r.ad>0&&r.ad<40)r.ad=cl(r.ad-3);if(r.dg>0&&!r.kill)r.dg=cl(r.dg-1)}
+// ---------------------------------------------------------------- ⛓️ คุก · ⚖️ ตำรวจตามสืบ · 🕸️ ศัตรูที่จำได้ · 🧠 ฝันร้าย
+function jail(y){const r=R2();r.pr=Math.max(r.pr,y|0);r.jail++;r.ht=10;F().r20_in=1;F().r20_jail=1;lg(`⛓️ <b>ศาลตัดสินจำคุก ${r.pr} ปี</b> ประตูเหล็กปิดลงข้างหลังคุณ เสียงมันดังกว่าที่เคยได้ยินในหนัง`,'myth');try{M.isl&&M.isl({ic:'⛓️',h:'เข้าคุก',t:r.pr+' ปี'})}catch(e){}}
+function raid(){const r=R2();const lw=(()=>{try{return(window._story&&window._story.WN&&window._story.WN[M.W()]||{}).law}catch(e){}})()||'เจ้าหน้าที่';
+ choice('🚨 หลักฐานครบแล้ว',`ตีห้า ${lw}สิบนายล้อมบ้านคุณ แฟ้มหนาเท่าหมอนวางอยู่บนโต๊ะหัวหน้าทีม ทุกอย่างที่คุณทำถูกจดไว้ (ความร้อน ${r.ht})`,[
+ {_my:1,t:'🏃 หนีไปให้ไกลที่สุด',s:'ทิ้งทุกอย่าง',f(){if(Math.random()<.5){r.ht=35;lg(`🏃 คุณหนีออกทางหลังคาพร้อมเสื้อผ้าหนึ่งชุด ชีวิตเดิมทั้งหมดถูกยึด${eff({mp:-.4,fame:-20})}`,'epic')}else{lg('🏃 ปลายซอยมีคนรออยู่แล้ว','');jail(4+Math.floor(r.dg/15))}}},
+ {_my:1,t:'💰 ยัดเงินหัวหน้าทีม',s:'ถ้าเงินพอ',f(){if(Math.random()<.6){r.ht=25;lg(`💰 แฟ้มหายไปจากโต๊ะ คืนนั้นหัวหน้าทีมได้รถคันใหม่${eff({mp:-.35})}`,'epic')}else{lg('💰 หัวหน้าทีมคนนี้ไม่รับเงิน และจดเพิ่มอีกข้อหาหนึ่ง','');jail(6+Math.floor(r.dg/12))}}},
+ {_my:1,t:'⚖️ จ้างทนายสู้คดี',s:'ใช้เวลานานและแพง',f(){const ok=Math.random()<.35+Math.min(.25,(S.int|0)/400);if(ok){r.ht=20;lg(`⚖️ หลักฐานชิ้นสำคัญเป็นโมฆะเพราะเก็บผิดขั้นตอน คุณเดินออกจากศาลพร้อมรอยยิ้มที่คนทั้งประเทศเกลียด${eff({mp:-.3})}`,'epic')}else jail(3+Math.floor(r.dg/15))}},
+ {_my:1,t:'🙇 ยอมรับทุกข้อหา',s:'โทษเบาลง',f(){r.rep=1;r.dg=cl(r.dg-15);jail(2+Math.floor(r.dg/25))}}])}
+function prisonYear(){const r=R2();r.pr--;if(r.pr<=0){r.pr=0;F().r20_in=0;lg(pk(['🚪 ประตูคุกเปิดออก ข้างนอกแดดจ้าจนแสบตา ไม่มีใครมารอรับ','🚪 คุณเดินออกมาพร้อมถุงพลาสติกหนึ่งใบ โลกข้างนอกเปลี่ยนไปเยอะกว่าที่คิด','🚪 วันที่ได้ออก แม่มารอหน้าประตู ผมแม่ขาวทั้งหัว'])+eff({cha:-2}),'epic');return}
+ lg(pk(['⛓️ อีกปีในห้องขัง คุณนับวันด้วยรอยขีดบนผนัง','⛓️ ข้าวในคุกเหมือนเดิมทุกวัน คุณเลิกบ่นตั้งแต่ปีแรก','⛓️ คนข้างเตียงถูกย้ายออกไป คนใหม่เข้ามาแทน หน้าตาเหมือนคุณตอนเข้ามาใหม่ๆ'])+` (เหลือ ${r.pr} ปี)`,'sum')}
+function foeBack(){const r=R2();if(!r.foes.length)return;const i=Math.floor(Math.random()*r.foes.length),fo=r.foes[i];r.foes.splice(i,1);const yrs=Math.max(1,(S.age|0)-fo.y);
+ choice('🕸️ คนที่จำคุณได้',`<b>${E(fo.n)}</b>${fo.w?' — '+E(fo.w):''}<br>${yrs} ปีผ่านไป เขายังจำหน้าคุณได้ทุกรายละเอียด วันนี้เขายืนอยู่ตรงหน้า และไม่ได้มาคนเดียว`,[
+ {_my:1,t:'⚔️ จบให้มันจบ',s:'สู้',f(){const ok=Math.random()<.5+Math.min(.3,(typeof realmIdx==='function'?realmIdx():0)*.04);if(ok){r.dg=cl(r.dg+8);r.ht=cl(r.ht+10);lg(`⚔️ ${E(fo.n)}ล้มลงตรงหน้าคุณ สิ่งที่เขาพูดคำสุดท้ายคือชื่อของคุณ${eff({karma:-8})}`,'epic')}else lg(`⚔️ ${E(fo.n)}เตรียมตัวมา${yrs} ปี คุณเตรียมตัวมาสามวินาที${eff({hp:-35,mp:-.1})}`,'')}},
+ {_my:1,t:'💵 จ่ายให้เรื่องจบ',f(){lg(`💵 ${E(fo.n)}รับเงินแล้วถุยน้ำลายใส่รองเท้าคุณ เรื่องจบ แต่ไม่ได้จบในใจใคร${eff({mp:-.25})}`,'sum')}},
+ {_my:1,t:'🙇 ขอโทษต่อหน้า',s:'อาจไม่พอ',f(){if(Math.random()<.45){r.dg=cl(r.dg-10);lg(`🙇 ${E(fo.n)}ร้องไห้ ไม่ได้ให้อภัย แต่เดินจากไป คืนนั้นคุณนอนหลับได้เป็นครั้งแรกในรอบหลายปี${eff({karma:12})}`,'epic')}else lg(`🙇 "คำขอโทษของแกเอาอะไรคืนมาไม่ได้" เขาลงมือก่อนเดินจากไป${eff({hp:-25,karma:6})}`,'')}},
+ {_my:1,t:'🏃 หนี',f(){if(r.foes.length<8)r.foes.push(Object.assign(fo,{y:S.age|0,lv:fo.lv+1}));lg(`🏃 คุณหนีพ้นวันนี้ ${E(fo.n)}รู้ที่อยู่ใหม่ของคุณแล้ว`,'sum')}}])}
+function dream(){const r=R2();r.nm++;const t=eff({int:-1,hp:-2});lg(pk([`🌑 คุณฝันเห็นหน้าคนที่ตายด้วยมือคุณ เขาไม่พูดอะไร แค่ยืนมอง ตื่นมาหมอนเปียก`,`🌑 ตีสามคุณสะดุ้งตื่น ได้ยินเสียงนั้นอีกแล้ว เสียงสุดท้ายก่อนเงียบ`,`🌑 คุณล้างมือนานจนผิวแดง ทั้งที่มือสะอาดอยู่แล้ว`])+t,'sum')}
 function warn(){try{if(localStorage.getItem('murim_r20w')||document.getElementById('r20W'))return}catch(e){return}
  const d=document.createElement('div');d.id='r20W';d.innerHTML=`<div class="r20Bx"><b>🩸 คำเตือนเนื้อหา</b><p>เกมนี้เป็น<b>เรื่องแต่ง</b>สำหรับผู้อ่านอายุ <b>20 ปีขึ้นไป</b> มีความรุนแรง การฆ่า การทรมาน ยาเสพติด การพนัน และอาชญากรรม เล่าแบบไม่กรอง</p><p class="r20S">ทุกอย่างในเกมไม่ได้สนับสนุนให้ทำจริง · ปิดเนื้อหาหนักได้ทีหลังที่เมนู ☰</p><button class="r20Y">เข้าใจแล้ว เข้าเล่น</button><button class="r20N">ขอเวอร์ชันเบา (ปิดเนื้อหาหนัก)</button></div>`;
  const st=document.createElement('style');st.textContent='#r20W{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:18px}#r20W .r20Bx{max-width:420px;background:#17131a;border:1px solid #6b1d2a;border-radius:14px;padding:18px;color:#eee;font-size:15px;line-height:1.6}#r20W .r20Bx b:first-child{font-size:18px;color:#ff6b7a}#r20W .r20S{font-size:13px;opacity:.75}#r20W button{display:block;width:100%;margin-top:10px;padding:12px;border-radius:10px;border:0;font-size:15px;font-weight:700;cursor:pointer}#r20W .r20Y{background:#b3263a;color:#fff}#r20W .r20N{background:transparent;color:#bbb;border:1px solid #444}';
  const done=v=>{try{localStorage.setItem('murim_r20w','1');localStorage.setItem(LK,v)}catch(e){}d.remove();st.remove();try{if(S)flags()}catch(e){}};
  d.querySelector('.r20Y').onclick=()=>done('1');d.querySelector('.r20N').onclick=()=>done('0');document.head.appendChild(st);document.body.appendChild(d)}
-function gate(){try{closeM()}catch(e){}if(on()){choice('🩸 โหมด 20+',`เปิดอยู่ · ความเสื่อม ${S&&S._r20?S._r20.dg:0} · เสพติด ${S&&S._r20?S._r20.ad:0}`,[
+function gate(){try{closeM()}catch(e){}if(on()){choice('🩸 โหมด 20+',`เปิดอยู่ · 🖤 ความเสื่อม ${S&&S._r20?S._r20.dg:0} · 💊 เสพติด ${S&&S._r20?S._r20.ad:0} · 🚨 ความร้อน ${S&&S._r20?S._r20.ht|0:0} · 🕸️ ศัตรู ${S&&S._r20&&S._r20.foes?S._r20.foes.length:0}`,[
   {_my:1,t:'🔒 ปิดเนื้อหาหนัก',s:'เหตุการณ์ 20+ จะหยุดเกิด',f(){try{localStorage.setItem(LK,'0')}catch(e){}flags();lg('🔒 ปิดโหมด 20+ แล้ว','sum')}},{_my:1,t:'↩️ เปิดไว้เหมือนเดิม',f(){}}]);return}
  choice('🩸 เปิดเนื้อหา 20+',`ตอนนี้ปิดอยู่ · เนื้อหาสำหรับผู้ใหญ่อายุ <b>20 ปีขึ้นไป</b><br>ความรุนแรง ยาเสพติด การพนัน อาชญากรรม การทรมาน และทางเลือกที่ชั่วจริงๆ เล่าแบบไม่กรอง<br>เพิ่มค่า 🖤 ความเสื่อม และ 💊 การเสพติด ที่มีผลกับชีวิตจริงในเกม`,[
   {_my:1,t:'✅ ฉันอายุ 20 ปีขึ้นไป เปิดเลย',f(){try{localStorage.setItem(LK,'1')}catch(e){}R2();flags();lg('🩸 <b>เปิดโหมด 20+</b> — เมืองนี้ไม่ใจดีกับใครอีกต่อไป','myth')}},
   {_my:1,t:'❌ ไม่ใช่ / ไม่เอา',f(){}}])}
 H.on('menu','r20',m=>{try{const g=m&&m.querySelector('.mgrid');if(!g||g.querySelector('.r20B'))return;const r=S&&S._r20;
- g.insertAdjacentHTML('beforeend',`<button class="opt r20B" onclick="_r20.gate()">🩸 โหมด 20+<small>${on()?`เปิด · 🖤 ${r?r.dg:0} · 💊 ${r?r.ad:0}`:'ปิดอยู่'}</small></button>`)}catch(e){}});
+ g.insertAdjacentHTML('beforeend',`<button class="opt r20B" onclick="_r20.gate()">🩸 โหมด 20+<small>${on()?`เปิด · 🖤 ${r?r.dg:0} · 💊 ${r?r.ad:0} · 🚨 ${r?r.ht|0:0}`:'ปิดอยู่'}</small></button>`)}catch(e){}});
 H.on('life','r20',()=>{try{if(S){S._r20=null;flags()}}catch(e){}});
-H.on('year','r20',()=>{try{if(!S||!alive())return;flags();if(on())yearFx()}catch(e){}});
+H.on('year','r20',()=>{try{if(!S||!alive())return;flags();if(!on())return;yearFx();const r=R2();
+ if(r.pr>0){prisonYear();flags();return}if(r.ht>0)r.ht=cl(r.ht-4);if(r.kill&&Math.random()<Math.min(.4,.08+r.kill*.04))dream();
+ setTimeout(()=>{try{if(busy()||!alive()||r.pr>0)return;if(r.ht>=70&&Math.random()<.4)return raid();if(r.foes.length&&Math.random()<.14&&r.foes.some(f=>(S.age|0)-f.y>=3))foeBack()}catch(e){}},2600)}catch(e){}});
 H.on('death','r20',()=>{try{if(!on()||!S||!S._r20)return;const r=S._r20,f=F();let e=null;
  if(r.rep)e=['🕯️','คนบาปที่กลับใจทัน','ไม่มีใครลบสิ่งที่คุณทำได้ แต่ปีสุดท้ายของชีวิต คุณไม่ได้ทำมันอีก'];
  else if(f.r20_boss&&r.dg>=50)e=['👑','เจ้าพ่อใต้ดิน','งานศพคุณมีพวงหรีดจากนักการเมือง ตำรวจ และคนที่เกลียดคุณที่สุด'];
@@ -42,5 +62,5 @@ H.on('death','r20',()=>{try{if(!on()||!S||!S._r20)return;const r=S._r20,f=F();le
  else if(r.jail&&r.dg>=30)e=['⛓️','ชีวิตหลังลูกกรง','ส่วนใหญ่ของชีวิตคุณจบอยู่หลังกำแพงที่ไม่มีใครมาเยี่ยม'];
  else if(r.ad>=70)e=['💊','คนที่ถูกกลืน','ของที่คุณคิดว่าควบคุมได้ ควบคุมคุณมาตลอด'];
  if(e){lg(`${e[0]} <b>ตอนจบ 20+: ${E(e[1])}</b> — ${E(e[2])}`,'myth');try{M.isl&&M.isl({ic:e[0],h:'ตอนจบ 20+',t:e[1]})}catch(x){}}}catch(e){}});
-window._r20={gate,on,flags,warn};try{warn()}catch(e){}
+window._r20={gate,on,flags,warn,raid,foeBack,jail,dream};try{warn()}catch(e){}
 try{wReady('r20')}catch(e){}};boot()})();
