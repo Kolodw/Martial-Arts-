@@ -50,13 +50,18 @@ const EVS={s:{},p:{},q:{}};let evN=0;
 const ttl=t=>String(t||'').replace(/<[^>]+>/g,'').replace(/[\u{1F000}-\u{1FAFF}☀-➿️]/gu,'').replace(/\s+/g,' ').trim().slice(0,40);
 function evFlush(){if(!evN)return;const b=JSON.parse(JSON.stringify(EVS));EVS.s={};EVS.p={};EVS.q={};evN=0;net('evst',b)}
 setInterval(()=>{if(!document.hidden){evFlush();abFlush()}},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;try{if(alive()&&!S.daily){const k=WK(S)+':d'+Math.min(20,Math.floor((S.age|0)/10));EVS.q[k]=(EVS.q[k]|0)+1;evN++}}catch(e){}evFlush();abFlush()});
+// ชีวิตที่ถูกทิ้งค้าง: แต่ละชีวิตนับ 1 ครั้ง ณ ช่วงอายุที่ปิด/สลับแอปครั้งล่าสุด (ย้ายช่วง = ถอนของเก่า +1 ของใหม่) · ตายตามปกติ = ถอนออก
+// (เดิมนับทุกครั้งที่สลับแอป → ช่วงที่คนเล่นนานดูเหมือน "คนทิ้งเยอะ" ทั้งที่แค่สลับไปตอบแชตแล้วกลับมา)
+const qAdd=(k,v)=>{if(!k)return;EVS.q[k]=(EVS.q[k]|0)+v;evN++};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;try{if(alive()&&!S.daily){const k=WK(S)+':d'+Math.min(20,Math.floor((S.age|0)/10));if(S._x4qk!==k){qAdd(S._x4qk,-1);qAdd(k,1);S._x4qk=k}}}catch(e){}evFlush();abFlush()});
+const qDone=()=>{try{if(S&&S._x4qk){qAdd(S._x4qk,-1);S._x4qk=null}}catch(e){}};
 
 // ---------------------------------------------------------------- H
 const hk=()=>{if(!window.H)return setTimeout(hk,1500);
  // นับ "ขึ้น" เฉพาะตอนหน้าต่างขึ้นจริง (เดิมนับทุกครั้งที่เรียก choice() รวมตอนเข้าคิว/เรียกซ้ำตอนออกจากคิว/คิวที่ไม่เคยได้ขึ้น → ตัวเลข "ข้าม" เพี้ยนสูงเกินจริง)
  const SEEN=new WeakSet();let lastT='',lastPk=true;
  const shown=t=>{EVS.s[t]=(EVS.s[t]|0)+1;evN++;lastT=t;lastPk=false};
+ H.on('death','x4-quit',qDone);
  H.filter('choice','x4-stat',a=>{try{const t=ttl(a&&a.title);if(t)setTimeout(()=>{try{const c=choice._cur;if(c&&!SEEN.has(c)&&ttl(c.title)===t){SEEN.add(c);shown(t)}}catch(e){}},0)}catch(e){}return a});
  H.on('picked','x4',({title,opt,i})=>{try{const t=ttl(title);if(t){if(lastPk||lastT!==t)shown(t);lastPk=true;(EVS.p[t]=EVS.p[t]||{})[i|0]=((EVS.p[t]||{})[i|0]|0)+1;evN++}
   if(!alive())return;const ot=String(typeof opt==='string'?opt:Array.isArray(opt)?opt[0]:(opt&&(opt.t||opt.text))||'').replace(/<[^>]+>/g,'');
