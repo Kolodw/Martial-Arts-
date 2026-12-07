@@ -267,7 +267,7 @@ function panel(){const p=act();if(!p)return;const s=S._p7,k=K();T_(()=>closeM())
 H.on('death','pv7',()=>{const k=T_(()=>S&&S.pvK),p=k&&k.x&&k.x.p7,s=S&&S._p7;if(!p||!s)return;const a=S.age|0;
  const C={age:v=>a>=v,nokill:()=>!s.kill,karma:v=>(S.karma|0)>=v,dark:v=>(S.karma|0)<=v,fame:v=>(S.fame|0)>=v,sysfree:()=>T_(()=>S._p6&&S._p6.fr)?1:0,aion:()=>T_(()=>S._p6&&S.pvK.x.p6.ai&&!S._p6.ae)?1:0,fam:v=>s.fm===(v|0)-1,fac:v=>s.fc===(v|0)-1,dun:v=>s.dn>=v,sk:v=>s.sk.length>=v,rel:v=>s.rd>=v,boss:()=>!!s.bo};
  const hit=(p.end||[]).find(e=>(e.c||[]).length&&e.c.every(c=>T_(()=>C[c.k]&&C[c.k](c.v))));
- if(hit)T_(()=>addFeed('ev',`🏁 <b>${L('ตอนจบลับ','Secret ending')}: ${E(hit.ic||'')} ${E(hit.n)}</b><br>${E(hit.x||'')}`,'myth'));
+ if(hit)S._p7e=hit.n;if(hit)T_(()=>addFeed('ev',`🏁 <b>${L('ตอนจบลับ','Secret ending')}: ${E(hit.ic||'')} ${E(hit.n)}</b><br>${E(hit.x||'')}`,'myth'));
  if(s.fm>=0){const st=T_(()=>LS.get('murim_p7f_'+k.c,{}))||{};st[s.fm]=cl(Math.round(((+st[s.fm]||0)+s.fs+((S.fame|0)>100?1:0)+((S.karma|0)<-30?-1:0))*10)/10,-10,10);T_(()=>LS.set('murim_p7f_'+k.c,st))}
  const v={};p.fac.forEach((f,i)=>{const d=(s.fc===i?2:0)+Math.min(1,(s.fp[i]|0)/4|0);if(d)v['f'+i]=d});if(Object.keys(v).length)api7('fac',{c:k.c,v});
  if(p.wq){const sc={age:a,nokill:s.kill?0:a,karma:Math.max(0,S.karma|0),fame:Math.max(0,S.fame|0),dun:s.dn*100+a,rich:Math.round(T_(()=>typeof S.money==='number'?S.money:S.mw&&S.mw.money)||0)}[p.wq.k]|0;

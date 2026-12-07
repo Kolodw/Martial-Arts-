@@ -103,6 +103,22 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
     q = await call('mkmint', P('pvsvv1', { lid: 'sv1', age: 40, w: 'murim', n: 'หลิน', pv: c7 })); const sv = ((q.j && q.j.got) || []).find(x => x.t === 'sv'); ok(sv && sv.n === 'กระดิ่ง', 'ได้ของที่ระลึกจากโลกเข้ากระเป๋าตลาด');
     q = await call('mkmint', P('pvsvv1', { lid: 'sv2', age: 40, w: 'murim', n: 'หลิน', pv: c7 })); ok(!((q.j && q.j.got) || []).some(x => x.t === 'sv'), 'ของที่ระลึกได้ครั้งเดียวต่อคน');
   }
+  { const P8 = { law: [{ n: 'ฟื้นได้', on: 'death', rv: 9, e: { hp: 500, life: 30 } }, { n: 'สอง', on: 'zz' }, { n: 'สาม' }], race: [{ n: 'จันทร์', life: 3000 }], era: [{ n: 'ยุคหนึ่ง' }], gq: { n: 'ผนึก', goal: 99999, k: 'kind' }, eco: [{ n: 'กวาง', kw: 'ล่า' }], lang: [{ w: 'วะเซ', m: 'ตำลึง' }, { w: '' }], pro: { x: 'คำทำนาย', c: [{ k: 'race', v: 2 }, { k: 'nokill' }, { k: 'realm' }] }, sis: [{ c: 'abc123' }], god: 1, lt: 1, tm: { rate: 500 } };
+    let q = await call('pvnew', P('pvfre8', { n: 'โลกกฎฟรี', d: 'x', b: 'murim', f: ['fq_guild'], r: [], x: { p8: P8 } })); ok(q.j && q.j.ok, 'สร้างโลกกฎ (ฟรี) ได้'); const c8 = q.j && q.j.c;
+    q = await call('pvget', P('pvbbb2', { c: c8 })); let p = ((q.j && q.j.P && q.j.P.x) || {}).p8 || {};
+    ok(p.law.length === 2 && p.law[0].rv === 1 && p.law[0].e.hp === 99 && p.law[1].on === 'year' && p.race[0].life === 200 && p.era.length === 0 && p.gq.goal === 500 && p.lang.length === 1 && p.pro.c.length === 2 && p.sis.length === 0 && !p.god && p.lt === 1 && p.tm.rate === 100, 'โลกกฎฟรี: ค่าถูกตรวจ + ตัดลูกเล่น VIP');
+    q = await call('pvnew', P('pvvip8', { key: 'admk', n: 'โลกกฎวีไอพี', d: 'x', b: 'murim', f: ['fq_guild'], r: [], x: { p8: P8 } })); const c9 = q.j && q.j.c; q = await call('pvget', P('pvbbb2', { c: c9 })); p = ((q.j && q.j.P && q.j.P.x) || {}).p8 || {};
+    ok(p.law[0].rv === 9 && p.race[0].life === 3000 && p.era.length === 1 && p.gq.goal === 99999 && p.pro.c.length === 3 && p.sis.length === 1 && p.god === 1, 'โลกกฎ VIP: ลูกเล่นครบ');
+    q = await call('pvw8', P('pvbbb2', { c: c8, o: 'die', a: 47, g: 9, e: { e0: 3, e9: 2 }, dc: 'ตกเขา', pro: 1, n: 'หลิน' })); ok(q.j && q.j.ok, 'ส่งผลตอนตายได้');
+    q = await call('pvw8', P('pvbbb2', { c: c8, o: 'die', a: 47 })); ok(q.j && q.j.rate, 'ส่งผลตอนตายถี่เกินถูกจำกัด');
+    q = await call('pvw8', P('pvbbb2', { c: c8, o: 'state' })); ok(q.j && q.j.ok && q.j.gq === 5 && q.j.eco.e0 === 3 && !q.j.eco.e9 && q.j.p.length === 1 && q.j.wk === 0 && !q.j.mine && !Object.keys(q.j.st).length, 'สถานะโลก: ภารกิจร่วม/นิเวศ/ผู้ถูกเลือก (คนอื่นไม่เห็นสถิติ)');
+    q = await call('pvw8', P('pvfre8', { c: c8, o: 'state' })); ok(q.j && q.j.mine && q.j.st.da4 === 1 && q.j.st['dc:ตกเขา'] === 1, 'เจ้าของโลกเห็นสถิติการตาย');
+    q = await call('pvw8', P('pvfre8', { c: c8, o: 'god', t: 'ฟ้าผ่า', k: 'curse' })); ok(q.j && !q.j.ok, 'โลกฟรีส่งปาฏิหาริย์ไม่ได้');
+    q = await call('pvw8', P('pvbbb2', { c: c9, o: 'god', t: 'ฟ้าผ่า', k: 'curse' })); ok(q.j && !q.j.ok, 'คนอื่นส่งปาฏิหาริย์ในโลกที่ไม่ใช่ของตัวเองไม่ได้');
+    for (let i = 0; i < 5; i++) q = await call('pvw8', P('pvvip8', { c: c9, o: 'god', t: 'ฝนทอง ' + i, k: 'bless' })); ok(q.j && q.j.ok, 'เจ้าของโลก VIP ส่งปาฏิหาริย์ได้');
+    q = await call('pvw8', P('pvvip8', { c: c9, o: 'god', t: 'ครั้งที่หก' })); ok(q.j && q.j.day, 'ปาฏิหาริย์จำกัดวันละ 5');
+    q = await call('pvw8', P('pvbbb2', { c: c9, o: 'state' })); ok(q.j && q.j.g.length === 5 && q.j.g[0].k === 'bless', 'ผู้เล่นเห็นปาฏิหาริย์');
+  }
   ok(h.an === 'หมาป่า' && h.hx.length === 1 && h.hx[0].ps === '' && h.hx[0].ol === 'sect', 'ตัวเอกเป็นสัตว์ + ตัวเอกหลายคนถูกตรวจ');
   r = await call('pvw5', P('pvbbb2', { c, o: 'tally', v: { v0_1: 1, v9_0: 1, hack: 1, d0_2: 1, d9_1: 1 } })); ok(r.j && r.j.ok, 'ส่งผลโหวตได้');
   r = await call('pvw5', P('pvbbb2', { c, o: 'tally', v: { v0_1: 1 } })); ok(r.j && r.j.rate, 'โหวตรัวถูกกัน');
