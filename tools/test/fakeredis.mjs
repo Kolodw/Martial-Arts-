@@ -39,6 +39,8 @@ export function startFake(port) {
     ZCOUNT: (k, lo, hi) => H.ZRANGEBYSCORE(k, lo, hi).length, ZREMRANGEBYRANK: () => 0,
     LPUSH: (k, ...v) => { const e = g(k, 'l', 1); v.forEach(x => e.v.unshift(String(x))); return e.v.length }, RPUSH: (k, ...v) => { const e = g(k, 'l', 1); v.forEach(x => e.v.push(String(x))); return e.v.length },
     LTRIM: (k, a, b) => { const e = g(k, 'l'); if (e) e.v = rng(e.v, a, b); return 'OK' }, LRANGE: (k, a, b) => { const e = g(k, 'l'); return e ? rng(e.v, a, b) : [] }, LLEN: k => { const e = g(k, 'l'); return e ? e.v.length : 0 },
+    LSET: (k, i, v) => { const e = g(k, 'l'); if (!e) return null; i = +i; if (i < 0) i += e.v.length; if (i < 0 || i >= e.v.length) return null; e.v[i] = String(v); return 'OK' },
+    LREM: (k, c, v) => { const e = g(k, 'l'); if (!e) return 0; c = +c; v = String(v); let n = 0; const out = []; for (const x of e.v) { if (x === v && (c === 0 || n < Math.abs(c))) { n++; continue } out.push(x) } e.v = out; return n },
     HSCAN: (k) => { const e = g(k, 'h'); return ['0', e ? [...e.v.entries()].flat() : []] },
     SCAN: () => ['0', []], KEYS: () => [...S.keys()], FLUSHALL: () => { S.clear(); return 'OK' }, INFO: () => 'used_memory:1', DBSIZE: () => S.size,
   };

@@ -212,6 +212,37 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
   r = await call('l6get', P('lga111', { k: 'gift', w: 'murim' })); ok(r.j && r.j.ok && r.j.x === null, 'ไม่ได้ของที่ตัวเองฝาก '+JSON.stringify(r).slice(0,120));
   r = await call('l6get', P('lgb222', { k: 'gift', w: 'murim' })); ok(r.j && r.j.x && r.j.x.it === 'กระบี่หยก' && !('id' in r.j.x), 'คนอื่นได้ของ (ไม่มีรหัสผู้เล่นติดมา)');
   r = await call('l6get', P('lgb222', { k: 'hack', w: 'murim' })); ok(r.j && r.j.err === 'k', 'ชนิดแปลกถูกปฏิเสธ') }
+// ⚡ ประกาศิตฟ้า: ระบบตัดสินเองทั้งหมด (ไม่มีคิวรอบอส) · ผิดชัด = ปัดทันทีพร้อมเหตุผล · เร็วเกินจริง = ด่านพิสูจน์ · ตั๋วทองล็อก 24 ชม. · โดนจับระหว่างล็อก = ดึงคืน ยกให้คนถัดไป
+{ const raw = (...a) => new Promise(res => { let d = ''; const so = require_net().connect(port, '127.0.0.1', () => so.write('*' + a.length + '\r\n' + a.map(x => { x = String(x); return '$' + Buffer.byteLength(x) + '\r\n' + x + '\r\n' }).join(''))); so.on('data', x => { d += x; setTimeout(() => { so.end(); res(d) }, 40) }) });
+  const num = s => +(String(s).match(/^[:$]-?\d+\r\n(-?\d+)?/) || [])[1] || +(String(s).match(/^:(-?\d+)/) || [])[1] || 0;
+  const T0 = Date.now() - 3600e3, Ha = 'hqa111', Hb = 'hqb222', Hc = 'hqc333', Hd = 'hqd444';
+  await raw('SET', 'hq:s', JSON.stringify({ r: 5, q: 3, g: 'darts', t0: T0, ph: 'on' }));
+  const pf = (rv, ext) => Object.assign({ q: 3, ls: T0, a: 20, v: { a: 20, rv } }, ext || {});
+  let j = (await call('hq', P(Ha, { o: 'claim', r: 5, n: 'เอ', pf: pf(1) }))).j; ok(j.no && j.why === 'cond' && /เงื่อนไข/.test(j.wt), 'hq: เงื่อนไขไม่ครบ → ปัดทันทีพร้อมเหตุผล ' + JSON.stringify(j).slice(0, 90));
+  j = (await call('hq', P(Ha, { o: 'claim', r: 5, n: 'เอ', pf: pf(6) }))).j; ok(j.ok && j.auto && j.st === 'ok', 'hq: แก้แล้วส่งใหม่ได้ · ผ่านตรวจทันที ' + JSON.stringify(j).slice(0, 90));
+  let g = (await call('hq', P(Ha, {}))).j; ok(g.ph === 'cd' && g.wn === 'เอ' && g.lk && g.lk.g === 3, 'hq: ผู้พิชิตได้ชื่อทันที ตั๋วทอง 3 ใบล็อกไว้ ' + JSON.stringify({ ph: g.ph, wn: g.wn, lk: g.lk }));
+  ok(num(await raw('GET', 'rrg:' + Ha)) === 0, 'hq: ตั๋วทองยังไม่เข้าระหว่างล็อก');
+  // ด่านพิสูจน์ (ไม่มีข้อมูลตรวจ)
+  j = (await call('hq', P(Hb, { o: 'claim', r: 5, n: 'บี', pf: { q: 3 } }))).j; ok(j.ok && !j.auto && j.tr && j.tr.left === 2, 'hq: ไม่มีข้อมูลตรวจ → ด่านพิสูจน์ ' + JSON.stringify(j).slice(0, 90));
+  let s1 = (await call('hq', P(Hb, { o: 'trs' }))).j; ok(s1.ok && s1.k && s1.g, 'hq: เริ่มด่านพิสูจน์ได้');
+  j = (await call('hq', P(Hb, { o: 'trd', k: s1.k, sc: 1 }))).j; ok(j.ok && !j.pass && j.left === 1, 'hq: ส่งผลเร็วเกินจริง (<6 วิ) ไม่ผ่าน เหลืออีก 1 ครั้ง ' + JSON.stringify(j));
+  s1 = (await call('hq', P(Hb, { o: 'trs' }))).j; await raw('SET', 'hqt:' + Hb, JSON.stringify({ k: s1.k, t: Date.now() - 20e3, r: 5 }));
+  j = (await call('hq', P(Hb, { o: 'trd', k: 'ผิด', sc: 1 }))).j; ok(j.err === 'key', 'hq: รหัสด่านผิดใช้ไม่ได้');
+  await raw('SET', 'hqt:' + Hb, JSON.stringify({ k: s1.k, t: Date.now() - 20e3, r: 5 }));
+  j = (await call('hq', P(Hb, { o: 'trd', k: s1.k, sc: .9 }))).j; ok(j.ok && j.pass && j.st === 'ok', 'hq: ผ่านด่านพิสูจน์ → ได้รางวัลรองทันที ' + JSON.stringify(j));
+  ok(num(await raw('GET', 'rrf:' + Hb)) === 2, 'hq: รางวัลรอง ตั๋วธรรมดา 2 ใบ');
+  // ประวัติน่าสงสัย → ชิงได้แค่รางวัลรอง
+  await raw('LPUSH', 'acsus', JSON.stringify({ fid: Hd, t: Date.now() })); j = (await call('hq', P(Hd, { o: 'claim', r: 5, n: 'ดี', pf: pf(7) }))).j; ok(j.ok && j.nw === 1, 'hq: มีประวัติน่าสงสัย → ได้เฉพาะรางวัลรอง');
+  // โดนจับระหว่างล็อก → ดึงคืน ยกให้คนที่ผ่านถัดไป (บี)
+  await raw('SADD', 'cheaters', Ha); await raw('DEL', 'hq:lk'); await raw('RPUSH', 'hq:lk', JSON.stringify({ u: Ha, n: 'เอ', g: 3, t: 1, r: 5, ct: 0 }));
+  g = (await call('hq', P(Hb, {}))).j; ok(g.wn === 'บี' && g.lk && g.lk.g === 3, 'hq: ดึงตั๋วคืนจากคนโกง ยกตำแหน่งให้คนถัดไป ' + JSON.stringify({ wn: g.wn, lk: g.lk }));
+  ok(num(await raw('GET', 'rrg:' + Ha)) === 0, 'hq: คนโกงไม่ได้ตั๋วทอง');
+  g = (await call('hq', P(Ha, {}))).j; ok(g.my === 'no' && /ล็อก/.test(g.myw), 'hq: คนโกงเห็นเหตุผลที่ไม่ผ่าน ' + g.myw);
+  // ครบ 24 ชม. ไม่มีอะไร → ปลดเอง
+  const lk = (await raw('LRANGE', 'hq:lk', 0, -1)); await raw('DEL', 'hq:lk'); await raw('RPUSH', 'hq:lk', JSON.stringify({ u: Hb, n: 'บี', g: 3, t: 1, r: 5, ct: 0 }));
+  await call('hq', P(Hc, {})); ok(num(await raw('GET', 'rrg:' + Hb)) === 3, 'hq: ครบเวลาล็อก ปลดตั๋วทองให้เอง (ไม่ต้องรอบอส)');
+  g = (await call('hq', P(Hc, { key: 'admk' }))).j; ok(Array.isArray(g.lg) && g.lg.some(x => /ปลดตั๋ว/.test(x.x)) && g.lg.some(x => /ดึงตั๋วคืน/.test(x.x)), 'hq: บอสเห็นสรุปที่ระบบตัดสินไป');
+  j = (await call('hq', P(Hc, { o: 'judge', u: Ha, ok: 1, key: 'admk' }))).j; ok(j.ok && j.r !== 'none' && j.r !== 'done', 'hq: บอสกลับคำตัดสินได้ ' + JSON.stringify(j)) }
 console.log = _log;
 console.log(fail ? `❌ ทดสอบตลาด/เซิร์ฟเวอร์ไม่ผ่าน ${fail}/${n}` : `✅ ทดสอบตลาด/เซิร์ฟเวอร์ ${n} ข้อผ่าน`);
 srv.close(); process.exit(fail ? 1 : 0);

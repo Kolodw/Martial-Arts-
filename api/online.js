@@ -3441,23 +3441,47 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       const rl = async (k, n, ex) => { const c = +(await cmd('INCR', k)) || 1; if (c === 1) await cmd('EXPIRE', k, ex); return c <= n };
       const swAdd = async (u, p) => { try { const s = await cmd('HGET', 'swm:' + MON, u); if (s == null) return; const f = await cmd('HSETNX', 'swq:' + MON, u, 1); await pipe([['HINCRBY', 'sw:' + MON, 'p' + s, p], ['HINCRBY', 'swu:' + MON, u, p], ...(+f === 1 ? [['HINCRBY', 'sw:' + MON, 'a' + s, 1]] : []), ['EXPIRE', 'sw:' + MON, 86400 * 75], ['EXPIRE', 'swu:' + MON, 86400 * 75], ['EXPIRE', 'swq:' + MON, 86400 * 75]]) } catch (e) {} };
       // ---------- ⚡ ประกาศิตฟ้า ----------
-      const HQN = 15, HQ_CD = 3 * 86400e3, HQ_EXP = 7 * 86400e3, HQ_AUTO = 24 * 3600e3, HQ_MG = ['darts', 'drum', 'strike', 'moon', 'stars', 'pounce', 'heart', 'typing'];
+      const HQN = 15, HQ_CD = 3 * 86400e3, HQ_EXP = 7 * 86400e3, HQ_AUTO = 24 * 3600e3, HQ_LOCK = 24 * 3600e3, HQ_TRN = 2, HQ_HARD = ['val', 'q', 'age', 'cond', 'ban'], HQ_TRW = ['fast', 'nov', 'err'], HQ_MG = ['darts', 'drum', 'strike', 'moon', 'stars', 'pounce', 'heart', 'typing'];
       const pub = async () => { try { const [h, w] = await pipe([['GET', 'hq:s'], ['GET', 'wb:s']]); const H = jp(h), Wb = jp(w), hp = +(await cmd('GET', 'wb:hp')) || 0;
         await cmd('SET', 'gq:pub', JSON.stringify({ hq: H ? { r: H.r, ph: H.ph, wn: H.wn || '', nx: H.ph === 'cd' ? H.wt + HQ_CD : 0 } : null, wb: Wb ? { r: Wb.r, ph: Wb.ph, n: Wb.n, pc: Wb.mx ? Math.max(0, Math.round(hp / Wb.mx * 100)) : 0 } : null }), 'EX', 86400 * 10) } catch (e) {} };
       const hqNew = async (S0) => { const r = (S0 ? S0.r : 0) + 1, lq = ((await cmd('LRANGE', 'hq:lq', 0, 4)) || []).map(Number); if (S0 && !lq.includes(S0.q)) lq.unshift(S0.q); // ไม่ซ้ำ 5 รอบล่าสุด
         const can = Array.from({ length: HQN }, (_, i) => i).filter(i => !lq.slice(0, 5).includes(i)), q = can[Math.floor(Math.random() * can.length)];
         const S1 = { r, q, g: HQ_MG[Math.floor(Math.random() * HQ_MG.length)], t0: now, ph: 'on' }; await pipe([['SET', 'hq:s', JSON.stringify(S1)], ['LPUSH', 'hq:lq', q], ['LTRIM', 'hq:lq', 0, 4]]); if (S0 && S0.ph === 'on') await pipe([['LPUSH', 'hq:hof', JSON.stringify({ r: S0.r, q: S0.q, n: '', t: now, x: 1 })], ['LTRIM', 'hq:hof', 0, 49]]); await pub(); return S1 };
-      const hqWin = async (H, c) => { H.ph = 'cd'; H.wt = now; H.wn = c.n; H.wu = c.u; await give(c.u, 0, 3); try { await spAdd(c.u, 200) } catch {} await gfr(c.u, 'f_hq1'); await pipe([['SET', 'hq:s', JSON.stringify(H)], ['LPUSH', 'hq:hof', JSON.stringify({ r: H.r, q: H.q, g: H.g, n: c.n, t: now })], ['LTRIM', 'hq:hof', 0, 49], ['LPUSH', 'hq:rw', c.u], ['LTRIM', 'hq:rw', 0, 1]]); await pub() };
+      // 🔒 ตั๋วทองของผู้พิชิตล็อก 24 ชม. (กรอบ/ชื่อได้ทันที) · ระหว่างนั้นถ้าตัวกันโกงจับได้ → ดึงคืน ยกตำแหน่งให้คนถัดไป · ไม่มีอะไร → ปลดเอง (ไม่ต้องรอบอส)
+      const hqLog = async x => { try { await pipe([['LPUSH', 'hq:log', JSON.stringify({ t: now, x: String(x).slice(0, 160) })], ['LTRIM', 'hq:log', 0, 99]]) } catch (e) {} };
+      const hqFlag = async (u, since) => { try { if (+(await cmd('SISMEMBER', 'cheaters', u))) return 'ban'; const L = ((await cmd('LRANGE', 'acsus', 0, 199)) || []).map(jp).filter(x => x && x.fid === u && !x.info && (+x.t || 0) >= since); return L.length ? 'sus' : '' } catch (e) { return '' } };
+      const hqWin = async (H, c) => { H.ph = 'cd'; H.wt = now; H.wn = c.n; H.wu = c.u; await pipe([['RPUSH', 'hq:lk', JSON.stringify({ u: c.u, n: c.n, g: 3, t: now + HQ_LOCK, r: H.r, ct: c.t })], ['EXPIRE', 'hq:lk', 86400 * 30]]); await hqLog(`⚡ รอบ ${H.r}: ${c.n} พิชิต · ตั๋วทอง 3 ใบล็อก 24 ชม.`); try { await spAdd(c.u, 200) } catch {} await gfr(c.u, 'f_hq1'); await pipe([['SET', 'hq:s', JSON.stringify(H)], ['LPUSH', 'hq:hof', JSON.stringify({ r: H.r, q: H.q, g: H.g, n: c.n, t: now })], ['LTRIM', 'hq:hof', 0, 49], ['LPUSH', 'hq:rw', c.u], ['LTRIM', 'hq:rw', 0, 1]]); await pub() };
+      const hqRelease = async () => { const L = (await cmd('LRANGE', 'hq:lk', 0, 49)) || [];
+        for (const raw of L) { const k = jp(raw); if (!k || now < k.t) continue; if (+(await cmd('LREM', 'hq:lk', 1, raw)) !== 1) continue; // คนอื่นปลดไปแล้ว
+          const f = await hqFlag(k.u, k.ct || 0);
+          if (!f) { await give(k.u, 0, k.g); await hqLog(`🔓 ปลดตั๋วทอง ${k.g} ใบให้ ${k.n} (รอบ ${k.r})`); continue }
+          // ดึงคืน: ผลรอบนั้นไม่นับ · ยกตำแหน่งให้คนที่ผ่านถัดไป
+          await hqLog(`🚫 ดึงตั๋วคืนจาก ${k.n} (รอบ ${k.r}) · ${f === 'ban' ? 'บัญชีถูกแบน' : 'ตัวกันโกงจับได้ระหว่างล็อก'}`);
+          const ck = 'hq:c:' + k.r, CL0 = (await cmd('LRANGE', ck, 0, 19)) || []; const i = CL0.findIndex(x => (jp(x) || {}).u === k.u); if (i >= 0) { const c = jp(CL0[i]); c.st = 'no'; c.why = 'late'; await cmd('LSET', ck, i, JSON.stringify(c)) }
+          await cmd('LREM', 'hq:rw', 0, k.u); let H0 = jp(await cmd('GET', 'hq:s'));
+          const nx = CL0.map(jp).filter(x => x && x.st === 'ok' && x.u !== k.u && !x.nw).sort((a, b) => a.t - b.t)[0];
+          const hof = (await cmd('LRANGE', 'hq:hof', 0, 49)) || []; const hi = hof.findIndex(x => { const y = jp(x); return y && y.r === k.r && !y.x });
+          if (nx) { await pipe([['RPUSH', 'hq:lk', JSON.stringify({ u: nx.u, n: nx.n, g: 3, t: now + HQ_LOCK, r: k.r, ct: nx.t })], ['LPUSH', 'hq:rw', nx.u], ['LTRIM', 'hq:rw', 0, 1]]); await gfr(nx.u, 'f_hq1');
+            if (hi >= 0) { const y = jp(hof[hi]); y.n = nx.n; await cmd('LSET', 'hq:hof', hi, JSON.stringify(y)) } if (H0 && H0.r === k.r) { H0.wn = nx.n; H0.wu = nx.u; await cmd('SET', 'hq:s', JSON.stringify(H0)) } await hqLog(`⚡ ยกตำแหน่งผู้พิชิตรอบ ${k.r} ให้ ${nx.n}`) }
+          else { if (hi >= 0) await cmd('LREM', 'hq:hof', 1, hof[hi]); if (H0 && H0.r === k.r && H0.ph === 'cd') { H0.ph = 'on'; H0.wn = ''; H0.wu = ''; await cmd('SET', 'hq:s', JSON.stringify(H0)) } }
+          await pub() } };
       const hqTick = async () => {
+        try { await hqRelease() } catch (e) {}
         let H = jp(await cmd('GET', 'hq:s'));
         if (!H) return await hqNew(null);
         if (H.ph === 'cd' && now > H.wt + HQ_CD) return await hqNew(H);
         const CL = ((await cmd('LRANGE', 'hq:c:' + H.r, 0, 19)) || []).map(jp).filter(Boolean);
         // ตรวจอัตโนมัติ: แอดมินไม่ได้ตัดสินใน 24 ชม. → ผ่าน (ตามลำดับเวลาที่ส่ง)
         const rw = (await cmd('LRANGE', 'hq:rw', 0, 1)) || [];
-        for (const c of CL) { if (c.st !== 'p') continue; const soft = !c.why || c.why === 'nov' || c.why === 'err'; /* ผ่านตรวจอัตโนมัติ = ทันที · ไม่มีข้อมูลตรวจ (เวอร์ชันเก่า) = ผ่านเองใน 2 ชม. · ผิดเงื่อนไข/น่าสงสัย = แอดมินดูได้ 24 ชม. ไม่งั้นไม่ผ่านเอง */ if (!c.ac && now - c.t <= (soft ? 2 * 3600e3 : HQ_AUTO)) continue; if (!c.ac && !soft) { await hqJudge(H, c.u, 0); H = jp(await cmd('GET', 'hq:s')); continue } if (H.ph !== 'cd' && rw.includes(c.u)) continue; await hqJudge(H, c.u, 1); H = jp(await cmd('GET', 'hq:s')) }
+        // ระบบตัดสินเองทั้งหมด (ไม่มีคิวรอบอส): ผ่านตรวจ = ทันที · ด่านพิสูจน์ไม่มาเล่นใน 24 ชม. = ตก · ผลค้างจากเวอร์ชันก่อน (ไม่มีด่านพิสูจน์) = ตัดสินตามกฎใหม่
+        for (const c of CL) { if (c.st !== 'p') continue;
+          if (!c.ac) { if (c.why === 'tr') { if (now - c.t > HQ_AUTO) { await hqJudge(H, c.u, 0, 'trx'); H = jp(await cmd('GET', 'hq:s')) } continue }
+            if (HQ_HARD.includes(c.why)) { await hqJudge(H, c.u, 0, c.why); H = jp(await cmd('GET', 'hq:s')); continue }
+            if (c.why === 'sus') c.nw = 1; else if (now - c.t <= 2 * 3600e3) continue; }
+          if (H.ph !== 'cd' && rw.includes(c.u)) continue; await hqJudge(H, c.u, 1); H = jp(await cmd('GET', 'hq:s')) }
         if (H.ph === 'on' && !CL.some(c => c.st === 'p') && now > H.t0 + HQ_EXP) return await hqNew(H);
         return H };
+      const HQ_WHY = { nov: 'เวอร์ชันเก่า ไม่มีค่าตรวจ', val: 'ค่าผิดรูป', q: 'โจทย์ไม่ตรง', age: 'อายุไม่ตรง', cond: 'เงื่อนไขไม่ครบ', fast: 'ทำเร็วเกินจริง', ban: 'บัญชีถูกแบน', sus: 'มีประวัติน่าสงสัย 7 วัน', err: 'ตรวจไม่สำเร็จ', tr: 'รอด่านพิสูจน์', trf: 'ด่านพิสูจน์ไม่ผ่าน', trx: 'ไม่มาเล่นด่านพิสูจน์ใน 24 ชม.', late: 'ตัวกันโกงจับได้ระหว่างล็อกตั๋ว' };
       // 🤖 ตรวจผลอัตโนมัติ: เงื่อนไขของโจทย์จากค่าที่ส่งมา + เวลาจริงขั้นต่ำที่ต้องใช้ + ประวัติโกง → ผ่านทันที / ไม่งั้นรอแอดมิน (24 ชม. แล้วผ่านเองเหมือนเดิม)
       const HQR = [
         [v => v.n >= 8, v => 8 * 4], [v => v.bm && v.tot >= 5500, () => 60], [v => v.mw && v.mr >= 4, () => 90], [v => v.rv >= 5, () => 60], [v => v.seed >= 5, () => 60],
@@ -3472,12 +3496,13 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
         if (+(await cmd('SISMEMBER', 'cheaters', id))) return 'ban'; try { if (await cmd('GET', 'ban:' + ip)) return 'ban' } catch {}
         const sus = ((await cmd('LRANGE', 'acsus', 0, 199)) || []).map(jp).filter(x => x && x.fid === id && now - (+x.t || 0) < 7 * 86400e3 && !x.info); if (sus.length) return 'sus';
         return '' } catch { return 'err' } };
-      async function hqJudge(H, u, ok) {
+      async function hqJudge(H, u, ok, why, byAdm) {
         const k = 'hq:c:' + H.r, L = (await cmd('LRANGE', k, 0, 19)) || []; const i = L.findIndex(x => (jp(x) || {}).u === u); if (i < 0) return 'none';
-        const c = jp(L[i]); if (c.st !== 'p') return 'done'; c.st = ok ? 'ok' : 'no'; await cmd('LSET', k, i, JSON.stringify(c));
+        const c = jp(L[i]); if (c.st !== 'p' && !(byAdm && ok && c.st === 'no')) return 'done'; c.st = ok ? 'ok' : 'no'; if (!ok && why) c.why = why; if (ok && byAdm) c.nw = 0; await cmd('LSET', k, i, JSON.stringify(c));
+        await hqLog(`${ok ? '✅' : '❌'} รอบ ${H.r}: ${c.n} ${ok ? 'ผ่าน' : 'ไม่ผ่าน (' + (HQ_WHY[c.why] || c.why || '-') + ')'}${byAdm ? ' · บอสตัดสิน' : ''}`);
         if (!ok) { const rw0 = (await cmd('LRANGE', 'hq:rw', 0, 1)) || [], rest = L.map(jp).filter(x => x && x.st === 'p' && x.u !== u && !rw0.includes(x.u)); if (H.ph === 'chk') { if (rest.length) H.wn = rest[0].n; else { H.ph = 'on'; H.wn = '' } await cmd('SET', 'hq:s', JSON.stringify(H)); await pub() } return 'no' }
         const rw = (await cmd('LRANGE', 'hq:rw', 0, 1)) || [];
-        if (H.ph !== 'cd' && !rw.includes(u)) { await hqWin(H, c); return 'win' }
+        if (H.ph !== 'cd' && !rw.includes(u) && !c.nw) { await hqWin(H, c); return 'win' }
         const nOk = L.map(jp).filter(x => x && x.st === 'ok').length; if (nOk <= 5) { await give(u, 2, 0); await gfr(u, 'f_hq2'); try { await spAdd(u, 50) } catch {} } return 'run' }
       // ---------- 🐉 บอสโลก ----------
       const WBN = [['🐉', 'มังกรเพลิงเก้าหาง'], ['🦂', 'ราชาแมงป่องทะเลทราย'], ['👹', 'อสูรร้อยตา'], ['🐢', 'เต่ายักษ์แบกภูเขา'], ['🦅', 'พญาอินทรีย์สายฟ้า'], ['🕷️', 'แม่นางแมงมุมเงา'], ['🐍', 'งูขาวพันปี'], ['🦍', 'วานรหินผา'], ['🐗', 'หมูป่าเขี้ยวเหล็ก'], ['🦑', 'ปลาหมึกยักษ์ใต้ทะเลลึก'], ['🐻', 'หมีดำกลืนจันทร์'], ['👻', 'เงาเจ้าเมืองไร้หัว'], ['🦇', 'ค้างคาวโลหิตพันปี'], ['🐊', 'จระเข้ราชาบึงดำ']];
@@ -3531,9 +3556,11 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
         const H = await hqTick();
         if (o === 'get') { const [cl, hof, rw] = await pipe([['LRANGE', 'hq:c:' + H.r, 0, 19], ['LRANGE', 'hq:hof', 0, 19], ['LRANGE', 'hq:rw', 0, 1]]);
           const CL = (cl || []).map(jp).filter(Boolean), mine = okId(id) ? CL.find(c => c.u === id) : null;
+          let lk = null; if (okId(id)) { const LK = ((await cmd('LRANGE', 'hq:lk', 0, 49)) || []).map(jp).filter(x => x && x.u === id); if (LK.length) lk = { g: LK.reduce((a, x) => a + (x.g | 0), 0), t: Math.min(...LK.map(x => x.t)) } }
+          const lg = adm ? ((await cmd('LRANGE', 'hq:log', 0, 59)) || []).map(jp).filter(Boolean) : null;
           return res.json({ ok: 1, r: H.r, q: H.q, g: H.g, t0: H.t0, ph: H.ph, wn: H.wn || '', wt: H.wt || 0, nx: H.ph === 'cd' ? H.wt + HQ_CD : H.t0 + HQ_EXP, now, stg: Math.min(2, Math.floor((now - H.t0) / (12 * 3600e3))),
-            cl: CL.filter(c => c.st !== 'no').map(c => ({ n: c.n, st: c.st, t: c.t })).reverse(), my: mine ? mine.st : '', cool: okId(id) && rw.includes(id) ? 1 : 0, hof: (hof || []).map(jp).filter(Boolean),
-            ...(adm ? { adm: CL.map(c => ({ u: c.u, n: c.n, st: c.st, t: c.t, pf: c.pf, why: c.why || '', ac: c.ac ? 1 : 0 })) } : {}) }) }
+            cl: CL.filter(c => c.st !== 'no').map(c => ({ n: c.n, st: c.st === 'p' && c.why === 'tr' ? 'tr' : c.st, t: c.t, nw: c.nw ? 1 : 0 })).reverse(), my: mine ? (mine.st === 'p' && mine.why === 'tr' ? 'tr' : mine.st) : '', myw: mine && mine.st === 'no' ? (HQ_WHY[mine.why] || '') : '', mytr: mine && mine.st === 'p' && mine.why === 'tr' ? { left: HQ_TRN - (mine.tn | 0), exp: mine.t + HQ_AUTO, g: H.g || HQ_MG[(H.r || 0) % HQ_MG.length] } : null, mynw: mine && mine.nw ? 1 : 0, lk, cool: okId(id) && rw.includes(id) ? 1 : 0, hof: (hof || []).map(jp).filter(Boolean),
+            ...(adm ? { adm: CL.map(c => ({ u: c.u, n: c.n, st: c.st, t: c.t, pf: c.pf, why: c.why || '', wt: HQ_WHY[c.why] || '', w0: HQ_WHY[c.w0] || '', ac: c.ac ? 1 : 0, nw: c.nw ? 1 : 0 })), lg, lka: ((await cmd('LRANGE', 'hq:lk', 0, 49)) || []).map(jp).filter(Boolean).map(x => ({ n: x.n, g: x.g, t: x.t, r: x.r })) } : {}) }) }
         if (o === 'claim') {
           if (req.method !== 'POST' || !okId(id)) return res.json({ err: 'id' });
           if (!(await rl('hqr:' + id, 6, 3600))) return res.status(429).json({ err: 'rate' });
@@ -3544,12 +3571,30 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
           const L = ((await cmd('LRANGE', 'hq:c:' + H.r, 0, 19)) || []).map(jp).filter(Boolean);
           if (L.some(c => c.u === id)) return res.json({ ok: 0, dup: 1 });
           if (L.filter(c => c.st !== 'no').length >= 8) return res.json({ ok: 0, full: 1 });
-          const why = await hqAuto(H, pf), c = { u: id, n: nm, t: now, st: 'p', pf: JSON.stringify(pf).slice(0, 600), ...(why ? { why } : { ac: 1 }) };
+          const why = await hqAuto(H, pf);
+          // ❌ ผิดชัดๆ → บอกเหตุผลทันที ไม่เก็บ (แก้แล้วส่งใหม่ได้ · จำกัด 6 ครั้ง/ชม.)
+          if (HQ_HARD.includes(why)) { await hqLog(`❌ รอบ ${H.r}: ${nm} ส่งผลไม่ผ่าน (${HQ_WHY[why]})`); return res.json({ ok: 0, no: 1, why, wt: HQ_WHY[why] }) }
+          // 🧪 เร็วเกินจริง/ไม่มีข้อมูลตรวจ → ด่านพิสูจน์ (เซิร์ฟเวอร์จับเวลาเอง) · 🕵️ มีประวัติน่าสงสัย → ได้แค่รางวัลรอง
+          const tr = HQ_TRW.includes(why), c = { u: id, n: nm, t: now, st: 'p', pf: JSON.stringify(pf).slice(0, 600), ...(tr ? { why: 'tr', w0: why, tn: 0 } : why === 'sus' ? { why, ac: 1, nw: 1 } : { ac: 1 }) };
           await pipe([['RPUSH', 'hq:c:' + H.r, JSON.stringify(c)], ['EXPIRE', 'hq:c:' + H.r, 86400 * 30]]);
-          if (H.ph === 'on' && !((await cmd('LRANGE', 'hq:rw', 0, 1)) || []).includes(id)) { H.ph = 'chk'; H.wn = nm; await cmd('SET', 'hq:s', JSON.stringify(H)); await pub() }
-          let jr = ''; if (!why) { const H2 = await hqTick(); jr = ((await cmd('LRANGE', 'hq:c:' + H2.r, 0, 19)) || []).map(jp).filter(Boolean).find(x => x.u === id)?.st || '' }
-          return res.json({ ok: 1, ph: H.ph, auto: why ? 0 : 1, st: jr }) }
-        if (o === 'judge') { if (!adm) return res.status(403).json({ err: 'admin' }); const r = await hqJudge(H, String(b.u || ''), +b.ok ? 1 : 0); return res.json({ ok: 1, r }) }
+          await hqLog(`📨 รอบ ${H.r}: ${nm} ส่งผล · ${tr ? 'ต้องผ่านด่านพิสูจน์ (' + HQ_WHY[why] + ')' : why === 'sus' ? 'มีประวัติน่าสงสัย → ชิงได้เฉพาะรางวัลรอง' : 'ผ่านตรวจอัตโนมัติ'}`);
+          if (H.ph === 'on' && !c.nw && !((await cmd('LRANGE', 'hq:rw', 0, 1)) || []).includes(id)) { H.ph = 'chk'; H.wn = nm; await cmd('SET', 'hq:s', JSON.stringify(H)); await pub() }
+          let jr = ''; if (!tr) { const H2 = await hqTick(); jr = ((await cmd('LRANGE', 'hq:c:' + H2.r, 0, 19)) || []).map(jp).filter(Boolean).find(x => x.u === id)?.st || '' }
+          return res.json({ ok: 1, ph: H.ph, auto: tr ? 0 : 1, st: jr, tr: tr ? { g: H.g || HQ_MG[0], left: HQ_TRN } : null, nw: why === 'sus' ? 1 : 0 }) }
+        // 🧪 ด่านพิสูจน์: เริ่ม (เซิร์ฟเวอร์ออกรหัส+จดเวลา) → เล่นมินิเกมของรอบ → ส่งผล (ต้องใช้เวลาจริงอย่างน้อย 6 วิ ไม่เกิน 15 นาที · คะแนน ≥ 80%) · พลาดได้ 1 ครั้ง
+        if (o === 'trs' || o === 'trd') {
+          if (req.method !== 'POST' || !okId(id)) return res.json({ err: 'id' });
+          const ck = 'hq:c:' + H.r, L = (await cmd('LRANGE', ck, 0, 19)) || []; const i = L.findIndex(x => (jp(x) || {}).u === id); const c = i >= 0 ? jp(L[i]) : null;
+          if (!c || c.st !== 'p' || c.why !== 'tr') return res.json({ ok: 0, err: 'none' });
+          if (o === 'trs') { if (!(await rl('hqts:' + id, 4, 3600))) return res.status(429).json({ err: 'rate' }); const k = Math.random().toString(36).slice(2, 12), g = H.g || HQ_MG[(H.r || 0) % HQ_MG.length];
+            await cmd('SET', 'hqt:' + id, JSON.stringify({ k, t: now, r: H.r }), 'EX', 1800); return res.json({ ok: 1, k, g, left: HQ_TRN - (c.tn | 0) }) }
+          const T = jp(await cmd('GET', 'hqt:' + id)); if (!T || T.k !== String(b.k || '') || T.r !== H.r) return res.json({ ok: 0, err: 'key' }); await cmd('DEL', 'hqt:' + id);
+          const el = now - T.t, sc = Math.max(0, Math.min(1, +b.sc || 0)), pass = el >= 6000 && el <= 900e3 && sc >= .8;
+          c.tn = (c.tn | 0) + 1; if (pass) { c.ac = 1; c.why = 'trok' } await cmd('LSET', ck, i, JSON.stringify(c));
+          if (pass) { await hqLog(`🧪 รอบ ${H.r}: ${c.n} ผ่านด่านพิสูจน์ (${Math.round(sc * 100)}% · ${Math.round(el / 1000)} วิ)`); const H2 = await hqTick(); const st2 = (((await cmd('LRANGE', ck, 0, 19)) || []).map(jp).find(x => x && x.u === id) || {}).st || ''; return res.json({ ok: 1, pass: 1, st: st2, ph: H2.ph }) }
+          if (c.tn >= HQ_TRN) { await hqJudge(H, id, 0, 'trf'); return res.json({ ok: 1, pass: 0, left: 0 }) }
+          await hqLog(`🧪 รอบ ${H.r}: ${c.n} พลาดด่านพิสูจน์ ${c.tn}/${HQ_TRN}`); return res.json({ ok: 1, pass: 0, left: HQ_TRN - c.tn }) }
+        if (o === 'judge') { if (!adm) return res.status(403).json({ err: 'admin' }); const r = await hqJudge(H, String(b.u || ''), +b.ok ? 1 : 0, +b.ok ? '' : 'adm', 1); return res.json({ ok: 1, r }) }
         if (o === 'skip') { if (!adm) return res.status(403).json({ err: 'admin' }); const N = await hqNew(H); return res.json({ ok: 1, r: N.r }) }
         return res.json({ err: 'op' });
       }
