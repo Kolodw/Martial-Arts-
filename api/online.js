@@ -1765,7 +1765,20 @@ module.exports = async (req, res) => {
       const LIM = [{ sl: 1, f: 1, r: 1, c: 4 }, { sl: 3, f: 2, r: 2, c: 8 }, { sl: 5, f: 3, r: 3, c: 8 }, { sl: 10, f: 4, r: 4, c: 8 }];
       const c = cd(b.c), key = 'pv:' + c;
       const stat = async cs => { if (!cs.length) return []; const r = await pipe(cs.map(x => ['HMGET', 'pvs:' + x, 'pl', 'fin', 'lk', 'vk', 'm_fun', 'm_sad', 'm_dark', 'm_twist'])); return (r || []).map(v => { v = Array.isArray(v) ? v : (v && v.result) || []; return { pl: +v[0] || 0, fin: +v[1] || 0, lk: +v[2] || 0, vk: +v[3] || 0, md: { fun: +v[4] || 0, sad: +v[5] || 0, dark: +v[6] || 0, twist: +v[7] || 0 } } }) };
-      const pub = (P, s) => ({ c: P.c, n: P.n, d: P.d, b: P.b, f: P.f, r: P.r, st: P.st, bg: P.bg || '', col: P.col, tr: P.tr | 0, un: P.un, t: P.t, e: P.e || 'none', g: P.g || 'power', df: P.df || 'normal', m: P.m || '', a: P.a || '', v: P.v || null, x: P.x || null, ver: P.ver || 1, upn: P.upn || '', upt: P.upt || P.t, uh: P.uh || '', fk: P.fk || null, con: P.con || [], evn: (P.ev || []).length, eva: P.eva ? 1 : 0, vk: s ? s.vk : 0, pl: s ? s.pl : 0, fin: s ? s.fin : 0, lk: s ? s.lk : 0, md: s ? s.md : null });
+      // 🧠 ตัวสร้างโลกชั้นลึก (w/pv3.js) — ตรวจรูปแบบ + จำกัดขนาด (เพดานสูงสุดของระดับผู้สร้าง)
+const sanP3 = q => { try { if (!q || typeof q !== 'object') return null; const A = (x, m) => (Array.isArray(x) ? x : []).slice(0, m), T = (x, m) => clean(x, m) || '', N = (x, lo, hi) => Math.max(lo, Math.min(hi, Math.round(+x || 0)));
+  const EF = e => { const o = {}; for (const [k, m] of [['fame', 40], ['karma', 20], ['int', 10], ['cha', 10], ['hp', 30]]) { const v = N((e || {})[k], -m, m); if (v) o[k] = v } return o };
+  const RLK = ['friend', 'lover', 'rival', 'mentor', 'enemy', 'kin'], PSK = ['warm', 'cold', 'sly', 'wild', 'shy', 'proud'], STK = ['age', 'fame', 'karma', 'int', 'cha', 'cs0', 'cs1', 'nr', 'nl'];
+  const px = A(q.px, 4).map(String).filter(s => /^[0-8]{256}$/.test(s));
+  const p = {
+   tb: A(q.tb, 4).map(t => ({ n: T(t && t.n, 16), it: A(t && t.it, 12).map(x => T(x, 30)).filter(Boolean) })).filter(t => t.n),
+   tp: A(q.tp, 6).map(t => ({ t: T(t && t.t, 40), x: T(t && t.x, 200), a: [N((t && t.a || [])[0], 0, 120), N((t && t.a || [])[1] == null ? 120 : t.a[1], 0, 120)], o: A(t && t.o, 3).map(o => ({ t: T(o && o.t, 40), e: EF(o && o.e), l: T(o && o.l, 120) })).filter(o => o.t) })).filter(t => t.t && t.o.length),
+   np: A(q.np, 6).map(n => ({ n: T(n && n.n, 20), ic: T(n && n.ic, 4), rl: RLK.includes(n && n.rl) ? n.rl : 'friend', ps: PSK.includes(n && n.ps) ? n.ps : 'warm', b: T(n && n.b, 80), px: (v => v < px.length ? v : -1)(N(n && n.px, -1, 99)) })).filter(n => n.n),
+   ru: A(q.ru, 6).map(r => ({ k: STK.includes(r && r.k) ? r.k : 'age', op: r && r.op === '<=' ? '<=' : '>=', v: N(r && r.v, -9999, 99999), k2: STK.includes(r && r.k2) ? r.k2 : '', op2: r && r.op2 === '<=' ? '<=' : '>=', v2: N(r && r.v2, -9999, 99999), d: ['tp', 'ev', 'np'].includes(r && r.d) ? r.d : 'tp', i: N(r && r.i, 0, 29), rep: r && +r.rep ? 1 : 0 })),
+   og: A(q.og, 4).map(o => ({ n: T(o && o.n, 20), ic: T(o && o.ic, 4), d: T(o && o.d, 60), e: EF(o && o.e), ed: T(o && o.ed, 80) })).filter(o => o.n),
+   px };
+  return (p.tb.length || p.tp.length || p.np.length || p.ru.length || p.og.length || p.px.length) ? p : null } catch (e) { return null } };
+const pub = (P, s) => ({ c: P.c, n: P.n, d: P.d, b: P.b, f: P.f, r: P.r, st: P.st, bg: P.bg || '', col: P.col, tr: P.tr | 0, un: P.un, t: P.t, e: P.e || 'none', g: P.g || 'power', df: P.df || 'normal', m: P.m || '', a: P.a || '', v: P.v || null, x: P.x || null, ver: P.ver || 1, upn: P.upn || '', upt: P.upt || P.t, uh: P.uh || '', fk: P.fk || null, con: P.con || [], evn: (P.ev || []).length, eva: P.eva ? 1 : 0, vk: s ? s.vk : 0, pl: s ? s.pl : 0, fin: s ? s.fin : 0, lk: s ? s.lk : 0, md: s ? s.md : null });
       const wk = 'pvz:hot:' + week();
       if (a === 'pvls') {
         const k = String(b.k || 'hot');
@@ -1845,7 +1858,7 @@ module.exports = async (req, res) => {
             if (q.y === 'quiz') { o.qs = A(q.qs, 5).map(z => z && clean(z.q, 120) ? { q: clean(z.q, 120), a: A(z.a, 4).map(t => clean(t, 40)), c: Math.max(0, Math.min(3, Math.round(+z.c || 0))) } : null).filter(z => z && z.a.filter(Boolean).length >= 2 && z.a[z.c]); if (!o.qs.length) return null }
             return o }).filter(Boolean);
           const rn = A(b.x.rn, XL.gl).map(q => q && clean(q.f, 20) && clean(q.t, 20) ? { f: clean(q.f, 20), t: clean(q.t, 20) } : null).filter(Boolean);
-          x = { sp, lg, ic, it, ch, en, cap, tw, bgp, ttl, cs, ends, sf: sf.length >= 2 ? sf : [], gl, fa: fa.length >= 2 ? fa : [], rl, lo, mg, vq, vx, pl, sa, gd, rc, pat, frm, rn, ce, cst, cf, cr, cg, vrc, vtc, mk, r2: b.x.r2 ? 1 : 0 };
+          x = { sp, lg, ic, it, ch, en, cap, tw, bgp, ttl, cs, ends, sf: sf.length >= 2 ? sf : [], gl, fa: fa.length >= 2 ? fa : [], rl, lo, mg, vq, vx, pl, sa, gd, rc, pat, frm, rn, ce, cst, cf, cr, cg, vrc, vtc, mk, r2: b.x.r2 ? 1 : 0, p3: sanP3(b.x.p3) };
           // 🎬 ฉากเปิด · 🎵 ดนตรี · 📚 ภาคต่อ · 🧩 ความลับของโลก
           { const MU = ['', 'op', 'sad', 'win', 'arc', 'ed', 'gong', 'drum']; x.op = A(b.x.op, 3).map(t => clean(t, 90)); const mu = b.x.mu || {}; x.mu = { st: MU.includes(mu.st) ? mu.st : '', en: MU.includes(mu.en) ? mu.en : '' };
             x.mp = ['', 'land', 'sea', 'sky', 'city', 'desert', 'snow'].includes(b.x.mp) ? b.x.mp : '';
