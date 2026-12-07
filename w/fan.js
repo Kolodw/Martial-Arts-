@@ -1154,6 +1154,12 @@ function hud(K){const d=WD[K.w],m=Math.round(K.mp),mm=Math.round(K.mpM),B=K.bt||
  ${bar('hp','❤️',hp,hm,`${fmt(hp)}/${fmt(hm)}`)}${bar('mp','💠',m,mm,`${m}/${mm}`)}${K.dark>=10?bar('dk','🌑',K.dark,100,K.dark):''}
  <div class="fhS"><div><b>${fmt(Math.round(S.power||K.pw))}</b>พลัง</div><div><b>${fmt(S.int|0)}</b>ปัญญา</div><div><b>${fmt(S.cha|0)}</b>เสน่ห์</div><div><b>${K.rep}</b>ชื่อเสียง</div></div>
  <div class="fhC">${ch.join('')}</div>`}
+/* ค่าประจำโลก ให้คนอื่นเห็นในทำเนียบ */
+(window._wgX=window._wgX||{}).fan=()=>{const K=FN();if(!K)return null;const d=WD[K.w]||{},B=K.bt||{};
+ const st=d.g==='aca'?(K.f.expelled?'ถูกไล่ออก':K.grad?'จบการศึกษา':`ปี ${Math.max(1,age()-d.a0)} · อันดับ ${K.rank}/60`):(K.w==='hero'?`อันดับผู้กล้า ${K.rank}/30`:K.f.guild?'นักผจญภัยกิลด์':'คนในสลัม');
+ const lv=Math.max(1,Math.round(Math.pow(Math.max(1,+K.pw||+S.power||1)/6,.62)));let sk='';try{sk=K.sk?(K.w==='lost'?(()=>{const x=SK.lost.find(y=>y[0]===K.sk)||SK.lost[0];return `${x[1]} ${x[2]} Lv${K.skL}`})():K.w==='trash'?`🗑️ ${TRUE_SK[K.sk][K.skL-1]} Lv${K.skL}`:(()=>{const x=SK.hero.find(y=>y[0]===K.sk);return x?`${x[1]} ${x[2]}`:''})()):''}catch(e){}
+ const r=[[d.ic||'✨','โลก',d.n||'-'],['📜','สถานะ',st],['⭐','เลเวล','Lv '+lv],K.rare?[RARE[K.rare][0],'ความหายาก',RARE[K.rare][1]]:[EL[K.el]?EL[K.el][0]:'✨','ธาตุ',EL[K.el]?EL[K.el][1]:'-']];
+ if(B.race)r.push([B.race.ic,'เผ่า',B.race.n]);if(sk)r.push(['🌀','สกิล',sk.replace(/^\S+\s/,'')]);r.push(['💠','มานาสูงสุด',fmt(Math.round(K.mpM||0))]);if(K.rep!=null)r.push(['🏅','ชื่อเสียงในโลกนี้',fmt(Math.round(K.rep))]);if(B.curse)r.push([B.curse.ic,'คำสาป',B.curse.n]);return r.slice(0,9)};
 {const _py=passYear;passYear=function(){if(window._wrOn)return;if(on()){try{fanYear()}catch(e){console.error('fanYear',e);S.age++;saveGame()}return}return _py.apply(this,arguments)}}
 {const _fo=focusOK;focusOK=function(k){if(on())return fList(FN()).some(f=>f[0]===k);if(/^fa_/.test(String(k)))return false;return _fo.apply(this,arguments)}}
 {const _af=autoFocus;autoFocus=function(){if(on()){const K=FN(),L=fList(K).map(f=>f[0]);if(S.hp<S.maxHp*.4)S.focus='fa_rest';else if(K.w==='trash'&&K.skL<5&&rnd()<.4)S.focus='fa_sk';else if(school(K)&&rnd()<.5)S.focus='fa_cls';else S.focus=pick(L.filter(x=>x!=='fa_rest'));return}return _af.apply(this,arguments)}}

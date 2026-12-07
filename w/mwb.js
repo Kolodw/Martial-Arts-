@@ -1476,6 +1476,11 @@ function lifeYear(M){const l=Ls(M);_lq=0;{const nw=(S.money||0)+l.inv.f+l.inv.s+
 {const _yc=mwYearCost;mwYearCost=function(M){const c=_yc.apply(this,arguments);if(lOn(M)&&M.L&&M.L.cpi>1){c.mon=Math.round(c.mon*M.L.cpi);c.yr=c.mon*12+c.mort}return c}}
 // ---------- หน้า "ชีวิต" ----------
 const EDN=['ไม่มีวุฒิ','ม.ปลาย','ปวส.','ปริญญาตรี','ปริญญาโท'];
+/* ค่าประจำโลก (ชีวิตคนธรรมดายุคปัจจุบัน) ให้คนอื่นเห็นในทำเนียบ */
+(window._wgX=window._wgX||{}).mw=()=>{const M=S&&S.mw;if(!M||!lOn(M))return null;const l=Ls(M),r=[];const J=M.job&&LJ[M.job.id];
+ r.push(J?[J.ic,'อาชีพ',J.n]:['💼','อาชีพ',S.age<18?'วัยเรียน':'ยังไม่มีงานประจำ']);r.push(['🎓','วุฒิ',EDN[l.edu]||'-']);if(l.inc&&S.age>=18)r.push(['💵','รายได้ต่อปี',fmt(Math.round(l.inc))+' บาท']);
+ let net=0;try{const inv=l.inv.f+l.inv.s+l.inv.c;net=(S.money||0)+inv+(mwAst(M).save||0)-l.debt-l.loan}catch(e){net=S.money||0}r.push(['🏦','ทรัพย์สินสุทธิ',fmt(Math.round(net))+' บาท']);
+ r.push(['💞','คู่ชีวิต',M.sp?'มีคู่ชีวิต':'โสด']);r.push(['🍼','ลูก',kn(l)+' คน']);if(l.sk>=1)r.push(['💻','ทักษะเทค',Math.round(l.sk)]);if(l.fl&&l.fl.hob)r.push(['🎨','งานอดิเรก',String(l.fl.hob).slice(0,24)]);return r.slice(0,8)};
 function bar(v,c){return`<div style="height:8px;border-radius:4px;background:rgba(128,128,128,.25);overflow:hidden"><div style="width:${cl(v,0,100)}%;height:100%;background:${c}"></div></div>`}
 window.openLife=function(){const M=S&&S.mw;if(!M)return;if(!lOn(M))return toast('ระบบนี้เปิดเฉพาะชีวิตในไทยตอนนี้');const l=Ls(M),B=(f,t,d)=>`<button class="gbtn jobA" ${d?'disabled style="opacity:.5"':''} onclick="${f}">${t}</button>`;
  const inv=l.inv,tot=inv.f+inv.s+inv.c,cash=S.money||0,net=cash+tot+(mwAst(M).save||0)-l.debt-l.loan;

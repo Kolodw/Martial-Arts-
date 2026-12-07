@@ -42896,3 +42896,6 @@ try{wLoad('tx').catch(()=>setTimeout(()=>wLoad('tx').catch(()=>{}),4000))}catch(
 // BLOCK 373: 📌 กระดานหน้าเมือง (w/board.js) — การ์ดลอยหน้าแรกวันละครั้ง + กระดานเต็ม (บอสโลก · โลกผู้เล่นฮิต · โลกยอดนิยม · ประกาศ) · ข้อมูลจริงเท่านั้น
 // ============================================================
 try{setTimeout(()=>wLoad('board').catch(()=>setTimeout(()=>wLoad('board').catch(()=>{}),5000)),2500)}catch(e){console.error('block373',e)}
+
+/* 📊 ค่าประจำโลกในทำเนียบ (ทุกโลก) → w/wg.js */
+try{setTimeout(()=>{try{wLoad('wg').catch(()=>setTimeout(()=>{try{wLoad('wg').catch(()=>{})}catch(e){}},8000))}catch(e){}},4000)}catch(e){console.error('wg load',e)}
