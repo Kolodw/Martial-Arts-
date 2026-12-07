@@ -7,6 +7,7 @@
 2. `node tools/check.mjs` ต้องขึ้น ✅ ผ่าน (ไวยากรณ์ · เครื่องหมายชนกันของ git · ตัวห่อฟังก์ชันกลาง · เลข BLOCK ซ้ำ)
 3. แก้ระบบที่กระทบการเดินปี/ตัวเลือก/หน้าจอหลัก → รัน `bash tools/gate.sh` (บอตเล่นจริง 6 โลก) ต้องผ่าน
 4. ห้ามแตะ CHANGELOG / บันทึกอัปเดต จนกว่าบอสจะสั่ง
+   - ⚠️ เปลี่ยน `VERSION` ใน app.js = ส่งแจ้งเตือน push ถึงทุกเครื่องที่เปิดรับอัตโนมัติ (ครั้งเดียวต่อเวอร์ชัน · `updPush` ใน api/online.js · ใช้หัวข้อ t/sub ของรายการบนสุด) → เปลี่ยนเลขเฉพาะตอนขึ้นบันทึกอัปเดตจริง
 
 ## ห้ามห่อฟังก์ชันกลางเพิ่ม (เครื่องตรวจจะไม่ให้ผ่าน)
 `passYear render openMenu startLife endGame choice choiceRun addFeed log modal closeM checkDeath mwYear randomEvent loadGame saveGame`

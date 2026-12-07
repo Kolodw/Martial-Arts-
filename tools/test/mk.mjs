@@ -67,6 +67,12 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
   ok(r.j && r.j.ok, 'สร้างโลกมีตัวเอกได้: ' + JSON.stringify(r.j).slice(0, 80)); const c = r.j && r.j.c; r = await call('pvget', P('pvbbb2', { c })); const X = (r.j && r.j.P && r.j.P.x) || {}, h = X.hr || {};
   ok(X.sa === 80 && h.n === 'หลิวเฟิงscript' && h.lk === 'story' && h.ps === 'wild' && h.lo.hs === 8 && h.lo.sk === -1 && h.lo.ol === '' && h.lo.hat === 'mask', 'ตัวเอก: ชื่อถูกล้าง · ค่าถูกจำกัด · อายุเริ่ม ≤80');
   ok((h.bg||[]).length === 1 && h.bg[0].a === 80 && h.bg[0].ch.length === 3 && h.bg[0].ch[1].kd === '' && h.bg[0].ch[1].k === '' && h.tie.length === 2 && h.tie[1].rl === 'kin' && h.tie[1].st === 'alive' && !/</.test(h.tie[0].ic), 'ตัวเอก: ประวัติ/ทางแยก/คนสำคัญถูกตรวจ') }
+// 📜 แจ้งเตือนอัปเดตอัตโนมัติ: ping v ใหม่ → อ่าน app.js บนเว็บครั้งเดียว · เลขไม่ตรง app.js = ไม่จด · v เดิมไม่อ่านซ้ำ
+{ const _f = globalThis.fetch; let nf = 0; globalThis.fetch = async (u, o) => { if (String(u).includes('/app.js')) { nf++; return new Response("const VERSION='77.2';\nconst CHANGELOG=[\n  {v:'77.2',d:'x',s:'mid',t:'หัวข้อทดสอบ',sub:'รายละเอียด',it:[]}]") } return _f(u, o) };
+  r = await call('ping', null, { id: 'ppp111', v: '77.2' }); ok(r.st === 200 && nf === 1, 'ping v ใหม่อ่าน app.js 1 ครั้ง (' + nf + ')');
+  r = await call('ping', null, { id: 'ppp111', v: '77.2' }); ok(r.st === 200 && nf === 1, 'ping v เดิมไม่อ่านซ้ำ (' + nf + ')');
+  r = await call('ping', null, { id: 'ppp111', v: '77.1' }); ok(r.st === 200 && nf === 1, 'ping v เก่ากว่าไม่ทำอะไร');
+  globalThis.fetch = _f }
 console.log = _log;
 console.log(fail ? `❌ ทดสอบตลาด/เซิร์ฟเวอร์ไม่ผ่าน ${fail}/${n}` : `✅ ทดสอบตลาด/เซิร์ฟเวอร์ ${n} ข้อผ่าน`);
 srv.close(); process.exit(fail ? 1 : 0);

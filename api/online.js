@@ -822,6 +822,29 @@ async function noteTo(pid, msg) {
 // 🏮 เป้าร่วมรายสัปดาห์ปรับตามยอดสัปดาห์ก่อน (ยอดน้อย = ใช้ค่าเริ่ม 150/600/1500)
 const cgTiers = p => { const r = (x, s) => Math.max(s, Math.round(x / 50) * 50); return p >= 400 ? [r(p * .2, 100), r(p * .6, 300), r(p * 1.05, 600)] : [150, 600, 1500] };
 const withCap = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r({ cap: 1 }), ms))]);
+// 📜 แจ้งเตือนอัปเดตอัตโนมัติ (ping ด้วย v ใหม่) · เลขต้องตรงกับ VERSION ใน app.js ที่ขึ้นเว็บจริง · ส่งครั้งเดียวต่อเวอร์ชัน (pushver)
+const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0 } return false };
+async function updHead() {
+  const r = await fetch((process.env.SITE_URL || 'https://www.1inanovel.com') + '/app.js?t=' + Date.now(), { headers: { Range: 'bytes=0-200000' }, cache: 'no-store' });
+  if (!r.ok || !r.body) return '';
+  const rd = r.body.getReader(), dec = new TextDecoder(); let t = '';
+  while (t.length < 200000) { const { done, value } = await rd.read(); if (done) break; t += dec.decode(value, { stream: true }) }
+  try { await rd.cancel() } catch (e) {}
+  return t;
+}
+async function updPush(cv) {
+  const last = await cmd('GET', 'pushver'); if (last && !verGt(cv, last)) { global._updPv = last; return }
+  if (!(await cmd('SET', 'pushverl:' + cv, 1, 'NX', 'EX', 600))) return;
+  if (!(await cmd('SET', 'pushverf', 1, 'NX', 'EX', 20))) { await cmd('DEL', 'pushverl:' + cv); return }
+  const src = await updHead(), m = /const VERSION='([^']+)'/.exec(src);
+  if (!m || m[1] !== cv) return;
+  if (!(await cmd('SET', 'pushver', cv))) return; global._updPv = cv;
+  const e = /\{v:'([^']+)'[^\n]*?\bt:'([^']*)'(?:,sub:'([^']*)')?/.exec(src.slice(src.indexOf('const CHANGELOG')));
+  const tt = e && e[1] === cv ? e[2] : '', sb = e && e[1] === cv ? e[3] || '' : '';
+  if (!VAPID_PRIV || !VAPID_PUB) return;
+  const body = (tt ? tt + (sb ? ' — ' + sb : '') : 'มีอะไรใหม่ในเกม แตะเพื่อดูบันทึกอัปเดต').replace(/<[^>]+>/g, '');
+  await withCap(pushHashes(await cmd('HKEYS', 'push'), { t: '📜 อัปเดต v' + cv + ' มาแล้ว', b: body.length > 180 ? body.slice(0, 178) + '…' : body, u: '/?go=upd', g: 'upd' + cv }), 25000);
+}
 
 // ============================================================
 // 🏯 สำนักผู้เล่น: เลเวล · ภารกิจ · บอสบุก · วิชาลับ · หอตำนาน · ตำแหน่ง · ส่งพร · สงคราม · ตราสำนัก
@@ -2229,6 +2252,8 @@ const pub = (P, s) => ({ c: P.c, n: P.n, d: P.d, b: P.b, f: P.f, r: P.r, st: P.s
       return res.json(Object.assign({ ok: 1, n }, r0));
     }
     if (a === 'ping') {
+      // 📜 แจ้งเตือนอัปเดตอัตโนมัติ: เครื่องแรกที่ ping ด้วยเวอร์ชันใหม่ → ตรวจกับ app.js จริงบนเว็บ (กันเลขปลอม) → ส่ง push ถึงทุกเครื่องที่เปิดรับ ครั้งเดียวต่อเวอร์ชัน
+      try { const cv = String(qOf(req).v || ''); if (/^\d{1,3}(\.\d{1,3}){1,2}$/.test(cv) && verGt(cv, global._updPv || '0')) await updPush(cv) } catch (e) {}
       if (okId(id)) {
         try { await cmd('SET', 'seen:' + id, 1, 'EX', 86400 * 30) } catch {}
         const ua = String(req.headers['user-agent'] || '');
