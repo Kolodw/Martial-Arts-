@@ -1768,16 +1768,17 @@ module.exports = async (req, res) => {
       // 🧠 ตัวสร้างโลกชั้นลึก (w/pv3.js) — ตรวจรูปแบบ + จำกัดขนาด (เพดานสูงสุดของระดับผู้สร้าง)
 const sanP3 = q => { try { if (!q || typeof q !== 'object') return null; const A = (x, m) => (Array.isArray(x) ? x : []).slice(0, m), T = (x, m) => clean(x, m) || '', N = (x, lo, hi) => Math.max(lo, Math.min(hi, Math.round(+x || 0)));
   const EF = e => { const o = {}; for (const [k, m] of [['fame', 40], ['karma', 20], ['int', 10], ['cha', 10], ['hp', 30]]) { const v = N((e || {})[k], -m, m); if (v) o[k] = v } return o };
-  const RLK = ['friend', 'lover', 'rival', 'mentor', 'enemy', 'kin'], PSK = ['warm', 'cold', 'sly', 'wild', 'shy', 'proud'], STK = ['age', 'fame', 'karma', 'int', 'cha', 'cs0', 'cs1', 'nr', 'nl'];
+  const RLK = ['friend', 'lover', 'rival', 'mentor', 'enemy', 'kin'], PSK = ['warm', 'cold', 'sly', 'wild', 'shy', 'proud'], STK = ['age', 'fame', 'karma', 'int', 'cha', 'cs0', 'cs1', 'nr', 'nl', 'pt'];
   const px = A(q.px, 4).map(String).filter(s => /^[0-8]{256}$/.test(s));
   const p = {
    tb: A(q.tb, 4).map(t => ({ n: T(t && t.n, 16), it: A(t && t.it, 12).map(x => T(x, 30)).filter(Boolean) })).filter(t => t.n),
-   tp: A(q.tp, 6).map(t => ({ t: T(t && t.t, 40), x: T(t && t.x, 200), a: [N((t && t.a || [])[0], 0, 120), N((t && t.a || [])[1] == null ? 120 : t.a[1], 0, 120)], o: A(t && t.o, 3).map(o => ({ t: T(o && o.t, 40), e: EF(o && o.e), l: T(o && o.l, 120) })).filter(o => o.t) })).filter(t => t.t && t.o.length),
+   tp: A(q.tp, 6).map(t => ({ t: T(t && t.t, 40), x: T(t && t.x, 200), a: [N((t && t.a || [])[0], 0, 120), N((t && t.a || [])[1] == null ? 120 : t.a[1], 0, 120)], o: A(t && t.o, 3).map(o => ({ t: T(o && o.t, 40), e: EF(o && o.e), l: T(o && o.l, 120), pt: N(o && o.pt, -3, 3) })).filter(o => o.t) })).filter(t => t.t && t.o.length),
    np: A(q.np, 6).map(n => ({ n: T(n && n.n, 20), ic: T(n && n.ic, 4), rl: RLK.includes(n && n.rl) ? n.rl : 'friend', ps: PSK.includes(n && n.ps) ? n.ps : 'warm', b: T(n && n.b, 80), px: (v => v < px.length ? v : -1)(N(n && n.px, -1, 99)) })).filter(n => n.n),
    ru: A(q.ru, 6).map(r => ({ k: STK.includes(r && r.k) ? r.k : 'age', op: r && r.op === '<=' ? '<=' : '>=', v: N(r && r.v, -9999, 99999), k2: STK.includes(r && r.k2) ? r.k2 : '', op2: r && r.op2 === '<=' ? '<=' : '>=', v2: N(r && r.v2, -9999, 99999), d: ['tp', 'ev', 'np'].includes(r && r.d) ? r.d : 'tp', i: N(r && r.i, 0, 29), rep: r && +r.rep ? 1 : 0 })),
    og: A(q.og, 4).map(o => ({ n: T(o && o.n, 20), ic: T(o && o.ic, 4), d: T(o && o.d, 60), e: EF(o && o.e), ed: T(o && o.ed, 80) })).filter(o => o.n),
-   px };
-  return (p.tb.length || p.tp.length || p.np.length || p.ru.length || p.og.length || p.px.length) ? p : null } catch (e) { return null } };
+   px, pc: ['slow', 'norm', 'fast'].includes(q.pc) ? q.pc : 'norm', bf: Math.max(20, Math.min(100, Math.round(+q.bf || 100))),
+   wg: q.wg && typeof q.wg === 'object' && T(q.wg.n, 30) ? { n: T(q.wg.n, 30), c: A(q.wg.c, 3).map(c => ({ k: STK.includes(c && c.k) ? c.k : 'pt', op: c && c.op === '<=' ? '<=' : '>=', v: N(c && c.v, -9999, 99999) })), by: N(q.wg.by, 0, 120), ok: T(q.wg.ok, 120), no: T(q.wg.no, 120) } : null };
+  return (p.tb.length || p.tp.length || p.np.length || p.ru.length || p.og.length || p.px.length || p.wg || p.pc !== 'norm' || p.bf < 100) ? p : null } catch (e) { return null } };
 const pub = (P, s) => ({ c: P.c, n: P.n, d: P.d, b: P.b, f: P.f, r: P.r, st: P.st, bg: P.bg || '', col: P.col, tr: P.tr | 0, un: P.un, t: P.t, e: P.e || 'none', g: P.g || 'power', df: P.df || 'normal', m: P.m || '', a: P.a || '', v: P.v || null, x: P.x || null, ver: P.ver || 1, upn: P.upn || '', upt: P.upt || P.t, uh: P.uh || '', fk: P.fk || null, con: P.con || [], evn: (P.ev || []).length, eva: P.eva ? 1 : 0, vk: s ? s.vk : 0, pl: s ? s.pl : 0, fin: s ? s.fin : 0, lk: s ? s.lk : 0, md: s ? s.md : null });
       const wk = 'pvz:hot:' + week();
       if (a === 'pvls') {
@@ -1867,7 +1868,7 @@ const pub = (P, s) => ({ c: P.c, n: P.n, d: P.d, b: P.b, f: P.f, r: P.r, st: P.s
         // ✍️ เหตุการณ์ที่ผู้สร้างเขียนเอง (ฟรี 1 · ผู้สนับสนุน 3 · พิเศษ 5 · ผู้ก่อตั้ง 8) → แอดมินต้องอนุมัติก่อนขึ้นในเกม
         const EVK = ['good', 'bad', 'risk', 'money', 'power', 'karma', 'love', 'wise', 'fame', 'mg', 'cus'];
         const CFX = o => { const r = {}; for (const [k, m] of [['int', 20], ['cha', 20], ['karma', 20], ['fame', 30], ['hp', 30]]) { const v = Math.max(-m, Math.min(m, Math.round(+((o || {})[k]) || 0))); if (v) r[k] = v } return r };
-        const ev = (Array.isArray(b.ev) ? b.ev : []).slice(0, [1, 3, 5, 8][tr]).map(q => q && typeof q === 'object' ? { t: clean(q.t, 40), x: clean(q.x, 220), a: Math.max(0, Math.min(120, Math.round(+q.a || 0))), a2: Math.max(0, Math.min(150, Math.round(+q.a2 || 0))), ch: q.ch ? 1 : 0,
+        const ev = (Array.isArray(b.ev) ? b.ev : []).slice(0, [3, 5, 8, 10][tr]).map(q => q && typeof q === 'object' ? { t: clean(q.t, 40), x: clean(q.x, 220), a: Math.max(0, Math.min(120, Math.round(+q.a || 0))), a2: Math.max(0, Math.min(150, Math.round(+q.a2 || 0))), ch: q.ch ? 1 : 0,
           cr: q.cr && /^[a-z0-9]{6,7}$/.test(String(q.cr.c || '')) ? { c: String(q.cr.c), n: clean(q.cr.n, 40), un: clean(q.cr.un, 24) } : null, c: q.c && /^(fame|pw|mp|karma|karmal|int|cha|vil|twd|fac|cs1|cs1l|cs2|cs2l|loc)$/.test(q.c.k) ? { k: q.c.k, v: Math.max(-999, Math.min(9999, Math.round(+q.c.v || 0))) } : null,
           o: (Array.isArray(q.o) ? q.o : []).slice(0, 3).map(o => ({ t: clean(o && o.t, 40), k: EVK.includes(o && o.k) ? o.k : 'good', g: /^[a-zA-Z0-9]{2,12}$/.test(String(o && o.g || '')) ? String(o.g) : '', l: clean(o && o.l, 90), nx: Number.isInteger(o && o.nx) && o.nx >= 0 && o.nx < 8 ? o.nx : -1, p: [1, 2, 3].includes(+(o && o.p)) ? +o.p : 2, fx: o && o.k === 'cus' ? CFX(o.fx) : undefined, cl: Number.isInteger(o && o.cl) && o.cl >= 0 && o.cl < 5 ? o.cl : -1, s1: Math.max(-20, Math.min(20, Math.round(+(o && o.s1) || 0))), s2: Math.max(-20, Math.min(20, Math.round(+(o && o.s2) || 0))) })).filter(o => o.t) } : null).filter(q => q && q.t && q.x && q.o.length >= 2);
         const fk0 = cd(b.fk), FK = fk0 ? jp(await cmd('GET', 'pv:' + fk0)) : null;
