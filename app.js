@@ -32978,16 +32978,16 @@ const qT=q=>typeof q.t==='function'?q.t():q.t;
 let syncing=0;
 async function sync(){if(syncing||!on())return;syncing=1;try{const d=roll(st());let ch=0;
  for(const k of ['d','w']){const P=d[k];for(const q of P.q){if(q.ok&&!q.sy){try{const j=await api('aq',{o:'pt',k,p:P.p,q:q.id});if(j&&(j.ok||j.dup||j.cap)){q.sy=1;ch=1;if(j.bp!=null)d.bp={m:MO(),v:j.bp}}if(j&&j.err==='period'){q.sy=1;ch=1}}catch(e){if(e&&e.message==='rate')break}}}
-  if(P.q.filter(q=>!q.x4).every(q=>q.ok&&q.sy)&&!P.al){try{const j=await api('aq',{o:'all',k,p:P.p});if(j&&j.err==='notyet'&&!P.rs){P.rs=1;P.q.forEach(q=>{if(q.ok)q.sy=0});ch=1;sv(d);setTimeout(sync,1500)}else if(j&&(j.ok||j.dup||j.err==='period')){P.al=1;ch=1;if(j.ok){if(k==='d'){LS.set('murim_aqbless',1);pop('📜','ภารกิจรายวันครบ!',`${tkTx(j.f,0)} + พรภารกิจติดตัวชีวิตหน้า`,1)}else pop('🗓️','ภารกิจรายสัปดาห์ครบ!',tkTx(0,j.g),1);try{if(window._RR){if(j.f)window._RR.f=(+window._RR.f||0)+j.f;if(j.g)window._RR.c=(+window._RR.c||0)+j.g}}catch(e){}}}}catch(e){}}}
+  if(P.q.filter(q=>!q.x4).every(q=>q.ok&&q.sy)&&!P.al){try{const j=await api('aq',{o:'all',k,p:P.p});if(j&&j.err==='notyet'&&!P.rs){P.rs=1;P.q.forEach(q=>{if(q.ok)q.sy=0});ch=1;sv(d);setTimeout(sync,1500)}else if(j&&(j.ok||j.dup||j.err==='period')){P.al=1;ch=1;if(j.ok){if(k==='d'){LS.set('murim_aqbless',1);pop('📜','ภารกิจรายวันครบ!',`${tkTx(j.f,0)} + พรภารกิจติดตัวชีวิตหน้า`,1);if(j.stk)try{window._aqStk&&window._aqStk(j.stk)}catch(x){}}else pop('🗓️','ภารกิจรายสัปดาห์ครบ!',tkTx(0,j.g),1);try{if(window._RR){if(j.f)window._RR.f=(+window._RR.f||0)+j.f;if(j.g)window._RR.c=(+window._RR.c||0)+j.g}}catch(e){}}}}catch(e){}}}
  const L=d.L;for(const g of LG){if(d.lgg[g.id]||g.v(L)<g.n)continue;try{const j=await api('aq',{o:'lg',l:g.id});if(j&&(j.ok||j.dup)){d.lgg[g.id]=1;ch=1;if(j.ok){if(g.fr)frGive(g.fr);if(g.k)kAdd(g.k);pop(g.ic,'สายตำนาน: '+g.t,[g.fr?'กรอบใหม่':'',g.k?`กรรม +${g.k}`:'',j.g?tkTx(0,j.g):''].filter(Boolean).join(' + '),1)}}}catch(e){}}
  for(const s of SEC){const v=d.sec[s.id];if(v&&v!==2){try{const j=await api('aq',{o:'sec',s:s.id});if(j&&(j.ok||j.dup||j.ok===0)){d.sec[s.id]=2;ch=1}}catch(e){}}}
  if(ch)sv(d)}finally{syncing=0}dot()}
 // ---------- รับเหตุการณ์จากเกม ----------
 const LIFE=new Set(['dws','dw','hw','mer','cru','mgp','seed','ch']);
 const LGK={fcase:1,skrk:1,sring:1,bfull:1,bnemf:1};
-function ev(e,n,extra){n=n||1;try{if(LGK[e])legend(L=>{L[e]=(L[e]||0)+n});if(live()&&LIFE.has(e)){const L=LC();L[e]=(L[e]||0)+n}const d=roll(st());let ch=0,done=[];
+function ev(e,n,extra){n=n||1;try{window._aqEvX&&window._aqEvX(e,n,extra)}catch(x){}try{if(LGK[e])legend(L=>{L[e]=(L[e]||0)+n});if(live()&&LIFE.has(e)){const L=LC();L[e]=(L[e]||0)+n}const d=roll(st());let ch=0,done=[];
  for(const k of ['d','w'])d[k].q.forEach(q=>{if(q.ok)return;const D=defOf(k,q.id);if(!D||D.e!==e)return;
-  if(e==='lm'){q.m=q.m||[];if(!extra||q.m.includes(extra))return;q.m.push(extra);q.v=q.m.length}else q.v=(q.v||0)+n;ch=1;
+  if(e==='lm'){q.m=q.m||[];if(!extra||q.m.includes(extra))return;q.m.push(extra);q.v=q.m.length}else q.v=(q.v||0)+n;ch=1;if(q.v<D.n)try{window._aqProg&&window._aqProg(k,D,q)}catch(x){}
   if(q.v>=D.n){q.v=D.n;q.ok=1;done.push([k,D])}});
  if(ch)sv(d);
  done.forEach(([k,D])=>{const kk=k==='d'?D.k:WK_K;kAdd(kk);pop(D.ic,k==='d'?'ภารกิจรายวันสำเร็จ':'ภารกิจรายสัปดาห์สำเร็จ',`${qT(D)} · กรรม +${kk}`)});
@@ -33194,6 +33194,9 @@ setInterval(tBtn,1500);setTimeout(tBtn,400);
 setTimeout(async()=>{await frSync();await hqLoad();await wbLoad();sync();dot();tBtn()},5000);
 setInterval(()=>{try{if(document.hidden)return;sync();if(Date.now()-hqT>30*60e3&&on())hqLoad()}catch(e){}},90000);
 setInterval(dot,6000);
+// 📜 หน้าภารกิจโฉมใหม่ (w/aq2.js): ใช้ชิ้นส่วนข้างบนผ่าน window._aqI
+window._aqI={roll,st,sv,DQ,WQ,LG,SEC,defOf,qT,qRow,sync,ev,legend,hqHtml,wbHtml,swHtml,hqLoad,wbLoad,HQ:()=>HQS,WB:()=>WB,swGet:async()=>{try{SW=await api('sw')}catch(e){SW=null}return SW},cd,msToMid,rrMax,vipT,mday,MO,TD,WK,DIX,pick,kAdd,frGive,tkTx,pop,on,live,claimable,dot,pidS,LC,HQL:HQ};
+setTimeout(()=>{try{wLoad('aq2')}catch(e){}},200);
 })()}catch(e){console.error('block65',e)}
 
 // ---------- 🌟 โลกเทพ: เงื่อนไขทัณฑ์สุดท้ายแสดงผิด (ใช้ของโลกเซียนจึงไม่ขึ้น ✅) · เส้นทางชีวิตนับ "อยู่ต่อหลังบรรลุ" ว่าจบแล้ว · ดูแลแคว้นได้ทุกช่วงของแดนเทพ ----------

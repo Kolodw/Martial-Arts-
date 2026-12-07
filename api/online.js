@@ -3454,6 +3454,17 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       const gfr = async (u, fr) => { await pipe([['SADD', 'gfr:' + u, fr], ['EXPIRE', 'gfr:' + u, 86400 * 400]]) };
       const rl = async (k, n, ex) => { const c = +(await cmd('INCR', k)) || 1; if (c === 1) await cmd('EXPIRE', k, ex); return c <= n };
       const swAdd = async (u, p) => { try { const s = await cmd('HGET', 'swm:' + MON, u); if (s == null) return; const f = await cmd('HSETNX', 'swq:' + MON, u, 1); await pipe([['HINCRBY', 'sw:' + MON, 'p' + s, p], ['HINCRBY', 'swu:' + MON, u, p], ...(+f === 1 ? [['HINCRBY', 'sw:' + MON, 'a' + s, 1]] : []), ['EXPIRE', 'sw:' + MON, 86400 * 75], ['EXPIRE', 'swu:' + MON, 86400 * 75], ['EXPIRE', 'swq:' + MON, 86400 * 75]]) } catch (e) {} };
+      // ---------- 📜 ภารกิจโฉมใหม่: ของแต่งฉากพิกเซล (ซื้อด้วยตั๋วธรรมดา หรือได้จากเส้นเรื่อง/ต่อเนื่อง) ----------
+      const AQ_PX = { fl_gold: { p: 4 }, fl_jade: { p: 4 }, fl_ink: { p: 4 }, sp_fox: { p: 6 }, sp_wisp: { p: 6 }, sk_lantern: { p: 5 }, sk_comet: { p: 5 }, fx_ice: { p: 5 }, fx_blood: { p: 5 },
+        fl_red: { c: 'blood' }, sp_lotus: { c: 'mercy' }, sk_aurora: { c: 'sky' }, fx_gold: { c: 'hand' }, sp_crane: { c: 'road' }, sk_sakura: { s: 14 } };
+      const AQ_CH = { blood: 'fl_red', mercy: 'sp_lotus', sky: 'sk_aurora', hand: 'fx_gold', road: 'sp_crane' };
+      const cgGoal = async () => { try { const pv = +(await cmd('GET', 'cg:' + week(new Date(now - 7 * 864e5)))) || 0; return Math.max(300, Math.round(pv ? pv * 0.9 : 1000)) } catch { return 1000 } };
+      const gqOf = async () => { try { const gid = await cmd('GET', 'gdu:' + id); if (!gid) return null; const [h, m, gj] = await pipe([['HGETALL', 'gdq:' + gid + ':' + W], ['HLEN', 'gdm:' + gid], ['GET', 'gd:' + gid]]); let n = 0, me = 0; const vals = Array.isArray(h) ? h : Object.entries(h || {}).flat();
+          for (let i = 0; i + 1 < vals.length; i += 2) { n += +vals[i + 1] || 0; if (vals[i] === id) me = +vals[i + 1] || 0 } const G = jp(gj) || {}; return { n, me, goal: Math.min(60, Math.max(10, (+m || 1) * 4)), m: +m || 1, nm: String(G.n || '').slice(0, 24) } } catch { return null } };
+      const aqStreak = async () => { const K = jp(await cmd('GET', 'aqk2:' + id)) || {}; if (K.d === DAY) return K; K.used = 0; const gap = K.d ? (Date.parse(DAY + 'T00:00:00Z') - Date.parse(K.d + 'T00:00:00Z')) / 864e5 : 99;
+        if (gap === 1) K.n = (K.n | 0) + 1; else if (gap === 2 && K.sk !== W) { K.n = (K.n | 0) + 1; K.sk = W; K.used = 1 } else K.n = 1; K.d = DAY; K.b = Math.max(K.b | 0, K.n);
+        let rw = ''; if (K.n % 7 === 0) { await give(id, 2, 0); rw = 'f2' } if (K.n >= 14 && +(await cmd('SADD', 'pxc:' + id, 'sk_sakura')) === 1) { await cmd('EXPIRE', 'pxc:' + id, 86400 * 400); rw += (rw ? '+' : '') + 'sk_sakura' }
+        await cmd('SET', 'aqk2:' + id, JSON.stringify(K), 'EX', 86400 * 60); return { n: K.n, b: K.b, rw, used: K.used ? 1 : 0 } };
       // ---------- ⚡ ประกาศิตฟ้า ----------
       const HQN = 15, HQ_CD = 3 * 86400e3, HQ_EXP = 7 * 86400e3, HQ_AUTO = 24 * 3600e3, HQ_LOCK = 24 * 3600e3, HQ_TRN = 2, HQ_HARD = ['val', 'q', 'age', 'cond', 'ban'], HQ_TRW = ['fast', 'nov', 'err'], HQ_MG = ['darts', 'drum', 'strike', 'moon', 'stars', 'pounce', 'heart', 'typing'];
       const pub = async () => { try { const [h, w] = await pipe([['GET', 'hq:s'], ['GET', 'wb:s']]); const H = jp(h), Wb = jp(w), hp = +(await cmd('GET', 'wb:hp')) || 0;
@@ -3534,6 +3545,9 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
         // นาฬิกาเครื่องเพี้ยน/ส่งช้าข้ามเที่ยงคืน: รับรอบของเครื่องที่ห่างจากเซิร์ฟเวอร์ไม่เกิน 1 รอบ แล้วนับในรอบของเซิร์ฟเวอร์ (เดิมตอบ period แล้วเครื่องถือว่าส่งแล้ว → กดรับรวมไม่ได้)
         const pOk = (pc, ps, k) => { pc = String(pc || ''); if (pc === ps) return true; const a1 = Date.parse(pc + 'T00:00:00Z'), a2 = Date.parse(ps + 'T00:00:00Z'); return isFinite(a1) && Math.abs(a1 - a2) <= (k === 'w' ? 7 : 1) * 864e5 };
         if (!okId(id)) return res.json({ err: 'id' });
+        if (o === 'x2') { const [cn, cme, cc, gc, px, rf, sk] = await pipe([['GET', 'cg:' + W], ['SISMEMBER', 'cgu:' + W, id], ['GET', 'cgc:' + id + ':' + W], ['GET', 'gqc:' + id + ':' + W], ['SMEMBERS', 'pxc:' + id], ['GET', 'rrf:' + id], ['GET', 'aqk2:' + id]]);
+          const gq = await gqOf(); const K = jp(sk) || {}; const live = K.d && (Date.parse(DAY + 'T00:00:00Z') - Date.parse(K.d + 'T00:00:00Z')) / 864e5 <= (K.sk === W ? 1 : 2);
+          return res.json({ ok: 1, w: W, cg: { n: +cn || 0, goal: await cgGoal(), me: +cme ? 1 : 0, cl: cc ? 1 : 0 }, gq: gq ? { ...gq, cl: gc ? 1 : 0 } : null, px: px || [], rf: Math.max(0, +rf || 0), stk: { n: live ? (K.n | 0) : 0, b: K.b | 0, sk: K.sk === W ? 1 : 0, td: K.d === DAY ? 1 : 0 }, cat: AQ_PX }) }
         if (o === 'get') { const [bp, dn, wn, da, wa, lg, sc, fr] = await pipe([['HGET', 'aqb:' + id, MON], ['GET', 'aqn:' + id + ':' + DAY], ['GET', 'aqn:' + id + ':' + W], ['GET', 'aqa:' + id + ':' + DAY], ['GET', 'aqa:' + id + ':' + W], ['HKEYS', 'aql:' + id], ['HKEYS', 'aqs:' + id], ['SMEMBERS', 'gfr:' + id]]);
           const bt = (await cmd('SMEMBERS', 'aqbt:' + id + ':' + MON)) || [];
           return res.json({ ok: 1, d: DAY, w: W, m: MON, bp: +bp || 0, dn: +dn || 0, wn: +wn || 0, da: da ? 1 : 0, wa: wa ? 1 : 0, bt, lg: lg || [], sc: sc || [], fr: fr || [] }) }
@@ -3552,8 +3566,20 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
           const k = b.k === 'w' ? 'w' : 'd', p = k === 'w' ? W : DAY; if (!pOk(b.p, p, k)) return res.json({ err: 'period' });
           if ((+(await cmd('GET', 'aqn:' + id + ':' + p)) || 0) < 3) return res.json({ ok: 0, err: 'notyet' });
           if ((await cmd('SET', 'aqa:' + id + ':' + p, 1, 'NX', 'EX', 86400 * 9)) !== 'OK') return res.json({ ok: 0, dup: 1 });
-          if (k === 'd') { await give(id, 1, 0); await cmd('HINCRBY', 'aqb:' + id, MON, 1); await swAdd(id, 1) } else await give(id, 0, 1);
-          return res.json({ ok: 1, f: k === 'd' ? 1 : 0, g: k === 'w' ? 1 : 0 }) }
+          let stk = null; if (k === 'd') { await give(id, 1, 0); await cmd('HINCRBY', 'aqb:' + id, MON, 1); await swAdd(id, 1); try { stk = await aqStreak() } catch {} } else await give(id, 0, 1);
+          return res.json({ ok: 1, f: k === 'd' ? 1 : 0, g: k === 'w' ? 1 : 0, stk }) }
+        // ---------- ภารกิจโฉมใหม่ (w/aq2.js): ทั้งเว็บ · กลุ่ม · เส้นเรื่อง · ต่อเนื่อง · ของแต่งฉาก ----------
+        if (o === 'cgc') { const n = +(await cmd('GET', 'cg:' + W)) || 0, goal = await cgGoal(); if (n < goal) return res.json({ ok: 0, err: 'notyet', n, goal });
+          if (!+(await cmd('SISMEMBER', 'cgu:' + W, id))) return res.json({ ok: 0, err: 'none' }); if ((await cmd('SET', 'cgc:' + id + ':' + W, 1, 'NX', 'EX', 86400 * 30)) !== 'OK') return res.json({ ok: 0, dup: 1 });
+          await give(id, 2, 0); try { await spAdd(id, 100) } catch {} return res.json({ ok: 1, f: 2 }) }
+        if (o === 'gqc') { const gq = await gqOf(); if (!gq) return res.json({ ok: 0, err: 'none' }); if (gq.n < gq.goal) return res.json({ ok: 0, err: 'notyet', ...gq }); if (!gq.me) return res.json({ ok: 0, err: 'few' });
+          if ((await cmd('SET', 'gqc:' + id + ':' + W, 1, 'NX', 'EX', 86400 * 30)) !== 'OK') return res.json({ ok: 0, dup: 1 }); await give(id, 1, 0); try { await spAdd(id, 80) } catch {} return res.json({ ok: 1, f: 1 }) }
+        if (o === 'stc') { const c = String(b.c || ''); if (!AQ_CH[c]) return res.json({ err: 'arg' }); if (!(await rl('aqsc:' + id + ':' + DAY, 2, 86400))) return res.json({ ok: 0, err: 'day' });
+          if ((await cmd('SET', 'aqst:' + id + ':' + c + ':' + W, 1, 'NX', 'EX', 86400 * 9)) !== 'OK') return res.json({ ok: 0, dup: 1 });
+          const it = AQ_CH[c], nw = +(await cmd('SADD', 'pxc:' + id, it)) === 1; await cmd('EXPIRE', 'pxc:' + id, 86400 * 400); await give(id, 1, 0); return res.json({ ok: 1, f: 1, it: nw ? it : '' }) }
+        if (o === 'pxb') { const it = String(b.it || ''), P0 = AQ_PX[it]; if (!P0 || !P0.p) return res.json({ err: 'arg' }); if (+(await cmd('SISMEMBER', 'pxc:' + id, it))) return res.json({ ok: 0, dup: 1 });
+          const left = +(await cmd('DECRBY', 'rrf:' + id, P0.p)); if (left < 0) { await cmd('INCRBY', 'rrf:' + id, P0.p); return res.json({ ok: 0, err: 'few', need: P0.p, have: left + P0.p }) }
+          await pipe([['SADD', 'pxc:' + id, it], ['EXPIRE', 'pxc:' + id, 86400 * 400]]); return res.json({ ok: 1, it, f: left }) }
         if (o === 'bk') { // สมุดภารกิจ: ขั้นละ 4 แต้ม · 30 ขั้น
           const t = +b.t | 0, RW = { 10: [2, 0], 20: [0, 1], 30: [0, 1] }; if (t < 1 || t > 30) return res.json({ err: 'tier' });
           const bp = +(await cmd('HGET', 'aqb:' + id, MON)) || 0; if (bp < t * 4) return res.json({ ok: 0, err: 'notyet', bp });
@@ -4908,6 +4934,8 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       // 🔒 จำนวนกัลป์ต้องเข้ากับอายุ (กัลป์ที่ n เริ่มเมื่ออายุราว n ล้านปี)
       if (e.kl > 0 && e.kl > Math.floor((+e.age || 0) / 1e6)) { try { await pipe([['LPUSH', 'acsus', JSON.stringify({ fid: id, n: e.n, age: e.age, why: 'srv-kl', kl: e.kl, t: now, info: 1 })], ['LTRIM', 'acsus', 0, 199]]) } catch {} e.kl = Math.floor((+e.age || 0) / 1e6) }
       try { const dk = 'lifeday:' + new Date(now + 7 * 3600e3).toISOString().slice(0, 10); await pipe([['INCR', dk], ['EXPIRE', dk, 86400 * 90]]) } catch {}
+      // 🌐 เป้าหมายทั้งเว็บ + 🏯 ภารกิจกลุ่มรายสัปดาห์ (หน้าภารกิจ แท็บ ทั้งเว็บ) · นับ 1 ชีวิต/ครั้ง (ชีวิตซ้ำ lid เดิมไม่นับ)
+      try { if (okId(id) && lid && (await cmd('SET', 'cgl:' + lid, 1, 'NX', 'EX', 86400 * 9)) === 'OK') { const P = [['INCR', 'cg:' + W], ['EXPIRE', 'cg:' + W, 86400 * 30], ['SADD', 'cgu:' + W, id], ['EXPIRE', 'cgu:' + W, 86400 * 30]]; const gid = await cmd('GET', 'gdu:' + id); if (gid) P.push(['HINCRBY', 'gdq:' + gid + ':' + W, id, 1], ['EXPIRE', 'gdq:' + gid + ':' + W, 86400 * 30]); await pipe(P) } } catch {}
       try { e.s = bdScore(JSON.parse(String(b.det || '{}')), e) } catch { e.s = 0 }
       // 🎚️ ชะตาบังคับก่อนเกิด (w/hcap.js): ข้อจำกัดที่รู้จัก ≤3 → คะแนน ×(1+0.15 ต่อข้อ) สูงสุด ×1.45 · ติดป้าย 🔥 จำนวนข้อ
       try { const HC = ['orph', 'half', 'debt', 'nolove', 'noauto', 'weak', 'nohint', 'hunt'], D9 = JSON.parse(String(b.det || '{}')), L9 = Array.isArray(D9.hc) ? [...new Set(D9.hc.filter(x => HC.includes(x)))].slice(0, 3) : [];

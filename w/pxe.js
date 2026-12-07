@@ -183,6 +183,26 @@ function over(nc,I){if(!S||!S.alive)return;const t=now(),T=I.T,hx=I.fx-I.x0,gy=I
  if(C.brew&&t-C.brew.t0<10000){const q=C.brew.c,lc=q==='gold'?'#ffd25a':q==='bad'?'#3a2a2a':'#5af0a0',px=cl(hx+30,0,I.OW-22),py=gy-16;box(nc,px,py+2,20,12,'#2a2a30');box(nc,px+2,py,16,3,'#4a4a52');box(nc,px+3,py+1,14,2,lc);box(nc,px+3,py+14,3,2,'#1a1a1a');box(nc,px+14,py+14,3,2,'#1a1a1a');
   box(nc,px+4,py+6,12,1,'#5a5a64');for(let i=0;i<5;i++){const yy=py-4-((T*1.2+i*5)%18),xx=px+6+((i*5+(T|0))%9);if(q==='bad'){box(nc,xx-1,yy,4,3,'#2a2a2a',.6)}else{box(nc,xx,yy,2,2,lc,.85);if(q==='gold'&&i%2)box(nc,xx+3,yy-2,1,1,'#ffffff')}}}}
 EXT.over.push(over);
+// 🎨 ของแต่งฉาก (หน้าภารกิจ w/aq2.js): ธง · วิญญาณคู่กาย · ท้องฟ้าพิเศษ · แสงตอนทะลวงขั้น
+let PXC=LSg('murim_pxc',{own:[],eq:{}})||{own:[],eq:{}};window.addEventListener('pxc',()=>{PXC=LSg('murim_pxc',{own:[],eq:{}})||{own:[],eq:{}}});
+const FLC={fl_gold:['#e8b830','#fff4c0','#a87a10'],fl_jade:['#3aa86a','#e0ffe8','#1a6a3a'],fl_ink:['#1a1a2a','#f0f0f0','#4a4a5a'],fl_red:['#c8302a','#ffe0c0','#7a1010']};
+const FXC={fx_gold:['#ffd25a','#fff6c0'],fx_ice:['#9ae8ff','#ffffff'],fx_blood:['#ff3a3a','#ffc0a0']};
+EXT.over.push((nc,I)=>{const eq=PXC.eq||{};if(!S||!S.alive||!(eq.sp||eq.sk||eq.fx))return;const T=I.T,hx=I.fx-I.x0,gy=I.gy,bt=Math.round(I.bandT||0),W=I.OW,bx=(x,y,w,h,c,a)=>box(nc,x,y,w,h,c,a);
+ // ท้องฟ้า (เฉพาะฉากกลางแจ้ง)
+ const indoor=I.type==='home'||I.type==='hall'||(typeof FX_IN!=='undefined'&&FX_IN.has(I.type));
+ if(eq.sk&&!indoor){const top=bt+2;
+  if(eq.sk==='sk_lantern')for(let i=0;i<7;i++){const x=((i*53+T*.25)%(W+20))-10,y=top+30-((T*.35+i*17)%34);bx(x|0,y|0,2,3,i%2?'#ff8a3a':'#ff5a3a',.85);bx(x|0,(y+3)|0,2,1,'#ffe08a',.7)}
+  else if(eq.sk==='sk_comet'){const ph=(T%90);if(ph<26){const x=W-ph*W/22,y=top+4+ph*.6;for(let k=0;k<12;k+=2)bx((x+k*2)|0,(y-k*.4)|0,2,1,k?'#9ad8ff':'#ffffff',1-k/12)}}
+  else if(eq.sk==='sk_aurora'){for(let x=0;x<W;x+=2){const y=top+6+Math.sin(x/18+T/9)*4;bx(x,y|0,2,6,(x/2|0)%7<4?'#5af0a0':'#a06aff',.18+.08*Math.sin(x/9+T/5))}}
+  else if(eq.sk==='sk_sakura')for(let i=0;i<12;i++){const x=((i*41+T*.9)%(W+10))|0,y=(top+((i*29+T*1.1)%Math.max(20,gy-top)))|0;bx(x,y,2,1,'#ffb0c8',.9);bx(x+1,y+1,1,1,'#ff8ab0',.8)}}
+ // วิญญาณคู่กาย ลอยข้างหัว
+ if(eq.sp&&!isBeast()){const x=hx-14,y=gy-54+Math.round(Math.sin(T/4)*2);
+  if(eq.sp==='sp_fox'){bx(x,y+2,8,3,'#ff9a3a',.9);bx(x,y,2,2,'#ff9a3a',.9);bx(x+3,y,2,2,'#ff9a3a',.9);bx(x+7,y+1,3,2,'#ffe0a0',.9);bx(x+1,y+3,1,1,'#2a1a10')}
+  else if(eq.sp==='sp_wisp'){bx(x+1,y+1,4,4,'#7ad8ff',.55);bx(x+2,y+2,2,2,'#ffffff',.95);bx(x-3+((T|0)%2),y+3,2,1,'#7ad8ff',.4)}
+  else if(eq.sp==='sp_lotus'){bx(x,y+3,8,2,'#ff8ab0',.9);bx(x+1,y+1,2,2,'#ffb0c8',.9);bx(x+5,y+1,2,2,'#ffb0c8',.9);bx(x+3,y,2,3,'#ffd0e0',.95);bx(x+2,y+5,4,1,'#5ab050',.8)}
+  else if(eq.sp==='sp_crane'){const f=((T/3)|0)%2;bx(x+2,y+2,6,2,'#f4f4f0');bx(x+7,y,1,3,'#f4f4f0');bx(x+7,y-1,2,1,'#e83a3a');bx(x,y+(f?0:3),4,1,'#e0e0e0');bx(x,y+4,2,1,'#1a1a1a')}}
+ // แสงตอนทะลวงขั้น (ช่วงต้นของฉากสั้น)
+ if(eq.fx&&X.CUT){const el=now()-X.CUT.t0;if(el>=0&&el<1600){const c=FXC[eq.fx]||FXC.fx_gold,r=8+el/1600*60,cx=hx+12,cy=gy-24;nc.globalAlpha=1-el/1600;nc.fillStyle=c[0];for(let a=0;a<40;a++){const th=a/40*Math.PI*2;nc.fillRect((cx+Math.cos(th)*r)|0,(cy+Math.sin(th)*r*.55)|0,2,2)}nc.fillStyle=c[1];for(let a=0;a<10;a++){const th=a/10*Math.PI*2+el/300;nc.fillRect((cx+Math.cos(th)*r*.6)|0,(cy+Math.sin(th)*r*.35)|0,1,1)}nc.globalAlpha=1}}});
 function omen(nc,I,sc,bt){const T=I.T,W=I.OW,top=bt+2;
  if(/war|fight|sect/.test(sc)){nc.globalAlpha=.32;for(let i=0;i<4;i++){const cx=((i*90+T*.4)%(W+60))-30;nc.fillStyle=i%2?'#a01a2a':'#c8302a';for(let x=0;x<34;x+=2)nc.fillRect((cx+x)&~1,top+4+i*3+((x>>2)%2?0:2),2,2)}nc.globalAlpha=1}
  if(/plague|war|demon|shadow/.test(sc)||!sc){for(let i=0;i<3;i++){const a=T/14+i*2.1,cx=W*.5+Math.cos(a)*W*.3,cy=top+10+Math.sin(a*1.3)*6+i*3,f=((T|0)+i)%6<3;nc.fillStyle='#14121a';nc.fillRect(cx|0,cy|0,2,2);nc.fillRect((cx-2)|0,(cy-(f?2:0))|0,2,2);nc.fillRect((cx+2)|0,(cy-(f?2:0))|0,2,2)}}
@@ -200,7 +220,7 @@ const t0Fight=()=>C.act==='fight'&&now()-C.aT<4000;
 function heroX(nc,I,t,T){const o=POSE.o;if(!o||t-POSE.t>400||(o.age|0)<12)return;const bx=dx=>Math.round(POSE.x*2+dx)-I.x0,by=dy=>Math.round(POSE.y*2+dy)+I.oy,Qd=(dx,dy,w,h,c)=>{nc.fillStyle=c;nc.fillRect(bx(dx),by(dy),w,h)};
  const H=48,top=-H+(o.old?2:0),ty=top+13,slv=o.robe||'#888',sk=o.skin||'#e8c0a0';
  if(S.blind){Qd(5,top+5,14,2,'#2a2a3a');Qd(18,top+6,2,4,'#2a2a3a')}
- if((S.title||(S.fame|0)>=30000)&&!X.moodOn()){const wv=((T/2)|0)%2;Qd(21,ty-24,1,26,'#5a3a22');Qd(22,ty-24,7,5+wv,S.title?'#c8a020':'#a01a1a');Qd(23,ty-23,2,2,'#fff4c0')}
+ {const fl=PXC.eq&&PXC.eq.fl,FC=FLC[fl];if((S.title||(S.fame|0)>=30000||FC)&&!X.moodOn()){const wv=((T/2)|0)%2;Qd(21,ty-24,1,26,'#5a3a22');Qd(22,ty-24,7,5+wv,FC?FC[0]:S.title?'#c8a020':'#a01a1a');Qd(23,ty-23,2,2,FC?FC[1]:'#fff4c0');if(FC)Qd(22,ty-19+wv,7,1,FC[2])}}
  const el=t-C.aT;if(el<4500){if(C.act==='help'){const L=FIG.length&&FIG[FIG.length-1].x<(meX|0);if(L){Qd(-6,ty+3,10,3,slv);Qd(-9,ty+3,3,3,sk)}else{Qd(20,ty+3,10,3,slv);Qd(30,ty+3,3,3,sk)}if((T|0)%6<4){const hx2=L?-14:34;Qd(hx2,ty-8,2,2,'#ff5a7a');Qd(hx2+3,ty-8,2,2,'#ff5a7a');Qd(hx2,ty-6,5,2,'#ff5a7a');Qd(hx2+1,ty-4,3,1,'#ff5a7a')}}
   else if(C.act==='take'){Qd(22,ty+12,5,3,'#ffd25a');Qd(23,ty+11,3,1,'#fff0a0')}
   else if(C.act==='refuse'&&(T|0)%8<5){Qd(9,top-8,2,2,'#e8e8f0');Qd(12,top-8,2,2,'#e8e8f0');Qd(15,top-8,2,2,'#e8e8f0')}}

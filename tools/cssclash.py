@@ -16,7 +16,7 @@ FILES = [f for f in FILES if os.path.exists(f)]
 # คลาสที่ตั้งใจให้ใช้ร่วมกันทั้งเกม
 SHARED = set('modal opt item tag tag2 pbtn btn bar fill cb cbL xbtn mask on off hid dim gold red green blue s sm lg row col box top bot card tip ok no bad good warn sel act cur dis lock lk new hot big small mini ico n t v k b r1 r2 r3 r4 r5 rare epic leg fgVc'.split())
 # ตรวจแล้ว (5/12/2026) เป็นการแต่งทับแบบตั้งใจ ไม่ใช่ชนกัน
-SHARED |= set('brtr dk-age dk-name eqTi gbtn lvB m2l mgrid mwhT mwseg pfav pfsec sub bub seg tbh spCard mhOpt arsi arttl cxbody frprev gdIc gdIcs gdL gdWar'.split())
+SHARED |= set('brtr dk-age dk-name eqTi gbtn lvB m2l mgrid mwhT mwseg pfav pfsec sub bub seg tbh spCard mhOpt arsi arttl cxbody frprev gdIc gdIcs gdL gdWar aqNote'.split())  # aqNote: w/aq2.js จัดตำแหน่งในการ์ดต่อเนื่อง (8/12/2026)
 # ตัวเลือกที่ถือว่า scope แล้ว (มีตัวจับเฉพาะนำหน้า)
 SCOPED = re.compile(r'(#[\w-]+|body\.[\w-]+|html|\[data-|:is\(#|:where\(#|\.(sky|fog|soul|beast|hell|mw|fan|god)W\b)')
 

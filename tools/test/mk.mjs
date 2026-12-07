@@ -281,6 +281,35 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
   ok((await call('dm', P(D, { op: 'post', t: 'เรื่องที่ ช', tp: 2, a: 3 }))).j.err === 'day', 'dm: วันละ 5 ข้อความ');
   const lh = await call('life', P(D, { n: D, s: 100, age: 40, r: 'x', ver: '23.2', lid: 'hcd1xx', pub: 1, det: JSON.stringify({ st: { pow: 50 }, hc: ['half', 'debt', 'zzz'] }) })); ok(lh.j && !lh.j.err, 'hc: ชีวิตที่มีชะตาบังคับส่งได้ ' + JSON.stringify(lh.j).slice(0, 80));
 }
+// 📜 ภารกิจโฉมใหม่: ต่อเนื่อง (พลาดได้ 1 วัน/สัปดาห์) · ทั้งเว็บ · กลุ่ม · เส้นเรื่อง · ของแต่งฉาก
+{ const raw = (...a) => new Promise(res => { let d = ''; const so = require_net().connect(port, '127.0.0.1', () => so.write('*' + a.length + '\r\n' + a.map(x => { x = String(x); return '$' + Buffer.byteLength(x) + '\r\n' + x + '\r\n' }).join(''))); so.on('data', x => { d += x; setTimeout(() => { so.end(); res(d) }, 40) }) });
+  const U = 'aqx111', V = 'aqy222', day = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), dAgo = n => new Date(Date.parse(day + 'T00:00:00Z') - n * 864e5).toISOString().slice(0, 10);
+  let x = (await call('aq', P(U, { o: 'x2' }))).j; ok(x.ok && x.cg && x.cg.goal >= 300 && x.stk && x.stk.n === 0 && x.cat && x.cat.fl_gold, 'aq x2: ข้อมูลหน้าใหม่ ' + JSON.stringify(x).slice(0, 100));
+  // ต่อเนื่อง: เมื่อวานทำ → วันนี้ +1 · เว้นไป 1 วัน → ใช้สิทธิ์ข้าม · เว้น 2 วันในสัปดาห์เดียวกัน → เริ่มใหม่
+  await raw('SET', 'aqk2:' + U, JSON.stringify({ d: dAgo(1), n: 6, b: 6 })); await raw('SET', 'aqn:' + U + ':' + day, 3);
+  let j = (await call('aq', P(U, { o: 'all', k: 'd', p: day }))).j; ok(j.ok && j.stk && j.stk.n === 7 && /f2/.test(j.stk.rw), 'aq: ต่อเนื่องครบ 7 วันได้ตั๋ว 2 ' + JSON.stringify(j.stk));
+  await raw('SET', 'aqk2:' + V, JSON.stringify({ d: dAgo(2), n: 3, b: 3 })); await raw('SET', 'aqn:' + V + ':' + day, 3);
+  j = (await call('aq', P(V, { o: 'all', k: 'd', p: day }))).j; ok(j.stk && j.stk.n === 4 && j.stk.used === 1, 'aq: พลาด 1 วันใช้สิทธิ์ข้าม ไม่เสียสถิติ ' + JSON.stringify(j.stk));
+  // ของแต่งฉาก: ตั๋วไม่พอ / พอ / ซ้ำ
+  j = (await call('aq', P(U, { o: 'pxb', it: 'fl_gold' }))).j; ok(j.err === 'few' || (j.ok && j.it), 'aq pxb: ตั๋วไม่พอแลกไม่ได้ ' + JSON.stringify(j));
+  await raw('SET', 'rrf:' + U, 10); j = (await call('aq', P(U, { o: 'pxb', it: 'fl_gold' }))).j; ok(j.ok && j.f === 6, 'aq pxb: แลกได้ หักตั๋ว 4 ' + JSON.stringify(j));
+  j = (await call('aq', P(U, { o: 'pxb', it: 'fl_gold' }))).j; ok(j.dup, 'aq pxb: แลกซ้ำไม่ได้');
+  j = (await call('aq', P(U, { o: 'pxb', it: 'fl_red' }))).j; ok(j.err === 'arg', 'aq pxb: ของจากเส้นเรื่องซื้อไม่ได้');
+  // เส้นเรื่อง: ได้ของแต่งฉากครั้งแรก · สัปดาห์เดียวกันซ้ำไม่ได้
+  j = (await call('aq', P(U, { o: 'stc', c: 'blood' }))).j; ok(j.ok && j.it === 'fl_red', 'aq stc: จบเส้นเรื่องได้ของแต่งฉาก');
+  j = (await call('aq', P(U, { o: 'stc', c: 'blood' }))).j; ok(j.dup, 'aq stc: เรื่องเดิมสัปดาห์เดียวกันไม่ได้ซ้ำ');
+  // ทั้งเว็บ: ยังไม่ครบ / ต้องร่วมก่อน / ครบแล้วรับได้ครั้งเดียว
+  j = (await call('aq', P(U, { o: 'cgc' }))).j; ok(j.err === 'notyet', 'aq cgc: ยังไม่ครบเป้า');
+  const W0 = (await call('aq', P(U, { o: 'x2' }))).j.w; await raw('SET', 'cg:' + W0, 99999);
+  j = (await call('aq', P(U, { o: 'cgc' }))).j; ok(j.err === 'none', 'aq cgc: ต้องจบชีวิตสัปดาห์นี้ก่อน');
+  await call('life', P(U, { n: U, s: 1, age: 20, r: 'x', ver: '23.2', lid: 'cgl1xx' }));
+  j = (await call('aq', P(U, { o: 'cgc' }))).j; ok(j.ok && j.f === 2, 'aq cgc: ร่วมแล้วรับได้ ' + JSON.stringify(j));
+  j = (await call('aq', P(U, { o: 'cgc' }))).j; ok(j.dup, 'aq cgc: รับซ้ำไม่ได้');
+  // กลุ่ม: ไม่มีกลุ่ม → none · มีกลุ่มแต่ยังไม่ครบ → notyet
+  j = (await call('aq', P(V, { o: 'gqc' }))).j; ok(j.err === 'none', 'aq gqc: ไม่มีกลุ่ม');
+  await raw('SET', 'gdu:' + V, 'g1'); await raw('HSET', 'gdm:g1', V, '{}'); await call('life', P(V, { n: V, s: 1, age: 20, r: 'x', ver: '23.2', lid: 'gql1xx' }));
+  x = (await call('aq', P(V, { o: 'x2' }))).j; ok(x.gq && x.gq.me === 1 && x.gq.goal === 10, 'aq x2: นับชีวิตเข้ากลุ่ม ' + JSON.stringify(x.gq));
+  j = (await call('aq', P(V, { o: 'gqc' }))).j; ok(j.err === 'notyet', 'aq gqc: ยังไม่ครบเป้ากลุ่ม') }
 console.log = _log;
 console.log(fail ? `❌ ทดสอบตลาด/เซิร์ฟเวอร์ไม่ผ่าน ${fail}/${n}` : `✅ ทดสอบตลาด/เซิร์ฟเวอร์ ${n} ข้อผ่าน`);
 srv.close(); process.exit(fail ? 1 : 0);
