@@ -52,6 +52,16 @@ r = await call('mkls', P(B)); ok(r.j.L.filter(x => x.sn && /พ่อค้า�
 // error 10 อันดับ
 for (let i = 0; i < 3; i++) await call('jserr', { id: 'zz00' + i + 'aa', m: 'TypeError: test', l: 1, c: 2, v: 't' });
 r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อันดับ/.test(r.t) && /3 ครั้ง/.test(r.t), 'หน้าผู้ดูแลมี error 10 อันดับ');
+// 🏯 ตัวสร้างโลก: เหตุการณ์ที่เขียนเองขึ้นเกมทันที (ไม่มีคิวอนุมัติ) · แท็บลึก p3 ผ่านตัวตรวจ · กรอบ VIP ต้องมีระดับ
+{ const ev = [{ t: 'เรื่องทดสอบ', x: 'ผู้สร้างเขียนเอง', a: 10, a2: 60, o: [{ t: 'ช่วย', k: 'good', l: 'ดี' }, { t: 'ไม่ช่วย', k: 'bad', l: 'แย่' }] }];
+  r = await call('pvnew', P('pvaaa1', { n: 'โลกทดสอบ', d: 'x', b: 'fan', f: ['fq_guild'], r: [], x: { fs: 'magic', ms: 'zzz', fx: { a: 'fire' }, p3: { tp: [{ t: 'ก', x: 'ข', a: [0, 99], o: [{ t: 'ตก', ch: 150, sf: 'ธง', mp: 999999 }, { t: 'ไม่' }] }], sw: { cl: ['นักดาบ', 'นักเวท'], bad: ['x'] }, hc: { n: 'หลี่', fam: 'orphan' }, om: 'roll' } }, ev }));
+  ok(r.j && r.j.ok && r.j.c, 'สร้างโลกฐานแฟนตาซีได้: ' + JSON.stringify(r.j).slice(0, 80));
+  const c = r.j && r.j.c; r = await call('pvget', P('pvbbb2', { c }));
+  ok(r.j && (r.j.ev || []).length === 1 && r.j.P.eva === 1, 'คนอื่นเห็นเหตุการณ์ทันทีโดยไม่ต้องอนุมัติ');
+  const X = (r.j && r.j.P && r.j.P.x) || {};
+  ok(X.fs === 'magic' && X.ms === '' && !X.fx, 'fs ผ่าน · ms มั่วถูกล้าง · กรอบ VIP ไม่ให้สายฟรี');
+  const tp = X.p3 && X.p3.tp && X.p3.tp[0] && X.p3.tp[0].o[0];
+  ok(tp && tp.ch === 100 && tp.mp === 99999 && tp.sf === 'ธง' && X.p3.sw.cl.length === 2 && !X.p3.sw.bad && X.p3.hc.fam === 'orphan' && X.p3.om === 'roll', 'แท็บลึกถูกตรวจและจำกัดค่า') }
 console.log = _log;
 console.log(fail ? `❌ ทดสอบตลาด/เซิร์ฟเวอร์ไม่ผ่าน ${fail}/${n}` : `✅ ทดสอบตลาด/เซิร์ฟเวอร์ ${n} ข้อผ่าน`);
 srv.close(); process.exit(fail ? 1 : 0);

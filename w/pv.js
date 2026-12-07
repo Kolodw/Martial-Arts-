@@ -111,7 +111,7 @@ function list(){const L=$i('pvList');if(!L)return;const fl=$i('pvFil');
   fl.innerHTML=LST.length>3?`<button type="button" class="${!FW?'on':''}" onclick="_pv.fil('w','')">ทุกโลก</button>${ws.map(w=>`<button type="button" class="${FW===w?'on':''}" onclick="_pv.fil('w','${w}')">${(BASE[w]||{}).ic||''} ${(BASE[w]||{}).n||w}</button>`).join('')}<span class="pvFs"></span>${gs.map(g=>GOAL[g]?`<button type="button" class="${FG===g?'on':''}" onclick="_pv.fil('g','${g}')">🎯 ${GOAL[g].n}</button>`:'').join('')}<span class="pvFs"></span>${Object.entries(MOOD).map(([k,n])=>`<button type="button" class="${FM===k?'on':''}" onclick="_pv.fil('m','${k}')">${n}</button>`).join('')}`:''}
  const topM=P=>{const m=P.md&&Object.entries(P.md).sort((a,c)=>c[1]-a[1])[0];return m&&m[1]?m[0]:''};const V=LST.filter(P=>(!FW||P.b===FW)&&(!FG||P.g===FG)&&(!FM||topM(P)===FM));
  if(!V.length){L.innerHTML=busyT(tab==='mine'?'ยังไม่มีโลกของคุณ<br><button type="button" class="pvGo" onclick="_pv.make()">➕ สร้างโลกแรก</button>':tab==='rev'?'ไม่มีโลกรออนุมัติ':LST.length?'ไม่มีโลกที่ตรงกับตัวกรอง':'ยังไม่มีโลกในหน้านี้<br>โลกแรกของเว็บอาจเป็นของคุณ<br><button type="button" class="pvGo" onclick="_pv.make()">➕ สร้างโลก</button>');return}
- L.innerHTML=V.map(P=>`<div class="pvItem" onclick="_pv.view('${E(P.c)}')">${cover(P)}${P.h?'<div class="pvHid">🚩 ถูกรายงานจนซ่อนจากหน้ารวม (เปิดผ่านลิงก์ได้เฉพาะคุณ)</div>':''}${P.mine&&P.evn&&!P.eva?'<div class="pvHid">⏳ เหตุการณ์ที่เขียนเอง รอแอดมินอนุมัติ</div>':''}</div>`).join('')}
+ L.innerHTML=V.map(P=>`<div class="pvItem" onclick="_pv.view('${E(P.c)}')">${cover(P)}${P.h?'<div class="pvHid">🚩 ถูกรายงานจนซ่อนจากหน้ารวม (เปิดผ่านลิงก์ได้เฉพาะคุณ)</div>':''}</div>`).join('')}
 function fil(k,v){if(k==='w')FW=FW===v?'':v;else if(k==='m')FM=FM===v?'':v;else FG=FG===v?'':v;list()}
 // 👤 หน้าคนสร้าง
 async function prof(uh,un){shell(busyT('กำลังเปิดหน้าคนสร้าง…'));let j=null;try{j=await api('pvls',{k:'by',uh})}catch(e){}
@@ -275,7 +275,7 @@ function draw(){inj(F.x);const t=tier(),L0=LIM[t],G=gen(F.b);
   ${t>=0?`<label class="pvLb">✅ ประโยคตอนจบเมื่อทำสำเร็จ<input maxlength="90" placeholder="และแล้วเมืองนี้ก็ได้ดื่มเหล้าโดยไม่ต้องกลัวอีก" value="${E(F.x.en.ok)}" oninput="_pv.txt('eok',this.value)"></label>
   <label class="pvLb">❌ ประโยคตอนจบเมื่อไม่สำเร็จ<input maxlength="90" placeholder="จอกสุดท้ายยังวางอยู่บนโต๊ะ รอคนต่อไป" value="${E(F.x.en.no)}" oninput="_pv.txt('eno',this.value)"></label>`:`<p class="pvSub">ประโยคตอนจบ 2 แบบ ${lockMsg(1)}</p>`}
   `,
-  ev:`  <h4>✍️ เหตุการณ์ที่เขียนเอง <small>${F.ev.length}/${EVN[t]}</small></h4><p class="pvSub">เขียนเรื่องของโลกคุณเอง ต่อกันเป็นสายได้ (ตัวเลือกพาไปเรื่องถัดไป) · ทีมงานตรวจก่อนขึ้นเกม ผ่านครบ 3 ครั้งแล้วขึ้นเกมทันที</p>${F.ev.length<EVN[t]?`<button type="button" class="pvSm" style="border-style:solid;font-size:14px;padding:9px 14px" onclick="_pv.evadd()">➕ ${F.ev.length?'เขียนเหตุการณ์ถัดไป':'เขียนเหตุการณ์แรก'}</button>`:`<p class="pvSub">ครบ ${EVN[t]} เรื่องของระดับนี้แล้ว · ใช้ 🧠 แท็บลึก (แม่แบบ ตารางสุ่ม ตัวละคร) เพิ่มเรื่องได้อีกโดยไม่นับโควตานี้</p>`}
+  ev:`  <h4>✍️ เหตุการณ์ที่เขียนเอง <small>${F.ev.length}/${EVN[t]}</small></h4><p class="pvSub">เขียนเรื่องของโลกคุณเอง ต่อกันเป็นสายได้ (ตัวเลือกพาไปเรื่องถัดไป) · บันทึกแล้วขึ้นเกมทันที</p>${F.ev.length<EVN[t]?`<button type="button" class="pvSm" style="border-style:solid;font-size:14px;padding:9px 14px" onclick="_pv.evadd()">➕ ${F.ev.length?'เขียนเหตุการณ์ถัดไป':'เขียนเหตุการณ์แรก'}</button>`:`<p class="pvSub">ครบ ${EVN[t]} เรื่องของระดับนี้แล้ว · ใช้ 🧠 แท็บลึก (แม่แบบ ตารางสุ่ม ตัวละคร) เพิ่มเรื่องได้อีกโดยไม่นับโควตานี้</p>`}
   ${F.ev.map((e,i)=>`<div class="pvEvE"><div class="pvEvH"><b>เรื่องที่ ${i+1}${e.cr?` <small class="pvCr">🔀 จาก「${E(e.cr.n)}」ของ ${E(e.cr.un)}</small>`:''}</b><button type="button" onclick="_pv.evx(${i})">🗑️</button></div>
    <input maxlength="40" placeholder="หัวเรื่อง เช่น 🍶 จอกที่สามสิบ" value="${E(e.t)}" oninput="_pv.evs(${i},'t',this.value)">
    <textarea maxlength="220" rows="3" placeholder="เกิดอะไรขึ้น เขียนให้คนเล่นต้องตัดสินใจ" oninput="_pv.evs(${i},'x',this.value)">${E(e.x)}</textarea>
@@ -575,7 +575,7 @@ async function card(){if(!endJ)return;const{j,R}=endJ,P=j.P,cv=D.createElement('
 // ---------------------------------------------------------------- เล่น
 function play(){if(!cur)return;const P=cur.P;
  const g=(cur.top||[]).filter(x=>!x.me).slice(0,8).map(x=>({n:x.n,a:x.a,ep:x.ep,c:x.c}));
- LSs('murim_pvGo',{at:Date.now(),c:P.c,n:P.n,b:P.b,f:P.f,r:P.r,st:P.st,bg:P.bg,un:P.un,col:P.col,gh:g,mine:P.mine?1:0,e:P.e||'none',goal:P.g||'power',df:P.df||'normal',m:P.m||'',a:P.a||'',v:P.v&&P.v.n?P.v:null,x:P.x||null,ev:P.eva||P.mine?(cur.ev||[]):[],vk:P.vk|0,pl:P.pl|0,day:P.day?1:0});
+ LSs('murim_pvGo',{at:Date.now(),c:P.c,n:P.n,b:P.b,f:P.f,r:P.r,st:P.st,bg:P.bg,un:P.un,col:P.col,gh:g,mine:P.mine?1:0,e:P.e||'none',goal:P.g||'power',df:P.df||'normal',m:P.m||'',a:P.a||'',v:P.v&&P.v.n?P.v:null,x:P.x||null,ev:cur.ev||[],vk:P.vk|0,pl:P.pl|0,day:P.day?1:0});
  {const pp=played();pp[P.c]=Date.now();const ks=Object.keys(pp);if(ks.length>40)delete pp[ks.sort((a,b)=>pp[a]-pp[b])[0]];LSs('murim_pvPlayed',pp)}
  try{closeM()}catch(e){}
  try{window._pvS0=typeof S!=='undefined'?S:null}catch(e){}
