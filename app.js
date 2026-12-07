@@ -4923,7 +4923,8 @@ function tickScene(){
  {const now=performance.now();fdt=lastTs?Math.min(4,(now-lastTs)/150):1;lastTs=now;frame+=fdt}const t=sceneType();const ctx=$('scene').getContext('2d');if(!ctx)return;drawScene(ctx,t);
  const cap=xT(sceneCap(t));if(cap!==lastCap){lastCap=cap;$('scCap').textContent=cap}
 }
-(function loopScene(ts){const px=window._pxs&&window._pxs.on&&window._pxs.on(),em=window._scEma||0;if(!lastDraw||ts-lastDraw>=(px?Math.min(110,Math.max(50,em*4)):Math.min(80,Math.max(33,em*4)))){lastDraw=ts;if(!document.hidden&&!document.getElementById('hrtOv')&&!document.getElementById('ghr')){const a0=performance.now();try{tickScene()}catch(e){}window._scEma=em*.85+(performance.now()-a0)*.15}}const g=$('game');if(g&&g.classList.contains('on'))requestAnimationFrame(loopScene);else setTimeout(()=>requestAnimationFrame(loopScene),300)})(0);
+(function loopScene(ts){const px=window._pxs&&window._pxs.on&&window._pxs.on(),em=window._scEma||0,iv=px?Math.min(110,Math.max(50,em*4)):Math.min(80,Math.max(33,em*4));let wait=iv;if(!lastDraw||ts-lastDraw>=iv-4){lastDraw=ts;if(!document.hidden&&!document.getElementById('hrtOv')&&!document.getElementById('ghr')){const a0=performance.now();try{tickScene()}catch(e){}window._scEma=em*.85+(performance.now()-a0)*.15}}else wait=iv-(ts-lastDraw);
+ /* ⚡ ไม่ขอเฟรมทุกเฟรม (เฟรมว่างทำให้ทั้งหน้าต้องคำนวณสไตล์ใหม่) · หน้าต่างบัง/เลื่อนจอ = พัก 200ms */let bz=false;try{bz=!!(window._perfBusy&&window._perfBusy())}catch(e){}const g=$('game');setTimeout(()=>requestAnimationFrame(loopScene),g&&g.classList.contains('on')&&!bz?Math.max(8,wait-6):(bz?200:300))})(0);
 function toggleScene(){showScene=!showScene;LS.set('murim_scene',showScene);tickScene();openMenu()}
 
 // ============ SAVE / LOAD ============
@@ -30570,7 +30571,7 @@ window._perfBusy=busy;
 // ภาพฉาก: พักตอนเลื่อนจอหรือมีหน้าต่างบัง
 {const _ts=tickScene;tickScene=function(){try{if(busy())return}catch(e){}return _ts.apply(this,arguments)}}
 // แสงเรือง: พักตอนเลื่อนจอ · ไม่เกิน 10 เฟรม/วิ
-if(typeof glwTick==='function'&&typeof GLW!=='undefined'){const _g=glwTick;glwTick=function(now){if(busy()){requestAnimationFrame(glwTick);return}const r=_g.apply(this,arguments);try{GLW.iv=Math.max(GLW.iv,low?160:100)}catch(e){}return r}}
+if(typeof glwTick==='function'&&typeof GLW!=='undefined'){const _g=glwTick;glwTick=function(now){if(busy()){setTimeout(()=>requestAnimationFrame(glwTick),200);return}const r=_g.apply(this,arguments);try{GLW.iv=Math.max(GLW.iv,low?160:100)}catch(e){}return r}}
 // ข้อความในฟีดที่อยู่นอกจอ: ไม่ต้องวาด
 const st=document.createElement('style');st.textContent=`#feed>*{content-visibility:auto;contain-intrinsic-size:auto 64px}`;document.head.appendChild(st);
 })()}catch(e){console.error('block45',e)}
@@ -38746,10 +38747,10 @@ const P={pg:{},t0:performance.now(),fr:0,last:0,play:0};let curPg='title';
 const pageNow=()=>{try{if(modalOpen)return 'm:'+($('modal').dataset.k||'-');const g=$('game');if(g&&g.classList.contains('on'))return paused?'game-paused':'game';if(document.getElementById('crB')||document.getElementById('cr'))return 'create';return 'title'}catch(e){return '?'}};
 const rec=k=>P.pg[k]=P.pg[k]||{s:0,f:0,l50:0,l200:0,mx:0};
 let fr=0,lastT=performance.now();
-// นับเฟรม: ในหน้าเล่นนับตลอด · หน้าอื่นสุ่มนับ 2 วิ ทุก 6 วิ (ตัวนับวนทุกเฟรมเองทำให้หน้าแรกไม่เคยได้พัก)
+// นับเฟรม: สุ่มนับ 2 วิ ทุก 6 วิ ทุกหน้า (ตัวนับวนทุกเฟรมเองทำให้เบราว์เซอร์ไม่เคยได้พัก) (ตัวนับวนทุกเฟรมเองทำให้หน้าแรกไม่เคยได้พัก)
 let smp=true,smpN=0,lp=false;const loop=t=>{fr++;if(smp)requestAnimationFrame(loop);else lp=false};const smpOn=()=>{smp=true;if(!lp){lp=true;requestAnimationFrame(loop)}};smpOn();
 try{new PerformanceObserver(l=>{const r=rec(curPg);for(const e of l.getEntries()){const d=e.duration;if(d>50)r.l50++;if(d>200)r.l200++;if(d>r.mx)r.mx=Math.round(d)}}).observe({type:'longtask',buffered:false})}catch(e){}
-setInterval(()=>{const t=performance.now(),dt=(t-lastT)/1000;lastT=t;const was=smp;smpN++;if(/^game/.test(pageNow())||smpN%3===0)smpOn();else smp=false;if(document.hidden||dt>10){fr=0;return}const r=rec(curPg);if(was){r.s+=dt;r.f+=fr}fr=0;if(/^game/.test(curPg))P.play+=dt;curPg=pageNow();
+setInterval(()=>{const t=performance.now(),dt=(t-lastT)/1000;lastT=t;const was=smp;smpN++;if(smpN%3===0)smpOn();else smp=false;if(document.hidden||dt>10){fr=0;return}const r=rec(curPg);if(was){r.s+=dt;r.f+=fr}fr=0;if(/^game/.test(curPg))P.play+=dt;curPg=pageNow();
  // auto: เล่นจริงแล้วลื่นต่ำ → เปิดโหมดลื่นให้ (บอกผู้เล่นครั้งเดียว)
  try{const g=P.pg.game;if(!measuredLow&&mode()==='auto'&&g&&g.s>60&&g.f/g.s<33){measuredLow=true;LS.set('murim_liteM',1);apply();toast('⚡ เครื่องนี้หน่วงนิดหน่อย เปิดโหมดลื่นให้อัตโนมัติแล้ว · ปิดได้ที่ 🎨 คุณภาพภาพ')}}catch(e){}},2000);
 const ua=()=>{const u=navigator.userAgent;const os=/Android/.test(u)?'Android':/iPhone|iPad|iPod/.test(u)?'iOS':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':/Linux/.test(u)?'Linux':'?';
@@ -40447,8 +40448,8 @@ try{(function(){if(typeof openMenu!=='function')return;const KEY='murim_mnord';l
   m.querySelectorAll('h4.mch15').forEach(h=>{let g=h.nextElementSibling;while(g&&!g.classList.contains('mgrid')&&g.tagName!=='H4')g=g.nextElementSibling;if(!g||!g.classList.contains('mgrid'))return;const cat=h.textContent.replace(/\(.*?\)|[▾▸▴▼▶►◂◀·]|\d+|ซ่อน.*$/g,'').replace(/\s+/g,' ').trim();const L=ORD[cat]||(ORD[cat]=[]);
    const bs=[...g.children].filter(b=>b.matches('button.opt'));const seen=new Set();bs.forEach(b=>{let k=kOf(b);if(seen.has(k))k+='#'+[...seen].filter(x=>x.split('#')[0]===k).length;seen.add(k);b._mk=k;if(!L.includes(k)){L.push(k);ch=1}});
    if(L.length>120)L.splice(0,L.length-120);
-   bs.sort((a,b)=>L.indexOf(a._mk)-L.indexOf(b._mk)).forEach(b=>g.appendChild(b));
-   bs.forEach(b=>{const hot=b._mk==='paJoin'||HOT.test((b.querySelector('small')||{}).textContent||'');b.classList.toggle('mHot',hot);const bd=b.querySelector(':scope>.mHotB');if(hot&&!bd)b.insertAdjacentHTML('beforeend','<i class="mHotB">เปิดอยู่</i>');else if(!hot&&bd)bd.remove()})});
+   const so=bs.slice().sort((a,b)=>L.indexOf(a._mk)-L.indexOf(b._mk));if(so.some((b,i)=>b!==bs[i]))so.forEach(b=>g.appendChild(b));
+   bs.forEach(b=>{const hot=b._mk==='paJoin'||HOT.test((b.querySelector('small')||{}).textContent||'');if(b.classList.contains('mHot')!==hot)b.classList.toggle('mHot',hot);const bd=b.querySelector(':scope>.mHotB');if(hot&&!bd)b.insertAdjacentHTML('beforeend','<i class="mHotB">เปิดอยู่</i>');else if(!hot&&bd)bd.remove()})});
   if(ch)try{localStorage.setItem(KEY,JSON.stringify(ORD))}catch(e){}};
  let busy=0,qd=0,mo=null;const run=()=>{qd=0;if(busy)return;busy=1;try{fix()}catch(e){console.error('mnord',e)}finally{if(mo)mo.takeRecords();busy=0}};
  const _om=openMenu;openMenu=function(){const r=_om.apply(this,arguments);run();try{if(!mo){const md=document.getElementById('modal');if(md){mo=new MutationObserver(()=>{if(!busy&&!qd&&md.dataset.k==='menu'){qd=1;Promise.resolve().then(run)}});mo.observe(md,{childList:true,subtree:true})}}}catch(e){}return r};
@@ -42923,3 +42924,6 @@ try{setTimeout(()=>{const go=()=>wLoad('life5').catch(()=>setTimeout(()=>wLoad('
 // BLOCK 376: 🚧 ประตูโลก (w/wgate.js) — กันเหตุการณ์/ข้อความหลุดข้ามโลกโดยไม่มีเหตุผล (ทุกโลก ทุกโลกย่อย) · หยุดแล้วหยุดจริง · ✋ โหมดกดเพิ่มอายุเอง
 // ============================================================
 try{wLoad('wgate').catch(()=>setTimeout(()=>wLoad('wgate').catch(()=>{}),3000))}catch(e){console.error('block376',e)}
+
+/* 🎨 BLOCK 377: เก็บงาน UI ให้โทนเดียวกัน (ปุ่ม ✕ ลอย · หน้าเลือกฝึก · ของขวัญล็อกอินธีมเข้ม) → w/uitone.js */
+try{setTimeout(()=>{try{wLoad('uitone').catch(()=>{})}catch(e){}},300)}catch(e){console.error('uitone load',e)}
