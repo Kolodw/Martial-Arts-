@@ -4708,6 +4708,52 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       const [l1, g1, c1] = await pipe([['GET', 'lkc:' + id], ['GET', 'rrg:' + id], ['GET', 'rrc:' + id]]);
       return res.json({ ok: 1, tok, lk: Math.max(0, +l1 || 0), gold: Math.max(0, +g1 || 0) + Math.max(0, +c1 || 0) }) }
     // 👣 ตามรอย: นับคนที่ตามรอยชีวิตนี้จนจบ
+    // 📊 ทั้งเว็บเลือกอะไร (w/crowd.js): นับยอดต่อเหตุการณ์/ตัวเลือก · คืนยอดของตัวเลือกที่เห็นอยู่
+    if (a === 'cv') { if (req.method !== 'POST' || !okId(id)) return res.status(400).json({ err: 'id' });
+      const hs = x => { let h = 5381; const t = String(x || ''); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return h.toString(36) };
+      const t = String(b.t || '').slice(0, 80), O = (Array.isArray(b.o) ? b.o : []).slice(0, 8).map(x => String(x || '').slice(0, 40)), p = Math.floor(+b.p);
+      if (t.length < 2 || O.length < 2 || !(p >= 0 && p < O.length)) return res.json({ err: 'bad' });
+      const K = 'cv:' + hs(t), oh = O.map(hs), mk = 'cvr:' + id + ':' + Math.floor(now / 60000);
+      const r0 = await pipe([['INCR', mk], ['EXPIRE', mk, 120]]); const n0 = +((r0 && r0[0] && (r0[0].result ?? r0[0])) || 0);
+      const ops = []; if (n0 <= 40) ops.push(['HINCRBY', K, oh[p], 1], ['EXPIRE', K, 90 * 86400]); ops.push(['HMGET', K, ...oh]);
+      const r = await pipe(ops); const last = r[r.length - 1]; const v = (last && (last.result ?? last)) || [];
+      return res.json({ c: oh.map((_, i) => +(v[i] || 0)) }) }
+    // 🗳️ โลกเปลี่ยนตามเสียงผู้เล่น (w/crowd.js): โหวตโจทย์ประจำสัปดาห์ของแต่ละโลก · ผลสัปดาห์ก่อนใช้กับทุกชีวิต
+    if (a === 'wv') { const WVW = ['murim', 'xian', 'soul', 'beast', 'sky', 'fan', 'fog', 'mw'];
+      const wkOf = back => { const d0 = new Date(now + 7 * 3600e3 - back * 7 * 864e5), wd = (d0.getUTCDay() + 6) % 7; return new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate() - wd)).toISOString().slice(0, 10) };
+      const wk = wkOf(0), pw = wkOf(1), w = String(b.w || qOf(req).w || '');
+      if (b.op === 'vote') { if (req.method !== 'POST' || !okId(id)) return res.status(400).json({ err: 'id' }); if (!WVW.includes(w)) return res.json({ err: 'w' });
+        const o = +b.o === 1 ? 1 : 0, uk = 'wvu:' + w + ':' + wk + ':' + id; const set = await cmd('SET', uk, String(o), 'NX', 'EX', 9 * 86400);
+        if (set) await pipe([['HINCRBY', 'wv:' + w + ':' + wk, String(o), 1], ['EXPIRE', 'wv:' + w + ':' + wk, 30 * 86400]]); }
+      const L = []; for (const x of WVW) L.push(['HMGET', 'wv:' + x + ':' + wk, '0', '1'], ['HMGET', 'wv:' + x + ':' + pw, '0', '1']);
+      const r = await pipe(L), out = {}; WVW.forEach((x, i) => { const g = j => { const v = r[j] && (r[j].result ?? r[j]) || []; return [+(v[0] || 0), +(v[1] || 0)] }; out[x] = { now: g(i * 2), prev: g(i * 2 + 1) } });
+      let mine = null; if (okId(id) && WVW.includes(w)) { const m = await cmd('GET', 'wvu:' + w + ':' + wk + ':' + id); mine = m == null ? null : +m }
+      return res.json({ wk, pw, w: out, mine }) }
+    // 🪦 ข้อความจากผู้ล่วงลับ (w/dmsg.js): ประกอบจากแม่แบบ+คำที่เตรียมไว้ (เก็บเป็นเลข ไม่มีข้อความพิมพ์เอง) · โหวต 👍👎
+    if (a === 'dm') { const DM_T = 12, DM_W = 72, op = String(b.op || qOf(req).op || 'idx');
+      const hs = x => { let h = 5381; const t = String(x || ''); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return h.toString(36) };
+      const top = async h => { const z = await cmd('ZREVRANGE', 'dm:' + h, 0, 0, 'WITHSCORES'); if (!z || !z.length) { await cmd('HDEL', 'dmtop', h); return }
+        const m = await cmd('HGETALL', 'dmm:' + z[0]); const o = {}; if (Array.isArray(m)) for (let i = 0; i < m.length; i += 2) o[m[i]] = m[i + 1]; else Object.assign(o, m || {});
+        if (+z[1] < -2) { await cmd('HDEL', 'dmtop', h); return }
+        await cmd('HSET', 'dmtop', h, JSON.stringify([z[0], +o.t, +o.a, +o.b, +o.u || 0, +o.d || 0])) };
+      if (op === 'idx') { const c = await cmd('GET', 'dmidxc'); if (c) return res.json(JSON.parse(c)); const m = await cmd('HGETALL', 'dmtop'); const o = {};
+        if (Array.isArray(m)) { for (let i = 0; i < m.length && i < 6000; i += 2) { try { o[m[i]] = JSON.parse(m[i + 1]) } catch {} } } else if (m) for (const k of Object.keys(m)) { try { o[k] = JSON.parse(m[k]) } catch {} }
+        const out = { m: o, t: now }; await cmd('SET', 'dmidxc', JSON.stringify(out), 'EX', 300); return res.json(out) }
+      if (req.method !== 'POST' || !okId(id)) return res.status(400).json({ err: 'id' });
+      if (op === 'post') { const t = String(b.t || '').slice(0, 80), h = hs(t), tp = Math.floor(+b.tp), wa = Math.floor(+b.a), wb = b.b == null || b.b === '' ? -1 : Math.floor(+b.b);
+        if (t.length < 2 || !(tp >= 0 && tp < DM_T) || !(wa >= 0 && wa < DM_W) || !(wb >= -1 && wb < DM_W)) return res.json({ err: 'bad' });
+        const day = new Date(now + 7 * 3600e3).toISOString().slice(0, 10), dk = 'dmd:' + id + ':' + day; const nd = +(await cmd('INCR', dk)) || 0; if (nd === 1) await cmd('EXPIRE', dk, 2 * 86400);
+        if (nd > 5) return res.json({ err: 'day' });
+        const once = await cmd('SET', 'dmu:' + id + ':' + h, '1', 'NX', 'EX', 120 * 86400); if (!once) return res.json({ err: 'dup' });
+        const mid = String(await cmd('INCR', 'dmseq'));
+        await pipe([['HSET', 'dmm:' + mid, 'h', h, 't', String(tp), 'a', String(wa), 'b', String(wb), 'u', '0', 'd', '0', 'id', id, 'ts', String(now)], ['EXPIRE', 'dmm:' + mid, 120 * 86400], ['ZADD', 'dm:' + h, '0', mid], ['EXPIRE', 'dm:' + h, 120 * 86400], ['ZREMRANGEBYRANK', 'dm:' + h, 0, -31]]);
+        await top(h); return res.json({ ok: 1, m: mid }) }
+      if (op === 'vote') { const mid = String(Math.floor(+b.m) || ''), v = +b.v === -1 ? -1 : 1; if (!mid) return res.json({ err: 'bad' });
+        const h = await cmd('HGET', 'dmm:' + mid, 'h'); if (!h) return res.json({ err: 'gone' }); const ow = await cmd('HGET', 'dmm:' + mid, 'id'); if (ow === id) return res.json({ err: 'own' });
+        const once = await cmd('SET', 'dmv:' + mid + ':' + id, String(v), 'NX', 'EX', 120 * 86400); if (!once) return res.json({ err: 'dup' });
+        await pipe([['HINCRBY', 'dmm:' + mid, v > 0 ? 'u' : 'd', 1], ['ZINCRBY', 'dm:' + h, String(v), mid]]); await top(h);
+        const u = await cmd('HMGET', 'dmm:' + mid, 'u', 'd'); return res.json({ ok: 1, u: +((u || [])[0] || 0), d: +((u || [])[1] || 0) }) }
+      return res.json({ err: 'op' }) }
     if (a === 'trc') { const tl = String(qOf(req).lid || b.lid || '').replace(/[^a-z0-9]/g, '').slice(0, 16); if (tl.length < 6) return res.json({ n: 0 }); return res.json({ n: +(await cmd('GET', 'trd:' + tl)) || 0 }) }
     if (a === 'cg' || a === 'cgget') {
       const d0 = new Date(now + 7 * 3600e3), wd = (d0.getUTCDay() + 6) % 7;
@@ -4849,6 +4895,9 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       if (e.kl > 0 && e.kl > Math.floor((+e.age || 0) / 1e6)) { try { await pipe([['LPUSH', 'acsus', JSON.stringify({ fid: id, n: e.n, age: e.age, why: 'srv-kl', kl: e.kl, t: now, info: 1 })], ['LTRIM', 'acsus', 0, 199]]) } catch {} e.kl = Math.floor((+e.age || 0) / 1e6) }
       try { const dk = 'lifeday:' + new Date(now + 7 * 3600e3).toISOString().slice(0, 10); await pipe([['INCR', dk], ['EXPIRE', dk, 86400 * 90]]) } catch {}
       try { e.s = bdScore(JSON.parse(String(b.det || '{}')), e) } catch { e.s = 0 }
+      // 🎚️ ชะตาบังคับก่อนเกิด (w/hcap.js): ข้อจำกัดที่รู้จัก ≤3 → คะแนน ×(1+0.15 ต่อข้อ) สูงสุด ×1.45 · ติดป้าย 🔥 จำนวนข้อ
+      try { const HC = ['orph', 'half', 'debt', 'nolove', 'noauto', 'weak', 'nohint', 'hunt'], D9 = JSON.parse(String(b.det || '{}')), L9 = Array.isArray(D9.hc) ? [...new Set(D9.hc.filter(x => HC.includes(x)))].slice(0, 3) : [];
+        if (L9.length) { e.hc = L9.length; e.s = Math.round((+e.s || 0) * (1 + 0.15 * L9.length)) } } catch {}
       if (e.ch === 'hell') { const hl = Math.max(0, Math.min(100, Math.floor(+b.hl || 0))), cs0 = [20, 40, 60, 80].includes(+b.hcs) ? +b.hcs : 0, hb = okId(id) ? +(await cmd('GET', 'hlb:' + id)) || 0 : 0, cs = cs0 && cs0 <= hb ? cs0 : 0, ag = +e.age || 0;
         const minAge = cs ? 16 + Math.max(0, hl - cs - 1) : hl <= 18 ? 16 + 6 * Math.max(0, hl - 1) : 16 + 6 * 17 + (hl - 19); e.hl = hl === 0 || (ag >= minAge && (!cs0 || cs)) ? hl : 0;
         // 🔒 v17.10.1: ตรวจบันทึกชั้นนรกที่ผ่านจริง (ชั้น 19 ขึ้นไป) — ต้องเรียงต่อกันทีละชั้น อายุไม่ย้อน บอสทุก 10 ชั้น และประตูไม่ต้องสู้ไม่เกิน 1 ใน 3

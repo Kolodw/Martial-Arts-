@@ -243,6 +243,28 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
   await call('hq', P(Hc, {})); ok(num(await raw('GET', 'rrg:' + Hb)) === 3, 'hq: ครบเวลาล็อก ปลดตั๋วทองให้เอง (ไม่ต้องรอบอส)');
   g = (await call('hq', P(Hc, { key: 'admk' }))).j; ok(Array.isArray(g.lg) && g.lg.some(x => /ปลดตั๋ว/.test(x.x)) && g.lg.some(x => /ดึงตั๋วคืน/.test(x.x)), 'hq: บอสเห็นสรุปที่ระบบตัดสินไป');
   j = (await call('hq', P(Hc, { o: 'judge', u: Ha, ok: 1, key: 'admk' }))).j; ok(j.ok && j.r !== 'none' && j.r !== 'done', 'hq: บอสกลับคำตัดสินได้ ' + JSON.stringify(j)) }
+{ // 📊 cv · 🗳️ wv · 🪦 dm (crowd/dmsg)
+  const D = 'ddd444', o = ['ช่วย', 'หนี', 'รอ'];
+  let r = (await call('cv', P(A, { t: 'เจอโจรกลางทาง', o, p: 0 }))).j; ok(Array.isArray(r.c) && r.c[0] === 1 && r.c[1] === 0, 'cv: นับยอดตัวเลือก ' + JSON.stringify(r));
+  r = (await call('cv', P(B, { t: 'เจอโจรกลางทาง', o: ['หนี', 'ช่วย', 'รอ'], p: 1 }))).j; ok(r.c[0] === 0 && r.c[1] === 2, 'cv: ลำดับตัวเลือกสลับก็นับถูก (ผูกกับชื่อตัวเลือก)');
+  ok((await call('cv', P(A, { t: 'x', o: ['a'], p: 0 }))).j.err === 'bad', 'cv: ตัวเลือกเดียวไม่นับ');
+  r = (await call('wv', P(A, { op: 'vote', w: 'murim', o: 1 }))).j; ok(r.w && r.w.murim.now[1] === 1 && r.mine === 1, 'wv: โหวตได้ ' + JSON.stringify(r.w && r.w.murim));
+  r = (await call('wv', P(A, { op: 'vote', w: 'murim', o: 0 }))).j; ok(r.w.murim.now[0] === 0 && r.w.murim.now[1] === 1 && r.mine === 1, 'wv: โหวตซ้ำไม่นับ/เปลี่ยนไม่ได้');
+  r = (await call('wv', P(B, { op: 'get', w: 'murim' }))).j; ok(r.mine === null && r.wk && r.pw && r.wk !== r.pw, 'wv get: ยังไม่โหวต + มีสัปดาห์นี้/ก่อน');
+  ok((await call('wv', P(A, { op: 'vote', w: 'nope', o: 0 }))).j.err === 'w', 'wv: โลกที่ไม่มีถูกปฏิเสธ');
+  r = (await call('dm', P(A, { op: 'post', t: 'เจอโจรกลางทาง', tp: 0, a: 17, b: -1 }))).j; ok(r.ok && r.m, 'dm: ทิ้งข้อความได้');
+  ok((await call('dm', P(A, { op: 'post', t: 'เจอโจรกลางทาง', tp: 1, a: 2 }))).j.err === 'dup', 'dm: เรื่องเดียวกันทิ้งได้ครั้งเดียว');
+  ok((await call('dm', P(A, { op: 'post', t: 'อีกเรื่อง', tp: 99, a: 2 }))).j.err === 'bad', 'dm: แม่แบบนอกช่วงถูกปฏิเสธ');
+  ok((await call('dm', P(A, { op: 'post', t: 'อีกเรื่อง', tp: 1, a: 500 }))).j.err === 'bad', 'dm: คำนอกช่วงถูกปฏิเสธ');
+  const mid = r.m; ok((await call('dm', P(A, { op: 'vote', m: mid, v: 1 }))).j.err === 'own', 'dm: โหวตข้อความตัวเองไม่ได้');
+  r = (await call('dm', P(B, { op: 'vote', m: mid, v: 1 }))).j; ok(r.ok && r.u === 1, 'dm: โหวตได้');
+  ok((await call('dm', P(B, { op: 'vote', m: mid, v: -1 }))).j.err === 'dup', 'dm: โหวตซ้ำไม่ได้');
+  const ix = (await call('dm', P(B, { op: 'idx' }))).j; const hs = x => { let h = 5381; for (let i = 0; i < x.length; i++) h = ((h << 5) + h + x.charCodeAt(i)) >>> 0; return h.toString(36) };
+  const e = ix.m && ix.m[hs('เจอโจรกลางทาง')]; if (!e) _log(JSON.stringify(ix).slice(0, 300)); ok(e && e[0] === mid && e[1] === 0 && e[2] === 17 && e[4] === 1, 'dm idx: ดัชนีมีข้อความเด่น ' + JSON.stringify(e));
+  for (let i = 0; i < 5; i++) await call('dm', P(D, { op: 'post', t: 'เรื่องที่ ' + 'กขคงจฉ'[i], tp: 2, a: 3 }));
+  ok((await call('dm', P(D, { op: 'post', t: 'เรื่องที่ ช', tp: 2, a: 3 }))).j.err === 'day', 'dm: วันละ 5 ข้อความ');
+  const lh = await call('life', P(D, { n: D, s: 100, age: 40, r: 'x', ver: '23.2', lid: 'hcd1xx', pub: 1, det: JSON.stringify({ st: { pow: 50 }, hc: ['half', 'debt', 'zzz'] }) })); ok(lh.j && !lh.j.err, 'hc: ชีวิตที่มีชะตาบังคับส่งได้ ' + JSON.stringify(lh.j).slice(0, 80));
+}
 console.log = _log;
 console.log(fail ? `❌ ทดสอบตลาด/เซิร์ฟเวอร์ไม่ผ่าน ${fail}/${n}` : `✅ ทดสอบตลาด/เซิร์ฟเวอร์ ${n} ข้อผ่าน`);
 srv.close(); process.exit(fail ? 1 : 0);

@@ -42936,7 +42936,7 @@ try{setTimeout(()=>{try{wLoad('x4').catch(()=>setTimeout(()=>wLoad('x4').catch((
 // ============================================================
 try{setTimeout(()=>{try{wLoad('up5').catch(()=>setTimeout(()=>wLoad('up5').catch(()=>{}),5000))}catch(e){}},2600)}catch(e){console.error('block363',e)}
 // BLOCK 379: ▾ ตัวเลือกแบบเลื่อนลงทั้งเว็บใช้แผ่นเลือกของเกม แทนหน้าเลือกของระบบมือถือ (w/selx.js)
-try{wLoad('selx').catch(()=>setTimeout(()=>wLoad('selx').catch(()=>{}),3000))}catch(e){console.error('block379',e)}
+try{wLoad('selx').catch(()=>setTimeout(()=>wLoad('selx').catch(()=>{}),3000))}catch(e){console.error('block382',e)}
 // BLOCK 372: 🩸 ชีวิตดิบขึ้น เลือกได้มากขึ้น (w/rz.js · H ล้วน) — มินิเกม 5 แบบ · เสียงสะท้อนจากอดีต · ตัวเลือกจากสิ่งที่ฝึกมา · ต่อรอง · ถามก่อน · ฉุกเฉินจับเวลา · นิสัยติดตัว · สายใยชีวิต (เหตุการณ์อยู่ w/evp-rz.js)
 try{setTimeout(()=>{try{wLoad('rz').catch(()=>setTimeout(()=>wLoad('rz').catch(()=>{}),5000))}catch(e){}},2700)}catch(e){console.error('block372',e)}
 // BLOCK 354: 🏯 ภพของผู้เล่น ระยะ 1 (สร้างภพจากตัวเลือก · เล่น · อันดับ · คนรุ่นก่อน) — โหลด /w/pv.js · เหตุการณ์ใน /w/evp-pv.js · api pv* ใน api/online.js
@@ -43025,7 +43025,7 @@ try{setTimeout(()=>{const go=()=>wLoad('life5').catch(()=>setTimeout(()=>wLoad('
 // ============================================================
 try{wLoad('wgate').catch(()=>setTimeout(()=>wLoad('wgate').catch(()=>{}),3000))}catch(e){console.error('block376',e)}
 
-/* 🎨 BLOCK 377: เก็บงาน UI ให้โทนเดียวกัน (ปุ่ม ✕ ลอย · หน้าเลือกฝึก · ของขวัญล็อกอินธีมเข้ม) → w/uitone.js */
+/* 🎨 BLOCK 381: เก็บงาน UI ให้โทนเดียวกัน (ปุ่ม ✕ ลอย · หน้าเลือกฝึก · ของขวัญล็อกอินธีมเข้ม) → w/uitone.js */
 try{setTimeout(()=>{try{wLoad('uitone').catch(()=>{})}catch(e){}},300)}catch(e){console.error('uitone load',e)}
 // ============================================================
 // BLOCK 377: 🩸 ราคาของความมืด (w/r20c.js + w/evp-r20c.js · โหมด 20+) — หลักฐานที่ทิ้งไว้ · ชื่อเสียงสองหน้า · ของต้องห้าม · สมุน · ความลับคู่ครอง · เหตุการณ์ดิบรายโลก/โลกย่อย/โหมด
@@ -43041,3 +43041,9 @@ try{setTimeout(()=>wLoad('legacy6').catch(()=>setTimeout(()=>wLoad('legacy6').ca
 // BLOCK 380: 📖 ชุดจากเรื่องราว (w/wdstory.js) — ศิษย์เหนือครู/คู่ครอง/รอดปางตาย/ถูกขับ/สูญเสียพ่อแม่/สหายสละชีพ → ได้ชุดของโลกนั้นเข้าตู้เสื้อผ้า
 // ============================================================
 try{setTimeout(()=>wLoad('wdstory').catch(()=>setTimeout(()=>wLoad('wdstory').catch(()=>{}),5000)),3000)}catch(e){console.error('block380',e)}
+
+// ============================================================
+// BLOCK 382: 📊 ทั้งเว็บเลือกอะไร + 🗳️ โลกเปลี่ยนตามเสียงผู้เล่น (w/crowd.js) · BLOCK 383: 🪦 ข้อความจากผู้ล่วงลับ (w/dmsg.js ต้องมี crowd ก่อน)
+// BLOCK 384: 🎚️ ชะตาบังคับก่อนเกิด (w/hcap.js) · BLOCK 385: 🎬 หนังสั้นชีวิต 9:16 (w/reel.js)
+// ============================================================
+try{setTimeout(()=>{const go=()=>{try{wLoad('dmsg').catch(()=>{})}catch(e){}};try{wLoad('crowd').then(go,go)}catch(e){go()}try{wLoad('hcap').catch(()=>setTimeout(()=>{try{wLoad('hcap').catch(()=>{})}catch(e){}},5000))}catch(e){}},1400);setTimeout(()=>{try{wLoad('reel').catch(()=>{})}catch(e){}},6000)}catch(e){console.error('block382',e)}
