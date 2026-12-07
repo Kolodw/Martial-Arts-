@@ -5011,7 +5011,7 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
         const dd = String(fs.d || '').replace(/[^a-z_]/g, '').slice(0, 24); if (dd.length >= 3) L.push(['LPUSH', 'chrd:' + wk, JSON.stringify({ n: e.n, d: dd, a: Math.min(1e9, Math.round(+e.age || 0)), t: now })], ['LTRIM', 'chrd:' + wk, 0, 39], ['EXPIRE', 'chrd:' + wk, 86400 * 60]) } } catch {}
       // 🏆 ทำเนียบประจำโลก (เก็บชีวิตที่ดีที่สุดต่อคน) + 👣 นับคนตามรอย
       try { if (okId(id) && det) { const D9 = JSON.parse(det), pu9 = id.slice(0, 12), nm9 = e.n, pv9 = +b.pub === 2 ? 2 : b.pub ? 1 : 0;
-        const wb = D9.wb; if (wb && WB_OK.includes(String(wb.w))) { const v = Math.max(0, Math.min(1e300, +wb.v || 0)); if (isFinite(v) && v > 0) { const mk = bdMon(now), K = 'wb:' + wb.w + ':' + mk, old = await cmd('ZSCORE', K, pu9);
+        const wb = D9.wb; if (wb && WB_OK.includes(String(wb.w))) { const v = Math.max(0, Math.min(1e300, +wb.v || 0)); if (isFinite(v) && v >= 0) { const mk = bdMon(now), K = 'wb:' + wb.w + ':' + mk, old = await cmd('ZSCORE', K, pu9);
           if (old == null || v > +old) await pipe([['ZADD', K, v, pu9], ['HSET', 'wbi:' + wb.w + ':' + mk, pu9, JSON.stringify({ n: nm9, v, t: clean(String(wb.t || ''), 40), d: clean(String(wb.d || ''), 60), a: Math.round(+e.age || 0), lid: lid.length >= 6 ? lid : '', pv: pv9, tr: e.trn || '' })], ['EXPIRE', K, 86400 * 75], ['EXPIRE', 'wbi:' + wb.w + ':' + mk, 86400 * 75]]) } }
         if (D9.tr && D9.tr.lid) { const tl = String(D9.tr.lid).replace(/[^a-z0-9]/g, '').slice(0, 16); if (tl.length >= 6) await pipe([['INCR', 'trd:' + tl], ['EXPIRE', 'trd:' + tl, 86400 * 60]]) }
       } } catch {}

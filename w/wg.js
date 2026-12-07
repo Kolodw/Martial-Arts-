@@ -38,6 +38,8 @@ function wbOf(wk,g){const num=x=>parseFloat(String(x==null?'':x).replace(/[^0-9.
   else if(w==='gatewon')v=num(c(0))*10+(c(3)==='จบแล้ว'?1000:0);else if(w==='doom')v=(/ผู้รอด/.test(mx.r||'')?1000:0)+first(c(1))+first(c(2));
   else{v=Math.max(0,Math.round(S.money||0));return{w:'mw_normal',v,t:fmt(v)+' บาท',d:sub}}
   return{w:'mw_'+w,v,t:t0.replace(/^ · /,''),d:sub}}
+ /* ยุคปัจจุบันที่ไม่ได้โหลดตัวแยกโลกย่อย (หลงยุคจากโลกโบราณ) → ทำเนียบยุคปัจจุบันปกติด้วยเงิน */
+ if(wk==='mw'){const v=Math.max(0,Math.round(S.money||0));return{w:'mw_normal',v,t:fmt(v)+' บาท',d:sub}}
  return null}
 window._wbOf=()=>{try{const d=lifeDetail(0);return d&&d.wb}catch(e){return null}};
 // ฝั่งดู: วาดตารางค่าประจำโลก (ชีวิตเก่าที่ไม่มี wg ใช้ข้อมูลเท่าที่มี)

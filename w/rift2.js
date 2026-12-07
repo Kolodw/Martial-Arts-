@@ -233,7 +233,7 @@ function dreamOffer(){ask('🌙 ฝันที่ยาวเกินไป','
  O('🌙 ปล่อยใจให้ฝันพาไป','เริ่มชีวิตที่สองในยุทธภพ',()=>dreamStart()),
  O('☕ ดื่มกาแฟ ไม่ยอมหลับ','',()=>{S.flags=S.flags||{};S.flags.dreamNo=1;joy(-2);log('☕ คุณอดนอนสามคืนจนฝันนั้นจางไป ฝ่ามือกลับมานุ่มเหมือนเดิม','')})])}
 function dreamStart(){if(!S||!S.mw||S.dream)return;const A=cln(S);A.dream=null;const gen=S.gender||'ชาย';const pe=cln(peers||[]);
- const B=cln(S);delete B.mw;Object.assign(B,{name:anyName(gen),xian:false,xt:0,ch:'',power:RN(25,70),money:RN(10,60),qi:0,faction:null,ownSect:null,spouse:null,children:[],focus:'train',rift:null,rvis:null,dream:null,custom:true});delete B.mwTest;B.family={n:'ครอบครัวชาวบ้าน',money:RN(20,200)};
+ const B=cln(S);delete B.mw;Object.assign(B,{name:anyName(gen),xian:false,xt:0,ch:'',power:RN(25,70),money:RN(10,60),qi:0,faction:null,ownSect:null,spouse:null,children:[],focus:'train',rift:null,rvis:null,dream:null,custom:true,_cuR:S.custom&&!(S.mw&&S.mw.native)&&!S._cuR?0:1});delete B.mwTest;B.family={n:'ครอบครัวชาวบ้าน',money:RN(20,200)};
  S.dream={side:'w',n:0,y0:S.age,last:{m:{int:A.int||0,power:A.power||0},w:{int:B.int||0,power:B.power||0}},other:A,pe,mN:A.name,wN:B.name};const D=S.dream;
  Object.keys(S).forEach(k=>{if(k!=='dream')delete S[k]});Object.assign(S,B);S.dream=D;try{peers=[]}catch(e){}
  try{mkFamily()}catch(e){}try{CFG.xian=0;setWorld(false)}catch(e){}

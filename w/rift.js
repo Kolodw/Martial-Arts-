@@ -69,7 +69,7 @@ function mwMake(ancient){if(!S||S.mw)return;const P=(()=>{try{return mwPast()}ca
  const M=S.mw;try{M.lives=mwLives()}catch(e){}try{M.goals=mwGoalPick(M)}catch(e){M.goals=[]}try{M.lang=ancient?((typeof MW_LANG0!=='undefined'&&MW_LANG0[cc])||40):100}catch(e){M.lang=60}if(old)M.old=old;
  M.mon0=S.money||0;try{S.money=mwToB(MW_MIN[cc]*1.2,M)}catch(e){S.money=12000}
  S.power=Math.max(5,Math.round((S.power||0)*.01));S.qi=0;S.xian=false;S.xt=0;try{CFG.xian=0}catch(e){}try{setWorld(false)}catch(e){}
- S.faction=null;S.ownSect=null;S.custom=true;S.mwTest=1;S.focus='mwjob';S.wev2=null;S.wPend=null;try{peers=[]}catch(e){}
+ S.faction=null;S.ownSect=null;if(!S.custom)S._cuR=1;S.custom=true;S.mwTest=1;S.focus='mwjob';S.wev2=null;S.wPend=null;try{peers=[]}catch(e){}
  if(ancient){try{mwQ(['e1','e2'])}catch(e){}}}
 function offer(key){const P=PAIR[key],C=CONV[key];const T={mn_mu:'คืนที่ไฟดับทั้งเขต คุณเดินผ่านซอยหลังวัด เห็นประตูไม้เก่าที่ไม่เคยมีมาก่อนเปิดแง้มอยู่ อีกฝั่งเป็นป่าไผ่ใต้แสงจันทร์ เสียงดาบกระทบกันดังมาจากที่ไกลๆ',
   mz_mu:'ในห้างร้างที่คุณเข้ามาหาเสบียง ลิฟต์ตัวหนึ่งเปิดเองทั้งที่ไฟดับมาสามปี ข้างในไม่ใช่ลิฟต์ แต่เป็นทางเดินหินที่มีกลิ่นธูปและเสียงไก่ขัน ฝูงซอมบี้กำลังขึ้นบันไดมา',

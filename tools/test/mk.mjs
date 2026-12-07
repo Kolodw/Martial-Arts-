@@ -310,6 +310,12 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
   await raw('SET', 'gdu:' + V, 'g1'); await raw('HSET', 'gdm:g1', V, '{}'); await call('life', P(V, { n: V, s: 1, age: 20, r: 'x', ver: '23.2', lid: 'gql1xx' }));
   x = (await call('aq', P(V, { o: 'x2' }))).j; ok(x.gq && x.gq.me === 1 && x.gq.goal === 10, 'aq x2: นับชีวิตเข้ากลุ่ม ' + JSON.stringify(x.gq));
   j = (await call('aq', P(V, { o: 'gqc' }))).j; ok(j.err === 'notyet', 'aq gqc: ยังไม่ครบเป้ากลุ่ม') }
+// 🏆 ชีวิตที่ตายแล้วต้องขึ้นทำเนียบประจำโลกเสมอ แม้ค่าจัดอันดับเป็น 0 (จิตยังไม่ตื่น · ขุมนรกชั้น 0 · เงินเป็นศูนย์ ฯลฯ)
+{ const W0 = 'wb0aa1bb2cc3';
+  for (const [w, lid] of [['soul', 'wb0soul1'], ['hell', 'wb0hell1'], ['mw_normal', 'wb0mwn01']]) {
+    const lr = await call('life', P(W0, { n: 'ศูนย์', s: 900, age: 30, r: 'x', ver: '24.5', lid, pub: 1, ch: w === 'soul' ? 'soul' : w === 'hell' ? 'hell' : 'mw_normal', det: JSON.stringify({ st: { pow: 5 }, wb: { w, v: 0, t: 'ศูนย์', d: '' } }) }));
+    ok(lr.j && lr.j.ok && !lr.j.skip, 'ชีวิต ' + w + ' ส่งได้: ' + JSON.stringify(lr.j).slice(0, 80));
+    const bd = await call('wbd', { id: W0, w }); ok(bd.j && bd.j.top && bd.j.top.some(x => x.lid === lid), 'ชีวิตค่า 0 ต้องขึ้นทำเนียบโลก ' + w + ': ' + JSON.stringify(bd.j).slice(0, 120)) } }
 console.log = _log;
 console.log(fail ? `❌ ทดสอบตลาด/เซิร์ฟเวอร์ไม่ผ่าน ${fail}/${n}` : `✅ ทดสอบตลาด/เซิร์ฟเวอร์ ${n} ข้อผ่าน`);
 srv.close(); process.exit(fail ? 1 : 0);
