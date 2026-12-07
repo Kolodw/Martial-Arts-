@@ -85,7 +85,7 @@ function runN(id){const n=ND(id),s=S._p9;if(!n||!S.alive)return;s.dn[id]=1;const
  const O=n.o.map(o=>{const ok=cond(o.c);if(!ok&&o.m==='hide')return null;return{t:ok?R(o.t):`🔒 ${R(o.t)}`,s:ok?(o.mg>=0&&p.mg[o.mg]?`${E(p.mg[o.mg].ic||'🎯')} ${E(p.mg[o.mg].n)}`:''):`${L('ต้องการ','Requires')}: ${condTxt(o.c)}`,f(){if(!ok){lg(`🔒 ${condTxt(o.c)}`);return}
    const go=(win)=>{const out=ap(win?o.e:[]);lg(`${E(strip(n.t))} → ${R(o.t)}${o.lg?` — ${R(o.lg)}`:''}${out}${o.mg>=0?(win?` · ✅ ${L('สำเร็จ','success')}`:` · ❌ ${L('พลาด','failed')}`):''}`,win?'sum':'');const to=win?o.to:(o.tf||'');if(to)Q(to,Rn(o.w[0]|0,o.w[1]|0));setTimeout(rules,200)};
    if(o.mg>=0&&p.mg[o.mg])mgPlay(o.mg,go);else go(1)}}}).filter(Boolean);
- if(!O.length)return;ask(`🕸️ ${R(n.t)}`,`${R(n.x)}${np?`<br><small>${np}</small>`:''}`,O)}
+ if(!O.length)return;if(n.mu)T_(()=>_pv10.mood(n.mu));const pxs=T_(()=>S.pvK.x.p3.px)||[],im=n.px>=0&&pxs[n.px]?(T_(()=>_pv3.pxImg(pxs[n.px],96))||''):'';ask(`🕸️ ${R(n.t)}`,`${im?`<div class="p9Px">${im}</div>`:''}${R(n.x)}${np?`<br><small>${np}</small>`:''}`,O)}
 // ---------- 🧑 NPC มีชีวิต
 const npcTxt=i=>{const p=PX(),c=p.npc[i],z=S._p9.np[i];if(!c||!z)return'';return`${E(c.ic||'🧑')} <b>${E(c.n)}</b> · ${L('อายุ','age')} ${z.ag}${z.dead?' · 🕯️ '+L('เสียชีวิตแล้ว','deceased'):''}${z.st==='married'?` · 💍 ${E(z.sp)}`:''}${z.ch?` · 👶×${z.ch}`:''}${z.fac?` · 🚩 ${E(z.fac)}`:''}`};
 const SPN=['หลิน','อวี้','เหม่ย','ฟาง','ซิง','เฉิน','อาน','หยาง','จิน','ซู'],SPE=['Lin','Yu','Mei','Fang','Xing','Chen','An','Yang','Jin','Su'];
@@ -162,7 +162,7 @@ const css=document.createElement('style');css.textContent=`#p9Hud{display:flex;f
 #modal .p9Gr{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center}#modal .p9Gr button{height:64px;border-radius:12px;background:#ffffff14;border:1px solid #ffffff22}#modal .p9Gr button.on{background:#f5c542;box-shadow:0 0 0 3px #f5c54255}
 #modal .p9Dr{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#modal .p9Dr button{font-size:30px;width:64px;height:76px;border-radius:12px;background:#ffffff14;border:1px solid #ffffff22}#modal .p9Gs{display:flex;gap:8px;justify-content:center}#modal .p9Gs input{width:100px;min-height:44px;text-align:center}
 #p9Tp{position:fixed;left:10px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:9000}#p9Tp .p9TpB{width:44px;height:44px;border-radius:50%;background:#1d1d2b;border:1px solid #f5c54288;font-size:20px}#p9Tp .p9TpC{display:none}#p9Tp.on .p9TpC{display:block;position:absolute;left:0;bottom:52px;width:min(320px,86vw);max-height:60vh;overflow:auto;padding:10px;border-radius:12px;background:#15151f;border:1px solid #ffffff22;font-size:12px;line-height:1.5}
-#p9Tp .p9TpR{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}#p9Tp .p9TpR>*{min-height:34px}#p9Tp input{width:70px}#p9Tp h5{margin:0 0 6px}#end .p9Gen{display:flex;align-items:center;gap:10px;margin:12px 0}
+#p9Tp .p9TpR{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}#p9Tp .p9TpR>*{min-height:34px}#p9Tp input{width:70px}#p9Tp h5{margin:0 0 6px}#modal .p9Px{text-align:center;margin-bottom:8px}#modal .p9Px img{image-rendering:pixelated}#end .p9Gen{display:flex;align-items:center;gap:10px;margin:12px 0}
 @media (prefers-reduced-motion:reduce){#modal .p9Nd{animation-duration:3s!important}#p9Hud .p9B i b{transition:none}}`;document.head.appendChild(css);
 window._pv9={val,cond,fx,fxOk,ap,setV,condTxt,KN,bag,next,tp,tpDraw,tj,ts,tn,mgPlay,mgPreview,runN,hud,R};
 // หน้าสร้างอยู่ไฟล์แยก (pv9e.js) เพื่อให้ไฟล์นี้เล็กพอโหลดตอนเล่น

@@ -138,6 +138,34 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
     q = await call('pvlib', P('pvown9', { o: 'put', ty: 'hack', n: 'x', d: {} })); ok(q.j && !q.j.ok, 'ประเภทแปลกถูกปฏิเสธ');
     q = await call('pvlib', P('pvbbb2', { o: 'ls', ty: 'node' })); ok(q.j && q.j.ok && q.j.L.length === 1 && q.j.L[0].by === 'เจ้าของ' && !/<b>/.test(q.j.L[0].d.t), 'ดูคลังได้ + ข้อความถูกกรอง');
   }
+  { const W = (n, x) => ({ n, d: 'x', b: 'murim', f: ['fq_guild'], r: [], un: 'นักเขียน', x: x || {} });
+    let q = await call('pvnew', P('pvwri1', W('โลกแรก', { p10: { mu: 'sad', duo: 1, chm: 1, zz: 9 } }))); ok(q.j && q.j.ok, 'สร้างโลกพร้อมตั้งค่าเพลง/ประกวด'); const ca = q.j && q.j.c;
+    q = await call('pvget', P('pvfan1', { c: ca })); const uh = q.j && q.j.P && q.j.P.uh; ok(q.j.P.x.p10.mu === 'sad' && q.j.P.x.p10.chm === 1 && !('zz' in q.j.P.x.p10) && uh, 'ค่า p10 ถูกตรวจ');
+    q = await call('pvfol', P('pvfan1', { uh, on: 1 })); ok(q.j && q.j.ok && q.j.n === 1 && q.j.me === 1, 'ติดตามผู้สร้างได้');
+    q = await call('pvfol', P('pvwri1', { uh, on: 1 })); ok(q.j && !q.j.ok, 'ติดตามตัวเองไม่ได้');
+    q = await call('pvfol', P('pvfan1', { uh, o: 'st' })); ok(q.j && q.j.n === 1 && q.j.me === 1 && !q.j.self, 'ดูสถานะติดตาม');
+    await new Promise(r => setTimeout(r, 5)); await call('pvnew', P('pvwri2x', W('ไม่เกี่ยว'))); 
+    srv.store.delete('pvrl:pvwri1');
+    q = await call('pvnew', P('pvwri1', W('โลกที่สอง', { p10: { chm: 1 } }))); const cb = q.j && q.j.c;
+    q = await call('pvnt', P('pvfan1', {})); ok(q.j && q.j.ok && q.j.L.length === 1 && q.j.L[0].n === 'โลกที่สอง', 'ผู้ติดตามได้แจ้งเตือนโลกใหม่');
+    q = await call('pvnt', P('pvfan1', { clr: 1 })); q = await call('pvnt', P('pvfan1', {})); ok(q.j && q.j.L.length === 0, 'ล้างแจ้งเตือนได้');
+    q = await call('pvch', P('pvfan1', { o: 'vote', c: ca })); ok(q.j && q.j.ok, 'โหวตประกวดได้');
+    q = await call('pvch', P('pvfan1', { o: 'vote', c: ca })); ok(q.j && q.j.dup, 'โหวตซ้ำไม่ได้');
+    q = await call('pvch', P('pvwri1', { o: 'vote', c: ca })); ok(q.j && q.j.own, 'โหวตโลกตัวเองไม่ได้');
+    q = await call('pvch', P('pvfan1', { o: 'st' })); ok(q.j && q.j.ok && q.j.th && q.j.top.length >= 1 && q.j.top[0].c === ca && q.j.top[0].v === 1 && q.j.mv.includes(ca), 'ตารางประกวด + ธีมเดือนนี้');
+    srv.store.delete('pvrl:pvwri1'); q = await call('pvnew', P('pvwri1', Object.assign(W('โลกแรก แก้แล้ว'), { c: ca })));
+    q = await call('pvver', P('pvwri1', { c: ca, o: 'ls' })); ok(q.j && q.j.ok && q.j.L.length === 1 && q.j.L[0].n === 'โลกแรก', 'เก็บเวอร์ชันก่อนหน้า');
+    q = await call('pvver', P('pvwri1', { c: ca, o: 'get', i: 0 })); ok(q.j && q.j.ok && q.j.P.n === 'โลกแรก' && q.j.P.x.p10.mu === 'sad', 'โหลดเวอร์ชันเก่าได้');
+    q = await call('pvver', P('pvfan1', { c: ca, o: 'ls' })); ok(q.j && !q.j.ok, 'คนนอกดูเวอร์ชันไม่ได้');
+    q = await call('pvduo', P('pvduoa', { o: 'new', n: 'เอ', w: 'โลกแรก' })); const r = q.j && q.j.r; ok(r && r.length === 5, 'สร้างห้องเล่นคู่');
+    q = await call('pvduo', P('pvduob', { o: 'join', r, n: 'บี' })); ok(q.j && q.j.ok && q.j.side === 'b' && q.j.pn === 'เอ', 'เข้าห้องเล่นคู่');
+    q = await call('pvduo', P('pvduoc', { o: 'join', r, n: 'ซี' })); ok(q.j && q.j.full, 'ห้องเต็มคนที่สามเข้าไม่ได้');
+    q = await call('pvduo', P('pvduoa', { o: 'push', r, k: 'bless', t: 'ขอให้รอด', a: 20 })); ok(q.j && q.j.ok, 'ส่งพรข้ามชีวิต');
+    q = await call('pvduo', P('pvduoa', { o: 'push', r, k: 'ev', t: 'อีกเรื่อง' })); ok(q.j && q.j.rate, 'ส่งถี่เกินถูกจำกัด');
+    q = await call('pvduo', P('pvduob', { o: 'pull', r })); ok(q.j && q.j.ok && q.j.L.length === 1 && q.j.L[0].k === 'bless' && q.j.L[0].a === 20, 'อีกฝั่งได้รับ');
+    q = await call('pvduo', P('pvduob', { o: 'pull', r })); ok(q.j && q.j.L.length === 0, 'รับแล้วไม่ซ้ำ');
+    q = await call('pvduo', P('pvduoc', { o: 'pull', r })); ok(q.j && !q.j.ok, 'คนนอกห้องอ่านไม่ได้');
+  }
   ok(h.an === 'หมาป่า' && h.hx.length === 1 && h.hx[0].ps === '' && h.hx[0].ol === 'sect', 'ตัวเอกเป็นสัตว์ + ตัวเอกหลายคนถูกตรวจ');
   r = await call('pvw5', P('pvbbb2', { c, o: 'tally', v: { v0_1: 1, v9_0: 1, hack: 1, d0_2: 1, d9_1: 1 } })); ok(r.j && r.j.ok, 'ส่งผลโหวตได้');
   r = await call('pvw5', P('pvbbb2', { c, o: 'tally', v: { v0_1: 1 } })); ok(r.j && r.j.rate, 'โหวตรัวถูกกัน');

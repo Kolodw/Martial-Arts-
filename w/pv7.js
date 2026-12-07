@@ -97,7 +97,8 @@ function fill(){const p=P7(),t=TIER(),put=(k,a)=>{if(!p[k].length)p[k]=a.slice(0
  if(!p.nar.ps)Object.assign(p.nar,{ps:'poet',fr:2,ln:[]});if(!p.wq.on)Object.assign(p.wq,{on:1,n:'ใครอยู่รอดนานที่สุดโดยไม่ฆ่าใคร',k:'nokill'});if(!p.rw.n)Object.assign(p.rw,{ic:'🎐',n:'กระดิ่งลมเมืองเก่า',x:'ดังทุกครั้งที่มีคนคิดถึงโลกนี้',e:'karma'});p.ins=1;rd()}
 
 // =================================================================== ▶️ ตอนเล่น
-const K=()=>T_(()=>S&&S.alive&&S.pvK)||null,PX=()=>{const k=K();return k&&k.x&&k.x.p7||null},act=()=>T_(()=>S&&S.alive&&S._p7&&PX())||null;
+const N7=p=>{if(!p)return null;if(p._n)return p;['fam','rel','npc','fac','dun','sk','bf','end','sc'].forEach(k=>p[k]=(p[k]||[]).filter(c=>c&&(c.n||c.x)));if(p.eco&&!(p.eco.gd||p.eco.cur))p.eco=null;if(p.rlg&&!(p.rlg.on&&p.rlg.god))p.rlg=null;if(p.nar&&!(p.nar.ps&&p.nar.ps!=='none'))p.nar=null;if(p.wq&&!p.wq.on)p.wq=null;if(p.rw&&!p.rw.n)p.rw=null;p._n=1;return p};
+const K=()=>T_(()=>S&&S.alive&&S.pvK)||null,PX=()=>{const k=K();return k&&k.x&&N7(k.x.p7)||null},act=()=>T_(()=>S&&S.alive&&S._p7&&PX())||null;
 const cur=()=>{const e=PX()&&PX().eco;return e&&e.cur?E(e.cur):L('เงิน','coin')};
 const VN=()=>T_(()=>S.pvK.v&&S.pvK.v.n)||T_(()=>S.pvK.vn)||L('ตัวร้ายของโลก','the world’s villain');
 // คิวเหตุการณ์ (ปีละไม่เกิน 1 · ที่เลยอายุมาจะเลื่อนไปปีถัดไป)
@@ -264,7 +265,7 @@ function panel(){const p=act();if(!p)return;const s=S._p7,k=K();T_(()=>closeM())
  const o=[{t:L('✖ ปิด','✖ Close'),f(){}}];o._rz=1;o._p6=1;o._p7=1;o.forEach(z=>{z._rzx=1;z._p6x=1;z._p7x=1});choice(`🏛️ ${L('โลกนี้','This world')}`,r.join('<br>')||'—',o)}
 
 // ---------- 🪦 ตอนตาย: ตอนจบลับ · ตระกูลข้ามชีวิต · ส่งคะแนนฝ่าย/สัปดาห์ · จารึก · ฉากปิด
-H.on('death','pv7',()=>{const k=T_(()=>S&&S.pvK),p=k&&k.x&&k.x.p7,s=S&&S._p7;if(!p||!s)return;const a=S.age|0;
+H.on('death','pv7',()=>{const k=T_(()=>S&&S.pvK),p=k&&k.x&&N7(k.x.p7),s=S&&S._p7;if(!p||!s)return;const a=S.age|0;
  const C={age:v=>a>=v,nokill:()=>!s.kill,karma:v=>(S.karma|0)>=v,dark:v=>(S.karma|0)<=v,fame:v=>(S.fame|0)>=v,sysfree:()=>T_(()=>S._p6&&S._p6.fr)?1:0,aion:()=>T_(()=>S._p6&&S.pvK.x.p6.ai&&!S._p6.ae)?1:0,fam:v=>s.fm===(v|0)-1,fac:v=>s.fc===(v|0)-1,dun:v=>s.dn>=v,sk:v=>s.sk.length>=v,rel:v=>s.rd>=v,boss:()=>!!s.bo};
  const hit=(p.end||[]).find(e=>(e.c||[]).length&&e.c.every(c=>T_(()=>C[c.k]&&C[c.k](c.v))));
  if(hit)S._p7e=hit.n;if(hit)T_(()=>addFeed('ev',`🏁 <b>${L('ตอนจบลับ','Secret ending')}: ${E(hit.ic||'')} ${E(hit.n)}</b><br>${E(hit.x||'')}`,'myth'));

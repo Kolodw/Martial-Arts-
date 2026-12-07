@@ -3620,7 +3620,7 @@ function dizi(f,t,dur,v=.05){const a=ac();const o=a.createOscillator(),g0=a.crea
  g0.gain.setValueAtTime(0,t);g0.gain.linearRampToValueAtTime(v,t+.1);g0.gain.setValueAtTime(v*.85,t+dur*.7);g0.gain.linearRampToValueAtTime(0,t+dur+.12);o.connect(g0);g0.connect(BGM.inp);[o,lfo,o3].forEach(x=>{x.start(t);x.stop(t+dur+.2)})}
 function bassN(f,t,dur){const a=ac();const o=a.createOscillator(),g0=a.createGain();o.type='sine';o.frequency.value=f;g0.gain.setValueAtTime(0,t);g0.gain.linearRampToValueAtTime(.07,t+.05);g0.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g0);g0.connect(BGM.inp);o.start(t);o.stop(t+dur+.05)}
 function mkMotif(){const m=[];let p=R(5,8);const rh=ch([[2,1,1,2,2],[1,1,2,1,1,2],[3,1,2,2],[2,2,1,1,2]]);for(const d of rh){p=Math.max(4,Math.min(12,p+ch([-2,-1,-1,1,1,2,0])));m.push([p,d])}return m}
-function bgmBar(t0){const beat=60/70,a=ac(),bar=BGM.bar,ci=bar%8,C=CHORDS[ci];
+function bgmBar(t0){const beat=60/(window._bgmT||70),a=ac(),bar=BGM.bar,ci=bar%8,C=(window._bgmC||CHORDS)[ci];
  if(bar%16===0)BGM.motif=mkMotif();
  bassN(G_PENTA[C[0]]/2,t0,beat*3.6);if(bar%2===1)bassN(G_PENTA[C[2]]/2,t0+beat*2,beat*1.8);
  // กู่เจิงไล่โน้ต

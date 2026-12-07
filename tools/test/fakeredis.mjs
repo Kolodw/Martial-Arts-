@@ -29,6 +29,7 @@ export function startFake(port) {
     HGETALL: k => { const e = g(k, 'h'); return e ? [...e.v.entries()].flat() : [] }, HKEYS: k => { const e = g(k, 'h'); return e ? [...e.v.keys()] : [] }, HLEN: k => { const e = g(k, 'h'); return e ? e.v.size : 0 },
     HINCRBY: (k, f, n) => { const e = g(k, 'h', 1); const v = (+e.v.get(String(f)) || 0) + num(n); e.v.set(String(f), String(v)); return v },
     ZADD: (k, ...a) => { const e = g(k, 'z', 1); let xx = 0, nx = 0, gt = 0; while (/^(XX|NX|GT|LT|CH)$/i.test(String(a[0]))) { const f = String(a.shift()).toUpperCase(); if (f === 'XX') xx = 1; if (f === 'NX') nx = 1; if (f === 'GT') gt = 1 } let n = 0; for (let i = 0; i + 1 < a.length; i += 2) { const m = String(a[i + 1]), s = num(a[i]), has = e.v.has(m); if (xx && !has) continue; if (nx && has) continue; if (gt && has && e.v.get(m) >= s) continue; if (!has) n++; e.v.set(m, s) } return n },
+    ZINCRBY: (k, n, m) => { const e = g(k, 'z', 1); const v = (+e.v.get(String(m)) || 0) + num(n); e.v.set(String(m), v); return String(v) },
     ZREM: (k, ...m) => { const e = g(k, 'z'); if (!e) return 0; let n = 0; m.forEach(x => { if (e.v.delete(String(x))) n++ }); return n },
     ZCARD: k => { const e = g(k, 'z'); return e ? e.v.size : 0 }, ZSCORE: (k, m) => { const e = g(k, 'z'); return e && e.v.has(String(m)) ? String(e.v.get(String(m))) : null },
     ZRANGE: (k, a, b, ws) => { const L = rng(zs(k), a, b); return ws ? L.flatMap(x => [x[0], String(x[1])]) : L.map(x => x[0]) },
@@ -58,5 +59,6 @@ export function startFake(port) {
       } });
     sock.on('error', () => {});
   });
+  srv.store = S; // ให้เทสต์ลบคีย์จำกัดความถี่ได้โดยไม่ต้องรอ (Redis ปลอมไม่มีหมดอายุ)
   return new Promise(res => srv.listen(port, '127.0.0.1', () => res(srv)));
 }

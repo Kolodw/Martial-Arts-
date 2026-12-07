@@ -101,7 +101,10 @@ function tryA(){const el=document.getElementById('p6Try'),out=document.getElemen
  out.innerHTML=R.map(r=>`<div class="p6Tr${r===best?' on':''}">${r===best?'⭐ ':''}<b>${E(r.t)}</b><br><small>${L('ชนิด','type')}: ${r.s.ks.map(k=>TRG[k]?TRG[k][0]:'').join('')||'·'} · ${L('โอกาส','chance')} ${Math.round(r.s.pc*100)}% · ${L('ผลคาด','EV')} ${r.ev.toFixed(1)}${r.tg.length?' · '+E(r.tg.join(' ')):''}${r.s.why.length?' · ⚠️ '+r.s.why.join(', '):''}</small></div>`).join('')+(P6().ai.on?`<p class="pvSub">💭 ${E(P6().ai.n||'AI')}: ${L('จะเลือก','would pick')} 「${E(aiPick(R.map(r=>({t:r.t})),P6().ai.pri||'survive',st).t)}」</p>`:'')}
 
 // =================================================================== ▶️ ตอนเล่น
-const K=()=>T_(()=>S&&S.alive&&S.pvK)||null,PX=()=>{const k=K();return k&&k.x&&k.x.p6||null};
+const K=()=>T_(()=>S&&S.alive&&S.pvK)||null;
+// ข้อมูลดิบจากหน้าสร้าง (ตอนทดลองเล่น) มีกล่องว่าง {} → ทำให้เหมือนที่เซิร์ฟเวอร์ตรวจ (ปิด = null)
+const N6=p=>{if(!p)return null;if(p._n)return p;if(p.sy&&!p.sy.on)p.sy=null;if(p.ai&&!p.ai.on)p.ai=null;p.tl=(p.tl||[]).filter(c=>c&&c.n);p._n=1;return p.tl.length||p.sy||p.ai?p:null};
+const PX=()=>{const k=K();return k&&k.x&&N6(k.x.p6)||null};
 const st0=()=>({hp:+S.hp||0,int:+S.int||0});
 const SKIP=/ร้าน|เมนู|ตั้งค่า|กระเป๋า|สมุด|มินิเกม|ตลาด|เลือกโลก|เลือกเส้นทาง|ถอดวิญญาณ|Menu|Shop|Settings/i;
 const say=(ps,m)=>({cold:{ok:'ภารกิจสำเร็จ รางวัลถูกโอนแล้ว',no:'ภารกิจล้มเหลว ดำเนินการลงโทษ',hi:'ระบบเชื่อมต่อสำเร็จ โฮสต์โปรดรับภารกิจ',lv:'อัปเกรดระบบเสร็จสิ้น',q:'ภารกิจใหม่'},
@@ -214,7 +217,7 @@ function panel(){const p=act();if(!p||!p.sy)return;const s=S._p6,y=p.sy,q=s.q&&y
  choice(`${E(y.ic||'📱')} ${E(y.n||L('ระบบ','System'))} · Lv ${s.sl}`,`💠 SP: <b>${s.sp}</b> · 📋 ${L('สำเร็จ','done')} ${s.qd} · ${L('ล้มเหลว','failed')} ${s.qf|0}${q?`<br>📋 ${E(q.t)} (${L('เหลือ','left')} ${Math.max(0,s.q.dl-((S.age|0)-s.q.a))} ${L('ปี','yr')})`:''}${tl?`<br>🎁 ${tl}`:''}${p.ai&&!s.ae?`<br>${E(p.ai.ic||'💭')} ${E(p.ai.n||'')}: ${L('ความไว้ใจ','trust')} ${s.b}/100`:''}`,o)}
 
 // ---------- 🪦 สรุปตอนตาย
-H.on('death','pv6',()=>{const s=S&&S._p6,p=T_(()=>S.pvK.x.p6);if(!s||!p)return;const r=[];
+H.on('death','pv6',()=>{const s=S&&S._p6,p=T_(()=>N6(S.pvK.x.p6));if(!s||!p)return;const r=[];
  const tl=s.t.filter(t=>t.on).map(t=>p.tl[t.i]&&`${E(p.tl[t.i].ic||'')}${E(p.tl[t.i].n)}(${t.u})`).filter(Boolean);if(tl.length)r.push('🎁 '+tl.join(' '));
  if(p.sy)r.push(`📱 Lv${s.sl} · 📋 ${s.qd}/${s.qd+(s.qf|0)}`);if(p.ai)r.push(`💭 ${E(p.ai.n||'')} ${L('ไว้ใจ','trust')} ${s.b}${s.ae?' · '+L('จากไปแล้ว','gone'):''}`);
  if(r.length)T_(()=>log(r.join(' · '),'sum'))});

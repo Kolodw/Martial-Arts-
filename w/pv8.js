@@ -104,7 +104,8 @@ function stats(c){const el=document.getElementById('p8St');if(!el)return;el.inne
 function god(c){const t=(document.getElementById('p8GT')||{}).value||'',k=(document.getElementById('p8GK')||{}).value||'omen',o=document.getElementById('p8GR');if(t.trim().length<2)return;api8('god',{c,t,k}).then(j=>{if(o)o.textContent=j&&j.ok?'✅':j&&j.day?L('ครบ 5 ครั้งวันนี้แล้ว','5 sent today'):'✖'}).catch(()=>{})}
 
 // =================================================================== ▶️ ตอนเล่น
-const K=()=>T_(()=>S&&S.alive&&S.pvK)||null,PX=()=>{const k=K();return k&&k.x&&k.x.p8||null},act=()=>T_(()=>S&&S.alive&&S._p8&&PX())||null;
+const N8=p=>{if(!p)return null;if(p._n)return p;['law','race','body','eco','pov','dr','era','sis'].forEach(k=>p[k]=(p[k]||[]).filter(c=>c&&(c.n||c.x||c.c)));p.lang=(p.lang||[]).filter(c=>c&&c.w&&c.m);if(p.tm&&!(+p.tm.rate>1||+p.tm.rw>0||p.tm.yg))p.tm=null;if(p.rm&&!p.rm.b)p.rm=null;if(p.mem&&!p.mem.on)p.mem=null;if(p.gq&&!p.gq.n)p.gq=null;if(p.pro&&!p.pro.x)p.pro=null;p._n=1;return p};
+const K=()=>T_(()=>S&&S.alive&&S.pvK)||null,PX=()=>{const k=K();return k&&k.x&&N8(k.x.p8)||null},act=()=>T_(()=>S&&S.alive&&S._p8&&PX())||null;
 const Q=(a,k,i,x)=>{S._p8.q.push({a:Math.max(a|0,(S.age|0)+1),k,i:i|0,x})};
 function ask(t,x,o){o._rz=1;o._p6=1;o._p7=1;o._p8=1;o.forEach(z=>{z._rzx=1;z._p6x=1;z._p7x=1;z._p8x=1});setTimeout(()=>T_(()=>{if(S&&S.alive)choice(t,x,o)}),650)}
 const money=()=>T_(()=>typeof S.money==='number'?S.money:S.mw&&S.mw.money)||0;
@@ -191,7 +192,7 @@ H.on('picked','pv8',({opt})=>{const p=act();if(!p||!opt||opt._p8x)return;const s
  p.body.forEach((c,i)=>{if(c.kw&&has(c.kw)&&s.bd!==i&&(S.age|0)>=(c.ag|0))setTimeout(()=>shift(i),900)});
  if(ks.includes('study'))s.fl+=2;setTimeout(near,300)});
 // ---------- 🪦 ตอนตาย: คำทำนาย · ส่งสถิติ/ภารกิจ/นิเวศ · จดหมาย
-H.on('death','pv8',()=>{const k=T_(()=>S&&S.pvK),p=k&&k.x&&k.x.p8,s=S&&S._p8;if(!p||!s)return;clearInterval(poll);const a=S.age|0,kill=T_(()=>S._p7.kill)|0;
+H.on('death','pv8',()=>{const k=T_(()=>S&&S.pvK),p=k&&k.x&&N8(k.x.p8),s=S&&S._p8;if(!p||!s)return;clearInterval(poll);const a=S.age|0,kill=T_(()=>S._p7.kill)|0;
  let ch=0;if(p.pro&&(p.pro.c||[]).length){const C={age:v=>a>=v,nokill:()=>!kill,karma:v=>(S.karma|0)>=v,dark:v=>(S.karma|0)<=v,fame:v=>(S.fame|0)>=v,race:v=>s.rc===(v|0)-1,realm:()=>!!s.rmv,law:v=>s.lt>=v,body:()=>!!s.bdv,dream:v=>s.dok>=v,gq:v=>s.gc>=v,mem:v=>s.ms>=v};
   ch=p.pro.c.every(c=>T_(()=>C[c.k]&&C[c.k](c.v)));if(ch)T_(()=>addFeed('ev',`📜 <b>${L('คำทำนายเป็นจริง — คุณคือ','The prophecy is fulfilled — you are')} ${E(p.pro.t||L('ผู้ถูกเลือก','the Chosen One'))}</b><br>“${R(p.pro.x)}”`,'myth'))}
  setTimeout(()=>{const e={};p.eco.forEach((c,i)=>{if(s.eh[i])e['e'+i]=Math.min(5,s.eh[i])});api8('die',{c:k.c,a,g:Math.min(5,s.gc),e,dc:String(S.deathCause||'').slice(0,24),en:T_(()=>S._p7e)||'',pro:ch?1:0,n:String(S.name||'').slice(0,20)}).catch(()=>{})},400);
