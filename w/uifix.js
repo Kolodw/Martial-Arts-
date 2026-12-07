@@ -7,6 +7,13 @@
 //  · วงโฟกัสคีย์บอร์ดที่มองเห็นได้ (เดิมกลืนกับพื้น 1.0:1) — แสดงเฉพาะตอนใช้คีย์บอร์ด (:focus-visible) ไม่กระทบการแตะ
 // ============================================================
 try{(()=>{const st=document.createElement('style');st.id='uifixCss';st.textContent=`
+html:root body.desk #mask#mask#mask.on:has(>#modal[data-k="choice"]){align-items:center!important;padding-bottom:0!important;background:rgba(6,4,12,.5)!important}
+/* หน้าต่างตัวเลือกเหตุการณ์บนมือถือ: การ์ดกลางจอ (เดิมเลื่อนขึ้นจากขอบล่าง) · บอสขอ ธ.ค. 2026 */
+html:root body.mUI #mask#mask#mask.on:has(>#modal[data-k="choice"]){align-items:center!important;background:rgba(6,4,12,.55)!important;padding:14px 12px calc(14px + env(safe-area-inset-bottom))!important}
+html:root body.mUI #mask#mask#mask.on>#modal#modal[data-k="choice"]{border-radius:22px!important;border-bottom:1px solid var(--line,#ffffff22)!important;max-height:84vh;max-height:84dvh;padding-bottom:18px!important;animation:uiChIn .22s cubic-bezier(.2,.8,.2,1)!important}
+html:root body.mUI #mask#mask#mask.on>#modal#modal[data-k="choice"] .mGrab{display:none}
+@keyframes uiChIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){html:root body.mUI #mask#mask#mask.on>#modal#modal[data-k="choice"]{animation:none!important}}
 @media (max-width:699px){
  #tDock .nav button{font-size:11px!important}
  #game .box .info .t2K,#game .box .info .t2V{font-size:11px!important}
