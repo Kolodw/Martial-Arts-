@@ -234,7 +234,7 @@ function draw(){inj(F.x);const t=tier(),L0=LIM[t],G=gen(F.b);
   ${F.c?`<label class="pvLb">📝 บันทึกอัปเดต (คนที่เคยเล่นจะเห็น)<input maxlength="80" placeholder="เพิ่มตัวร้ายใหม่ ปรับยุคให้โหดขึ้น" value="${E(F.upn||'')}" oninput="_pv.txt('upn',this.value)"></label>`:''}
   <div id="pvErr" class="pvErr"></div>
   <div class="pvAct"><button type="button" class="pvGo" onclick="_pv.save()">${F.c?'💾 บันทึก + แจ้งอัปเดต':'🏯 เปิดโลก'}</button></div>`;
- if(MODE==='easy'){shell(introBar()+(window._pv3?_pv3.quick(1):'')+head+`<h4>เป้าหมายของโลก</h4><div class="pvOps">${ops('g',GOAL,F.g,0,1)}</div>`+name);return}
+ if(MODE==='easy'){shell(introBar()+head+(window._pv3?_pv3.quick(1):'')+`<h4>เป้าหมายของโลก</h4><div class="pvOps">${ops('g',GOAL,F.g,0,1)}</div>`+name);return}
  const sp=F.x.sp,used=Object.values(sp).reduce((a,v)=>a+Math.abs(v|0),0);
  const spRow=Object.entries(SPK).map(([k,o])=>`<div class="pvSp"><span>${o.ic} ${o.n}</span><button type="button" onclick="_pv.sp('${k}',-1)">−</button><b>${(sp[k]|0)>0?'+':''}${sp[k]|0}</b><button type="button" onclick="_pv.sp('${k}',1)">+</button></div>`).join('');
  const its=F.f.map(k=>`<div class="pvSp"><span>${FOC[k].ic} ${FOC[k].n}</span>${['เบา','ปกติ','หนัก'].map((n,i)=>`<button type="button" class="${(F.x.it[k]|0)===i-1?'on':''}" onclick="_pv.it('${k}',${i-1})">${n}</button>`).join('')}</div>`).join('');
