@@ -42742,14 +42742,14 @@ const run=(name,f)=>{if(OFF.has(name))return;try{return f()}catch(e){ERR[name]=(
 const H=window.H={
  on(ev,name,fn,o){add(L,ev,name,fn,o);return H},filter(ev,name,fn,o){add(F,ev,name,fn,o);return H},
  emit(ev,a){for(const h of(L[ev]||[]))run(h.name,()=>h.fn(a))},
- apply(ev,v){for(const h of(F[ev]||[])){if(v==null)break;const r=run(h.name,()=>h.fn(v));if(r!==undefined)v=r}return v},
+ apply(ev,v){for(const h of(F[ev]||[])){if(v==null||v===false)break;const r=run(h.name,()=>h.fn(v));if(r!==undefined)v=r}return v},
  off(name){OFF.add(name)},onAgain(name){OFF.delete(name)},
  list(){const o={};for(const m of[L,F])for(const ev in m)for(const h of m[ev])(o[ev]=o[ev]||[]).push(h.name+(OFF.has(h.name)?' (ปิด)':'')+(ERR[h.name]?` ⚠️${ERR[h.name]}`:''));return o}};
 // ห่อฟังก์ชันกลาง "ครั้งเดียว" ที่นี่ แล้วกระจายให้ทุกระบบ
 {const _f=passYear;passYear=function(){const r=_f.apply(this,arguments);try{if(S&&S.alive)H.emit('year',S)}catch(e){}return r}}
 {const _f=startLife;startLife=function(){const r=_f.apply(this,arguments);try{if(S)H.emit('life',S)}catch(e){}return r}}
 {const _f=endGame;endGame=function(){const r=_f.apply(this,arguments);try{H.emit('death',S)}catch(e){}return r}}
-{const _f=choice;choice=function(title,text,opts){let a={title,text,opts};try{if((F.choice||[]).length)a=H.apply('choice',a)||a}catch(e){}return _f.call(this,a.title,a.text,a.opts)}}
+{const _f=choice;choice=function(title,text,opts){let a={title,text,opts};try{if((F.choice||[]).length){const r=H.apply('choice',a);if(r===false)return;a=r||a}}catch(e){}return _f.call(this,a.title,a.text,a.opts)}}
 {const _f=choiceRun;choiceRun=function(i){const c=choice._cur;const r=_f.apply(this,arguments);try{if(c&&c.opts&&c.opts[i])H.emit('picked',{title:c.title,opt:c.opts[i],i})}catch(e){}return r}}
 {const _f=addFeed;addFeed=function(type,html,cls){if((F.feed||[]).length){let a={type,html,cls};try{a=H.apply('feed',a)}catch(e){}if(a==null)return;return _f.call(this,a.type,a.html,a.cls)}return _f.apply(this,arguments)}}
 })()}catch(e){console.error('block334',e)}
@@ -42919,3 +42919,7 @@ try{setTimeout(()=>{try{wLoad('wq').catch(()=>setTimeout(()=>{try{wLoad('wq').ca
 // BLOCK 375: 🧬 ชีวิตที่ย้อนกลับมาหา (w/life5.js) — คนที่จำได้ · ร่างกายจำ · ความจำเพี้ยนตอนแก่ · จดหมายถึงตัวเอง · หลุมศพผู้เล่นจริง · ท่าไม้ตายถูกจับทาง · ปิดด่านข้ามเวลา · เงินยุคปัจจุบัน · คดีจับผิดคน · ยานข้ามเวลา · ปีแล้งสัตว์ · ชีวิตสั้น/นรก
 // ============================================================
 try{setTimeout(()=>{const go=()=>wLoad('life5').catch(()=>setTimeout(()=>wLoad('life5').catch(()=>{}),5000));try{wLoad('hrt').then(go,go)}catch(e){go()}},2200)}catch(e){console.error('block375',e)}
+// ============================================================
+// BLOCK 376: 🚧 ประตูโลก (w/wgate.js) — กันเหตุการณ์/ข้อความหลุดข้ามโลกโดยไม่มีเหตุผล (ทุกโลก ทุกโลกย่อย) · หยุดแล้วหยุดจริง · ✋ โหมดกดเพิ่มอายุเอง
+// ============================================================
+try{wLoad('wgate').catch(()=>setTimeout(()=>wLoad('wgate').catch(()=>{}),3000))}catch(e){console.error('block376',e)}

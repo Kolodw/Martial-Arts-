@@ -31,7 +31,7 @@ const WX={fan:{cur:'เหรียญทอง',law:'อัศวินรั�
 const sub=()=>{try{const f=(S&&S.edf)||{};return f.wk_fan?'fan':f.wk_fog?'fog':''}catch(e){return''}};
 function tx(s,ctx){const w=W(),u=w==='mw'?sub():'';const N=(u&&WX[u])||(X.WN&&X.WN[w])||{};return String(s||'').replace(/\{(\w+)\}/g,(m,k)=>ctx[k]!=null?E(ctx[k]):N[k]!=null?N[k]:m)}
 function fx(){S.edf=S.edf||{};return S.edf}
-function ok(e){if(!e||e.root)return false;const w=W();if(e.w!=='*'&&!(e.w||[]).includes(w))return false;const a=S.age|0;if(e.age&&(a<e.age[0]||a>e.age[1]))return false;
+function ok(e){if(!e||e.root)return false;try{if(window._wg&&!window._wg.ev(e))return false}catch(x){}const w=W();if(e.w!=='*'&&!(e.w||[]).includes(w))return false;const a=S.age|0;if(e.age&&(a<e.age[0]||a>e.age[1]))return false;
  const f=fx();if(f.r20_in&&!/^r20/.test(e.id))return false;try{const bf=S.pvK&&S.pvK.x&&S.pvK.x.p3&&S.pvK.x.p3.bf;if(bf&&bf<100&&!/^(pvu_|r20)/.test(e.id)&&Math.random()*100>bf)return false}catch(x){}if(e.need&&!f[e.need])return false;if(e.not&&f[e.not])return false;const l=(S.edcd||{})[e.id];if(l!=null&&(e.once||a-l<(e.cd==null?25:e.cd)))return false;return true}
 // ---------- แสดงเหตุการณ์ ----------
 function fire(e,force,ctx){if(!e||!S||!S.alive)return false;try{if(!force&&(choice._cur||modalOpen))return false}catch(x){}

@@ -172,7 +172,7 @@ function seclude(n){const l=L(),lines=[];S.age=(S.age|0)+n;try{(S.children||[]).
 // =================================================================
 // ⑧ ยุคปัจจุบัน: เงินที่ขยับทุกปี
 // =================================================================
-function mwTick(){const l=L(),a=S.age|0;if(wk()!=='mw'||!human())return false;
+function mwTick(){const l=L(),a=S.age|0;if(wk()!=='mw'||!human())return false;try{if(window._wg&&!/^mw:(normal|hunter|under|ghost|loop|game|hunterhi)$/.test(window._wg.key()))return false}catch(e){}
  if(l.debt>0){if(l.debt>Math.max(+S.money||0,2000)*3&&!l.sold&&P(.3)){l.sold=1;const c=l.mem.find(m=>m.s<0)?NM():null;
    return ask('📞 หนี้ถูกขายต่อ',`ธนาคารขายหนี้บัตรของคุณ (${MN(l.debt)}) ให้บริษัทติดตามหนี้ ${c?`คนที่โทรมาชื่อ <b>${E(c)}</b> เขาพูดชื่อเล่นตอนเด็กของคุณถูก`:'คนที่โทรมาพูดเหมือนอ่านสคริปต์'}`,[
     {t:'🤝 ขอเจรจาลดยอด',s:'',f(){if(P(.55)){const pay=Math.round(l.debt*.45);fx({mon:-pay});l.debt=0;say(`🤝 ตกลงจ่าย ${MN(pay)} ปิดหนี้ เบอร์นั้นไม่โทรมาอีก`,'good')}else{fx({joy:-8});say('🤝 เขาบอกว่า "ลดได้ แต่ต้องจ่ายพรุ่งนี้" คุณไม่มี','bad')}}},
