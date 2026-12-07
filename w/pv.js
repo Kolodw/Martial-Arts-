@@ -299,7 +299,7 @@ function draw(){inj(F.x);const t=tier(),L0=LIM[t],G=gen(F.b);
  shell(`<div class="pvEd">${headTop}<nav class="pvNav">${Object.entries(TB).map(([k,n])=>`<button type="button" class="${TAB===k?'on':''}" onclick="_pv.etab('${k}')">${n}</button>`).join('')}</nav>
   ${introBar()}${draftBar()}<div class="pvEdB"><aside class="pvEdP">${prevC}<p class="pvSub">ตัวอย่างปกโลก</p></aside><div class="pvEdM" data-s="${TAB}"><button type="button" class="pvFill" onclick="_pv.fill('${TAB}')">🪄 เติมตัวอย่างในแท็บนี้</button>${SEC[TAB]}${(()=>{const K=Object.keys(TB),i=K.indexOf(TAB),n=K[i+1],p=K[i-1];return`<div class="pvNx" style="display:flex;gap:8px;justify-content:space-between;margin-top:18px">${p?`<button type="button" class="pvSm" onclick="_pv.etab('${p}')">‹ ${TB[p]}</button>`:'<span></span>'}${n?`<button type="button" class="pvSm" style="border-style:solid" onclick="_pv.etab('${n}')">หมวดถัดไป: ${TB[n]} ›</button>`:''}</div>`})()}</div></div>
   <div class="pvFt"><div id="pvErr" class="pvErr"></div><button type="button" onclick="_pv.test()">🧪 ทดลองเล่น</button><button type="button" class="pvGo" onclick="_pv.save()">${F.c?'💾 บันทึก + แจ้งอัปเดต':'🏯 เปิดโลก'}</button></div></div>`,'pvE')}
-function xs(k,v){if(k==='ms'||k==='fs'){F.x[k]=String(v||'');return redraw()}if(k==='r2'){F.x.r2=+v?1:0;return redraw()}if(k==='cap'){v=Math.round(+v||0);F.x.cap=v>=15&&v<=300?v:0;return}if(k==='sa'){F.x.sa=Math.max(0,Math.min(80,Math.round(+v||0)));return}if(k==='ic'){F.x.ic=String(v||'').slice(0,4);return}if(k==='col'){if(/^#[0-9a-f]{6}$/i.test(v))F.col=v;return}
+function xs(k,v){if(k==='ms'||k==='fs'){F.x[k]=String(v||'');return redraw()}if(k==='r2'){F.x.r2=+v?1:0;return redraw()}if(k==='cap'){v=Math.round(+v||0);F.x.cap=v>=15&&v<=(SAX()>80?20000:300)&&v>(F.x.sa|0)?v:0;return}if(k==='sa'){F.x.sa=Math.max(0,Math.min(SAX(),Math.round(+v||0)));if(F.x.cap&&F.x.cap<=F.x.sa)F.x.cap=0;return redraw()}if(k==='ic'){F.x.ic=String(v||'').slice(0,4);return}if(k==='col'){if(/^#[0-9a-f]{6}$/i.test(v))F.col=v;return}
  if(k==='twa'){v=Math.round(+v||0);if(v<5||v>150){F.x.tw=null;return}F.x.tw={a:v,e:(F.x.tw&&F.x.tw.e)||keys(ERA).filter(x=>x!=='none'&&x!==F.e)[0]||'none'};return redraw()}
  if(k==='rck'){F.x.rc=F.x.rc||{n:'',d:'',k:'power'};F.x.rc.k=v;return redraw()}if(k==='twa'){F.x.tw=v?{a:v,e:(F.x.tw&&F.x.tw.e)||keys(ERA).filter(x=>x!=='none'&&x!==F.e)[0]||'none'}:null}else F.x[k]=v;redraw()}
 function evadd(){if(F.ev.length>=EVN[tier()])return;F.ev.push({t:'',x:'',a:0,o:[{t:'',k:'good',l:''},{t:'',k:'bad',l:''}]});redraw()}
@@ -371,7 +371,7 @@ function xWorld(){const t=tier(),N=rnames(F.b);
 function rn(i,v){const N=rnames(F.b);if(!N||!N[i])return;const f=N[i];F.x.rn=F.x.rn.filter(z=>z.f!==f);if(v.trim())F.x.rn.push({f,t:v.trim().slice(0,20)})}
 // 🧍 ตัวละคร: อายุเริ่ม · เพศ · เผ่า
 function xChar(){const rc=F.x.rc||{n:'',d:'',k:'power'};
- return`<h4>🧍 ตัวตนตอนเริ่ม</h4><p class="pvSub">เริ่มเรื่องตอนอายุ (0 = แรกเกิด · สูงสุด 80 · ประวัติก่อนอายุนี้ตั้งได้ในแท็บ 🦸 ตัวเอก)</p>${numIn('sa',F.x.sa|0,0,80)}
+ return`<h4>🧍 ตัวตนตอนเริ่ม</h4><p class="pvSub">เริ่มเรื่องตอนอายุ (0 = แรกเกิด · สูงสุด ${SAX()} ปี${SAX()>80?' เพราะเทพ/เซียนอายุยืนเป็นพันปี · อายุขัยจะยืดตามให้ ไม่ตายทันที':' · แดนเทพ/เซียน/ทะลุฟ้าตั้งได้ถึง 10,000'} · ประวัติก่อนอายุนี้ตั้งได้ในแท็บ 🦸 ตัวเอก)</p>${numIn('sa',F.x.sa|0,0,SAX())}
  <p class="pvSub" style="margin-top:8px">เพศ</p><div class="pvTw">${[['','🎲 ตามเกม'],['ชาย','♂️ ชาย'],['หญิง','♀️ หญิง']].map(([k,n])=>`<button type="button" class="${(F.x.gd||'')===k?'on':''}" onclick="_pv.xs('gd','${k}')">${n}</button>`).join('')}</div>
  <label class="pvLb">🧬 เผ่าพันธุ์/สายเลือด (ไม่ใส่ก็ได้)<input maxlength="20" placeholder="ลูกครึ่งปีศาจ" value="${E(rc.n)}" oninput="_pv.txt('rcn',this.value)"></label>
  <label class="pvLb">เผ่านี้เป็นยังไง<input maxlength="80" placeholder="ตาสีทองตั้งแต่เกิด คนในหมู่บ้านไม่กล้าสบตา" value="${E(rc.d)}" oninput="_pv.txt('rcd',this.value)"></label>
@@ -416,6 +416,8 @@ function inj(x){const X=x||{};
  for(let i=0;i<2;i++){const q=(X.cf||[])[i];if(q&&q.n)FOC['cf'+i]={ic:q.ic||'✨',n:q.n,d:q.d||'',w:'*',cu:1};else delete FOC['cf'+i]}}
 const XEF0=k=>{const m=EVX[k]||EVX.good;return m.e||m.c[1]};
 const gN=P=>(P&&P.x&&P.x.cg&&P.x.cg.n)||(GOAL[P&&P.g]||{}).n||'',gD=P=>(P&&P.x&&P.x.cg&&P.x.cg.n?P.x.cg.d:'')||(GOAL[P&&P.g]||{}).d||'';
+// อายุเริ่มสูงสุด: โลกอายุยืน (แดนเทพ/เซียน/ทะลุฟ้า) 10,000 · โลกอื่น 80 (ฝั่งเซิร์ฟเวอร์ตรวจแบบเดียวกัน)
+const SAX=()=>{try{return['god','xian','sky'].includes(F&&F.b)?10000:80}catch(e){return 80}};
 const numIn=(k,v,mn,mx,ph)=>`<input class="pvNum" type="number" min="${mn}" max="${mx}" value="${v}" placeholder="${ph||''}" onchange="_pv.xs('${k}',this.value)">`;
 function xs2(k,v){const X=F.x;if(k==='vrc'||k==='vtc'){X[k]=v;return}if(k==='cgn'||k==='cgd'){X.cg=X.cg||{n:'',d:''};X.cg[k==='cgn'?'n':'d']=v;return}
  const m=/^(ce|cst)([a-z]+)(\d?)$/.exec(k);if(m){X[m[1]]=X[m[1]]||(m[1]==='ce'?{n:'',ic:'✏️',d:'',ln:['','',''],k:'good'}:{n:'',ic:'✏️',d:'',k:'good'});const o=X[m[1]];if(m[2]==='ln')o.ln[+m[3]]=v;else o[m[2]]=v;if(m[2]==='n'){inj(X);if(m[1]==='ce'&&v.trim())F.e='custom';if(m[1]==='cst'&&v.trim())F.st='custom'}if(m[2]==='k')redraw()}}
@@ -608,7 +610,10 @@ function tryGo(){const G=LSg('murim_pvGo',null);
   // 🧍 ตัวตนตอนเริ่ม: เพศ · เผ่า · อายุเริ่ม
   try{const X=G.x||{};if(X.gd)S.gender=X.gd;
    if(X.rc&&X.rc.n)fx+=` · 🧬 สายเลือด <b>${E(X.rc.n)}</b>${X.rc.d?' — '+E(X.rc.d):''}`+eff(XEF(X.rc.k));
-   if(X.sa&&(S.age|0)<X.sa){const d=X.sa-(S.age|0);S.age=X.sa;fx+=` · ⏩ เรื่องเริ่มตอนอายุ ${X.sa}`+eff({int:Math.round(d/4),cha:Math.round(d/6),pw:+(d*.006).toFixed(3)})}}catch(e){console.error('pv start',e)}
+   if(X.sa&&(S.age|0)<X.sa){const d=X.sa-(S.age|0),dd=Math.min(d,80);S.age=X.sa;
+    // อายุเกิน 100 (เทพ/เซียน/ทะลุฟ้า): อายุขัยยืดตาม ไม่ตายทันที · ค่าที่ได้จากปีที่ข้ามไม่พุ่งตามตัวเลข (เกิน 80 ปีโตแบบลอการิทึม)
+    if(X.sa>100){S.lifespan=(S.lifespan||0)+d;S.rvL=(S.rvL||0)+d;if(S.xian&&S.xt)S.glExtra=(S.glExtra||0)+d;try{if(S.mw&&S.mw.end)S.mw.end+=d}catch(e){}fx+=` · ⏳ อายุขัยยืดเป็น ${Math.round(lifeMax()).toLocaleString()} ปี`}
+    const lg=d>80?Math.log10(d/80):0;fx+=` · ⏩ เรื่องเริ่มตอนอายุ ${X.sa.toLocaleString()}`+eff({int:Math.round(dd/4+lg*6),cha:Math.round(dd/6+lg*3),pw:+(dd*.006+lg*.25).toFixed(3)})}}catch(e){console.error('pv start',e)}
   if(G.r.includes('frail'))S.maxHp=Math.max(30,Math.round(S.maxHp*.75));
   if(G.r.includes('genius')){S.maxHp=Math.max(30,Math.round(S.maxHp*.85));fx+=eff({int:8})}
   if(G.r.includes('hot'))fx+=eff({fame:3});

@@ -1800,10 +1800,10 @@ const sanHR = q => { try { if (!q || typeof q !== 'object') return null; const A
   const EM = v => String(v || '').slice(0, 4).replace(/[<>&"']/g, '');
   const lo = q.lo || {}, o = { n: T(q.n, 20), ep: T(q.ep, 20), q: T(q.q, 60), lk: ['all', 'story', 'free'].includes(q.lk) ? q.lk : 'story', ps: PS.includes(q.ps) ? q.ps : '',
     lo: { hs: N(lo.hs, -1, 8), hc: N(lo.hc, -1, 7), sk: N(lo.sk, -1, 3), rb: N(lo.rb, 0, 8), ol: OL.includes(lo.ol) ? lo.ol : '', hat: HAT.includes(lo.hat) ? lo.hat : '' },
-    bg: A(q.bg, 6).map(b => b && T(b.t, 40) ? { a: N(b.a, 0, 80), t: T(b.t, 40), x: T(b.x, 160), k: BK.includes(b.k) ? b.k : '', ch: A(b.ch, 3).map(c => c && T(c.t, 40) ? { t: T(c.t, 40), kd: KD.includes(c.kd) ? c.kd : '', k: BK.includes(c.k) ? c.k : '' } : null).filter(Boolean) } : null).filter(Boolean),
-    tie: A(q.tie, 3).map(t => t && T(t.n, 20) ? { n: T(t.n, 20), ic: EM(t.ic), rl: RL.includes(t.rl) ? t.rl : 'kin', st: STT.includes(t.st) ? t.st : 'alive' } : null).filter(Boolean), an: T(q.an, 12),
+    bg: A(q.bg, 6).map(b => b && T(b.t, 40) ? { a: N(b.a, 0, 10000), t: T(b.t, 40), x: T(b.x, 160), k: BK.includes(b.k) ? b.k : '', ch: A(b.ch, 3).map(c => c && T(c.t, 40) ? { t: T(c.t, 40), kd: KD.includes(c.kd) ? c.kd : '', k: BK.includes(c.k) ? c.k : '' } : null).filter(Boolean) } : null).filter(Boolean),
+    tie: A(q.tie, 3).map(t => t && T(t.n, 20) ? { n: T(t.n, 20), ic: EM(t.ic), rl: RL.includes(t.rl) ? t.rl : 'kin', st: STT.includes(t.st) ? t.st : 'alive' } : null).filter(Boolean), an: T(q.an, 12), gb: ['', 'heir', 'reborn', 'fallen'].includes(q.gb) ? q.gb : '', sx: N(q.sx, 0, 100000),
     hx: A(q.hx, 3).map(x => x && T(x.n, 20) ? { n: T(x.n, 20), ep: T(x.ep, 20), q: T(x.q, 60), ps: PS.includes(x.ps) ? x.ps : '', an: T(x.an, 12), ol: OL.includes(x.ol) ? x.ol : '', bx: T(x.bx, 160), k: BK.includes(x.k) ? x.k : '' } : null).filter(Boolean) };
-  return o.n || o.bg.length || o.tie.length || o.ps || o.an || o.hx.length || o.lo.ol || o.lo.rb > 0 || o.lo.hs >= 0 ? o : null } catch (e) { return null } };
+  return o.n || o.bg.length || o.tie.length || o.ps || o.an || o.gb || o.hx.length || o.lo.ol || o.lo.rb > 0 || o.lo.hs >= 0 ? o : null } catch (e) { return null } };
 // 🌍 โลกที่มีชีวิต (w/pv5.js) — ปฏิทิน · คำถามรวมทุกคน · กฎหมาย · อาชีพ · ขั้นพลัง · ฤดู · โรค · สัตว์ · บ้าน · บท · จดหมาย · ความสำเร็จ · อังกฤษ
 const sanW5 = q => { try { if (!q || typeof q !== 'object') return null; const A = (x, m) => (Array.isArray(x) ? x : []).slice(0, m), T = (x, m) => clean(x, m) || '', N = (x, lo, hi) => Math.max(lo, Math.min(hi, Math.round(+x || 0))), EM = v => String(v || '').slice(0, 4).replace(/[<>&"']/g, ''), IN = (v, L, d) => L.includes(v) ? v : d;
   const CK = ['war', 'plague', 'famine', 'golden', 'fall', 'disaster', 'miracle', 'none'], EK = ['', 'pw', 'mp', 'int', 'cha', 'karma', 'fame', 'hp'], SK = ['cold', 'hot', 'rain', 'harvest', 'dark', 'bloom'], AK = ['age', 'nokill', 'karma', 'dark', 'fame', 'tier', 'job', 'law', 'wanted', 'pet', 'home'];
@@ -1817,8 +1817,8 @@ const sanW5 = q => { try { if (!q || typeof q !== 'object') return null; const A
     dis: A(q.dis, 3).map(c => c && T(c.n, 30) ? { ic: EM(c.ic), n: T(c.n, 30), cure: T(c.cure, 30), d: T(c.d, 80) } : null).filter(Boolean),
     pet: A(q.pet, 3).map(c => c && T(c.n, 20) ? { ic: EM(c.ic), n: T(c.n, 20), d: T(c.d, 60) } : null).filter(Boolean),
     home: A(q.home, 4).map(c => c && T(c.n, 24) ? { ic: EM(c.ic), n: T(c.n, 24) } : null).filter(Boolean),
-    chap: A(q.chap, 10).map(c => c && T(c.t, 40) ? { a: N(c.a, 0, 120), t: T(c.t, 40), x: T(c.x, 160) } : null).filter(Boolean),
-    let: A(q.let, 4).map(c => c && T(c.t, 200) ? { a: N(c.a, -2, 120), t: T(c.t, 200) } : null).filter(Boolean),
+    chap: A(q.chap, 10).map(c => c && T(c.t, 40) ? { a: N(c.a, 0, 10000), t: T(c.t, 40), x: T(c.x, 160) } : null).filter(Boolean),
+    let: A(q.let, 4).map(c => c && T(c.t, 200) ? { a: N(c.a, -2, 10000), t: T(c.t, 200) } : null).filter(Boolean),
     ach: A(q.ach, 6).map(c => c && T(c.n, 30) ? { ic: EM(c.ic), n: T(c.n, 30), k: IN(c.k, AK, 'age'), v: N(c.v, -999, 99999) } : null).filter(Boolean),
     en: { n: T((q.en || {}).n, 40), d: T((q.en || {}).d, 120), lo: T((q.en || {}).lo, 300) } };
   const any = ['cal', 'tv', 'law', 'job', 'tier', 'ssn', 'dis', 'pet', 'home', 'chap', 'let', 'ach'].some(k => o[k].length) || o.en.n; return any ? o : null } catch (e) { return null } };
@@ -1881,7 +1881,7 @@ const pub = (P, s) => ({ c: P.c, n: P.n, d: P.d, b: P.b, f: P.f, r: P.r, st: P.s
           // 👥 ตัวละครเพิ่ม · 🏁 ตอนจบ 2 แบบ · ⏳ อายุขัยสูงสุด · 🌀 จุดหักมุม · 🎨 ฉากปก · 🏆 ฉายาของโลก
           const ch0 = b.x.ch || {}, ch = tr >= 0 ? { rv: clean(ch0.rv, 20), lv: clean(ch0.lv, 20), dp: clean(ch0.dp, 20) } : {};
           const en0 = b.x.en || {}, en = tr >= 0 ? { ok: clean(en0.ok, 90), no: clean(en0.no, 90) } : {};
-          const cap0 = Math.round(+b.x.cap || 0), cap = cap0 >= 15 && cap0 <= 300 ? cap0 : 0;
+          const cap0 = Math.round(+b.x.cap || 0), cap = cap0 >= 15 && cap0 <= (['god', 'xian', 'sky'].includes(b.b) ? 20000 : 300) && cap0 > Math.min(Math.round(+b.x.sa || 0), ['god', 'xian', 'sky'].includes(b.b) ? 10000 : 80) ? cap0 : 0;
           const tw0 = b.x.tw || {}, tw = Math.round(+tw0.a) >= 5 && Math.round(+tw0.a) <= 150 && PVKEY.test(String(tw0.e || '')) ? { a: Math.round(+tw0.a), e: String(tw0.e) } : null;
           const bgp = PVKEY.test(String(b.x.bgp || '')) ? String(b.x.bgp) : '', ttl = clean(b.x.ttl, 16);
           // 🧩 ชุดเล่าเรื่อง: ค่าพิเศษของโลก · ตอนจบหลายแบบ · ชะตาให้เลือก · คำเรียกในโลก · ฝ่าย · ของวิเศษ · คัมภีร์โลก (จำนวนตามระดับ)
@@ -1901,7 +1901,7 @@ const pub = (P, s) => ({ c: P.c, n: P.n, d: P.d, b: P.b, f: P.f, r: P.r, st: P.s
           const vq = A(b.x.vq, 4).map(t => clean(t, 80));
           const vx = A(b.x.vx, XL.vx).map(q => q && clean(q.n, 20) ? { n: clean(q.n, 20), ep: clean(q.ep, 20), tr: PVVT.includes(q.tr) ? q.tr : 'cruel', q: A(q.q, 3).map(t => clean(t, 80)) } : null).filter(Boolean);
           const pl = A(b.x.pl, XL.pl).map(q => q && clean(q.n, 20) ? { n: clean(q.n, 20), ic: IC(q.ic), d: clean(q.d, 90), k: EK.includes(q.k) ? q.k : 'good', px: Math.max(4, Math.min(96, Math.round(+q.px || 50))), py: Math.max(6, Math.min(94, Math.round(+q.py || 50))) } : null).filter(Boolean);
-          const sa = Math.max(0, Math.min(80, Math.round(+b.x.sa || 0))), gd = ['', 'ชาย', 'หญิง'].includes(b.x.gd) ? b.x.gd : '';
+          const sa = Math.max(0, Math.min(['god', 'xian', 'sky'].includes(b.b) ? 10000 : 80, Math.round(+b.x.sa || 0))), gd = ['', 'ชาย', 'หญิง'].includes(b.x.gd) ? b.x.gd : '';
           const rc = b.x.rc && clean(b.x.rc.n, 20) ? { n: clean(b.x.rc.n, 20), d: clean(b.x.rc.d, 80), k: EK.includes(b.x.rc.k) ? b.x.rc.k : 'power' } : null;
           const pat = PVKEY.test(String(b.x.pat || '')) ? String(b.x.pat) : '', frm = PVKEY.test(String(b.x.frm || '')) ? String(b.x.frm) : '';
           // ✏️ เขียนเอง: ยุค · ชะตาเริ่มต้น · แนว · กฎ · ชื่อเป้าหมาย · ความสัมพันธ์/นิสัยตัวร้าย

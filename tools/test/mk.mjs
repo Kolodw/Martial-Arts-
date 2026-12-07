@@ -66,7 +66,7 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
 { r = await call('pvnew', P('pvhhh4', { n: 'โลกตัวเอก', d: 'x', b: 'murim', f: ['fq_guild'], r: [], x: { sa: 95, hr: { n: 'หลิวเฟิง<script>', ep: 'เด็กหมู่บ้านไฟ', lk: 'hack', ps: 'wild', lo: { hs: 99, hc: 2, sk: -5, rb: 3, ol: 'xx', hat: 'mask' }, bg: [{ a: 120, t: 'บ้านถูกเผา', x: 'คืนนั้น', k: 'orphan', ch: [{ t: 'หนี', kd: 'risk', k: 'scar' }, { t: 'สู้', kd: 'zzz', k: 'zzz' }, { t: 'ยอม' }, { t: 'เกิน' }] }, { t: '' }], tie: [{ n: 'เสี่ยวเหมย', ic: '👧<b>', rl: 'lover', st: 'lost' }, { n: 'x', rl: 'boss', st: 'zombie' }] } } }, []));
   ok(r.j && r.j.ok, 'สร้างโลกมีตัวเอกได้: ' + JSON.stringify(r.j).slice(0, 80)); const c = r.j && r.j.c; r = await call('pvget', P('pvbbb2', { c })); const X = (r.j && r.j.P && r.j.P.x) || {}, h = X.hr || {};
   ok(X.sa === 80 && h.n === 'หลิวเฟิงscript' && h.lk === 'story' && h.ps === 'wild' && h.lo.hs === 8 && h.lo.sk === -1 && h.lo.ol === '' && h.lo.hat === 'mask', 'ตัวเอก: ชื่อถูกล้าง · ค่าถูกจำกัด · อายุเริ่ม ≤80');
-  ok((h.bg||[]).length === 1 && h.bg[0].a === 80 && h.bg[0].ch.length === 3 && h.bg[0].ch[1].kd === '' && h.bg[0].ch[1].k === '' && h.tie.length === 2 && h.tie[1].rl === 'kin' && h.tie[1].st === 'alive' && !/</.test(h.tie[0].ic), 'ตัวเอก: ประวัติ/ทางแยก/คนสำคัญถูกตรวจ') }
+  ok((h.bg||[]).length === 1 && h.bg[0].a === 120 && h.bg[0].ch.length === 3 && h.bg[0].ch[1].kd === '' && h.bg[0].ch[1].k === '' && h.tie.length === 2 && h.tie[1].rl === 'kin' && h.tie[1].st === 'alive' && !/</.test(h.tie[0].ic), 'ตัวเอก: ประวัติ/ทางแยก/คนสำคัญถูกตรวจ') }
 // 📜 แจ้งเตือนอัปเดตอัตโนมัติ: ping v ใหม่ → อ่าน app.js บนเว็บครั้งเดียว · เลขไม่ตรง app.js = ไม่จด · v เดิมไม่อ่านซ้ำ
 { const _f = globalThis.fetch; let nf = 0; globalThis.fetch = async (u, o) => { if (String(u).includes('/app.js')) { nf++; return new Response("const VERSION='77.2';\nconst CHANGELOG=[\n  {v:'77.2',d:'x',s:'mid',t:'หัวข้อทดสอบ',sub:'รายละเอียด',it:[]}]") } return _f(u, o) };
   r = await call('ping', null, { id: 'ppp111', v: '77.2' }); ok(r.st === 200 && nf === 1, 'ping v ใหม่อ่าน app.js 1 ครั้ง (' + nf + ')');
@@ -83,6 +83,11 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
   r = await call('pvw5', P('pvbbb2', { c, o: 'rumor', n: 'คนเล่า<b>', a: 44, e: 'ตายในสงคราม' })); ok(r.j && r.j.ok, 'ส่งข่าวลือได้');
   r = await call('pvw5', P('pvccc3', { c, o: 'state' })); ok(r.j && r.j.ok && +r.j.t.v0_1 === 1 && !r.j.t.v9_0 && r.j.r[0].n === 'คนเล่าb' && r.j.r[0].a === 44, 'สภาพโลก: นับโหวตเฉพาะที่ถูกต้อง + ข่าวลือ');
   r = await call('pvw5', P('pvccc3', { c, o: 'rv', t: 'สนุกมาก' })); ok(r.j && r.j.need, 'รีวิวต้องเล่นจบก่อน') }
+// ⛩️ แดนเทพ/เซียน/ทะลุฟ้า: อายุเริ่มได้ถึง 10,000 · เพดานอายุโลกต้องมากกว่าอายุเริ่ม
+{ r = await call('pvnew', P('pvggg7', { n: 'แดนเทพทดสอบ', d: 'x', b: 'god', f: ['fq_guild'], r: [], x: { sa: 12000, cap: 15000, hr: { n: 'เทพน้อย', gb: 'reborn', sx: 999999 } } }, []));
+  ok(r.j && r.j.ok, 'สร้างโลกแดนเทพได้: ' + JSON.stringify(r.j).slice(0, 80)); const c = r.j && r.j.c; r = await call('pvget', P('pvbbb2', { c })); const X = (r.j && r.j.P && r.j.P.x) || {};
+  ok(X.sa === 10000 && X.cap === 15000, 'แดนเทพ: อายุเริ่ม ≤10,000 · เพดานอายุ 15,000 ผ่าน (' + X.sa + '/' + X.cap + ')');
+  ok(X.hr && X.hr.gb === 'reborn' && X.hr.sx === 100000, 'พระเอกเทพ: กำเนิด + อายุวิญญาณถูกจำกัด') }
 console.log = _log;
 console.log(fail ? `❌ ทดสอบตลาด/เซิร์ฟเวอร์ไม่ผ่าน ${fail}/${n}` : `✅ ทดสอบตลาด/เซิร์ฟเวอร์ ${n} ข้อผ่าน`);
 srv.close(); process.exit(fail ? 1 : 0);
