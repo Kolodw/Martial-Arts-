@@ -42816,6 +42816,8 @@ try{setTimeout(()=>{try{wLoad('x4').catch(()=>setTimeout(()=>wLoad('x4').catch((
 // BLOCK 363: 🧱 อัปเกรดของเก่า (w/up5.js · H ล้วน) — หน้ากระเป๋า/วิชา/สำนักแบบการ์ด+ค้นหา · ปิดเล่มหน้าจบชีวิต · บทนำชีวิตแรก · ชะตาประจำวันนับถอยหลัง · สรุปสัปดาห์ · ตัวละครประจำเว็บ · 🗺️ แผนที่ชีวิต · EN (en3)
 // ============================================================
 try{setTimeout(()=>{try{wLoad('up5').catch(()=>setTimeout(()=>wLoad('up5').catch(()=>{}),5000))}catch(e){}},2600)}catch(e){console.error('block363',e)}
+// BLOCK 371: 🩸 ชีวิตดิบขึ้น เลือกได้มากขึ้น (w/rz.js · H ล้วน) — มินิเกม 5 แบบ · เสียงสะท้อนจากอดีต · ตัวเลือกจากสิ่งที่ฝึกมา · ต่อรอง · ถามก่อน · ฉุกเฉินจับเวลา · นิสัยติดตัว · สายใยชีวิต (เหตุการณ์อยู่ w/evp-rz.js)
+try{setTimeout(()=>{try{wLoad('rz').catch(()=>setTimeout(()=>wLoad('rz').catch(()=>{}),5000))}catch(e){}},2700)}catch(e){console.error('block371',e)}
 // BLOCK 354: 🏯 ภพของผู้เล่น ระยะ 1 (สร้างภพจากตัวเลือก · เล่น · อันดับ · คนรุ่นก่อน) — โหลด /w/pv.js · เหตุการณ์ใน /w/evp-pv.js · api pv* ใน api/online.js
 try{setTimeout(()=>{try{wLoad('pv').catch(()=>setTimeout(()=>{try{wLoad('pv').catch(()=>{})}catch(e){}},5000))}catch(e){}},1200)}catch(e){console.error('block354',e)}
 

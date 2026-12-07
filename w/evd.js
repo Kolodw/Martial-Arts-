@@ -23,7 +23,7 @@ const W=()=>{try{return X.W?X.W():'murim'}catch(e){return'murim'}};
 const P={},ALL=[],BYID={};
 const EVD=window.EVD={pack(name,list){P[name]=list;for(const e of list){if(!e||!e.id||BYID[e.id])continue;BYID[e.id]=e;ALL.push(e)}},list:()=>ALL.map(e=>e.id),get:id=>BYID[id],run:id=>fire(BYID[id],true)};
 // ชุดที่โหลดตามโลก (ชื่อไฟล์ w/evp-<ชื่อ>.js) · '*' = ทุกโลก
-const FILES={'*':['evp-any','evp-nx','evp-fate','evp-late','evp-mth','evp-x4','evp-r20','evp-r20b'],beast:['evp-beast','evp-wx','evp-w3','evp-bst2','evp-w5','evp-bst3'],xian:['evp-god','evp-xian','evp-zx','evp-slap','evp-pv','evp-pv2'],murim:['evp-zx','evp-slap','evp-pv','evp-pv2'],mw:['evp-mlg','evp-zx','evp-wx','evp-w2','evp-isle','evp-fog2','evp-fan2','evp-w3','evp-w5'],sky:['evp-wx','evp-w2','evp-w3','evp-w5'],soul:['evp-wx','evp-w2','evp-w3','evp-w5']};
+const FILES={'*':['evp-any','evp-nx','evp-fate','evp-late','evp-mth','evp-x4','evp-r20','evp-r20b','evp-rz'],beast:['evp-beast','evp-wx','evp-w3','evp-bst2','evp-w5','evp-bst3'],xian:['evp-god','evp-xian','evp-zx','evp-slap','evp-pv','evp-pv2'],murim:['evp-zx','evp-slap','evp-pv','evp-pv2'],mw:['evp-mlg','evp-zx','evp-wx','evp-w2','evp-isle','evp-fog2','evp-fan2','evp-w3','evp-w5'],sky:['evp-wx','evp-w2','evp-w3','evp-w5'],soul:['evp-wx','evp-w2','evp-w3','evp-w5']};
 const loaded=new Set();function need(){const w=W();for(const f of(FILES['*']||[]).concat(FILES[w]||[])){if(loaded.has(f))continue;loaded.add(f);try{wLoad(f).catch(()=>loaded.delete(f))}catch(e){loaded.delete(f)}}}
 // ---------- ข้อความ ----------
 // แฟนตาซี/หมอก ถูกนับเป็น 'mw' → ใช้คำเฉพาะโลกจากธง wk_fan/wk_fog (ตั้งโดย will.js)
@@ -37,8 +37,8 @@ function ok(e){if(!e||e.root)return false;const w=W();if(e.w!=='*'&&!(e.w||[]).i
 function fire(e,force,ctx){if(!e||!S||!S.alive)return false;try{if(!force&&(choice._cur||modalOpen))return false}catch(x){}
  ctx=Object.assign({},ctx||{});if(ctx.r0==null){try{ctx.r0=realmIdx()}catch(x){ctx.r0=0}}if(!ctx.npc){const u=W()==='mw'?sub():'';const nm=(u&&NX[u])||(X.NAMES&&X.NAMES[W()])||['คนแปลกหน้า'];ctx.npc=rp(nm)}
  S.edcd=S.edcd||{};S.edcd[e.id]=S.age|0;
- const opts=e.o.map(o=>({t:tx(o.t,ctx),s:o.s?tx(o.s,ctx):undefined,sc:o.sc,f(){let fxT='',lg=o.log;if(o.sc){try{window._pxe&&window._pxe.cue(o.sc,9000)}catch(x){}}
-   if(o.chance){let pc=o.chance[0];if(o.grow){try{const r0=ctx.r0!=null?ctx.r0:realmIdx();pc=Math.max(.12,Math.min(.95,pc+(realmIdx()-r0)*.22+(X.grow?X.grow():0)))}catch(x){}}const okk=Math.random()<pc;fxT=eff(okk?o.chance[1]:o.chance[2]);lg=(okk?o.chance[3]:o.chance[4])||lg;ctx.ok=okk?1:0}else fxT=eff(o.e);
+ const opts=e.o.map(o=>({t:tx(o.t,ctx),s:o.s?tx(o.s,ctx):undefined,sc:o.sc,_pc:o.chance?o.chance[0]:null,f(){let fxT='',lg=o.log;if(o.sc){try{window._pxe&&window._pxe.cue(o.sc,9000)}catch(x){}}
+   if(o.chance){let pc=o.chance[0];if(o.grow){try{const r0=ctx.r0!=null?ctx.r0:realmIdx();pc=Math.max(.12,Math.min(.95,pc+(realmIdx()-r0)*.22+(X.grow?X.grow():0)))}catch(x){}}const okk=Math.random()<pc;fxT=eff(okk?o.chance[1]:o.chance[2]);fxT+=` <small style="opacity:.6">🎲 ${typeof LANG!=='undefined'&&LANG==='en'?'odds':'โอกาส'} ${Math.round(pc*100)}%</small>`;lg=(okk?o.chance[3]:o.chance[4])||lg;ctx.ok=okk?1:0}else fxT=eff(o.e);
    if(o.set){const f=fx();String(o.set).split(',').forEach(k=>f[k.trim()]=1)}
    if(o.fx&&window._evfx&&typeof window._evfx[o.fx]==='function'){try{window._evfx[o.fx](ctx,o,e)}catch(x){console.error('evfx',x)}}
    if(lg)log(`${tx(lg,ctx)}${fxT}`,o.cls||(fxT.includes('-')?'':'epic'));else if(fxT)log(`${E(strip(e.t))}: ${tx(o.t,ctx)}${fxT}`,'sum');
