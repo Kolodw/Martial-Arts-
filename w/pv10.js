@@ -61,7 +61,7 @@ function recv(m){const d=S._p10.duo,pn=E(d.pn||L('คู่ของคุณ','
  o._rz=1;o._p6=1;o._p7=1;o._p8=1;o._p9=1;o.forEach(z=>{z._rzx=1;z._p6x=1;z._p7x=1;z._p8x=1;z._p9x=1});setTimeout(()=>T_(()=>{if(S&&S.alive)choice(`👥 ${L('ในอีกชีวิตหนึ่ง','In another life')} — ${pn}`,`${L('อายุ','Age')} ${m.a|0}: ${E(m.t)}`,o)}),600)}
 // เรื่องสำคัญของเรา (epic) → ส่งให้คู่
 H.filter('feed','pv10',a=>{try{if(a&&/epic|myth/.test(a.cls||'')&&T_(()=>S._p10.duo)&&!/👥/.test(a.html))duoSend('ev',strip(a.html).slice(0,120))}catch(e){}return a});
-const css=document.createElement('style');css.textContent=`#end .p10C{margin:12px 0}#end .p10Img{display:block;width:min(100%,360px);height:auto;margin:10px 0;border-radius:12px}#end .p10Row,#modal .p10Row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#modal .p10Row input{flex:1;min-width:0;min-height:44px;font-size:18px;letter-spacing:3px}#modal .p10Code{font-size:22px;letter-spacing:4px;color:#f5c542}#modal .p10J{margin-top:12px}`;document.head.appendChild(css);
+const css=document.createElement('style');css.textContent=`#end .p10C{margin:12px 0}#end .p10Img{display:block;width:min(100%,360px);height:auto;margin:10px 0;border-radius:12px}#end .p10Row,#modal .p10Row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#modal .p10J .p10Row input{flex:1;min-width:0;min-height:44px;font-size:18px;letter-spacing:3px}#modal .p10Code{font-size:22px;letter-spacing:4px;color:#f5c542}#modal .p10J{margin-top:12px}`;document.head.appendChild(css);
 window._pv10={mood,MN,card,duoUI,duoNew,duoJoin,duoLeave};
 try{wReady('pv10')}catch(e){}
 })();
