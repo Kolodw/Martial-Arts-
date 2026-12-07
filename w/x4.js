@@ -54,8 +54,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;try
 
 // ---------------------------------------------------------------- H
 const hk=()=>{if(!window.H)return setTimeout(hk,1500);
- H.filter('choice','x4-stat',a=>{try{const t=ttl(a&&a.title);if(t){EVS.s[t]=(EVS.s[t]|0)+1;evN++}}catch(e){}return a});
- H.on('picked','x4',({title,opt,i})=>{try{const t=ttl(title);if(t){(EVS.p[t]=EVS.p[t]||{})[i|0]=((EVS.p[t]||{})[i|0]|0)+1;evN++}
+ // นับ "ขึ้น" เฉพาะตอนหน้าต่างขึ้นจริง (เดิมนับทุกครั้งที่เรียก choice() รวมตอนเข้าคิว/เรียกซ้ำตอนออกจากคิว/คิวที่ไม่เคยได้ขึ้น → ตัวเลข "ข้าม" เพี้ยนสูงเกินจริง)
+ const SEEN=new WeakSet();let lastT='',lastPk=true;
+ const shown=t=>{EVS.s[t]=(EVS.s[t]|0)+1;evN++;lastT=t;lastPk=false};
+ H.filter('choice','x4-stat',a=>{try{const t=ttl(a&&a.title);if(t)setTimeout(()=>{try{const c=choice._cur;if(c&&!SEEN.has(c)&&ttl(c.title)===t){SEEN.add(c);shown(t)}}catch(e){}},0)}catch(e){}return a});
+ H.on('picked','x4',({title,opt,i})=>{try{const t=ttl(title);if(t){if(lastPk||lastT!==t)shown(t);lastPk=true;(EVS.p[t]=EVS.p[t]||{})[i|0]=((EVS.p[t]||{})[i|0]|0)+1;evN++}
   if(!alive())return;const ot=String(typeof opt==='string'?opt:Array.isArray(opt)?opt[0]:(opt&&(opt.t||opt.text))||'').replace(/<[^>]+>/g,'');
   // 🎯 นับสาย
   const T=S._smt=S._smt||{};for(const [k,re] of CATX)if(re.test(ot)){T[k]=(T[k]|0)+1;break}
