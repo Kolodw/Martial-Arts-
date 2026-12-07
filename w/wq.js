@@ -64,11 +64,14 @@ const st=document.createElement('style');st.textContent=`
 .trEnd .bt{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.trEnd .bt button{flex:1;min-width:140px;min-height:44px}
 @media(prefers-reduced-motion:reduce){#wbIn * *{transition:none!important;animation:none!important}}#modal .wbHid{display:none!important}
 #modal .wbSeg{margin:8px 0}
+#modal .wbMon{flex-wrap:wrap;gap:4px}#modal .wbMon .tabb{flex:1 1 auto;min-width:0;min-height:40px;white-space:nowrap}
+#modal .wbRc .rk{font-size:16px}#modal .wbRc small{white-space:normal;overflow:visible;text-overflow:clip;display:block}
 #modal .wbSeg .tabb{flex:1}
 `;document.head.appendChild(st);
 
 /* ---------- 🏆 ทำเนียบประจำโลก ---------- */
 const WB={w:null,p:'m',c:{}};
+const ago=t=>{const m=Math.max(0,Math.floor((Date.now()-(+t||0))/60000));return !t?'':m<1?'เมื่อกี้':m<60?m+' นาทีก่อน':m<1440?Math.floor(m/60)+' ชม.ก่อน':Math.floor(m/1440)+' วันก่อน'};
 const rowsH=(L,fmtV,me)=>L.map((e,i)=>`<div class="r${e.lid?' click':''}${e.me?' me':''}"${e.lid?` role="button" tabindex="0" onclick="openLifeView('${E(e.lid)}')"`:''}><span class="rk">${i+4}</span><div class="mid"><b>${E(e.n)}${e.me?' · คุณ':''}</b><small>${e.tr?'👣 ตามรอย '+E(e.tr)+' · ':''}${E(e.d||('อายุ '+F(e.a)+' ปี'))}</small></div><span class="vv">${E(fmtV(e))}</span></div>`).join('');
 const podH=(T,fmtV)=>{const cols=['#ffd54a','#c9ccd4','#e0a070'],h=[84,64,52];return`<div class="wbPod">${[1,0,2].filter(i=>T[i]).map(i=>{const e=T[i];return`<div class="${e.lid?'click':''}" style="--c:${cols[i]}"${e.lid?` role="button" tabindex="0" onclick="openLifeView('${E(e.lid)}')"`:''}><span class="md" aria-hidden="true">${['🥇','🥈','🥉'][i]}</span><span class="nm">${E(e.n)}${e.me?' (คุณ)':''}</span><span class="vv">${E(fmtV(e))}</span><span class="base" style="height:${h[i]}px">${i+1}</span></div>`}).join('')}</div>`};
 /* แสดงในกรอบหน้าออนไลน์ แท็บทำเนียบเดิม (ไม่เปิดหน้าต่างใหม่): แถบสลับ 🏆 ทำเนียบรวม | 🌍 ประจำโลก ใต้แถบเมนูออนไลน์ */
@@ -81,7 +84,7 @@ async function wbOpen(w){if(w)WB.w=w;if(!WB.w)WB.w=myW()||'murim';WB.on=true;
  m.classList.add('wbWide');try{const ob=m.querySelector('.wbSeg .tabb.on');if(ob){const cs=getComputedStyle(ob);m.style.setProperty('--wbOn',cs.backgroundImage&&cs.backgroundImage!=='none'?cs.backgroundImage:cs.backgroundColor);m.style.setProperty('--wbOnT',cs.color)}}catch(e){}let box=m.querySelector('#wbIn');if(!box){sg.insertAdjacentHTML('afterend','<div id="wbIn"></div>');box=m.querySelector('#wbIn')}
  const W0=WN(WB.w),mine=myW();
  const chips=WL.map(x=>`<button class="${x[0]===WB.w?'on':''}${x[0]===mine?' wbMine':''}" onclick="wbOpen('${x[0]}')">${x[1]} ${x[2]}</button>`).join('');
- const top=`<div class="tabs onSeg wbMon"><button class="tabb ${WB.p==='m'?'on':''}" onclick="WB_p('m')">เดือนนี้</button><button class="tabb ${WB.p==='pm'?'on':''}" onclick="WB_p('pm')">เดือนก่อน</button></div><p class="tag2" style="margin:4px 0 8px">วัดด้วยค่าของแต่ละโลก · เก็บชีวิตที่ดีที่สุดต่อคน · รีเซ็ตทุกต้นเดือน</p>`;
+ const top=`<div class="tabs onSeg wbMon"><button class="tabb ${WB.p==='m'?'on':''}" onclick="WB_p('m')">เดือนนี้</button><button class="tabb ${WB.p==='pm'?'on':''}" onclick="WB_p('pm')">เดือนก่อน</button><button class="tabb ${WB.p==='r'?'on':''}" onclick="WB_p('r')">🕯️ ล่าสุด</button><button class="tabb ${WB.p==='me'?'on':''}" onclick="WB_p('me')">🙋 ของฉัน</button></div><p class="tag2" style="margin:4px 0 8px">${WB.p==='r'?'ทุกชีวิตที่เพิ่งจบในโลกนี้ ใหม่สุดอยู่บน · 60 ชีวิตล่าสุด':WB.p==='me'?'ทุกชีวิตของคุณที่จบในโลกนี้ (ไม่ใช่แค่ชีวิตที่ดีที่สุด)':'วัดด้วยค่าของแต่ละโลก · เก็บชีวิตที่ดีที่สุดต่อคน · รีเซ็ตทุกต้นเดือน'}</p>`;
  const cur=`<div class="wbCur"><b class="t">${W0[1]} ${E(W0[2])}</b><small>วัดจาก <b>${E(W0[3])}</b>${mine===WB.w?' · ชีวิตที่คุณเล่นอยู่อยู่ในโลกนี้':''}</small></div>`;
  const shell=body=>{const b=document.getElementById('wbIn');if(b)b.innerHTML=top+`<div class="wbG"><nav class="wbW" aria-label="เลือกโลก">${chips}</nav><div class="wbMain">${cur}${body}</div></div>`};
  const live=()=>WB.on&&document.getElementById('wbIn');
@@ -89,10 +92,13 @@ async function wbOpen(w){if(w)WB.w=w;if(!WB.w)WB.w=myW()||'murim';WB.on=true;
  if(!c||Date.now()-c.t>60000){shell('<div class="wbEmpty">กำลังโหลด…</div>');try{const j=await api('wbd',{w:WB.w,p:WB.p});WB.c[key]={t:Date.now(),j}}catch(e){if(live())shell(`<div class="wbEmpty">โหลดทำเนียบไม่ได้ ${(typeof onlineOK!=='undefined'&&!onlineOK)?'(ยังไม่ได้เชื่อมต่อออนไลน์)':''}<br><button class="gbtn" style="margin-top:8px" onclick="wbOpen()">ลองใหม่</button></div>`);return}
   if(!live()||WB.w+':'+WB.p!==key)return}
  const j=WB.c[key].j,T=j.top||[],fv=e=>e.t||F(e.v);
+ if(WB.p==='r'||WB.p==='me'){const R=j.list||[];if(!R.length){shell(`<div class="wbEmpty">${WB.p==='me'?'ยังไม่มีชีวิตของคุณที่จบในโลกนี้<br>ชีวิตที่จบหลังจากนี้จะขึ้นที่นี่ทุกชีวิต':'ยังไม่มีชีวิตที่จบในโลกนี้ช่วงนี้'}</div>`);return}
+  shell(`<div class="wbL wbRc">${R.map(e=>`<div class="r${e.lid?' click':''}${e.me?' me':''}"${e.lid?` role="button" tabindex="0" onclick="openLifeView('${E(e.lid)}')"`:''}><span class="rk" aria-hidden="true">🪦</span><div class="mid"><b>${E(e.n)}${e.me&&WB.p==='r'?' · คุณ':''}</b><small>${E(ago(e.tm))} · อายุ ${F(e.a)} ปี${e.c?' · '+E(e.c):''}${e.tr?' · 👣 '+E(e.tr):''}</small></div><span class="vv">${E(fv(e))}</span></div>`).join('')}</div>`);return}
  if(!T.length){shell(`<div class="wbEmpty">ยังไม่มีชีวิตในโลกนี้${WB.p==='m'?'เดือนนี้':'เดือนก่อน'}<br>ชีวิตที่จบในโลกนี้จะขึ้นที่นี่อัตโนมัติ (ชีวิตที่สร้างเองไม่นับ)</div>`);return}
  const meIn=T.some(e=>e.me),me=j.me;
  shell(`<div>${podH(T.slice(0,3),fv)}<p class="tag2" style="text-align:center;margin:4px 0 0">${F(j.n)} คนติดทำเนียบโลกนี้</p>${me&&!meIn?`<div class="wbMeBox">🫵 อันดับของคุณ <b>#${F(me.rk)}</b> · ${E(me.t||F(me.v))}${me.d?'<br><small class="tag2">'+E(me.d)+'</small>':''}</div>`:''}${!me?`<div class="wbMeBox">ยังไม่มีชีวิตของคุณในโลกนี้${WB.p==='m'?'เดือนนี้':''} · จบชีวิตในโลกนี้สักครั้งเพื่อขึ้นทำเนียบ</div>`:''}</div><div class="wbL">${rowsH(T.slice(3),fv)}</div>`)}
 window.wbOpen=wbOpen;window.WB_p=p=>{WB.p=p;wbOpen()};
+try{H.on('death','wqRc',()=>{WB.c={}})}catch(e){} /* จบชีวิตแล้วเปิดดู ล่าสุด/ของฉัน ต้องเห็นชีวิตที่เพิ่งจบทันที */
 window.wbOff=function(){WB.on=false;const m=$('modal');if(m){m.classList.remove('wbWide');const b=m.querySelector('#wbIn');if(b)b.remove();m.querySelectorAll('.wbHid').forEach(e=>e.classList.remove('wbHid'));const sg=m.querySelector('.wbSeg');if(sg)sg.outerHTML=segH(false)}};
 
 /* ---------- 📅 โจทย์ประจำสัปดาห์ ---------- */

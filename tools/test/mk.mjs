@@ -315,7 +315,15 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
   for (const [w, lid] of [['soul', 'wb0soul1'], ['hell', 'wb0hell1'], ['mw_normal', 'wb0mwn01']]) {
     const lr = await call('life', P(W0, { n: 'ศูนย์', s: 900, age: 30, r: 'x', ver: '24.5', lid, pub: 1, ch: w === 'soul' ? 'soul' : w === 'hell' ? 'hell' : 'mw_normal', det: JSON.stringify({ st: { pow: 5 }, wb: { w, v: 0, t: 'ศูนย์', d: '' } }) }));
     ok(lr.j && lr.j.ok && !lr.j.skip, 'ชีวิต ' + w + ' ส่งได้: ' + JSON.stringify(lr.j).slice(0, 80));
-    const bd = await call('wbd', { id: W0, w }); ok(bd.j && bd.j.top && bd.j.top.some(x => x.lid === lid), 'ชีวิตค่า 0 ต้องขึ้นทำเนียบโลก ' + w + ': ' + JSON.stringify(bd.j).slice(0, 120)) } }
+    const bd = await call('wbd', { id: W0, w }); ok(bd.j && bd.j.top && bd.j.top.some(x => x.lid === lid), 'ชีวิตค่า 0 ต้องขึ้นทำเนียบโลก ' + w + ': ' + JSON.stringify(bd.j).slice(0, 120)) }
+  // 🕯️ ชีวิตล่าสุด: ชีวิตที่แย่กว่าชีวิตเดิมก็ต้องเห็น (ทำเนียบหลักเก็บแค่ดีสุดต่อคน)
+  await call('life', P(W0, { n: 'ศูนย์', s: 900, age: 31, r: 'x', ver: '24.5', lid: 'wb0soul2', pub: 1, ch: 'soul', det: JSON.stringify({ st: { pow: 5 }, wb: { w: 'soul', v: 500, t: 'ดี', d: '' } }) }));
+  await call('life', P(W0, { n: 'ศูนย์', s: 900, age: 32, r: 'x', ver: '24.5', lid: 'wb0soul3', pub: 0, c: 'ตกเขา', ch: 'soul', det: JSON.stringify({ st: { pow: 5 }, wb: { w: 'soul', v: 1, t: 'แย่', d: '' } }) }));
+  let rr = await call('wbd', { id: W0, w: 'soul', p: 'r' }); const L0 = (rr.j && rr.j.list) || [];
+  ok(L0.length === 3 && L0[0].t === 'แย่' && L0[0].me === 1 && L0[0].c === 'ตกเขา', 'wbd p=r: ชีวิตล่าสุดครบทุกชีวิต เรียงใหม่สุดก่อน: ' + JSON.stringify(rr.j).slice(0, 160));
+  rr = await call('wbd', { id: 'zz0aa1bb2cc3', w: 'soul', p: 'r' }); ok(rr.j.list[0].lid === '' && rr.j.list[1].lid === 'wb0soul2', 'wbd p=r: ชีวิตส่วนตัวคนอื่นกดดูไม่ได้');
+  rr = await call('wbd', { id: W0, w: 'hell', p: 'me' }); ok(rr.j.list.length === 1 && rr.j.list[0].lid === 'wb0hell1', 'wbd p=me: กรองเฉพาะโลกนี้');
+  rr = await call('wbd', { id: 'zz0aa1bb2cc3', w: 'soul', p: 'me' }); ok(rr.j.list.length === 0, 'wbd p=me: คนที่ยังไม่มีชีวิต = ว่าง') }
 console.log = _log;
 console.log(fail ? `❌ ทดสอบตลาด/เซิร์ฟเวอร์ไม่ผ่าน ${fail}/${n}` : `✅ ทดสอบตลาด/เซิร์ฟเวอร์ ${n} ข้อผ่าน`);
 srv.close(); process.exit(fail ? 1 : 0);

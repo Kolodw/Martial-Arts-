@@ -14,5 +14,6 @@
 "สรุปสัปดาห์ที่แล้ว":"Last week's summary","เริ่มสัปดาห์ใหม่":"Start the new week","ตารางชะตาล่าสุด":"Latest fate grid","แชร์ผลแบบตาราง":"Share as a grid","ตารางย้อนหลัง":"Past grids",
 "อ่านนิยายชีวิตนี้":"Read this life's novel","เครดิตตอนจบ":"End credits","ภารกิจลับ":"Secret mission","ค้นหาในหน้านี้":"Search this page",
 "ตัวละครที่เคยพบ":"People you met","รับบทเป็น":"Played by","เพื่อนสนิท":"close friend","คู่แข่ง":"rival","คู่ชีวิต":"spouse","ศิษย์ร่วมสำนัก":"fellow disciple",
+"🕯️ ล่าสุด":"🕯️ Recent","🙋 ของฉัน":"🙋 Mine","ทุกชีวิตที่เพิ่งจบในโลกนี้ ใหม่สุดอยู่บน · 60 ชีวิตล่าสุด":"Every life that just ended in this world, newest first · last 60","ทุกชีวิตของคุณที่จบในโลกนี้ (ไม่ใช่แค่ชีวิตที่ดีที่สุด)":"Every life of yours that ended in this world (not just your best)","ยังไม่มีชีวิตที่จบในโลกนี้ช่วงนี้":"No lives have ended in this world lately","เมื่อกี้":"just now","นาทีก่อน":"min ago","ชม.ก่อน":"h ago","วันก่อน":"d ago",
 "_x":""};for(const k in W)if(D[k]==null)D[k]=W[k]}catch(e){console.error('en3',e)}})();
 try{wReady('en3')}catch(e){}

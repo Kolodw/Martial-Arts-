@@ -4721,7 +4721,12 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
     }
     // 🏆 ทำเนียบประจำโลก: ?w=โลก&p=m|pm (เดือนนี้/เดือนก่อน)
     if (a === 'wbd') { const q0 = qOf(req), w = String(q0.w || b.w || 'murim'); if (!WB_OK.includes(w)) return res.json({ err: 'w' });
-      const mk = bdMon(now, String(q0.p || b.p || '') === 'pm' ? 1 : 0), K = 'wb:' + w + ':' + mk, me = okId(id) ? id.slice(0, 12) : '';
+      const pp = String(q0.p || b.p || ''), me0 = okId(id) ? id.slice(0, 12) : '';
+      if (pp === 'r' || pp === 'me') { // 🕯️ ชีวิตล่าสุดของโลก / ชีวิตของฉันในโลกนี้ (ทุกชีวิตที่จบ ไม่ใช่แค่ดีที่สุด)
+        const raw = pp === 'r' ? await cmd('LRANGE', 'wbr:' + w, 0, 59) : me0 ? await cmd('LRANGE', 'wbm:' + me0, 0, 39) : [];
+        const list = (raw || []).map(x => jp(x)).filter(o => o && o.w === w).map(o => { const mine = o.pu === me0, hid = o.pv === 2 && !mine; return { n: hid ? 'ผู้ไม่ประสงค์ออกนาม' : o.n || 'นิรนาม', v: +o.v || 0, t: o.t || '', d: hid ? '' : o.d || '', c: hid ? '' : o.c || '', a: o.a || 0, lid: (o.pv === 1 || mine) ? o.lid || '' : '', pu: hid ? '' : o.pu || '', me: mine ? 1 : 0, tm: +o.tm || 0, tr: o.tr || '' } });
+        return res.json({ w, p: pp, list }) }
+      const mk = bdMon(now, pp === 'pm' ? 1 : 0), K = 'wb:' + w + ':' + mk, me = me0;
       const [z, n, mr, ms] = await pipe([['ZREVRANGE', K, 0, 49, 'WITHSCORES'], ['ZCARD', K], me ? ['ZREVRANK', K, me] : ['GET', '__none__'], me ? ['ZSCORE', K, me] : ['GET', '__none__']]);
       const ids = []; for (let i = 0; i < (z || []).length; i += 2) ids.push(z[i]);
       const info = ids.length ? await cmd('HMGET', 'wbi:' + w + ':' + mk, ...ids) : [], top = ids.map((u, i) => { let o = {}; try { o = JSON.parse(info[i] || '{}') } catch {} const hid = o.pv === 2; return { n: hid ? 'ผู้ไม่ประสงค์ออกนาม' : o.n || 'นิรนาม', v: +z[i * 2 + 1], t: o.t || '', d: hid ? '' : o.d || '', a: o.a || 0, lid: o.pv === 1 ? o.lid || '' : '', pu: hid ? '' : u, me: u === me ? 1 : 0, tr: o.tr || '' } });
@@ -5012,6 +5017,9 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       // 🏆 ทำเนียบประจำโลก (เก็บชีวิตที่ดีที่สุดต่อคน) + 👣 นับคนตามรอย
       try { if (okId(id) && det) { const D9 = JSON.parse(det), pu9 = id.slice(0, 12), nm9 = e.n, pv9 = +b.pub === 2 ? 2 : b.pub ? 1 : 0;
         const wb = D9.wb; if (wb && WB_OK.includes(String(wb.w))) { const v = Math.max(0, Math.min(1e300, +wb.v || 0)); if (isFinite(v) && v >= 0) { const mk = bdMon(now), K = 'wb:' + wb.w + ':' + mk, old = await cmd('ZSCORE', K, pu9);
+          // 🕯️ ทุกชีวิตที่จบ (ไม่ใช่แค่ดีที่สุด): รายการล่าสุดของโลก 60 ชีวิต + ของฉันทุกโลก 40 ชีวิต
+          try { const rj = JSON.stringify({ n: nm9, w: wb.w, v, t: clean(String(wb.t || ''), 40), d: clean(String(wb.d || ''), 60), c: clean(String(e.c || ''), 60), a: Math.round(+e.age || 0), lid: lid.length >= 6 ? lid : '', pv: pv9, pu: pu9, tm: now, tr: e.trn || '' });
+            await pipe([['LPUSH', 'wbr:' + wb.w, rj], ['LTRIM', 'wbr:' + wb.w, 0, 59], ['EXPIRE', 'wbr:' + wb.w, 86400 * 30], ['LPUSH', 'wbm:' + pu9, rj], ['LTRIM', 'wbm:' + pu9, 0, 39], ['EXPIRE', 'wbm:' + pu9, 86400 * 60]]) } catch {}
           if (old == null || v > +old) await pipe([['ZADD', K, v, pu9], ['HSET', 'wbi:' + wb.w + ':' + mk, pu9, JSON.stringify({ n: nm9, v, t: clean(String(wb.t || ''), 40), d: clean(String(wb.d || ''), 60), a: Math.round(+e.age || 0), lid: lid.length >= 6 ? lid : '', pv: pv9, tr: e.trn || '' })], ['EXPIRE', K, 86400 * 75], ['EXPIRE', 'wbi:' + wb.w + ':' + mk, 86400 * 75]]) } }
         if (D9.tr && D9.tr.lid) { const tl = String(D9.tr.lid).replace(/[^a-z0-9]/g, '').slice(0, 16); if (tl.length >= 6) await pipe([['INCR', 'trd:' + tl], ['EXPIRE', 'trd:' + tl, 86400 * 60]]) }
       } } catch {}
