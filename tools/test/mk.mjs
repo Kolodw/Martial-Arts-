@@ -166,6 +166,8 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
     q = await call('pvduo', P('pvduob', { o: 'pull', r })); ok(q.j && q.j.L.length === 0, 'รับแล้วไม่ซ้ำ');
     q = await call('pvduo', P('pvduoc', { o: 'pull', r })); ok(q.j && !q.j.ok, 'คนนอกห้องอ่านไม่ได้');
   }
+  { srv.store.delete('pvrl:pvlore1'); const q0 = await call('pvnew', P('pvlore1', { n: 'โลกมีคำอธิบาย', d: 'x', b: 'murim', f: ['fq_guild'], r: [], x: { lo: 'ย่อหน้าแรก <b>หนา</b>\nบรรทัดต่อ\n\nย่อหน้าสอง www.spam.com\n\n\n\nย่อหน้าสาม' } }));
+    const q1 = await call('pvget', P('pvbbb2', { c: q0.j && q0.j.c })); const lo = (q1.j && q1.j.P && q1.j.P.x && q1.j.P.x.lo) || ''; ok(lo.split('\n\n').length === 3 && !/<b>/.test(lo) && /\[ลิงก์\]/.test(lo) && lo.startsWith('ย่อหน้าแรก'), 'คำอธิบายโลกคงย่อหน้า + กรองแท็ก/ลิงก์'); }
   ok(h.an === 'หมาป่า' && h.hx.length === 1 && h.hx[0].ps === '' && h.hx[0].ol === 'sect', 'ตัวเอกเป็นสัตว์ + ตัวเอกหลายคนถูกตรวจ');
   r = await call('pvw5', P('pvbbb2', { c, o: 'tally', v: { v0_1: 1, v9_0: 1, hack: 1, d0_2: 1, d9_1: 1 } })); ok(r.j && r.j.ok, 'ส่งผลโหวตได้');
   r = await call('pvw5', P('pvbbb2', { c, o: 'tally', v: { v0_1: 1 } })); ok(r.j && r.j.rate, 'โหวตรัวถูกกัน');

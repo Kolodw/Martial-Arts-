@@ -130,7 +130,7 @@ async function view(c,vs){shell(busyT('กำลังเปิดโลก…')
  const gl=GOAL[P.g]?`<li>🎯 <b>เป้าหมาย: ${gN(P)}</b> — ${gD(P)}${P.x&&P.x.ttl?` · ทำสำเร็จได้ฉายา <b>「${E(P.x.ttl)}」</b>`:''}</li>`:'';
  const vl=P.v&&P.v.n?`<li>👹 <b>ตัวร้าย ${E(P.v.n)}</b> — จะโผล่ในชีวิตคุณหลายครั้ง แต่ละครั้งคุณเลือกได้ว่าจะเป็นศัตรู เพื่อน หรือเข้าใจเขา ตอนจบจึงไม่เหมือนกัน${P.vk?` · <b>ถูกปราบในโลกนี้มาแล้ว ${fmt(P.vk)} ครั้ง เขาแข็งขึ้นทุกครั้ง</b>`:''}</li>`:'';
  const x=P.x||{},extra=[x.cap?`<li>⏳ <b>อายุขัยสูงสุด ${x.cap} ปี</b></li>`:'',x.tw&&ERA[x.tw.e]?`<li>🌀 <b>มีจุดหักมุมกลางชีวิต</b> — ไม่บอกว่าเมื่อไหร่</li>`:'',P.evn&&P.eva?`<li>✍️ <b>เหตุการณ์ที่ผู้สร้างเขียนเอง ${P.evn} เรื่อง</b></li>`:'',(x.cs||[]).length?`<li>📊 <b>ค่าพิเศษ:</b> ${x.cs.map(c=>E((c.ic||'')+' '+c.n)).join(' · ')}</li>`:'',(x.sf||[]).length?`<li>🎴 <b>ชะตาให้เลือก ${x.sf.length} แบบ</b></li>`:'',(x.fa||[]).length?`<li>🚩 <b>ฝ่าย:</b> ${x.fa.map(f=>E((f.ic||'')+' '+f.n)).join(' · ')}</li>`:'',(x.rl||[]).length?`<li>🔮 <b>ของวิเศษ ${x.rl.length} ชิ้น</b> ซ่อนอยู่ในโลก</li>`:'',(x.mg||[]).length?`<li>🎮 <b>มินิเกม:</b> ${x.mg.map(q=>E(q.t)).join(' · ')}</li>`:'',(x.ends||[]).length?`<li>🏁 <b>ตอนจบ ${x.ends.length+1} แบบ</b></li>`:''].join('');
- const lore=x.lo?`<details class="pvLoV"><summary>📖 คัมภีร์โลก</summary><p>${E(x.lo).replace(/\n/g,'<br>')}</p></details>`:'';
+ const loP=String(x.lo||'').split(/\n\s*\n/).filter(t=>t.trim()),lore=loP.length?`<div class="pvLoV pvLoV1"><b>📖 เกี่ยวกับโลกนี้</b><p>${E(loP[0]).replace(/\n/g,'<br>')}</p>${loP.length>1?`<details><summary>อ่านต่อ</summary>${loP.slice(1).map(t=>`<p>${E(t).replace(/\n/g,'<br>')}</p>`).join('')}</details>`:''}</div>`:'';
  const mdv=P.md?Object.entries(MOOD).filter(([k])=>P.md[k]).map(([k,n])=>`<span>${n} ${fmt(P.md[k])}</span>`).join(''):'';
  const stv=j.st&&j.st.n?stBox(P,j):'';
  const cov=coBox(P),rmx=P.mine?'':rmxBox(P,j),mpv=(x.pl||[]).length?`<h4>🗺️ แผนที่โลก</h4>${mapV(x)}`:'';
@@ -217,7 +217,7 @@ function draw(){inj(F.x);const t=tier(),L0=LIM[t],G=gen(F.b);
  const tpls=T.length?`<div class="pvTpl">${T.map((x,i)=>`<button type="button" onclick="_pv.tpl(${i})" style="--pvc:${x.col}"><b>${x.ic||BASE[x.b].ic} ${E(x.n)}</b><small>${E(x.d||'')}</small></button>`).join('')}</div>`:'';
  const headTop=`<button type="button" class="pvBack" onclick="_pv.home()">‹ หน้ารวม</button><h3>${F.c?'✏️ แก้ไขโลก':'➕ สร้างโลก'}</h3>
   <div class="pvMode"><button type="button" class="${MODE==='easy'?'on':''}" onclick="_pv.setMode('easy')">🌱 ง่าย</button><button type="button" class="${MODE==='adv'?'on':''}" onclick="_pv.setMode('adv')">🛠️ ละเอียด</button></div>
-  <p class="pvSub">${MODE==='easy'?'เลือกโลก → เลือกแม่แบบหรือกดสุ่ม → ตั้งชื่อ → เปิดโลก อยากแต่งละเอียดค่อยสลับไปโหมดละเอียด ของที่เลือกไว้ยังอยู่':`ระดับของคุณ: <b>${TN[t]}</b> · โลกพร้อมกัน ${L0.sl} · แนวเน้น ${L0.f} · กฎ ${L0.r} · ✏️ ทุกระดับพิมพ์เองได้${t<3?` · <a href="#" onclick="event.preventDefault();_pv.lock(${t+1})">ดูสิทธิ์ระดับถัดไป</a>`:''}`}</p>`;
+  <p class="pvSub">${MODE==='easy'?'เลือกโลก → ตัวช่วยสร้าง/แม่แบบ หรือกดสุ่ม → แตะของเด่นที่อยากมี → ตั้งชื่อและเล่าว่าโลกนี้เป็นยังไง → เปิดโลก · อยากแต่งละเอียดค่อยสลับไปโหมดละเอียด ของที่เลือกไว้ยังอยู่':`ระดับของคุณ: <b>${TN[t]}</b> · โลกพร้อมกัน ${L0.sl} · แนวเน้น ${L0.f} · กฎ ${L0.r} · ✏️ ทุกระดับพิมพ์เองได้${t<3?` · <a href="#" onclick="event.preventDefault();_pv.lock(${t+1})">ดูสิทธิ์ระดับถัดไป</a>`:''}`}</p>`;
  const worldPick=`
   <h4>🌍 โลก</h4>${(()=>{const C=PVCAT,ci=WCAT!=null?WCAT:Math.max(0,C.findIndex(c=>c[2].includes(F.b)));return`<div class="pvTw pvCat">${C.map((c,i)=>`<button type="button" class="${i===ci?'on':''}" onclick="_pv.wcat(${i})">${c[0]} ${c[1]} <small>${c[2].length}</small></button>`).join('')}</div><div class="pvOps pvW3">${C[ci][2].filter(k=>BASE[k]).map(k=>opt('b',k,BASE[k],F.b===k,0)).join('')}</div>`})()}
   ${F.b==='mw'?`<h4>🌀 โลกลับในยุคปัจจุบัน</h4><p class="pvSub">ยุคปัจจุบันซ่อนโลกลับไว้ 9 แบบ เลือกให้ชีวิตในโลกนี้เกิดมาในโลกลับนั้นเลย หรือปล่อยให้สุ่มตามเกม</p><div class="pvOps pvW3">${MWS.map(([k,ic,n,d])=>`<button type="button" class="pvOp${(F.x.ms||'')===k?' on':''}" onclick="_pv.xs('ms','${k}')"><b>${ic} ${n}</b><small>${d}</small></button>`).join('')}</div>`:''}
@@ -228,15 +228,15 @@ function draw(){inj(F.x);const t=tier(),L0=LIM[t],G=gen(F.b);
  const head=headTop+worldPick+prevC;
  const name=`<h4>${MODE==='easy'?'2. ':'🎨 '}ชื่อและปก</h4>
   <label class="pvLb">ชื่อโลก${inp('n',40,G.ph[0],F.n,0)}</label>
-  <label class="pvLb">คำโปรย${inp('d',70,G.ph[1],F.d,0)}</label>
+  <label class="pvLb">คำโปรย (บรรทัดเดียวใต้ชื่อ)${inp('d',70,G.ph[1],F.d,0)}</label>${window._pv11?_pv11.box():''}
   ${MODE==='adv'?`<label class="pvLb">ภูมิหลังตัวละคร (ขึ้นตอนเริ่มชีวิต)${inp('bg',80,G.ph[2],F.bg,2)}</label>
   <div class="pvIc">${CIC.map(c=>`<button type="button" class="${F.x.ic===c?'on':''}" onclick="_pv.pick('ic','${c}')">${c}</button>`).join('')}<input class="pvIcI" maxlength="4" placeholder="✏️" value="${E(CIC.includes(F.x.ic)?'':F.x.ic||'')}" oninput="_pv.xs('ic',this.value)" aria-label="ไอคอนพิมพ์เอง"></div>`:''}
   <div class="pvCols">${cols}${t>=1?`<label class="pvColC" title="เลือกสีเอง">🎨<input type="color" value="${/^#[0-9a-f]{6}$/i.test(F.col)?F.col:'#c8553d'}" oninput="_pv.xs('col',this.value)"></label>`:''}</div>
   ${MODE==='adv'?`<p class="pvSub">🎨 ฉากหลังปก</p><div class="pvTw">${Object.entries(BGP).map(([k,n])=>`<button type="button" class="${(F.x.bgp||'')===k?'on':''}" onclick="_pv.xs('bgp','${k}')">${n}</button>`).join('')}</div>`:''}
   ${F.c?`<label class="pvLb">📝 บันทึกอัปเดต (คนที่เคยเล่นจะเห็น)<input maxlength="80" placeholder="เพิ่มตัวร้ายใหม่ ปรับยุคให้โหดขึ้น" value="${E(F.upn||'')}" oninput="_pv.txt('upn',this.value)"></label>`:''}
   <div id="pvErr" class="pvErr"></div>
-  <div class="pvAct"><button type="button" class="pvGo" onclick="_pv.save()">${F.c?'💾 บันทึก + แจ้งอัปเดต':'🏯 เปิดโลก'}</button></div>`;
- if(MODE==='easy'){shell(introBar()+head+(window._pv3?_pv3.quick(1):'')+`<h4>เป้าหมายของโลก</h4><div class="pvOps">${ops('g',GOAL,F.g,0,1)}</div>`+name);return}
+  <div class="pvAct"><button type="button" class="pvGo" onclick="window._pv11?_pv11.pre():_pv.save()">${F.c?'💾 บันทึก + แจ้งอัปเดต':'🏯 เปิดโลก'}</button></div>`;
+ if(MODE==='easy'){shell(introBar()+head+(window._pv11?_pv11.easyTop():'')+(window._pv3?_pv3.quick(1):'')+`<h4>เป้าหมายของโลก</h4><div class="pvOps">${ops('g',GOAL,F.g,0,1)}</div>`+(window._pv11?_pv11.easyFeat():'')+name);return}
  const sp=F.x.sp,used=Object.values(sp).reduce((a,v)=>a+Math.abs(v|0),0);
  const spRow=Object.entries(SPK).map(([k,o])=>`<div class="pvSp"><span>${o.ic} ${o.n}</span><button type="button" onclick="_pv.sp('${k}',-1)">−</button><b>${(sp[k]|0)>0?'+':''}${sp[k]|0}</b><button type="button" onclick="_pv.sp('${k}',1)">+</button></div>`).join('');
  const its=F.f.map(k=>`<div class="pvSp"><span>${FOC[k].ic} ${FOC[k].n}</span>${['เบา','ปกติ','หนัก'].map((n,i)=>`<button type="button" class="${(F.x.it[k]|0)===i-1?'on':''}" onclick="_pv.it('${k}',${i-1})">${n}</button>`).join('')}</div>`).join('');
@@ -541,7 +541,7 @@ function opening(K){const L=((K.x&&K.x.op)||[]).filter(Boolean);if(!L.length)ret
 
 
 // ---------------------------------------------------------------- 🧭 แนะนำครั้งแรก · 🗺️ แผนที่ · 🤝 ร่วมสร้าง · 🔀 หยิบเหตุการณ์ · 📤 การ์ดแชร์
-function introBar(){if(LSg('murim_pvIntro',0))return'';return`<div class="pvIntro"><b>👋 ครั้งแรกใช่ไหม</b><ol><li>เลือกโลก</li><li>กดแม่แบบหรือ 🎲 สุ่ม</li><li>ตั้งชื่อ แล้วกด 🏯 เปิดโลก</li></ol><small>เริ่มที่โหมดง่ายก่อน อยากแต่งลึกค่อยสลับ 🛠️ ละเอียด · ทุกแท็บมีปุ่ม 🪄 เติมตัวอย่าง</small><button type="button" onclick="_pv.introX()">เข้าใจแล้ว</button></div>`}
+function introBar(){if(LSg('murim_pvIntro',0))return'';return`<div class="pvIntro"><b>👋 ครั้งแรกใช่ไหม</b><ol><li>เลือกโลก</li><li>กดแม่แบบหรือ 🎲 สุ่ม</li><li>ตั้งชื่อ เล่าสั้นๆ ว่าโลกนี้เป็นยังไง แล้วกด 🏯 เปิดโลก</li></ol><small>เริ่มที่โหมดง่ายก่อน อยากแต่งลึกค่อยสลับ 🛠️ ละเอียด · ทุกแท็บมีปุ่ม 🪄 เติมตัวอย่าง</small><button type="button" onclick="_pv.introX()">เข้าใจแล้ว</button></div>`}
 function introX(){LSs('murim_pvIntro',1);redraw()}
 const MPS={'':'🌾 แผ่นดิน',sea:'🌊 หมู่เกาะ',sky:'☁️ เมืองบนฟ้า',city:'🏙️ เมือง',desert:'🏜️ ทะเลทราย',snow:'❄️ ดินแดนหิมะ'};let MAPI=0;
 function mapBg(mp){return'pvMap pvMap_'+(MPS[mp]&&mp?mp:'land')}
@@ -633,7 +633,7 @@ function tryGo(){const G=LSg('murim_pvGo',null);
   if(S.pvK.g.length)log(`🪦 มีคน ${S.pvK.g.length} คนเคยใช้ชีวิตในโลกนี้มาก่อนคุณ ร่องรอยของพวกเขายังอยู่`,'sum');
   if(G.vk&&G.v&&G.v.n)log(`👹 ${E(G.v.n)} ถูกปราบในโลกนี้มาแล้ว ${fmt(G.vk)} ครั้ง ทุกครั้งเขากลับมาแข็งกว่าเดิม`,'sum');
   if(G.x&&G.x.cap)log(`⏳ ในโลกนี้ไม่มีใครอยู่เกิน ${G.x.cap} ปี`,'sum');
-  if(G.x&&G.x.lo)log(`📖 <b>คัมภีร์โลก</b> — ${E(String(G.x.lo).slice(0,140))}${G.x.lo.length>140?'…':''}`,'sum');
+  if(G.x&&G.x.lo){const p0=String(G.x.lo).split(/\n\s*\n/).filter(t=>t.trim());log(`📖 <b>${E(G.n||'โลกนี้')}</b><br>${p0.slice(0,3).map(t=>E(t.slice(0,220))).join('<br>')}`,'epic')}
   if(G.c==='ztest')log('🧪 <b>โหมดทดลองเล่น</b> — ไม่บันทึกผล ไม่ขึ้นอันดับ','sum');
   try{csDraw()}catch(e){}
   try{const H0=LSg('murim_pvHeir',null);if(H0&&H0.c===G.c&&Date.now()-H0.at<900000){LSs('murim_pvHeir',null);S.pvK.cv=S.pvK.cv.map((v,i)=>Math.max(v,(H0.cv||[])[i]|0));log(`👪 คุณเกิดเป็นทายาทของ <b>${E(H0.n)}</b> คนในโลกนี้ยังจำชื่อนั้นได้${H0.mx?eff({fame:5})+(mny(H0.mx)?` · 💰 มรดก ${fmt(H0.mx)}`:''):eff({fame:5})}`,'epic')}}catch(e){}
@@ -1061,5 +1061,6 @@ try{wLoad('pv8').catch(()=>{})}catch(e){}
 try{wLoad('pv9').catch(()=>{})}catch(e){}
 try{wLoad('pv10').catch(()=>{})}catch(e){}
 try{wLoad('pv10e').catch(()=>{})}catch(e){}
+try{wLoad('pv11').catch(()=>{})}catch(e){}
 })()}catch(e){console.error('pv.js',e)}
 try{wReady('pv')}catch(e){}

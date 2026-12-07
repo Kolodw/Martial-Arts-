@@ -2011,7 +2011,7 @@ const pub = (P, s) => ({ c: P.c, n: P.n, d: P.d, b: P.b, f: P.f, r: P.r, st: P.s
           const gl = A(b.x.gl, XL.gl).map(q => q && clean(q.f, 12) && clean(q.t, 12) ? { f: clean(q.f, 12), t: clean(q.t, 12) } : null).filter(Boolean);
           const fa = A(b.x.fa, XL.fa).map(q => q && clean(q.n, 20) ? { n: clean(q.n, 20), ic: IC(q.ic), d: clean(q.d, 80), k: EK.includes(q.k) ? q.k : 'good' } : null).filter(Boolean);
           const rl = A(b.x.rl, XL.rl).map(q => q && clean(q.n, 20) ? { n: clean(q.n, 20), ic: IC(q.ic), d: clean(q.d, 90), k: EK.includes(q.k) ? q.k : 'power', a: [0, 10, 20, 30, 40, 50, 60].includes(+q.a) ? +q.a : 0 } : null).filter(Boolean);
-          const lo = clean(b.x.lo, XL.lo);
+          const lo = String(b.x.lo || '').replace(/\r/g, '').split(/\n\s*\n/).slice(0, 8).map(t => clean(t.replace(/\n/g, ' '), XL.lo)).filter(Boolean).join('\n\n').slice(0, XL.lo); // คงย่อหน้าไว้ (คำอธิบายโลก)
           const mg = A(b.x.mg, XL.mg).map(q => q && MGID.test(String(q.g || '')) && clean(q.t, 30) ? { g: String(q.g), t: clean(q.t, 30), x: clean(q.x, 160), w: EK.includes(q.w) ? q.w : 'power', l: EK.includes(q.l) ? q.l : 'bad' } : null).filter(Boolean);
           // 👹 ตัวร้ายเพิ่ม 2 + บทพูด · 🗺️ สถานที่ · 🧍 อายุเริ่ม/เพศ/เผ่า · 🎨 ลายและกรอบปก
           const vq = A(b.x.vq, 4).map(t => clean(t, 80));
