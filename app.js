@@ -18745,7 +18745,7 @@ wSlot('late34',[]);
 #isl .islBig .islIc{width:34px;height:34px}`;document.head.appendChild(st)})();
 // ---------- หน้าตาเกาะ: เลือกได้ในตั้งค่า ----------
 const ISL_TH=[['scroll','📜','ป้ายคัมภีร์'],['jade','🟢','ป้ายหยก'],['qi','🌀','ลมปราณ'],['ink','⚫','ดำเรียบ']];
-function islTh(){const v=LS.get('murim_islth','scroll');return ISL_TH.some(x=>x[0]===v)?v:'scroll'}
+function islTh(){const v=LS.get('murim_islth','ink');return ISL_TH.some(x=>x[0]===v)?v:'ink'}/* ค่าเริ่มต้น = ดำเรียบ มุมมน (บอสเลือก 7 ธ.ค. 2026) · คนที่เคยเลือกเองยังได้แบบเดิม */
 function islThApply(){ISL_TH.forEach(([k])=>document.body.classList.toggle('isl-'+k,islTh()===k))}islThApply();
 function islThCycle(){const i=ISL_TH.findIndex(x=>x[0]===islTh());const n=ISL_TH[(i+1)%ISL_TH.length];LS.set('murim_islth',n[0]);islThApply();island({ic:n[1],t:'แจ้งเตือน: '+n[2],kind:'gold'});return n}
 function islThBtn(){const t=ISL_TH.find(x=>x[0]===islTh());return`<i>🏝️</i>แจ้งเตือน: ${t[2]}`}
