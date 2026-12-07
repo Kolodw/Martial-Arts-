@@ -73,6 +73,16 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
   r = await call('ping', null, { id: 'ppp111', v: '77.2' }); ok(r.st === 200 && nf === 1, 'ping v เดิมไม่อ่านซ้ำ (' + nf + ')');
   r = await call('ping', null, { id: 'ppp111', v: '77.1' }); ok(r.st === 200 && nf === 1, 'ping v เก่ากว่าไม่ทำอะไร');
   globalThis.fetch = _f }
+// 🌍 โลกที่มีชีวิต (pv5) + ตัวเอกเป็นสัตว์/หลายคน
+{ r = await call('pvnew', P('pvwww5', { n: 'โลกมีชีวิต', d: 'x', b: 'beast', f: ['fq_guild'], r: [], x: { hr: { n: 'เขี้ยวเงิน', an: 'หมาป่า', hx: [{ n: 'อีกตัว', an: 'หมี', ps: 'zz', ol: 'sect' }, { n: '' }] }, w5: { by: [50, 10], cal: [{ y: 999, k: 'war', t: 'สงคราม' }, { t: '' }], tv: [{ q: 'เปิดประตูไหม', a0: 'เปิด', a1: 'ปิด', k0: 'karma', k1: 'xx' }], law: [{ n: 'ห้ามดาบ', kw: 'ดาบ', p: 'death' }], ach: [{ n: 'อยู่นาน', k: 'age', v: 70 }], en: { n: 'Living' } } } }, []));
+  ok(r.j && r.j.ok, 'สร้างโลกมีชีวิตได้: ' + JSON.stringify(r.j).slice(0, 80)); const c = r.j && r.j.c; r = await call('pvget', P('pvbbb2', { c })); const X = (r.j && r.j.P && r.j.P.x) || {}, w = X.w5 || {}, h = X.hr || {};
+  ok(w.by && w.by[0] === 50 && w.by[1] === 50 && w.cal.length === 1 && w.cal[0].y === 500 && w.tv[0].k1 === '' && w.law[0].p === 'fine' && w.en.n === 'Living', 'โลกมีชีวิต: ค่าถูกตรวจและจำกัด');
+  ok(h.an === 'หมาป่า' && h.hx.length === 1 && h.hx[0].ps === '' && h.hx[0].ol === 'sect', 'ตัวเอกเป็นสัตว์ + ตัวเอกหลายคนถูกตรวจ');
+  r = await call('pvw5', P('pvbbb2', { c, o: 'tally', v: { v0_1: 1, v9_0: 1, hack: 1 } })); ok(r.j && r.j.ok, 'ส่งผลโหวตได้');
+  r = await call('pvw5', P('pvbbb2', { c, o: 'tally', v: { v0_1: 1 } })); ok(r.j && r.j.rate, 'โหวตรัวถูกกัน');
+  r = await call('pvw5', P('pvbbb2', { c, o: 'rumor', n: 'คนเล่า<b>', a: 44, e: 'ตายในสงคราม' })); ok(r.j && r.j.ok, 'ส่งข่าวลือได้');
+  r = await call('pvw5', P('pvccc3', { c, o: 'state' })); ok(r.j && r.j.ok && +r.j.t.v0_1 === 1 && !r.j.t.v9_0 && r.j.r[0].n === 'คนเล่าb' && r.j.r[0].a === 44, 'สภาพโลก: นับโหวตเฉพาะที่ถูกต้อง + ข่าวลือ');
+  r = await call('pvw5', P('pvccc3', { c, o: 'rv', t: 'สนุกมาก' })); ok(r.j && r.j.need, 'รีวิวต้องเล่นจบก่อน') }
 console.log = _log;
 console.log(fail ? `❌ ทดสอบตลาด/เซิร์ฟเวอร์ไม่ผ่าน ${fail}/${n}` : `✅ ทดสอบตลาด/เซิร์ฟเวอร์ ${n} ข้อผ่าน`);
 srv.close(); process.exit(fail ? 1 : 0);

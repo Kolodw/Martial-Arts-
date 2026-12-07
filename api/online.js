@@ -1779,7 +1779,7 @@ module.exports = async (req, res) => {
     //  pv:<c> ข้อมูลภพ · pvs:<c> HASH pl(เข้าเล่น) fin(จบ) lk(ถูกใจ) · pvr:<c> ผล ≤100 · pvrd:<c>:<id> ส่งผลแล้ว · pvlk:<c> / pvrp:<c> คนถูกใจ/รายงาน
     //  pvm:<id> ภพของฉัน · pvz:new (เวลา) · pvz:all / pvz:hot:<สัปดาห์> (จบ +1 · ถูกใจ +3) · หมดอายุ 180 วันนับจากมีคนเล่นล่าสุด
     //  ระดับผู้สนับสนุนอ่านจาก vip:<id> ที่เซิร์ฟเวอร์ (vipTier) → กำหนดโควตาการสร้างเท่านั้น ไม่มีผลกับรางวัล/คะแนน/ค่าเข้าเล่น
-    if (/^pv(new|get|ls|play|res|like|del|rep|day|ok|pick|mood|rv|inv|join|coout)$/.test(a)) {
+    if (/^pv(new|get|ls|play|res|like|del|rep|day|ok|pick|mood|rv|inv|join|coout|w5)$/.test(a)) {
       const TTL = 86400 * 180, cd = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8);
       const PVB = ['murim', 'xian', 'god', 'mw', 'soul', 'beast', 'sky', 'fog', 'loop', 'fan'], PVKEY = /^[a-z0-9_]{2,12}$/, PVF0 = ['poison', 'trade', 'love', 'demon', 'blade', 'sect', 'ghost', 'beast', 'court', 'treasure', 'sea'], PVS0 = ['orphan', 'inn', 'disc'], PVS1 = ['demon', 'noble', 'hunter'];
       const PVE = ['none', 'war', 'plague', 'golden', 'fall', 'dark'], PVG = ['power', 'villain', 'rich', 'long', 'fame', 'saint'], PVVT = ['cruel', 'cunning', 'hypo', 'mad', 'grief'], PVVR = ['stranger', 'senior', 'fiance', 'foster', 'blood'], PVD = ['easy', 'normal', 'hard'];
@@ -1801,8 +1801,27 @@ const sanHR = q => { try { if (!q || typeof q !== 'object') return null; const A
   const lo = q.lo || {}, o = { n: T(q.n, 20), ep: T(q.ep, 20), q: T(q.q, 60), lk: ['all', 'story', 'free'].includes(q.lk) ? q.lk : 'story', ps: PS.includes(q.ps) ? q.ps : '',
     lo: { hs: N(lo.hs, -1, 8), hc: N(lo.hc, -1, 7), sk: N(lo.sk, -1, 3), rb: N(lo.rb, 0, 8), ol: OL.includes(lo.ol) ? lo.ol : '', hat: HAT.includes(lo.hat) ? lo.hat : '' },
     bg: A(q.bg, 6).map(b => b && T(b.t, 40) ? { a: N(b.a, 0, 80), t: T(b.t, 40), x: T(b.x, 160), k: BK.includes(b.k) ? b.k : '', ch: A(b.ch, 3).map(c => c && T(c.t, 40) ? { t: T(c.t, 40), kd: KD.includes(c.kd) ? c.kd : '', k: BK.includes(c.k) ? c.k : '' } : null).filter(Boolean) } : null).filter(Boolean),
-    tie: A(q.tie, 3).map(t => t && T(t.n, 20) ? { n: T(t.n, 20), ic: EM(t.ic), rl: RL.includes(t.rl) ? t.rl : 'kin', st: STT.includes(t.st) ? t.st : 'alive' } : null).filter(Boolean) };
-  return o.n || o.bg.length || o.tie.length || o.ps || o.lo.ol || o.lo.rb > 0 || o.lo.hs >= 0 ? o : null } catch (e) { return null } };
+    tie: A(q.tie, 3).map(t => t && T(t.n, 20) ? { n: T(t.n, 20), ic: EM(t.ic), rl: RL.includes(t.rl) ? t.rl : 'kin', st: STT.includes(t.st) ? t.st : 'alive' } : null).filter(Boolean), an: T(q.an, 12),
+    hx: A(q.hx, 3).map(x => x && T(x.n, 20) ? { n: T(x.n, 20), ep: T(x.ep, 20), q: T(x.q, 60), ps: PS.includes(x.ps) ? x.ps : '', an: T(x.an, 12), ol: OL.includes(x.ol) ? x.ol : '', bx: T(x.bx, 160), k: BK.includes(x.k) ? x.k : '' } : null).filter(Boolean) };
+  return o.n || o.bg.length || o.tie.length || o.ps || o.an || o.hx.length || o.lo.ol || o.lo.rb > 0 || o.lo.hs >= 0 ? o : null } catch (e) { return null } };
+// 🌍 โลกที่มีชีวิต (w/pv5.js) — ปฏิทิน · คำถามรวมทุกคน · กฎหมาย · อาชีพ · ขั้นพลัง · ฤดู · โรค · สัตว์ · บ้าน · บท · จดหมาย · ความสำเร็จ · อังกฤษ
+const sanW5 = q => { try { if (!q || typeof q !== 'object') return null; const A = (x, m) => (Array.isArray(x) ? x : []).slice(0, m), T = (x, m) => clean(x, m) || '', N = (x, lo, hi) => Math.max(lo, Math.min(hi, Math.round(+x || 0))), EM = v => String(v || '').slice(0, 4).replace(/[<>&"']/g, ''), IN = (v, L, d) => L.includes(v) ? v : d;
+  const CK = ['war', 'plague', 'famine', 'golden', 'fall', 'disaster', 'miracle', 'none'], EK = ['', 'pw', 'mp', 'int', 'cha', 'karma', 'fame', 'hp'], SK = ['cold', 'hot', 'rain', 'harvest', 'dark', 'bloom'], AK = ['age', 'nokill', 'karma', 'dark', 'fame', 'tier', 'job', 'law', 'wanted', 'pet', 'home'];
+  const b0 = N((q.by || [])[0], 0, 200), o = { by: [b0, Math.max(b0, N((q.by || [])[1], 0, 300))], tt: q.tt ? 1 : 0, cp: q.cp ? 1 : 0,
+    cal: A(q.cal, 8).map(c => c && T(c.t, 40) ? { y: N(c.y, 0, 500), k: IN(c.k, CK, 'none'), t: T(c.t, 40), x: T(c.x, 160) } : null).filter(Boolean),
+    tv: A(q.tv, 3).map(c => c && T(c.q, 60) && T(c.a0, 30) && T(c.a1, 30) ? { q: T(c.q, 60), a0: T(c.a0, 30), e0: T(c.e0, 90), k0: IN(c.k0, EK, ''), a1: T(c.a1, 30), e1: T(c.e1, 90), k1: IN(c.k1, EK, '') } : null).filter(Boolean),
+    law: A(q.law, 4).map(c => c && T(c.n, 30) ? { ic: EM(c.ic), n: T(c.n, 30), kw: T(c.kw, 60), p: IN(c.p, ['fine', 'jail', 'hunt'], 'fine') } : null).filter(Boolean),
+    job: A(q.job, 5).map(c => c && T(c.n, 30) ? { ic: EM(c.ic), n: T(c.n, 30), pay: N(c.pay, 1, 5), d: T(c.d, 80) } : null).filter(Boolean),
+    tier: A(q.tier, 9).map(c => c && T(c.n, 24) ? { n: T(c.n, 24) } : null).filter(Boolean),
+    ssn: A(q.ssn, 4).map(c => c && T(c.n, 20) ? { ic: EM(c.ic), n: T(c.n, 20), y: N(c.y, 1, 10), k: IN(c.k, SK, 'rain') } : null).filter(Boolean),
+    dis: A(q.dis, 3).map(c => c && T(c.n, 30) ? { ic: EM(c.ic), n: T(c.n, 30), cure: T(c.cure, 30), d: T(c.d, 80) } : null).filter(Boolean),
+    pet: A(q.pet, 3).map(c => c && T(c.n, 20) ? { ic: EM(c.ic), n: T(c.n, 20), d: T(c.d, 60) } : null).filter(Boolean),
+    home: A(q.home, 4).map(c => c && T(c.n, 24) ? { ic: EM(c.ic), n: T(c.n, 24) } : null).filter(Boolean),
+    chap: A(q.chap, 10).map(c => c && T(c.t, 40) ? { a: N(c.a, 0, 120), t: T(c.t, 40), x: T(c.x, 160) } : null).filter(Boolean),
+    let: A(q.let, 4).map(c => c && T(c.t, 200) ? { a: N(c.a, -2, 120), t: T(c.t, 200) } : null).filter(Boolean),
+    ach: A(q.ach, 6).map(c => c && T(c.n, 30) ? { ic: EM(c.ic), n: T(c.n, 30), k: IN(c.k, AK, 'age'), v: N(c.v, -999, 99999) } : null).filter(Boolean),
+    en: { n: T((q.en || {}).n, 40), d: T((q.en || {}).d, 120), lo: T((q.en || {}).lo, 300) } };
+  const any = ['cal', 'tv', 'law', 'job', 'tier', 'ssn', 'dis', 'pet', 'home', 'chap', 'let', 'ach'].some(k => o[k].length) || o.en.n; return any ? o : null } catch (e) { return null } };
 const sanP3 = q => { try { if (!q || typeof q !== 'object') return null; const A = (x, m) => (Array.isArray(x) ? x : []).slice(0, m), T = (x, m) => clean(x, m) || '', N = (x, lo, hi) => Math.max(lo, Math.min(hi, Math.round(+x || 0)));
   const EF = e => { const o = {}; for (const [k, m] of [['fame', 40], ['karma', 20], ['int', 10], ['cha', 10], ['hp', 30]]) { const v = N((e || {})[k], -m, m); if (v) o[k] = v } return o };
   const RLK = ['friend', 'lover', 'rival', 'mentor', 'enemy', 'kin'], PSK = ['warm', 'cold', 'sly', 'wild', 'shy', 'proud'], STK = ['age', 'fame', 'karma', 'int', 'cha', 'cs0', 'cs1', 'nr', 'nl', 'pt', 'fl', 'nf', 'mp'];
@@ -1899,7 +1918,7 @@ const pub = (P, s) => ({ c: P.c, n: P.n, d: P.d, b: P.b, f: P.f, r: P.r, st: P.s
             if (q.y === 'quiz') { o.qs = A(q.qs, 5).map(z => z && clean(z.q, 120) ? { q: clean(z.q, 120), a: A(z.a, 4).map(t => clean(t, 40)), c: Math.max(0, Math.min(3, Math.round(+z.c || 0))) } : null).filter(z => z && z.a.filter(Boolean).length >= 2 && z.a[z.c]); if (!o.qs.length) return null }
             return o }).filter(Boolean);
           const rn = A(b.x.rn, XL.gl).map(q => q && clean(q.f, 20) && clean(q.t, 20) ? { f: clean(q.f, 20), t: clean(q.t, 20) } : null).filter(Boolean);
-          x = { sp, lg, ic, it, ch, en, cap, tw, bgp, ttl, cs, ends, sf: sf.length >= 2 ? sf : [], gl, fa: fa.length >= 2 ? fa : [], rl, lo, mg, vq, vx, pl, sa, gd, rc, pat, frm, rn, ce, cst, cf, cr, cg, vrc, vtc, mk, r2: b.x.r2 ? 1 : 0, p3: sanP3(b.x.p3), hr: sanHR(b.x.hr), fx: sanFx(b.x.fx, trS), ms: ['', 'none', 'under', 'ghost', 'hunter', 'loop', 'zombie', 'tower', 'game', 'gatewon', 'doom'].includes(b.x.ms) ? b.x.ms : '', fs: ['iso', 'magic', 'noble'].includes(b.x.fs) ? b.x.fs : '' };
+          x = { sp, lg, ic, it, ch, en, cap, tw, bgp, ttl, cs, ends, sf: sf.length >= 2 ? sf : [], gl, fa: fa.length >= 2 ? fa : [], rl, lo, mg, vq, vx, pl, sa, gd, rc, pat, frm, rn, ce, cst, cf, cr, cg, vrc, vtc, mk, r2: b.x.r2 ? 1 : 0, p3: sanP3(b.x.p3), hr: sanHR(b.x.hr), w5: sanW5(b.x.w5), fx: sanFx(b.x.fx, trS), ms: ['', 'none', 'under', 'ghost', 'hunter', 'loop', 'zombie', 'tower', 'game', 'gatewon', 'doom'].includes(b.x.ms) ? b.x.ms : '', fs: ['iso', 'magic', 'noble'].includes(b.x.fs) ? b.x.fs : '' };
           // 🎬 ฉากเปิด · 🎵 ดนตรี · 📚 ภาคต่อ · 🧩 ความลับของโลก
           { const MU = ['', 'op', 'sad', 'win', 'arc', 'ed', 'gong', 'drum']; x.op = A(b.x.op, 3).map(t => clean(t, 90)); const mu = b.x.mu || {}; x.mu = { st: MU.includes(mu.st) ? mu.st : '', en: MU.includes(mu.en) ? mu.en : '' };
             x.mp = ['', 'land', 'sea', 'sky', 'city', 'desert', 'snow'].includes(b.x.mp) ? b.x.mp : '';
@@ -1954,6 +1973,19 @@ const pub = (P, s) => ({ c: P.c, n: P.n, d: P.d, b: P.b, f: P.f, r: P.r, st: P.s
       if (!c) return res.json({ ok: 0, none: 1 });
       const P = jp(await cmd('GET', key)); if (!P) return res.json({ ok: 0, none: 1 });
       if (P.h && P.u !== id) return res.json({ ok: 0, hid: 1 });
+      // 🌍 โลกที่มีชีวิต: นับรวมคำถาม (tally/state) · ข่าวลือจากคนที่เล่นจบ (rumor) · รีวิว 1 บรรทัด + ผู้สร้างตอบ (rv/rvls/rvre)
+      if (a === 'pvw5') { const o = String(b.o || ''), W5T = 'pvw5t:' + c, W5R = 'pvw5r:' + c, W5V = 'pvw5v:' + c;
+        if (o === 'state') { const [t, r] = await pipe([['HGETALL', W5T], ['LRANGE', W5R, 0, 11]]); const T0 = {}; const tv = Array.isArray(t) ? t : []; for (let i = 0; i + 1 < tv.length; i += 2) T0[tv[i]] = +tv[i + 1] || 0; if (t && !Array.isArray(t) && typeof t === 'object') Object.assign(T0, t);
+          return res.json({ ok: 1, t: T0, r: (Array.isArray(r) ? r : []).map(jp).filter(Boolean) }) }
+        if (req.method !== 'POST' || !okId(id)) return res.json({ ok: 0 });
+        if (o === 'tally') { if (!(await cmd('SET', 'pvw5tu:' + c + ':' + id, 1, 'NX', 'EX', 60))) return res.json({ ok: 0, rate: 1 }); const v = b.v && typeof b.v === 'object' ? b.v : {}; const cmds = Object.keys(v).filter(k => /^v[0-2]_[01]$/.test(k)).slice(0, 3).map(k => ['HINCRBY', W5T, k, 1]); if (cmds.length) await pipe(cmds.concat([['EXPIRE', W5T, TTL]])); return res.json({ ok: 1 }) }
+        if (o === 'rumor') { if (!(await cmd('SET', 'pvw5ru:' + c + ':' + id, 1, 'NX', 'EX', 90))) return res.json({ ok: 0, rate: 1 }); const n = clean(b.n, 20); if (!n) return res.json({ ok: 0 }); await pipe([['LPUSH', W5R, JSON.stringify({ n, a: Math.max(0, Math.min(999, Math.round(+b.a || 0))), e: clean(b.e, 40) })], ['LTRIM', W5R, 0, 39], ['EXPIRE', W5R, TTL]]); return res.json({ ok: 1 }) }
+        if (o === 'rvls') { const L0 = ((await cmd('LRANGE', W5V, 0, 19)) || []).map(jp).filter(Boolean); return res.json({ ok: 1, L: L0.map(r => ({ i: r.i, n: r.n, t: r.t, re: r.re || '' })) }) }
+        if (o === 'rv') { if (P.u === id) return res.json({ ok: 0 }); if (!(await cmd('EXISTS', 'pvrd:' + c + ':' + id))) return res.json({ ok: 0, need: 1 }); const t = clean(b.t, 80); if (!t || t.length < 3) return res.json({ ok: 0 });
+          if (!(await cmd('SET', 'pvw5vu:' + c + ':' + id, 1, 'NX', 'EX', TTL))) return res.json({ ok: 0, dup: 1 }); const i = Math.random().toString(36).slice(2, 9); await pipe([['LPUSH', W5V, JSON.stringify({ i, n: clean(b.n, 20), t, at: now })], ['LTRIM', W5V, 0, 49], ['EXPIRE', W5V, TTL]]); return res.json({ ok: 1, i }) }
+        if (o === 'rvre') { if (P.u !== id && !(P.co || []).includes(id)) return res.json({ ok: 0 }); const t = clean(b.t, 80), ri = String(b.i || '').replace(/[^a-z0-9]/g, '').slice(0, 9); if (!t || !ri) return res.json({ ok: 0 });
+          const L0 = (await cmd('LRANGE', W5V, 0, 49)) || []; for (let j = 0; j < L0.length; j++) { const r = jp(L0[j]); if (r && r.i === ri) { r.re = t; await cmd('LSET', W5V, j, JSON.stringify(r)); return res.json({ ok: 1 }) } } return res.json({ ok: 0 }) }
+        return res.json({ ok: 0 }) }
       if (a === 'pvok' || a === 'pvpick') { // 🛡️ แอดมิน: อนุมัติ/ไม่อนุมัติเหตุการณ์ที่ผู้สร้างเขียน · ⭐ ปัก/ถอนโลกแนะนำ
         if (req.method !== 'POST' || !isAdmKey(b.key)) return res.json({ ok: 0 });
         if (a === 'pvpick') { if (b.off) await cmd('ZREM', 'pvz:pick', c); else await cmd('ZADD', 'pvz:pick', now, c); return res.json({ ok: 1 }) }

@@ -49,6 +49,7 @@ const KD={'':'—',kind:L('🤲 ใจดี','🤲 kind'),cruel:L('🗡️ ใ�
 const RL={kin:['👪','ญาติ/พี่น้อง','Kin'],lover:['💞','คนรัก','Lover'],rival:['⚔️','คู่แข่ง','Rival'],mentor:['🧓','อาจารย์','Mentor'],enemy:['👹','ศัตรู','Enemy'],friend:['🤝','เพื่อน','Friend']};
 const ST={alive:L('ยังอยู่','alive'),dead:L('ตายแล้ว','dead'),lost:L('หายตัว','missing')};
 const LK={all:['🔒','ล็อกทุกอย่าง','Lock everything','ผู้เล่นเป็นตัวละครนี้เป๊ะ ชื่อ หน้าตา ประวัติ นิสัย'],story:['🎭','ล็อกแค่ประวัติ','Lock backstory','ชื่อและหน้าตาผู้เล่นตั้งเอง แต่อดีตและคนสำคัญเป็นตามนี้'],free:['🆓','ให้ผู้เล่นเลือก','Player chooses','ตอนเริ่มผู้เล่นเลือกรับตัวเอกนี้ หรือเล่นเป็นตัวเอง']};
+const ANL=()=>{const o=[];T_(()=>BL_SP.forEach(x=>o.push(x[0])));T_(()=>BSP.forEach(x=>{if(!o.includes(x[0]))o.push(x[0])}));return o};
 const H0=()=>({n:'',ep:'',q:'',lk:'story',ps:'',lo:{hs:-1,hc:-1,sk:-1,rb:0,ol:'',hat:''},bg:[],tie:[]});
 
 // =================================================================== ✍️ หน้าแก้ (แท็บ 🦸 ตัวเอก)
@@ -82,6 +83,15 @@ function sec(){const h=HR(),sa=SA(),lo=h.lo;
   <label class="pvLb">${L('ฉายา','Epithet')}<input maxlength="20" placeholder="${L('เด็กจากหมู่บ้านไฟ','Child of the burnt village')}" value="${E(h.ep)}" oninput="_pv4.s('ep',this.value,1)"></label></div></div>
  <label class="pvLb">🗨️ ${L('คำพูดติดปาก (โผล่ตอนเรื่องใหญ่)','Catchphrase (shows at big moments)')}<input maxlength="60" placeholder="${L('ข้าไม่ตายง่ายๆ หรอก','I don\'t die that easily')}" value="${E(h.q)}" oninput="_pv4.s('q',this.value,1)"></label>
  <p class="pvSub">🧠 ${L('นิสัย (ต่อกับระบบนิสัยติดตัว · ล็อกทุกอย่าง = ติดตั้งแต่เกิด)','Personality (feeds the habit system · Lock everything = from birth)')}</p>${tw(Object.entries(PS).map(([k,v])=>[k,`${v[0]} ${L(v[1],v[2])}`]),h.ps,k=>`_pv4.s('ps','${k}')`)}
+ <p class="pvSub">🐾 ${L('ตัวเอกเป็นสัตว์ (โลกฐาน 🐾 เกิดเป็นสัตว์ = เป็นพันธุ์นี้จริง · โลกอื่น = สัตว์ที่มีจิตแบบคน ภาพยังเป็นคน)','Animal protagonist (in 🐾 beast-based worlds you are this species · elsewhere an animal with a human mind, drawn as human)')}</p>
+ <select class="hrSel" onchange="_pv4.s('an',this.value)">${[['',L('🧑 เป็นคน','🧑 Human')]].concat(ANL().map(n=>[n,'🐾 '+n])).map(([v,n])=>`<option value="${E(v)}"${(h.an||'')===v?' selected':''}>${E(n)}</option>`).join('')}</select>
+ <h4>👥 ${L('ตัวเอกคนอื่น (ผู้เล่นเลือกตอนเริ่ม)','Other protagonists (player picks at start)')} <small>${(h.hx||[]).length}/3</small></h4><p class="pvSub">${L('ใช้อดีตและคนสำคัญชุดเดียวกัน แต่เป็นอีกคน · คนที่ไม่ถูกเลือกจะโผล่เป็นตัวละครในชีวิตของคนที่ถูกเลือก','Share the same past and people, but are someone else · those not chosen appear in the chosen one\'s life')}</p>
+ ${(h.hx||[]).map((x,i)=>`<div class="pvEv"><div class="hrR"><input maxlength="20" placeholder="${L('ชื่อ','Name')}" value="${E(x.n)}" oninput="_pv4.xs(${i},'n',this.value,1)"><input maxlength="20" placeholder="${L('ฉายา','Epithet')}" value="${E(x.ep)}" oninput="_pv4.xs(${i},'ep',this.value,1)"><button type="button" class="hrX" aria-label="ลบ" onclick="_pv4.xs(${i},'del')">✕</button></div>
+  <div class="hrR"><input maxlength="60" placeholder="${L('คำพูดติดปาก','Catchphrase')}" value="${E(x.q)}" oninput="_pv4.xs(${i},'q',this.value,1)"></div>
+  <div class="hrR"><select onchange="_pv4.xs(${i},'ps',this.value)">${Object.entries(PS).map(([k,v])=>`<option value="${k}"${x.ps===k?' selected':''}>${v[0]} ${L(v[1],v[2])}</option>`).join('')}</select><select onchange="_pv4.xs(${i},'ol',this.value)">${Object.entries(OL).map(([k,v])=>`<option value="${k}"${x.ol===k?' selected':''}>${v[0]} ${L(v[1],v[2])}</option>`).join('')}</select></div>
+  <div class="hrR"><select onchange="_pv4.xs(${i},'an',this.value)">${[['',L('🧑 เป็นคน','🧑 Human')]].concat(ANL().map(n=>[n,'🐾 '+n])).map(([v,n])=>`<option value="${E(v)}"${(x.an||'')===v?' selected':''}>${E(n)}</option>`).join('')}</select><select onchange="_pv4.xs(${i},'k',this.value)">${Object.entries(BK).map(([k,v])=>`<option value="${k}"${x.k===k?' selected':''}>${v[0]} ${L(v[1],v[2])}</option>`).join('')}</select></div>
+  <textarea class="pvW100" maxlength="160" rows="2" placeholder="${L('ต่างจากตัวเอกหลักยังไง เช่น เป็นลูกของคนถือคบไฟ','How they differ, e.g. the torchbearer\'s child')}" oninput="_pv4.xs(${i},'bx',this.value,1)">${E(x.bx||'')}</textarea></div>`).join('')}
+ ${(h.hx||[]).length<3?`<button type="button" class="pvSm" onclick="_pv4.xs(${(h.hx||[]).length},'add')">➕ ${L('เพิ่มตัวเอก','Add protagonist')}</button>`:''}
  <h4>🎨 ${L('หน้าตาและชุด','Look & outfit')}</h4>
  <p class="pvSub">${L('ชุดสำเร็จรูป (ถ้าเข้าสำนัก/ฝ่ายในเกม จะเปลี่ยนเป็นชุดของที่นั่นตามจริง)','Outfit preset (joining a sect/faction in play switches to its uniform)')}</p>${tw(Object.entries(OL).map(([k,v])=>[k,`${v[0]} ${L(v[1],v[2])}`]),lo.ol,k=>`_pv4.l('ol','${k}')`)}
  <p class="pvSub">${L('สีชุด','Outfit colour')}</p>${tw(RB.map((r,i)=>[i,i?`<i class="hrSw" style="background:${r[1]}"></i>${L(r[0],'')}`:L('ตามชุด','Preset')]),lo.rb|0,k=>`_pv4.l('rb',${k})`)}
@@ -99,6 +109,7 @@ function bs(i,k,v,soft){const h=HR();if(k==='add'){if(h.bg.length<6)h.bg.push({a
  if(k==='a')b.a=Math.max(0,Math.min(80,Math.round(+v||0)));else b[k]=String(v||'');if(!soft)rd()}
 function cs(i,j,k,v,soft){const b=HR().bg[i];if(!b)return;b.ch=b.ch||[];if(k==='add'){if(b.ch.length<3)b.ch.push({t:'',kd:'',k:''});return rd()}const c=b.ch[j];if(!c)return;if(k==='del'){b.ch.splice(j,1);return rd()}c[k]=String(v||'');if(!soft)rd()}
 function ts(i,k,v,soft){const h=HR();if(k==='add'){if(h.tie.length<3)h.tie.push({n:'',ic:'',rl:'kin',st:'lost'});return rd()}const t=h.tie[i];if(!t)return;if(k==='del'){h.tie.splice(i,1);return rd()}t[k]=String(v||'');if(!soft)rd()}
+function xs(i,k,v,soft){const h=HR();h.hx=h.hx||[];if(k==='add'){if(h.hx.length<3)h.hx.push({n:'',ep:'',q:'',ps:'',an:'',ol:'',bx:'',k:''});return rd()}const x=h.hx[i];if(!x)return;if(k==='del'){h.hx.splice(i,1);return rd()}x[k]=String(v||'');if(!soft)rd()}
 function fill(){const h=HR(),sa=SA();if(!h.n)h.n=rp(['หลิวเฟิง','ไป๋ซู','เยว่หลาน','อาเฉียง','เมิ่งหยู']);if(!h.ep)h.ep=rp(['เด็กจากหมู่บ้านไฟ','คนที่ไม่ยอมตาย','ทาสที่หนีรอด']);if(!h.q)h.q=rp(['ข้าไม่ตายง่ายๆ หรอก','วันนี้ยังไม่ใช่วันของข้า','ช้าก่อน ข้ายังไม่ได้พูด']);if(!h.ps)h.ps='wild';if(!h.lo.ol)h.lo.ol='wand';
  if(!h.bg.length){const a0=Math.max(1,Math.min(7,sa-2));h.bg.push({a:a0,t:'หมู่บ้านถูกเผา',x:'คืนนั้นแม่ซ่อนคุณไว้ในโอ่งน้ำ คุณได้ยินทุกอย่าง แต่ไม่เห็นหน้าคนที่ถือคบไฟ',k:'orphan',ch:[]});
   if(sa>9)h.bg.push({a:Math.max(a0+1,sa-1),t:'ถูกขายให้พ่อค้าทาส',x:'ป้าที่รับเลี้ยงขายคุณแลกข้าวสามกระสอบ บนเกวียนมีเด็กอีกห้าคน',k:'poor',ch:[{t:'หนีกลางทาง',kd:'risk',k:'scar'},{t:'ทนอยู่เพื่อเด็กที่เล็กกว่า',kd:'kind',k:'kind'},{t:'ขโมยกุญแจจากคนคุม',kd:'cruel',k:'skill'}]});
@@ -107,7 +118,7 @@ function fill(){const h=HR(),sa=SA();if(!h.n)h.n=rp(['หลิวเฟิง',
 
 // =================================================================== 🪪 การ์ดตัวเอกในหน้ารวมโลก
 function card(h,sa){if(!h||!(h.n||h.bg&&h.bg.length||h.tie&&h.tie.length))return'';
- return`<div class="hrCard"><canvas class="hrCv2" width="84" height="84"></canvas><div style="min-width:0"><b>🦸 ${E(h.n||L('ตัวเอกนิรนาม','A nameless lead'))}</b>${h.ep?` <small>「${E(h.ep)}」</small>`:''}<div class="hrMeta">${LK[h.lk]?LK[h.lk][0]+' '+L(LK[h.lk][1],LK[h.lk][2]):''}${PS[h.ps]&&h.ps?` · ${PS[h.ps][0]} ${L(PS[h.ps][1],PS[h.ps][2])}`:''} · ${L('เริ่มอายุ','starts at')} ${sa|0}</div>
+ return`<div class="hrCard"><canvas class="hrCv2" width="84" height="84"></canvas><div style="min-width:0"><b>${h.an?'🐾':'🦸'} ${E(h.n||L('ตัวเอกนิรนาม','A nameless lead'))}</b>${h.an?` <small>(${E(h.an)})</small>`:''}${(h.hx||[]).filter(x=>x&&x.n).length?` <small>+${(h.hx||[]).filter(x=>x&&x.n).length} ${L('ตัวเอก','leads')}</small>`:''}${h.ep?` <small>「${E(h.ep)}」</small>`:''}<div class="hrMeta">${LK[h.lk]?LK[h.lk][0]+' '+L(LK[h.lk][1],LK[h.lk][2]):''}${PS[h.ps]&&h.ps?` · ${PS[h.ps][0]} ${L(PS[h.ps][1],PS[h.ps][2])}`:''} · ${L('เริ่มอายุ','starts at')} ${sa|0}</div>
  ${h.q?`<div class="hrQ">🗨️ "${E(h.q)}"</div>`:''}${(h.bg||[]).filter(b=>(b.a|0)<(sa|0)).slice(0,3).map(b=>`<div class="hrLn">📜 ${b.a|0} — ${E(b.t)}</div>`).join('')}
  ${(h.tie||[]).map(t=>`<span class="hrPp">${E(t.ic||RL[t.rl][0])} ${E(t.n)} <small>${L(RL[t.rl][1],RL[t.rl][2])} · ${ST[t.st]||''}</small></span>`).join('')}</div></div>`}
 function tag(){T_(()=>{const m=document.querySelector('#modal .pvW');if(!m||m.querySelector('.hrCard'))return;const c=T_(()=>_pv.cur&&_pv.cur());if(!c||!c.P||!c.P.x||!c.P.x.hr)return;if(!m.querySelector('.pvTop')&&!/ยังไม่มีใครเล่นจบ/.test(m.textContent))return;
@@ -115,7 +126,7 @@ function tag(){T_(()=>{const m=document.querySelector('#modal .pvW');if(!m||m.qu
 
 // =================================================================== ▶️ ตอนเล่น
 const K=()=>T_(()=>S&&S.alive&&S.pvK)||null;
-const HRp=()=>{const k=K();return k&&k.x&&k.x.hr||null};
+const HRp=()=>{const k=K(),h=k&&k.x&&k.x.hr;if(!h)return null;const x=k.hrX>0&&(h.hx||[])[k.hrX-1];return x?Object.assign({},h,{n:x.n||h.n,ep:x.ep,q:x.q,ps:x.ps,an:x.an,lo:Object.assign({},h.lo,{ol:x.ol||h.lo.ol}),_x:x}):h};
 function ready(){const k=K(),h=HRp();return !!(k&&h&&!k.hrD&&(h.n||(h.bg||[]).length||(h.tie||[]).length||h.ps||(h.lo&&(h.lo.ol||h.lo.rb>0||h.lo.hs>=0||h.lo.hc>=0||h.lo.sk>=0))))}
 let seen=0;
 setInterval(()=>{try{if(!ready()){seen=0;return}if(!seen){seen=Date.now();return}if(Date.now()-seen<1600)return;seen=0;start()}catch(e){console.error('pv4',e)}},800);
@@ -126,13 +137,17 @@ setInterval(()=>{try{const k=K();if(!k||!k.hrD||!k.hrS||k.hrS.skip)return;if(k.h
 // หน้าย้อนความใช้คิวตัวเลือกของเกม (ต่อท้ายเรื่องที่เปิดอยู่ ไม่แย่งหน้าต่าง) · opts._rz = ไม่ให้ระบบเสริมตัวเลือกยุ่ง
 const ask=(t,x,opts)=>{opts.forEach(o=>o._rzx=1);opts._rz=1;T_(()=>choice(t,x,opts))};
 function start(){const k=K(),h=HRp();if(!k||!h)return;k.hrD=1;k.hrS={ch:{},met:{},skip:0,fb:null};
+ const hx=(h.hx||[]).filter(x=>x&&x.n);if(hx.length){const all=[h].concat(hx);ask(`👥 ${L('เลือกตัวเอก','Choose your protagonist')}`,L('โลกนี้มีตัวเอกมากกว่าหนึ่งคน คนที่ไม่ได้เลือกจะยังอยู่ในโลกนี้ และอาจได้เจอกัน','This world has more than one lead. The others still live here, and you may meet them'),
+  all.map((x,i)=>({t:`${x.an?'🐾':'🦸'} ${E(x.n||'?')}${x.ep?` 「${E(x.ep)}」`:''}`,s:`${PS[x.ps]&&x.ps?PS[x.ps][0]+' '+L(PS[x.ps][1],PS[x.ps][2]):''}${x.an?' · 🐾 '+E(x.an):''}${x.bx?' · '+E(String(x.bx).slice(0,50)):''}`,f(){k.hrX=i;take(1)}})).concat(h.lk==='free'?[{t:`🙂 ${L('เป็นตัวฉันเอง','Be myself')}`,f(){take(0)}}]:[]));return}
  if(h.lk==='free'){ask(`🦸 ${L('ตัวเอกของโลกนี้','This world\'s lead')}: ${E(h.n||'')}${h.ep?` 「${E(h.ep)}」`:''}`,`${h.q?`🗨️ "${E(h.q)}"<br>`:''}${(h.bg||[]).filter(b=>(b.a|0)<(k.x.sa|0)).map(b=>`📜 ${b.a|0} — ${E(b.t)}`).join('<br>')}${(h.tie||[]).length?'<br>'+(h.tie||[]).map(t=>`${E(t.ic||RL[t.rl][0])} ${E(t.n)} · ${L(RL[t.rl][1],RL[t.rl][2])}`).join(' · '):''}<br><br>${L('จะเกิดเป็นตัวเอกคนนี้ (ชื่อ หน้าตา อดีต คนสำคัญ) หรือเกิดเป็นตัวคุณเองในโลกนี้?','Be born as this character (name, look, past, people) or as yourself?')}`,
   [{t:`🦸 ${L('เป็นตัวเอกคนนี้','Become this character')}`,f(){take(1)}},{t:`🙂 ${L('เป็นตัวฉันเอง','Be myself')}`,f(){take(0)}}]);return}
  take(1)}
 function take(y){const k=K(),h=HRp();if(!k||!h)return;if(!y){k.hrS.skip=1;T_(()=>log(L('🙂 คุณเลือกเกิดเป็นตัวเองในโลกนี้','🙂 You chose to be yourself in this world'),'sum'));return}
- const all=h.lk==='all'||h.lk==='free';
+ const all=h.lk==='all'||h.lk==='free'||k.hrX>0;
+ if(h.an){S.edf=S.edf||{};S.edf.hq_an=1;const isB=T_(()=>S.beastMode&&!S.beastMode.human);if(isB&&ANL().includes(h.an)){T_(()=>{S.beastMode.sp=h.an});T_(()=>render());T_(()=>log(`🐾 ${L('คุณเกิดเป็น','You were born a')} <b>${E(h.an)}</b>`,'myth'))}else T_(()=>log(`🐾 ${L(`คุณคือ<b>${E(h.an)}</b>ที่มีจิตใจแบบคน คนทั่วไปมองเห็นเป็นคนธรรมดา มีแค่สัตว์ด้วยกันที่รู้`,`You are a <b>${E(h.an)}</b> with a human mind — people see a person, only animals know`)}`,'myth'))}
+ if(h._x&&h._x.bx)T_(()=>log(`📜 ${E(h._x.bx)}${h._x.k&&BK[h._x.k]?BK[h._x.k][3]():''}`,'epic'));
  if(all&&h.n){T_(()=>{S.name=h.n});T_(()=>{const g=by('gName');if(g)g.textContent=h.n})}
- if(all||!T_(()=>S.look&&S.look.hs!=null)){const lo=h.lo||{};S.look=S.look||{};if(lo.hs>=0&&HS[lo.hs])S.look.hs=HS[lo.hs][1];if(lo.hc>=0&&HC[lo.hc])S.look.hair=HC[lo.hc][1];if(lo.sk>=0&&SK[lo.sk])S.look.skin=SK[lo.sk][1];
+ if(!h.an&&(all||!T_(()=>S.look&&S.look.hs!=null))){const lo=h.lo||{};S.look=S.look||{};if(lo.hs>=0&&HS[lo.hs])S.look.hs=HS[lo.hs][1];if(lo.hc>=0&&HC[lo.hc])S.look.hair=HC[lo.hc][1];if(lo.sk>=0&&SK[lo.sk])S.look.skin=SK[lo.sk][1];
   const P=(OL[lo.ol]||[])[3];if(lo.rb>0&&RB[lo.rb])S.look.robe=RB[lo.rb][1];else if(P)S.look.robe=P.robe;k.hrO={ol:lo.ol||'',hat:lo.hat||'',rb:lo.rb>0&&RB[lo.rb]?RB[lo.rb][1]:null}}
  const ps=PS[h.ps];let fx='';if(h.ps&&ps){fx+=eff(ps[4]);if(ps[3]){S._rzH=S._rzH||{risk:0,safe:0,kind:0,cruel:0};S._rzH[ps[3]]+=6;if(all)S._rzT=ps[3]}}
  T_(()=>log(`🦸 <b>${E(S.name)}</b>${h.ep?` 「${E(h.ep)}」`:''}${h.ps&&ps?` · ${ps[0]} ${L(ps[1],ps[2])}`:''}${h.q?`<br>🗨️ "${E(h.q)}"`:''}${fx}`,'myth'));
@@ -231,8 +246,16 @@ function gen(h,k){const sa=k.x.sa|0,A=(a,b)=>[sa+a,sa+b],out=[],nm=E(h.n||L('ค
   else{// ญาติ/เพื่อน ที่ยังอยู่
    push({id:id(k,P+'a'),age:A(3,25),p:.12,once:1,t:`${ic} ${L(`${n}มาขอความช่วยเหลือ`,`${n} needs your help`)}`,x:L(`${n}มาหาตอนดึก ติดหนี้คนที่ไม่ควรติด และไม่มีใครเหลือให้หันไปหาแล้ว`,`${n} comes late at night — in debt to the wrong people, with nobody else left.`),o:[{t:L('💸 ช่วยใช้หนี้','💸 Pay the debt'),e:{mp:-.25,karma:5},next:[id(k,P+'b'),8,20]},{t:L('⚔️ ไปจัดการคนพวกนั้น','⚔️ Deal with them'),chance:[.5,{fame:4},{hp:-25}],grow:1,c3:L('พวกนั้นไม่มาอีก','They never come back'),c4:L(`คุณกับ${n}กลับบ้านพร้อมรอยช้ำทั้งตัว`,`You and ${n} come home bruised all over`),next:[id(k,P+'b'),8,20]},{t:L('🚪 ครั้งนี้ช่วยตัวเองเถอะ','🚪 Help yourself this time'),e:{cha:-2},log:L(`${n}เดินออกไปในความมืด ไม่หันกลับมา`,`${n} walks into the dark without looking back`)}]});
    rt('b',{t:`${ic} ${L(`งานศพของ${n}`,`${n}'s funeral`)}`,x:L(`${n}จากไปก่อนวัยอันควร ที่งานศพมีคนที่${n}เคยช่วยมากกว่าที่คุณคิด และหลายคนรู้จักชื่อคุณจากปาก${n}`,`${n} died too early. More people came than you expected, and many knew your name from ${n}'s stories.`),o:[{t:L('🗣️ ขึ้นพูดไว้อาลัย','🗣️ Give the eulogy'),e:{karma:3,cha:1},log:L('คุณพูดได้สามประโยคก่อนเสียงจะหายไป','You managed three sentences before your voice gave out')}]})}});
+ genX(h,k,push,A);
  return out}
 // ผลของ "ชะตาที่รออยู่"
+// ตัวเอกที่ไม่ได้ถูกเลือก → โผล่ในชีวิตคนที่ถูกเลือก
+function genX(h,k,push,A){const all=[h].concat((h.hx||[]).filter(x=>x&&x.n));const me=k.hrX|0;all.forEach((x,i)=>{if(i===me||!x.n)return;const n=E(x.n);
+ push({id:id(k,'ox'+i),age:A(3,30),p:.1,once:1,t:`${x.an?'🐾':'🦸'} ${n}${x.ep?` 「${E(x.ep)}」`:''}`,x:L(`คุณเจอคนที่ทุกคนบอกว่าชะตาคล้ายคุณราวกับเงาสะท้อน ${x.q?`เขาพูดประโยคติดปากออกมาโดยไม่รู้ตัว "${E(x.q)}"`:''}`,`You meet someone whose fate mirrors yours. ${x.q?`They mutter their usual line: "${E(x.q)}"`:''}`),
+  o:[{t:L('🤝 เป็นเพื่อนกัน','🤝 Become friends'),e:{cha:2,karma:2},set:'hq_ox'+i+'f',log:L(`คุณกับ${n}เล่าอดีตให้กันฟังทั้งคืน แล้วพบว่าเป็นเรื่องเดียวกันคนละมุม`,`You and ${n} trade pasts all night and find it\'s the same story from two sides`),next:[id(k,'oy'+i),6,18]},
+   {t:L('⚔️ ท้าประลอง','⚔️ Challenge them'),chance:[.5,{pw:.04,fame:4},{hp:-15}],grow:1,c3:L(`${n}ล้มลงแล้วหัวเราะ`,`${n} falls and laughs`),c4:L(`${n}ชนะ แล้วยื่นมือให้`,`${n} wins and offers a hand`),set:'hq_ox'+i+'r',next:[id(k,'oy'+i),6,18]},{t:L('🚶 เดินผ่านไป','🚶 Walk past'),e:{int:1}}]});
+ push({id:id(k,'oy'+i),root:1,t:`${x.an?'🐾':'🦸'} ${L(`${n}มาหาอีกครั้ง`,`${n} returns`)}`,x:L(`${n}มาพร้อมข่าวว่าคนในอดีตของพวกคุณยังไม่จบเรื่อง และอยากให้คุณไปด้วยกัน`,`${n} brings word that someone from your shared past isn\'t finished with you`),
+  o:[{t:L('🧭 ไปด้วยกัน','🧭 Go together'),chance:[.6,{fame:6,karma:3},{hp:-25}],grow:1,c3:L('สองคนที่ชะตาเหมือนกันจบเรื่องเก่าได้ในวันเดียว','Two of the same fate close the old story in a day'),c4:L(`คุณรอด แต่${n}ไม่รอด`,`You survive. ${n} does not`)},{t:L('🙏 ให้เขาไปคนเดียว','🙏 Let them go alone'),e:{hp:-3},log:L(`${n}ไม่กลับมา มีแค่จดหมายที่เขียนว่า "ไม่โกรธนะ"`,`${n} never returns — only a note: "No hard feelings."`)}]})})}
 (window._evfx=window._evfx||{}).hqk=(ctx,o)=>{const ks=(o&&o.hk)||[];let t='';ks.forEach(k=>{if(k&&BK[k])t+=BK[k][3]()});if(t)T_(()=>log(`⏳ ${L('ชะตาเปลี่ยนตัวคุณ','Fate changes you')}${t}`,'sum'))};
 
 // =================================================================== 👕 ชุดของตัวเอก (มีผลกับภาพจริง · เข้าสำนัก/ฝ่าย = เปลี่ยนเป็นชุดที่นั่น)
@@ -252,12 +275,13 @@ const css=document.createElement('style');css.textContent=`.pvW .hrTop{display:f
 .pvW .hrSw,#modal[data-k="hrFb"] .hrSw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px;border:1px solid #fff4}
 .pvW .hrR{display:flex;gap:6px;align-items:center;margin:6px 0}.pvW .hrR>input,.pvW .hrR>select{flex:1;min-width:0;min-height:36px;box-sizing:border-box;padding:6px 8px;border-radius:10px;border:1px solid #ffffff22;background:#ffffff0a;color:inherit;font:inherit;font-size:13px}.pvW .hrR>select option{background:#1c1a28}.pvW .hrA{font-size:12px;opacity:.75;flex:none}.pvW .hrN{flex:0 0 64px!important;width:64px}
 .pvW .hrX{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid #ffffff22;background:#ffffff0a;color:inherit;font:inherit;cursor:pointer}.pvW .hrFk{border-left:2px solid #ffd76a55;padding-left:8px;margin:6px 0}.pvW .hrBg textarea{width:100%;box-sizing:border-box}
+.pvW .hrSel{width:100%;min-height:36px;padding:6px 8px;border-radius:10px;border:1px solid #ffffff22;background:#ffffff0a;color:inherit;font:inherit;font-size:13px}.pvW .hrSel option{background:#1c1a28}
 .pvW .hrTag{font-size:11.5px;opacity:.85;padding:2px 6px;border-radius:8px;background:#ffffff10}.pvW .hrIc{width:44px;text-align:center}
 .pvW .hrCard,#modal[data-k="hrFb"] .hrCard,#modal[data-k="hrMe"] .hrCard{display:flex;gap:10px;align-items:flex-start;margin:8px 0 10px;padding:10px;border-radius:12px;background:#ffffff0a;border:1px solid #ffd76a44}
 .pvW .hrCv2,#modal[data-k="hrFb"] .hrCv2,#modal[data-k="hrMe"] .hrCv2{width:84px;height:84px;flex:none;image-rendering:pixelated;border-radius:10px;background:#1c1a28}
 .hrCard .hrMeta{font-size:12px;opacity:.75;margin:2px 0 4px}.hrCard .hrQ{font-style:italic;font-size:13px;margin:4px 0}.hrLn{font-size:13px;margin:3px 0;line-height:1.45}
 .hrCard .hrPp{display:inline-block;margin:4px 6px 0 0;padding:3px 8px;border-radius:10px;background:#ffffff10;font-size:12.5px}
 #modal[data-k="hrFb"] .hrAge{font-size:12.5px;opacity:.75;margin:0 0 4px;letter-spacing:.02em}#modal[data-k="hrFb"] .hrFx{font-size:13px;opacity:.9}#modal[data-k="hrFb"] .hrSk{margin-top:10px;width:100%}`;document.head.appendChild(css);
-window._pv4={sec,s,l,bs,cs,ts,fill,tag,take,pk,me,card,look,gen,BK,PS,OL};
+window._pv4={sec,s,l,bs,cs,ts,xs,fill,tag,take,pk,me,card,look,gen,BK,PS,OL};
 try{wReady('pv4')}catch(e){}
 })();
