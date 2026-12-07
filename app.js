@@ -42902,3 +42902,6 @@ try{setTimeout(()=>{try{wLoad('wg').catch(()=>setTimeout(()=>{try{wLoad('wg').ca
 // BLOCK 374: 🎮 มินิเกมมีชีวิต (w/mgfx.js) — เวทีพิกเซล+ตัวละครตอบสนอง · แถบเวลาเดียวกันทุกเกม · หน้าเริ่มมีนิ้วสาธิต · ธีมไลฟ์/ถนน/แม่ค้า · ผลไปต่อเรื่องใน w/evp-mgf.js
 // ============================================================
 try{setTimeout(()=>wLoad('mgfx').catch(()=>setTimeout(()=>wLoad('mgfx').catch(()=>{}),5000)),1800)}catch(e){console.error('block374',e)}
+
+/* 🏆 ทำเนียบประจำโลก · 👣 เกิดตามรอย · 📅 โจทย์ประจำสัปดาห์ → w/wq.js (ต้องมี wg.js ก่อน: ค่าโลกแนบไปกับชีวิต) */
+try{setTimeout(()=>{try{wLoad('wq').catch(()=>setTimeout(()=>{try{wLoad('wq').catch(()=>{})}catch(e){}},8000))}catch(e){}},4500)}catch(e){console.error('wq load',e)}

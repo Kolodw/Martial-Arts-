@@ -116,6 +116,21 @@ const CHC = { hell: 'ch', short: 'cs', junk: 'cj', soul: 'cl', sky: 'ck' }, CHM 
 const CG_L = [['m_ghost', 300], ['soul', 300], ['murim', 500], ['m_zombie', 250], ['xian', 400], ['m_hunter', 300], ['sky', 200], ['rg', 250], ['m_tower', 200], ['beast', 200], ['m_game', 200], ['hell', 250]];
 const cgOf = wk => { const x = CG_L[((wk % CG_L.length) + CG_L.length) % CG_L.length]; return { w: x[0], n: x[1] } };
 const chrWk = t => Math.floor((t + 7 * 3600e3 - 4 * 86400e3) / 604800e3); // สัปดาห์เริ่มวันจันทร์ เวลาไทย
+// 🏆 ทำเนียบประจำโลก (wb) · 📅 โจทย์ประจำสัปดาห์ (wq) — ค่ามาจาก det ของชีวิตที่ผ่านด่านตรวจแล้ว (D.wb / D.wq ที่ w/wg.js แนบ)
+const WB_OK = ['murim', 'xian', 'god', 'beast', 'soul', 'loop', 'hell', 'sky', 'fog', 'fan', 'ani', 'mw_normal', 'mw_hunter', 'mw_under', 'mw_ghost', 'mw_loop', 'mw_zombie', 'mw_tower', 'mw_game', 'mw_gatewon', 'mw_doom'];
+// โจทย์วนตามสัปดาห์ · m = ตัววัดที่เครื่องผู้เล่นเก็บ (ค่าสูงสุดระหว่างชีวิต · นับถึงอายุ a ถ้ามี) · ok = ผ่านเมื่อค่าถึงเท่านี้
+const WQ_L = [
+  { id: 'murim40', w: 'murim', ic: '⚔️', t: 'ยอดฝีมือก่อน 40', d: 'ฝึกให้พลังรวมสูงที่สุดก่อนอายุ 40 ปี', m: 'pow', a: 40, ok: 20000, u: 'พลัง' },
+  { id: 'soul50', w: 'soul', ic: '⭕', t: 'ระดับจิตสูงสุดก่อน 50', d: 'ปลุกดวงจิตแล้วไต่ระดับจิตให้สูงที่สุดก่อนอายุ 50', m: 'sl', a: 50, ok: 40, u: 'ระดับจิต' },
+  { id: 'mw60', w: 'mw', ic: '🏙️', t: 'เศรษฐีก่อนเกษียณ', d: 'ยุคปัจจุบัน สะสมเงินให้มากที่สุดก่อนอายุ 60', m: 'money', a: 60, ok: 3000000, u: 'บาท' },
+  { id: 'hell', w: 'hell', ic: '🔥', t: 'ลงนรกให้ลึกที่สุด', d: 'โหมดอเวจี ผ่านประตูนรกให้ได้มากชั้นที่สุด', m: 'hl', ok: 10, u: 'ชั้น' },
+  { id: 'fog', w: 'fog', ic: '🌉', t: 'ธรณีสูงสุดในม่านหมอก', d: 'นครม่านหมอก ไต่ธรณีให้สูงที่สุดโดยไม่เสียหลักยึด', m: 'fog', ok: 3000, u: 'แต้ม' },
+  { id: 'xianold', w: 'xian', ic: '☁️', t: 'อายุยืนที่สุดในโลกเซียน', d: 'บำเพ็ญให้อายุยืนที่สุดเท่าที่ทำได้', m: 'age', ok: 500, u: 'ปี' },
+  { id: 'beast200', w: 'beast', ic: '🐾', t: 'อสูรร้อยปี', d: 'เกิดเป็นสัตว์อสูร ทำพลังรวมให้สูงที่สุดก่อนอายุ 200', m: 'pow', a: 200, ok: 50000, u: 'พลัง' },
+  { id: 'loop', w: 'loop', ic: '🔁', t: 'รอดในวงวน', d: 'ย้อนกาล อยู่ให้นานที่สุด หลุดพ้นวงวนได้แต้มพิเศษ', m: 'rg', ok: 60, u: 'แต้ม' },
+  { id: 'sky100', w: 'sky', ic: '🌠', t: 'ทะลุฟ้าใน 100 ปี', d: 'ทะลุฟ้า ทำพลังรวมให้สูงที่สุดก่อนอายุ 100', m: 'pow', a: 100, ok: 30000, u: 'พลัง' }
+];
+const wqOf = wk => { const x = WQ_L[((wk % WQ_L.length) + WQ_L.length) % WQ_L.length]; return Object.assign({ wk }, x) };
 // 🌀 รอยแยกประจำสัปดาห์: คู่โลกที่ข้ามง่ายที่สุดของสัปดาห์ (ต้องตรงกับ RW_L/rwOf ใน /w/rift2.js)
 const MP_MAX = 1000000; // บารมีมารสูงสุดที่เป็นไปได้จริง (ผู้เล่นจริงสูงสุดราว 2 แสน)
 const RW_L = ['mn_mu', 'mz_mu', 'mh_so', 'sk_mn', 'mg_xi', 'dm_any', 'mu_gm', 'mu_vz'];
@@ -1109,7 +1124,7 @@ module.exports = async (req, res) => {
       const r = await kbFix(id); return res.json({ ok: 1, g: r.g, e: r.e });
     }
     if (a === 'nyget') { // 🎆 สถานะอีเวนต์ข้ามปี
-      const [n, p, own] = await pipe([['GET', 'ny27:n'], okId(id) ? ['SISMEMBER', 'ny27:p', id] : ['ECHO', '0'], okId(id) ? ['SMEMBERS', 'cos:' + id] : ['ECHO', '']]);
+      const [n, p, own] = await pipe([['GET', 'ny27:n'], okId(id) ? ['SISMEMBER', 'ny27:p', id] : ['ECHO', '0'], okId(id) ? ['SMEMBERS', 'cos:' + id] : ['GET', '__none__']]);
       const ow = Array.isArray(own) ? own : [];
       return res.json({ s: NY_S, e: NY_E, ce: NY_CLAIM_E, now, n: +n || 0, p: +p ? 1 : 0, g: NY_G.map(x => ({ n: x[0], i: x[1], got: ow.includes(x[1]) ? 1 : 0 })) });
     }
@@ -4493,6 +4508,23 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       await pipe([['HINCRBY', 'mys:' + wk, e + ':' + (k || '-'), 1], ['EXPIRE', 'mys:' + wk, 86400 * 30]]);
       return res.json({ ok: 1 });
     }
+    // 🏆 ทำเนียบประจำโลก: ?w=โลก&p=m|pm (เดือนนี้/เดือนก่อน)
+    if (a === 'wbd') { const q0 = qOf(req), w = String(q0.w || b.w || 'murim'); if (!WB_OK.includes(w)) return res.json({ err: 'w' });
+      const mk = bdMon(now, String(q0.p || b.p || '') === 'pm' ? 1 : 0), K = 'wb:' + w + ':' + mk, me = okId(id) ? id.slice(0, 12) : '';
+      const [z, n, mr, ms] = await pipe([['ZREVRANGE', K, 0, 49, 'WITHSCORES'], ['ZCARD', K], me ? ['ZREVRANK', K, me] : ['GET', '__none__'], me ? ['ZSCORE', K, me] : ['GET', '__none__']]);
+      const ids = []; for (let i = 0; i < (z || []).length; i += 2) ids.push(z[i]);
+      const info = ids.length ? await cmd('HMGET', 'wbi:' + w + ':' + mk, ...ids) : [], top = ids.map((u, i) => { let o = {}; try { o = JSON.parse(info[i] || '{}') } catch {} const hid = o.pv === 2; return { n: hid ? 'ผู้ไม่ประสงค์ออกนาม' : o.n || 'นิรนาม', v: +z[i * 2 + 1], t: o.t || '', d: hid ? '' : o.d || '', a: o.a || 0, lid: o.pv === 1 ? o.lid || '' : '', pu: hid ? '' : u, me: u === me ? 1 : 0 } });
+      let mine = null; if (me && mr != null && mr !== '') { let o = {}; try { o = JSON.parse(await cmd('HGET', 'wbi:' + w + ':' + mk, me) || '{}') } catch {} mine = { rk: +mr + 1, v: +ms, t: o.t || '', d: o.d || '' } }
+      return res.json({ w, mk, n: +n || 0, top, me: mine }) }
+    // 📅 โจทย์ประจำสัปดาห์: โจทย์ตอนนี้ + กระดาน + สัปดาห์ก่อน (ผู้ชนะ) + โจทย์หน้า
+    if (a === 'wq') { const cw = chrWk(now), wk = String(qOf(req).p || b.p || '') === 'pw' ? cw - 1 : cw, Q = wqOf(wk), me = okId(id) ? id.slice(0, 12) : '';
+      const [z, np, no, mr, ms] = await pipe([['ZREVRANGE', 'wq:' + wk, 0, 29, 'WITHSCORES'], ['SCARD', 'wqp:' + wk], ['SCARD', 'wqo:' + wk], me ? ['ZREVRANK', 'wq:' + wk, me] : ['GET', '__none__'], me ? ['ZSCORE', 'wq:' + wk, me] : ['GET', '__none__']]);
+      const ids = []; for (let i = 0; i < (z || []).length; i += 2) ids.push(z[i]);
+      const info = ids.length ? await cmd('HMGET', 'wqi:' + wk, ...ids) : [], top = ids.map((u, i) => { let o = {}; try { o = JSON.parse(info[i] || '{}') } catch {} const hid = o.pv === 2; return { n: hid ? 'ผู้ไม่ประสงค์ออกนาม' : o.n || 'นิรนาม', v: +z[i * 2 + 1], a: o.a || 0, t: o.t || '', k: o.n2 || 1, lid: o.pv === 1 ? o.lid || '' : '', pu: hid ? '' : u, me: u === me ? 1 : 0 } });
+      const end = (wk + 1) * 604800e3 + 4 * 86400e3 - 7 * 3600e3;
+      return res.json({ q: Q, nx: wqOf(wk + 1), end, np: +np || 0, no: +no || 0, top, me: me && mr != null && mr !== '' ? { rk: +mr + 1, v: +ms } : null }) }
+    // 👣 ตามรอย: นับคนที่ตามรอยชีวิตนี้จนจบ
+    if (a === 'trc') { const tl = String(qOf(req).lid || b.lid || '').replace(/[^a-z0-9]/g, '').slice(0, 16); if (tl.length < 6) return res.json({ n: 0 }); return res.json({ n: +(await cmd('GET', 'trd:' + tl)) || 0 }) }
     if (a === 'cg' || a === 'cgget') {
       const d0 = new Date(now + 7 * 3600e3), wd = (d0.getUTCDay() + 6) % 7;
       const wk = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate() - wd)).toISOString().slice(0, 10), K = 'cg:' + wk;
@@ -4699,6 +4731,17 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
         if (fs.kv === 'a' || fs.kv === 'b') L.push(['HINCRBY', hk, 'k' + fs.kv, 1]);
         L.push(['EXPIRE', hk, 86400 * 60]);
         const dd = String(fs.d || '').replace(/[^a-z_]/g, '').slice(0, 24); if (dd.length >= 3) L.push(['LPUSH', 'chrd:' + wk, JSON.stringify({ n: e.n, d: dd, a: Math.min(1e9, Math.round(+e.age || 0)), t: now })], ['LTRIM', 'chrd:' + wk, 0, 39], ['EXPIRE', 'chrd:' + wk, 86400 * 60]) } } catch {}
+      // 🏆 ทำเนียบประจำโลก + 📅 โจทย์ประจำสัปดาห์ (เก็บชีวิตที่ดีที่สุดต่อคน)
+      try { if (okId(id) && det) { const D9 = JSON.parse(det), pu9 = id.slice(0, 12), nm9 = e.n, pv9 = +b.pub === 2 ? 2 : b.pub ? 1 : 0;
+        const wb = D9.wb; if (wb && WB_OK.includes(String(wb.w))) { const v = Math.max(0, Math.min(1e300, +wb.v || 0)); if (isFinite(v) && v > 0) { const mk = bdMon(now), K = 'wb:' + wb.w + ':' + mk, old = await cmd('ZSCORE', K, pu9);
+          if (old == null || v > +old) await pipe([['ZADD', K, v, pu9], ['HSET', 'wbi:' + wb.w + ':' + mk, pu9, JSON.stringify({ n: nm9, v, t: clean(String(wb.t || ''), 40), d: clean(String(wb.d || ''), 60), a: Math.round(+e.age || 0), lid: lid.length >= 6 ? lid : '', pv: pv9 })], ['EXPIRE', K, 86400 * 75], ['EXPIRE', 'wbi:' + wb.w + ':' + mk, 86400 * 75]]) } }
+        const wq = D9.wq; if (wq && typeof wq === 'object') { const wk = Math.floor(+wq.wk), cw = chrWk(now), Q = wqOf(wk); if ((wk === cw || (wk === cw - 1 && now < cw * 604800e3 + 4 * 86400e3 - 7 * 3600e3 + 86400e3)) && String(wq.id) === Q.id) {
+          let v = Math.max(0, Math.min(1e300, +wq.v || 0)); if (Q.m === 'age') v = Math.min(v, +e.age || 0); if (Q.m === 'sl') v = Math.min(v, 100); if (Q.m === 'hl') v = Math.min(v, 1000);
+          if (isFinite(v)) { const K = 'wq:' + wk, old = await cmd('ZSCORE', K, pu9), L9 = [['SADD', 'wqp:' + wk, pu9], ['EXPIRE', 'wqp:' + wk, 86400 * 30]]; if (v >= Q.ok) L9.push(['SADD', 'wqo:' + wk, pu9], ['EXPIRE', 'wqo:' + wk, 86400 * 30]);
+            if (old == null || v > +old) L9.push(['ZADD', K, v, pu9], ['HSET', 'wqi:' + wk, pu9, JSON.stringify({ n: nm9, v, a: Math.round(+e.age || 0), t: clean(String(wq.t || ''), 40), n2: Math.max(1, Math.min(999, Math.floor(+wq.n || 1))), lid: lid.length >= 6 ? lid : '', pv: pv9 })], ['EXPIRE', K, 86400 * 30], ['EXPIRE', 'wqi:' + wk, 86400 * 30]);
+            await pipe(L9) } } }
+        if (D9.tr && D9.tr.lid) { const tl = String(D9.tr.lid).replace(/[^a-z0-9]/g, '').slice(0, 16); if (tl.length >= 6) await pipe([['INCR', 'trd:' + tl], ['EXPIRE', 'trd:' + tl, 86400 * 60]]) }
+      } } catch {}
       await pipe(L);
       if (lid.length >= 6) { try { await cmd('SET', 'lsent:' + lid, 1, 'EX', 86400 * 20) } catch {} }
       let rk = null; try { const r0 = await cmd('ZREVRANK', bdKey(mainC, now), mainJ); if (r0 != null) rk = +r0 + 1 } catch {}

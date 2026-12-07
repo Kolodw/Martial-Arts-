@@ -98,6 +98,21 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
   ok(r.j && r.j.ok, 'สร้างโลกแดนเทพได้: ' + JSON.stringify(r.j).slice(0, 80)); const c = r.j && r.j.c; r = await call('pvget', P('pvbbb2', { c })); const X = (r.j && r.j.P && r.j.P.x) || {};
   ok(X.sa === 10000 && X.cap === 15000, 'แดนเทพ: อายุเริ่ม ≤10,000 · เพดานอายุ 15,000 ผ่าน (' + X.sa + '/' + X.cap + ')');
   ok(X.hr && X.hr.gb === 'reborn' && X.hr.sx === 100000, 'พระเอกเทพ: กำเนิด + อายุวิญญาณถูกจำกัด') }
+// 🏆 ทำเนียบประจำโลก + 📅 โจทย์สัปดาห์ (ค่ามากับ det ของชีวิต)
+{ const wkNow = Math.floor((Date.now() + 7 * 3600e3 - 4 * 86400e3) / 604800e3);
+  const q0 = (await call('wq', P(A))).j.q; ok(q0 && q0.id && q0.wk === wkNow, 'wq: ได้โจทย์ของสัปดาห์นี้');
+  const life = (id, lid, wb, wq, age) => call('life', P(id, { n: id, s: 100, age, r: 'x', ver: '23.2', lid, pub: 1, det: JSON.stringify({ st: { pow: 50, fame: 1, money: 10 }, wb, wq }) }));
+  await life(A, 'wba1xx', { w: 'mw_tower', v: 4100, t: 'ชั้น 41' }, { wk: wkNow, id: q0.id, v: 5, t: 't', n: 1 }, 40);
+  await life(A, 'wba2xx', { w: 'mw_tower', v: 900, t: 'ชั้น 9' }, { wk: wkNow, id: q0.id, v: 3, n: 2 }, 41);
+  await life(B, 'wbb1xx', { w: 'mw_tower', v: 8800, t: 'ชั้น 88' }, { wk: wkNow - 5, id: q0.id, v: 999 }, 50);
+  await life(B, 'wbb2xx', { w: 'nope', v: 1 }, null, 30);
+  let w = (await call('wbd', P(A, { w: 'mw_tower' }))).j;
+  ok(w.top && w.top.length === 2 && w.top[0].v === 8800 && w.top[1].v === 4100, 'wb: เก็บชีวิตดีสุดต่อคน เรียงถูก: ' + JSON.stringify(w.top && w.top.map(x => x.v)));
+  ok(w.me && w.me.rk === 2 && w.me.t === 'ชั้น 41', 'wb: อันดับของฉันถูก');
+  ok((await call('wbd', P(A, { w: 'xx' }))).j.err === 'w', 'wb: โลกที่ไม่มีถูกปฏิเสธ');
+  const q = (await call('wq', P(A))).j; ok(q.top.length === 1 && q.top[0].v === 5 && q.np === 1, 'wq: รับเฉพาะสัปดาห์นี้ เก็บรอบดีสุด: ' + JSON.stringify(q.top.map(x => x.v)) + ' np=' + q.np);
+  const rT = await call('life', P(B, { n: B, s: 1, age: 20, r: 'x', ver: '23.2', lid: 'trb3xx', pub: 1, det: JSON.stringify({ st: { pow: 5 }, tr: { lid: 'wba1xx' } }) })); if (process.env.DBG) _log(JSON.stringify(rT));
+  const rC = await call('trc', P(A, { lid: 'wba1xx' })); if (process.env.DBG) _log(JSON.stringify(rC)); ok(rC.j.n === 1, 'trc: นับคนตามรอย') }
 console.log = _log;
 console.log(fail ? `❌ ทดสอบตลาด/เซิร์ฟเวอร์ไม่ผ่าน ${fail}/${n}` : `✅ ทดสอบตลาด/เซิร์ฟเวอร์ ${n} ข้อผ่าน`);
 srv.close(); process.exit(fail ? 1 : 0);

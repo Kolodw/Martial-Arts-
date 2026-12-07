@@ -17,7 +17,30 @@ const T=x=>String(x==null?'':x).slice(0,40);
  else if(S.ch==='hell'&&S.hell){g.push(['🔥','ชั้นขุมนรก',S.hell.lv|0]);if(S.hell.cs!=null)g.push(['⛓️','ทัณฑ์ที่ผ่าน',S.hell.cs|0])}
  try{const Q=S.mw&&S.mw.ngt;if(Q&&(Q.n||Q.on)){const nr=[['🌑','ราตรีนิรันดร์',(Q.n|0)+' ด่านที่รอด'+(Q.end?' · จบแล้ว':'')],['🧩','ชิ้นส่วนความจริง',(Q.clue|0)+'/6'],['🪙','เงินวิญญาณ',fmt(Q.sm|0)]];while(g.length+nr.length>9)g.pop();g.push(...nr)}}catch(e){}
  if(!g.length&&/^(murim|xian|god)$/.test(wk)){try{g.push(['🏔️','ขั้นพลัง',T(realmLabel().base)])}catch(e){}g.push(['🏯','สังกัด',T(S.faction?S.faction.n:'พเนจร')]);const A=(S.arts||[]).slice().sort((a,b)=>(b.b||0)-(a.b||0));g.push(['📜','วิชาที่รู้',A.length+' วิชา']);if(A[0])g.push(['🗡️','วิชาเด่น',T(A[0].n)]);if(S.kalpa&&S.kalpa.n)g.push(['♾️','ก้าวข้ามกัลป์',(S.kalpa.n|0)+' ครั้ง'])}
- if(g.length)d.wg=g.slice(0,9)}catch(e){}return d}}
+ if(g.length)d.wg=g.slice(0,9);
+ /* 🏆 ทำเนียบประจำโลก: โลก + ค่าที่ใช้จัดอันดับ (w/wq.js อ่าน · เซิร์ฟเวอร์เก็บชีวิตดีสุดต่อคนต่อเดือน) */
+ try{d.wb=wbOf(wk,g)}catch(e){}
+ try{if(S.wq&&S.wq.id)d.wq={wk:S.wq.wk,id:S.wq.id,v:S.wq.v||0,t:T(S.wq.vt||''),n:S.wq.n||1}}catch(e){}
+ try{if(S.tr&&S.tr.lid)d.tr={lid:String(S.tr.lid).slice(0,16),n:T(S.tr.n||'')}}catch(e){}
+}catch(e){}return d}}
+function wbOf(wk,g){const num=x=>parseFloat(String(x==null?'':x).replace(/[^0-9.\-]/g,''))||0,first=x=>num(String(x==null?'':x).split('/')[0]),sub=g.filter(x=>!/ตัวตน|แรงก์/.test(x[1])).slice(0,2).map(x=>x[1]+' '+x[2]).join(' · ');
+ const pw=()=>{try{return Math.round(total())}catch(e){return Math.round(+S.power||0)}},rl=()=>{try{return realmLabel().base}catch(e){return''}};
+ if(S.ch==='hell'&&S.hell)return{w:'hell',v:(S.hell.lv|0)*1e6+(S.age|0),t:'ชั้น '+(S.hell.lv|0),d:sub};
+ if(wk==='loop'){const fr=S.flags&&S.flags.rgFree;return{w:'loop',v:(fr?1e6:0)+(S.age|0),t:(fr?'หลุดพ้น · ':'')+'อายุ '+(S.age|0),d:sub}}
+ if(wk==='soul'&&S.sv){const r=(S.sv.rings||[]).length;return{w:'soul',v:(S.sv.lv|0)*100+r,t:'จิต '+(S.sv.lv|0)+' · '+r+' วง',d:sub}}
+ if(/^(murim|xian|god|beast|sky)$/.test(wk))return{w:wk,v:pw(),t:(rl()||'พลัง')+' · '+fmt(pw()),d:sub};
+ if(wk==='fog'){const K=S.mw.fog;return{w:'fog',v:(K.tier|0)*1000+Math.round(K.anc||0),t:'ธรณี '+(K.tier|0),d:sub}}
+ if(wk==='fan'){const r=g.find(x=>x[1]==='เลเวล'),lv=r?num(r[2]):1;return{w:'fan',v:lv,t:'Lv '+lv,d:sub}}
+ if(wk==='ani'){const K=S.mw.ani;return{w:'ani',v:Math.round(K.fame||0),t:'📣 '+fmt(Math.round(K.fame||0)),d:sub}}
+ if(wk==='mw'&&window._mxOf){const mx=_mxOf(S.mw),G=mx.g||[],c=i=>G[i]?G[i][2]:'',w=mx.i||'normal',t0=(mx.r?mx.r:'')+(G[0]?' · '+G[0][1]+' '+G[0][2]:'');let v=0;
+  if(w==='hunter'){const RK=['F','E','D','C','B','A','S','SS','SSS'],m=String(mx.r||'').match(/\b(SSS|SS|S|A|B|C|D|E|F)\b/);v=(m?RK.indexOf(m[1])+1:0)*1e7+num(c(0))}
+  else if(w==='under')v=first(c(0))*1000+num(c(3));else if(w==='ghost')v=num(c(0))*1000+num(c(1));else if(w==='loop')v=first(c(0))*1000+num(c(1));
+  else if(w==='zombie')v=num(c(0))*1000+Math.round(num(c(1))/10);else if(w==='tower')v=first(c(0))*100+first(c(3))*10;else if(w==='game')v=num(c(0))*100+(c(3)==='ล้มแล้ว'?50:0);
+  else if(w==='gatewon')v=num(c(0))*10+(c(3)==='จบแล้ว'?1000:0);else if(w==='doom')v=(/ผู้รอด/.test(mx.r||'')?1000:0)+first(c(1))+first(c(2));
+  else{v=Math.max(0,Math.round(S.money||0));return{w:'mw_normal',v,t:fmt(v)+' บาท',d:sub}}
+  return{w:'mw_'+w,v,t:t0.replace(/^ · /,''),d:sub}}
+ return null}
+window._wbOf=()=>{try{const d=lifeDetail(0);return d&&d.wb}catch(e){return null}};
 // ฝั่งดู: วาดตารางค่าประจำโลก (ชีวิตเก่าที่ไม่มี wg ใช้ข้อมูลเท่าที่มี)
 function wgOf(d){if(Array.isArray(d.wg)&&d.wg.length)return d.wg;const g=[];
  if(d.sv){g.push(['⭕','ระดับจิต',d.sv.lv|0]);if(d.sv.sp&&d.sv.sp.length)g.push(['🔮','ดวงจิต',d.sv.sp.join(' · ')]);if(d.sv.rg)g.push(['💍','วงแหวน',d.sv.rg.length+' วง'])}
