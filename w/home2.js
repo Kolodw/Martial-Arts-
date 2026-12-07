@@ -1,7 +1,8 @@
 // ============================================================
 // /w/home2.js 🏯 หน้าแรก รอบจัดระเบียบ (BLOCK 370) — CSS + ย้ายลำดับการแสดงผล ไม่แตะระบบเกม/เซฟ
 //  เป้าหมาย: "เลือกโลก → เกิด" เด่นที่สุด · ไม่มีกรอบซ้อนกรอบ · ทางเข้าซ้ำลดลง · สีทองใช้กับปุ่มเกิดเท่านั้น · ตัวหนังสือบนภาพอ่านชัด
-//  กรอบพิกเซล: เทคนิค border-image มุมพิกเซลจาก NES.css (MIT © 2018 B.C.Rikko · github.com/nostalgic-css/NES.css) วาด SVG ใหม่เป็นสีของเกม
+//  (7 ธ.ค. 2026 บอสเลือกมุมมนทั้งเกม → #wPick/#tGo ใช้ขอบมนแบบหน้าต่าง #modal แล้ว · ตัวแปร FR เก็บไว้เผื่อ)
+//  กรอบพิกเซล(เดิม): เทคนิค border-image มุมพิกเซลจาก NES.css (MIT © 2018 B.C.Rikko · github.com/nostalgic-css/NES.css) วาด SVG ใหม่เป็นสีของเกม
 //  ไม่ใช้ภาพจาก RPGUI (หน้าที่มาของภาพไม่ระบุสัญญาอนุญาตชัดเจน) · ไม่ใช้ฟอนต์ Press Start 2P (ไม่มีอักษรไทย)
 //  มือถือ: หมวดโลก/โหมด เป็นแถวเดียวเลื่อนข้าง · ซ่อนปุ่ม "โหมด" ในแถบล่าง (ซ้ำกับแถวโหมดในกรอบเลือกโลก) → ปุ่มเกิดเต็มแถว
 //  คอม: กรอบเลือกโลกขึ้นมาอยู่ใต้โลโก้ (เดิมอยู่ใต้การ์ดงานวันนี้ ต้องเลื่อนลงไปหา)
@@ -15,7 +16,7 @@ const T='html body #title';
 const css=`
 /* ---------- กรอบเดียว: ไม่มีกล่องซ้อนกล่อง ---------- */
 ${T} .box.opts.wpOn{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;backdrop-filter:none!important}
-${T} #wPick{background:rgba(17,13,24,.9)!important;border-style:solid!important;border-width:4px!important;border-image:${FR} 3 / 3px / 0 stretch!important;border-radius:0!important;box-shadow:0 10px 0 rgba(0,0,0,.25)!important}
+${T} #wPick{background:rgba(26,23,38,.92)!important;border:1px solid #3a3354!important;border-image:none!important;border-radius:20px!important;box-shadow:0 10px 28px rgba(0,0,0,.35)!important}
 ${T} #wPick .wpH b,${T} #wPick .wpH{color:#f1e6d1}
 /* ---------- สีทอง = การกระทำหลักเท่านั้น · ตัวที่ถูกเลือก = งาช้าง ---------- */
 ${T} #wPick .wcT button.on{background:#f1e6d1!important;color:#1b1424!important;border-color:#f1e6d1!important;box-shadow:none!important}
@@ -30,7 +31,7 @@ html body #tmTabs button.on .bd{background:#1b1424!important;color:#f1e6d1!impor
 html body #tmTabs button.on .dt{background:#1b1424!important}
 html body #tmTabs .tmI{background:#f1e6d1!important;box-shadow:none!important}
 /* ปุ่มเกิด: ทองพิกเซล กดแล้วยุบ (เงาแบบ NES) */
-html body #tDock #tGo,html body #title #tGo{background:linear-gradient(#f4cd6a,#e2a93e)!important;color:#2a1806!important;border-style:solid!important;border-width:4px!important;border-image:${FRgo} 3 / 3px / 0 stretch!important;border-radius:0!important;box-shadow:inset -4px -4px 0 #b37a22,0 6px 0 rgba(0,0,0,.35)!important;text-shadow:none!important}
+html body #tDock #tGo,html body #title #tGo{background:linear-gradient(#f4cd6a,#e2a93e)!important;color:#2a1806!important;border:1px solid #ffd86a!important;border-image:none!important;border-radius:16px!important;box-shadow:inset 0 -3px 0 #b37a22,0 6px 16px rgba(0,0,0,.35)!important;text-shadow:none!important}
 html body #tDock #tGo small,html body #title #tGo small{color:#4a2e0a!important;opacity:1!important}
 html body #tDock #tGo:active,html body #title #tGo:active{box-shadow:inset 4px 4px 0 #b37a22,0 2px 0 rgba(0,0,0,.35)!important;transform:translateY(3px)}
 html body #tDock #tGo::after{display:none!important}

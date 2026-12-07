@@ -47,37 +47,37 @@ function rows(){const R=[];
 
 // ---------- CSS (โทนเดียวกับกรอบเลือกโลก home2.js) ----------
 const svg=c=>`url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8'><path d='M3 1h2v1H3zM2 2h1v1H2zM5 2h1v1H5zM1 3h1v2H1zM6 3h1v2H6zM2 5h1v1H2zM5 5h1v1H5zM3 6h2v1H3z' fill='${c}'/></svg>`)}")`;
-const fr=`border-style:solid;border-width:4px;border-image:${svg('#8a6a34')} 3 / 3px / 0 stretch;background:rgba(17,13,24,.97);color:#eee7d7`;
+const fr=`border:1px solid #3a3354;border-radius:20px;background:rgb(26,23,38);color:#eee7d7`;/* มุมมนแบบ #modal (บอสเลือก 7 ธ.ค. 2026) · เดิมกรอบพิกเซล ${'svg()'} */
 const st=document.createElement('style');st.id='bdCss';st.textContent=`
 #bdT,#bdT *,#bdS,#bdS *{text-align:left!important;box-sizing:border-box}
-#bdT{position:fixed;z-index:60;left:50%;bottom:24px;transform:translateX(-50%);width:min(420px,calc(100vw - 24px));${fr};display:flex;gap:10px;align-items:center;padding:9px 10px;box-shadow:0 10px 0 rgba(0,0,0,.25),0 10px 28px rgba(0,0,0,.45);cursor:pointer;animation:bdUp var(--tx-m,200ms) var(--tx-ez,cubic-bezier(.2,.8,.2,1))}
+#bdT{position:fixed;z-index:60;left:50%;bottom:24px;transform:translateX(-50%);width:min(420px,calc(100vw - 24px));${fr};border-radius:16px;display:flex;gap:10px;align-items:center;padding:9px 10px;box-shadow:0 10px 0 rgba(0,0,0,.25),0 10px 28px rgba(0,0,0,.45);cursor:pointer;animation:bdUp var(--tx-m,200ms) var(--tx-ez,cubic-bezier(.2,.8,.2,1))}
 #bdT.out{opacity:0;transform:translate(-50%,10px);transition:opacity var(--tx-s,120ms),transform var(--tx-s,120ms)}
 @keyframes bdUp{from{transform:translate(-50%,12px);opacity:0}}
-#bdT .ic,#bdS .ic{flex:none;display:grid;place-items:center;background:rgba(255,255,255,.04);border:1px solid #2e2944}
+#bdT .ic,#bdS .ic{flex:none;display:grid;place-items:center;background:rgba(255,255,255,.04);border:1px solid #2e2944;border-radius:10px}
 #bdT .ic{width:32px;height:32px;font-size:19px}
 #bdT .tx{flex:1;min-width:0}#bdT .tx small{display:block;font-size:11px;color:#a9a2bd}
 #bdT .tx b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.35;color:#f4eee2}
-#bdT .bar,#bdS .bar{height:4px;background:#2e2944;margin-top:5px}#bdT .bar i,#bdS .bar i{display:block;height:100%;background:#d8574a}
-#bdT .tag,#bdS .tag{flex:none;font-size:11px;padding:2px 7px;border:1px solid #3a3354;color:#d9cfb8;white-space:nowrap}
+#bdT .bar,#bdS .bar{height:4px;background:#2e2944;margin-top:5px;border-radius:2px;overflow:hidden}#bdT .bar i,#bdS .bar i{display:block;height:100%;background:#d8574a}
+#bdT .tag,#bdS .tag{flex:none;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid #3a3354;color:#d9cfb8;white-space:nowrap}
 #bdT .tag.hot,#bdS .tag.hot{border-color:#e07a52;color:#ffb294}
 #bdT .x{flex:none;width:32px;height:32px;display:grid;place-items:center;color:#8f88a6;font-size:15px;margin-right:-4px;background:none;border:0;font-family:inherit;cursor:pointer}
-#bdT .more{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#110d18;border:1px solid #8a6a34;color:#d9cfb8;font-size:11px;padding:0 8px;white-space:nowrap}
+#bdT .more{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#110d18;border:1px solid #8a6a34;color:#d9cfb8;font-size:11px;padding:0 8px;white-space:nowrap;border-radius:999px}
 #bdMask{position:fixed;inset:0;background:rgba(8,6,14,.6);z-index:9990}
 #bdS{position:fixed;z-index:9991;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 24px));${fr};padding-bottom:12px;max-height:84vh;overflow:auto;box-shadow:0 18px 48px rgba(0,0,0,.5);animation:bdIn var(--tx-m,200ms) var(--tx-ez,cubic-bezier(.2,.8,.2,1))}
 @keyframes bdIn{from{opacity:0;transform:translate(-50%,calc(-50% + 10px))}}
 #bdS div.bdHd{background:none!important;border-radius:0!important;box-shadow:none!important;margin:0!important;display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center;gap:8px;padding:12px 14px 10px;border-bottom:1px solid #2e2944}
 #bdS .bdHd b{font-size:16px;color:#f4eee2}#bdS .bdHd small{margin-left:auto;font-size:11.5px;color:#a9a2bd}
-#bdS .pin{flex:none;width:10px;height:10px;background:#c8a050;box-shadow:inset -2px -2px 0 #7a5a24}
+#bdS .pin{flex:none;width:10px;height:10px;border-radius:50%;background:#c8a050;box-shadow:inset -2px -2px 0 #7a5a24}
 #bdS .r{display:flex;gap:10px;align-items:center;padding:11px 14px;border-bottom:1px solid #221e33;min-height:58px;cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-top:0;color:inherit;font:inherit}
 #bdS .r:hover{background:rgba(255,255,255,.03)}#bdS .r:active{background:rgba(255,255,255,.05)}
 #bdS .ic{width:34px;height:34px;font-size:20px}
 #bdS .tx{flex:1;min-width:0}#bdS .tx b{display:block;font-size:14.5px;line-height:1.35;color:#f4eee2}
 #bdS .tx span{display:block;font-size:12.5px;color:#a9a2bd;margin-top:2px;line-height:1.4}
 #bdS .go{flex:none;color:#8f88a6;font-size:16px}
-#bdS .ann{margin:12px 14px 0;padding:9px 10px;background:rgba(255,255,255,.03);border:1px solid #2e2944;font-size:12.5px;color:#cfc7b4;line-height:1.5;cursor:pointer}
+#bdS .ann{margin:12px 14px 0;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid #2e2944;font-size:12.5px;color:#cfc7b4;line-height:1.5;cursor:pointer}
 #bdS .ann small{display:block;color:#8f88a6;font-size:11px}
 #bdS .emp{padding:18px 14px 6px;color:#a9a2bd;font-size:13px;line-height:1.6}
-#bdS .ft{display:flex;gap:8px;padding:12px 14px 0}#bdS .ft button{flex:1;min-height:44px;background:#1c1929;border:1px solid #3a3354;color:#eee7d7;font:inherit;font-size:13.5px;text-align:center!important;cursor:pointer}
+#bdS .ft{display:flex;gap:8px;padding:12px 14px 0}#bdS .ft button{flex:1;min-height:44px;border-radius:12px;background:#1c1929;border:1px solid #3a3354;color:#eee7d7;font:inherit;font-size:13.5px;text-align:center!important;cursor:pointer}
 #bdS .ft button.pri{border-color:#e07a52;color:#ffb294}
 #bdS .r:focus-visible,#bdS .ft button:focus-visible,#bdT:focus-visible,#bdT .x:focus-visible{outline:2px solid #e8c27a;outline-offset:2px}
 html body.desk #tsHq.bdDup{display:none!important}

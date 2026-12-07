@@ -5,6 +5,8 @@
 //  2) 🥋 เลือกสิ่งที่จะทุ่มเท (mfoc): หัวข้อรองโดนปุ่ม ✕ ลอยทับบนมือถือ · คอมกว้าง 880px ทั้งที่มีปุ่มแค่ 4 อัน
 //  3) 🎁 ของขวัญล็อกอิน (lgin): กล่องคำพูด/ช่องรางวัลเป็นพื้นขาว (ออกแบบไว้ตอนธีมสว่าง) → พื้นเข้ม+ขอบทอง
 //     · คอมจำกัดความกว้าง · แสงวิ่งบนช่องใหญ่ใช้ transform แทน left (เดิมคำนวณเลย์เอาต์ทุกเฟรม)
+//  4) สีปุ่มที่ถูกเลือก = ทอง ทั้งเกม (บอสเลือก 7 ธ.ค. 2026): แถวฝึกในหน้าต่าง · แท็บของขวัญล็อกอิน · ตัวเลือกออโต้
+//     มุม = มน ทั้งเกม: กรอบพิกเซลของ #wPick/#tGo (home2.js) และกระดาน #bdT/#bdS (board.js) แก้ที่ไฟล์ต้นทางแล้ว
 // ============================================================
 try{(()=>{
 if(window._uitone)return;window._uitone=1;
@@ -26,6 +28,10 @@ body.dark .lgD.got:after{background:rgba(20,16,30,.62);color:#6fd08a}
 body.dark .lgRw{background:#241f33;color:#ffe2a8}
 .lgD.big:before{left:0!important;transform:translateX(-160%) skewX(-20deg);animation:uiLgShine 2.8s ease-in-out infinite!important}
 @keyframes uiLgShine{0%{transform:translateX(-160%) skewX(-20deg)}60%,100%{transform:translateX(330%) skewX(-20deg)}}
+html body #modal #focus .fc.on,html body #modal[data-k="mfoc"] .fc.on{background:linear-gradient(180deg,#f4cc6e,#f2c14e)!important;color:#12100d!important;border-color:#f2c14e!important;box-shadow:0 2px 10px rgba(242,193,78,.4)!important}
+body.dark .lgTabs span.on{background:#f2c14e;color:#12100d;border-color:#b8892e}
+html body #modal[data-k="faask"] .faRow .pbtn{background:linear-gradient(180deg,#f4cc6e,#f2c14e)!important;color:#12100d!important;border-color:#f2c14e!important;box-shadow:0 2px 10px rgba(242,193,78,.35)!important;text-shadow:none!important}
+html body #modal[data-k="faask"] .faRow .pbtn small{color:#3a2a08!important;opacity:.85}
 @media (prefers-reduced-motion:reduce){.lgD.big:before{animation:none!important;opacity:0}}`;
 document.head.appendChild(st);
 })()}catch(e){console.error('uitone',e)}
