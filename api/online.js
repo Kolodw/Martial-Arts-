@@ -1758,7 +1758,7 @@ module.exports = async (req, res) => {
     //  ระดับผู้สนับสนุนอ่านจาก vip:<id> ที่เซิร์ฟเวอร์ (vipTier) → กำหนดโควตาการสร้างเท่านั้น ไม่มีผลกับรางวัล/คะแนน/ค่าเข้าเล่น
     if (/^pv(new|get|ls|play|res|like|del|rep|day|ok|pick|mood|rv|inv|join|coout)$/.test(a)) {
       const TTL = 86400 * 180, cd = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8);
-      const PVB = ['murim', 'xian', 'god', 'mw', 'soul', 'beast', 'sky', 'fog'], PVKEY = /^[a-z0-9_]{2,12}$/, PVF0 = ['poison', 'trade', 'love', 'demon', 'blade', 'sect', 'ghost', 'beast', 'court', 'treasure', 'sea'], PVS0 = ['orphan', 'inn', 'disc'], PVS1 = ['demon', 'noble', 'hunter'];
+      const PVB = ['murim', 'xian', 'god', 'mw', 'soul', 'beast', 'sky', 'fog', 'loop', 'fan'], PVKEY = /^[a-z0-9_]{2,12}$/, PVF0 = ['poison', 'trade', 'love', 'demon', 'blade', 'sect', 'ghost', 'beast', 'court', 'treasure', 'sea'], PVS0 = ['orphan', 'inn', 'disc'], PVS1 = ['demon', 'noble', 'hunter'];
       const PVE = ['none', 'war', 'plague', 'golden', 'fall', 'dark'], PVG = ['power', 'villain', 'rich', 'long', 'fame', 'saint'], PVVT = ['cruel', 'cunning', 'hypo', 'mad', 'grief'], PVVR = ['stranger', 'senior', 'fiance', 'foster', 'blood'], PVD = ['easy', 'normal', 'hard'];
       const PVRR = ['curse', 'memory'];
       const PVC = ['#c8553d', '#d4a017', '#3f8f6b', '#3b6ea8', '#7a4fb3', '#a83b6e', '#5a5a5a', '#1f7a8c'];
@@ -1859,7 +1859,7 @@ const pub = (P, s) => ({ c: P.c, n: P.n, d: P.d, b: P.b, f: P.f, r: P.r, st: P.s
             if (q.y === 'quiz') { o.qs = A(q.qs, 5).map(z => z && clean(z.q, 120) ? { q: clean(z.q, 120), a: A(z.a, 4).map(t => clean(t, 40)), c: Math.max(0, Math.min(3, Math.round(+z.c || 0))) } : null).filter(z => z && z.a.filter(Boolean).length >= 2 && z.a[z.c]); if (!o.qs.length) return null }
             return o }).filter(Boolean);
           const rn = A(b.x.rn, XL.gl).map(q => q && clean(q.f, 20) && clean(q.t, 20) ? { f: clean(q.f, 20), t: clean(q.t, 20) } : null).filter(Boolean);
-          x = { sp, lg, ic, it, ch, en, cap, tw, bgp, ttl, cs, ends, sf: sf.length >= 2 ? sf : [], gl, fa: fa.length >= 2 ? fa : [], rl, lo, mg, vq, vx, pl, sa, gd, rc, pat, frm, rn, ce, cst, cf, cr, cg, vrc, vtc, mk, r2: b.x.r2 ? 1 : 0, p3: sanP3(b.x.p3) };
+          x = { sp, lg, ic, it, ch, en, cap, tw, bgp, ttl, cs, ends, sf: sf.length >= 2 ? sf : [], gl, fa: fa.length >= 2 ? fa : [], rl, lo, mg, vq, vx, pl, sa, gd, rc, pat, frm, rn, ce, cst, cf, cr, cg, vrc, vtc, mk, r2: b.x.r2 ? 1 : 0, p3: sanP3(b.x.p3), ms: ['', 'none', 'under', 'ghost', 'hunter', 'loop', 'zombie', 'tower', 'game', 'gatewon', 'doom'].includes(b.x.ms) ? b.x.ms : '', fs: ['iso', 'magic', 'noble'].includes(b.x.fs) ? b.x.fs : '' };
           // 🎬 ฉากเปิด · 🎵 ดนตรี · 📚 ภาคต่อ · 🧩 ความลับของโลก
           { const MU = ['', 'op', 'sad', 'win', 'arc', 'ed', 'gong', 'drum']; x.op = A(b.x.op, 3).map(t => clean(t, 90)); const mu = b.x.mu || {}; x.mu = { st: MU.includes(mu.st) ? mu.st : '', en: MU.includes(mu.en) ? mu.en : '' };
             x.mp = ['', 'land', 'sea', 'sky', 'city', 'desert', 'snow'].includes(b.x.mp) ? b.x.mp : '';

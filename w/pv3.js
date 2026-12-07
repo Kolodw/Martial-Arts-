@@ -48,13 +48,16 @@ function secQuick(){const B=(()=>{try{return PV().D.BASE}catch(e){return{murim:{
  <label>5. โทนเรื่อง<select id="p3qT"><option value="n">🌤️ ผจญภัยทั่วไป</option><option value="d">🌑 มืด หม่น</option><option value="f">😂 ตลก ป่วน</option><option value="r">🩸 ดิบเถื่อน 20+</option></select></label>
  <button type="button" class="pvGo p3QGo" onclick="_pv3.quickGo()">⚡ สร้างเลย</button></div>`}
 const TONE={n:[['[คนแปลกหน้า]มาขอความช่วยเหลือ','มีคนขอให้ช่วยเรื่องที่ไม่มีใครกล้าแตะ'],['คนแปลกหน้า',['พ่อค้าเร่','เด็กหลงทาง','นักเดินทางชรา','ทหารหนีทัพ']]],d:[['[คนแปลกหน้า]ทิ้งจดหมายไว้ก่อนหายไป','ในจดหมายมีชื่อของคุณ และชื่อของคนที่ตายไปแล้วสามคน'],['คนแปลกหน้า',['หญิงชุดดำ','ชายไร้เงา','เด็กที่ไม่เคยยิ้ม','ขอทานตาบอด']]],f:[['[คนแปลกหน้า]ท้าคุณแข่ง[การแข่ง]','ไม่มีใครรู้ว่าแข่งไปทำไม แต่คนมามุงทั้งเมือง'],['คนแปลกหน้า',['ป้าขายหมูปิ้ง','แมวอ้วนประจำตลาด','ลุงขี้เมา','เด็กแสบข้างบ้าน']],['การแข่ง',['กินซาลาเปา','จ้องตา','ร้องเพลง','วิ่งถอยหลัง']]],r:[['[คนแปลกหน้า]เสนองานที่ไม่ถามคำถาม','เงินดีพอให้ลืมว่าตัวเองเคยเป็นคนแบบไหน'],['คนแปลกหน้า',['ลูกพี่ใหญ่','นายหน้าค้าคน','ตำรวจที่รับเงิน','คนเก็บหนี้']]]};
+function core(F){try{const b=F.b==='loop'?'murim':F.b,T=(window._pvT||[]).filter(t=>t.b===F.b),t0=T.length?T[Math.random()*T.length|0]:null,D=PV().D;
+ if(!(F.f||[]).length){const L=t0&&t0.f&&t0.f.length?t0.f:Object.entries(D.FOC).filter(([k,o])=>!o.w||o.w==='*'||o.w.includes(b)||(b==='god'&&o.w.includes('xian'))).map(([k])=>k);F.f=L.slice(0,1)}
+ if(!F.st&&t0&&t0.st)F.st=t0.st;if((!F.e||F.e==='none')&&t0&&t0.e)F.e=t0.e}catch(e){}}
 function quickGo(){const F=FF();if(!F)return;const v=id=>{const e=document.getElementById(id);return e?e.value.trim():''};const P=PV();
  F.b=v('p3qB')||F.b;if(v('p3qN'))F.n=v('p3qN').slice(0,40);F.v=F.v||{};if(v('p3qV'))F.v.n=v('p3qV').slice(0,24);if(v('p3qG'))F.g=v('p3qG');
  const t=v('p3qT')||'n';if(t==='r')F.x.r2=1;const p=P3(),T=TONE[t];
  if(!p.tb.length)T.slice(1).forEach(([n,it])=>p.tb.push({n,it:it.slice()}));
  if(!p.tp.length)p.tp.push({t:T[0][0],x:T[0][1],a:[12,80],o:[{t:'🤝 ช่วย',e:{karma:6,fame:10},l:'คุณช่วย [คนแปลกหน้า] จนเรื่องจบ'},{t:'🚶 เดินผ่านไป',e:{int:2},l:'คุณเดินผ่านไป [คนแปลกหน้า] มองตามหลังคุณนาน'}]});
  if(!F.d)F.d=({n:'โลกที่ทุกคนมีเรื่องให้เล่า',d:'โลกที่แสงสว่างเหลือน้อยลงทุกปี',f:'โลกที่ไม่มีใครเอาจริงเอาจังสักเรื่อง',r:'โลกที่ไม่มีใครรอดมาได้ด้วยมือที่สะอาด'})[t];
- ['world','char','vil','goal','sys','ev','look'].forEach(k=>{try{P.fill(k)}catch(e){}});try{P.rd()}catch(e){}
+ core(F);['world','char','vil','goal','sys','ev','look'].forEach(k=>{try{P.fill(k)}catch(e){}});try{P.rd()}catch(e){}
  toast('⚡ สร้างโลกแล้ว ลอง 🧪 ทดลองเล่น หรือแต่งแต่ละแท็บต่อได้เลย')}
 // ---------------------------------------------------------------- โลกตัวอย่าง
 const EX=[
@@ -79,7 +82,7 @@ const EX=[
    ru:[{k:'nr',op:'>=',v:60,k2:'',op2:'>=',v2:0,d:'tp',i:0,rep:0}],
    og:[{n:'วิศวกรกู้ซาก',ic:'🔧',d:'ซ่อมได้ทุกอย่างยกเว้นตัวเอง',e:{int:5},ed:'คุณซ่อมสถานีจนบินได้อีกครั้ง'},{n:'เด็กที่เกิดบนสถานี',ic:'🌌',d:'ไม่เคยเห็นท้องฟ้าจริง',e:{cha:3,karma:3},ed:'คุณเป็นคนแรกที่ตอบสัญญาณขอความช่วยเหลือ'}],px:[]}}];
 function exLoad(i){const F=FF(),X=EX[i],P=PV();if(!F||!X)return;if(F.c&&!confirm2())return;F.b=X.b;F.n=X.n.replace(/^\S+\s/,'');F.d=X.d;F.v=Object.assign(F.v||{},{n:X.v});F.g=X.g;F.x=F.x||{};F.x.p3=JSON.parse(JSON.stringify(X.p3));F.x.p3.px=(F.x.p3.px||[]).filter(s=>s.length===256);
- ['world','char','vil','goal','sys','ev','look'].forEach(k=>{try{P.fill(k)}catch(e){}});rd();toast('📚 โหลดโลกตัวอย่างแล้ว ลองดูแต่ละช่องว่าทำอะไร แล้วแก้เป็นของคุณได้เลย')}
+ core(F);['world','char','vil','goal','sys','ev','look'].forEach(k=>{try{P.fill(k)}catch(e){}});rd();toast('📚 โหลดโลกตัวอย่างแล้ว ลองดูแต่ละช่องว่าทำอะไร แล้วแก้เป็นของคุณได้เลย')}
 const confirm2=()=>{try{return window.confirm('โลกนี้มีรหัสแล้ว โหลดตัวอย่างจะทับข้อมูลในตัวแก้ไข (ยังไม่บันทึกจนกว่าจะกดบันทึก) ต่อไหม')}catch(e){return true}};
 function secEx(){return`<h4>📚 โลกตัวอย่างให้แกะ</h4><p class="pvSub">โหลดแล้วดูว่าแต่ละช่องทำอะไร ใช้ทุกระบบในแท็บนี้</p><div class="p3Ex">${EX.map((x,i)=>`<button type="button" onclick="_pv3.exLoad(${i})"><b>${esc(x.n)}</b><small>${esc(x.d)}</small></button>`).join('')}</div>`}
 // ---------------------------------------------------------------- ส่วนแก้ไขแต่ละระบบ
@@ -139,7 +142,7 @@ function check(){const F=FF(),p=P3(),L=(F&&F.ev)||[],W=[];if(!p)return W;
  return W}
 function chkHtml(){const W=check();return W.length?`<div class="p3Ck"><b>🔎 ตรวจเส้นทาง: เจอ ${W.length} จุด</b>${W.slice(0,12).map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:'<div class="p3Ck ok">🔎 ตรวจเส้นทาง: ไม่เจอปัญหา</div>'}
 // 🏷️ ป้ายบอกว่าช่องไหนมีผลในเกม ช่องไหนเป็นแค่คำบรรยาย
-const TGM=/^(แนวเน้น|ยุคของโลก|กฎพิเศษ|ความยาก|🩸 โทน|📍 สถานที่|ชะตาเริ่มต้น|🧓 อาจารย์|🤝 คนสำคัญ|👥|🧍 ตัวตน|🧬|👹 ตัวร้ายประจำ|🎯 เป้าหมายของโลก|🏁 ตอนจบหลายแบบ|🧩 ความลับ|📊|🎴|🚩|🔮|🛠️|🎮|✍️|🎲|📜 แม่แบบเหตุการณ์|👤|🔀|🏆 เป้าหมายชนะ|⏱️|🎛️)/,
+const TGM=/^(🌀 โลกลับ|แนวเน้น|ยุคของโลก|กฎพิเศษ|ความยาก|🩸 โทน|📍 สถานที่|ชะตาเริ่มต้น|🧓 อาจารย์|🤝 คนสำคัญ|👥|🧍 ตัวตน|🧬|👹 ตัวร้ายประจำ|🎯 เป้าหมายของโลก|🏁 ตอนจบหลายแบบ|🧩 ความลับ|📊|🎴|🚩|🔮|🛠️|🎮|✍️|🎲|📜 แม่แบบเหตุการณ์|👤|🔀|🏆 เป้าหมายชนะ|⏱️|🎛️)/,
  TGN=/^(🔤|เผ่านี้|ชื่อตัวร้าย|ฉายา|✏️|🗣️|ครั้งแรกที่เจอ|กลางเรื่อง|ตอนเผชิญหน้า|คำสุดท้าย|คำอธิบาย|🏆 ฉายาให้|ชื่อความลับ|ชื่อตอนจบลับ|ชื่อโลก|คำโปรย|ภูมิหลัง|📖 คัมภีร์|🎨 วาดพิกเซล|🎨 ชื่อและปก)/;
 function tag(){try{const m=document.querySelector('.pvEdM');if(!m)return;if(!m.querySelector('.p3Lg'))m.insertAdjacentHTML('afterbegin','<p class="p3Lg"><span class="p3Tg m">⚙️ มีผลในเกม</span> เปลี่ยนตัวเลข เรื่อง หรือตอนจบจริง · <span class="p3Tg n">📖 คำบรรยาย</span> โชว์ในเรื่อง แต่ไม่ได้ทำให้เกิดผลเอง</p>');
  m.querySelectorAll('h4,.pvLb').forEach(h=>{if(h.querySelector('.p3Tg'))return;const t=h.textContent.trim();const k=TGM.test(t)?'m':TGN.test(t)?'n':'';if(!k)return;h.insertAdjacentHTML('beforeend',` <span class="p3Tg ${k}">${k==='m'?'⚙️':'📖'}</span>`)})}catch(e){}}
