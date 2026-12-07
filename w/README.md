@@ -332,3 +332,4 @@ LS `murim_cpn` {nm lv xp mem bond tr lives[] dead} · ในชีวิต `S._
 - ⑨ ☠️ ชีวิตเดียว ปุ่มใน `#wPick .wpC` (LS murim_one6 · ทำเนียบ murim_one6h · ตายแล้วไม่ส่งมรดกตระกูล/ของตกทอด) · ⑪ `#end .tale.l6Nov` นิยายฉบับเต็ม · ⑫ เมนู 👥 `l6People()`
 - ทดสอบ: `_l6.test('secTick')` ฯลฯ · ระบบรายปีห่างกันอย่างน้อย 2 ปี
 ## evp-era6.js — 12 เหตุการณ์ตามยุคที่เกิด (ธงจาก legacy6)
+- `selx.js` ▾ select ทุกตัวทั้งเว็บเปิดแผ่นเลือกของเกมแทนหน้าเลือกของระบบมือถือ (BLOCK 379 · ดักที่ document · ยิง input/change ตามปกติ · ข้ามด้วย data-native)
