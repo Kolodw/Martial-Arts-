@@ -28,7 +28,7 @@ const PXC={};function pxURL(s){if(!s||s.length!==256)return'';if(PXC[s])return P
 const pxImg=(s,z)=>{const u=pxURL(s);return u?`<img class="p3Px" src="${u}" width="${z||32}" height="${z||32}" alt="">`:''};
 // ================================================================ ตัวแก้ไข
 let PXI=0,PXC0=1,QZ={};
-function set(path,v){const p=P3();if(!p)return;const ks=path.split('.');if(typeof v==='string'&&/^-?\d+$/.test(v)&&/^(rep|px|i|v|v2)$/.test(ks[ks.length-1]))v=+v;let o=p;for(let i=0;i<ks.length-1;i++){o=o[ks[i]];if(o==null)return}const k=ks[ks.length-1];o[k]=v}
+function set(path,v){const p=P3();if(!p)return;const ks=path.split('.');if(typeof v==='string'&&/^-?\d+$/.test(v)&&/^(rep|px|i|v|v2|oi|w|sp|dn|gl)$/.test(ks[ks.length-1]))v=+v;let o=p;for(let i=0;i<ks.length-1;i++){o=o[ks[i]];if(o==null)return}const k=ks[ks.length-1];o[k]=v}
 function add(k){const p=P3();if(p[k].length>=cap(k))return;const D={tb:{n:'',it:[]},tp:{t:'',x:'',a:[10,80],o:[{t:'',e:{},l:''},{t:'',e:{},l:''}]},np:{n:'',ic:'🙂',rl:'friend',ps:'warm',b:'',px:-1},ru:{k:'fame',op:'>=',v:100,k2:'',op2:'>=',v2:0,d:'tp',i:0,rep:0},og:{n:'',ic:'🌱',d:'',e:{},ed:''},px:'0'.repeat(256)};p[k].push(JSON.parse(JSON.stringify(D[k])));rd()}
 function del(k,i){const p=P3();p[k].splice(i,1);rd()}
 function topt(i,j,how){const p=P3(),t=p.tp[i];if(!t)return;if(how==='add'&&t.o.length<3)t.o.push({t:'',e:{},l:''});if(how==='del'&&t.o.length>2)t.o.splice(j,1);rd()}
@@ -111,8 +111,13 @@ function secWg(){const p=P3(),w=p.wg;return`<h4>🏆 เป้าหมายช
 function secPc(){const p=P3();return`<h4>⏱️ จังหวะเรื่อง</h4><p class="pvSub">เรื่องจากแท็บลึก (แม่แบบ ตัวละคร) โผล่บ่อยแค่ไหน</p><div class="pvTw">${[['slow','🐢 ช้า ละเมียด'],['norm','🚶 ปกติ'],['fast','🏃 เร็ว ถี่']].map(([k,n])=>`<button type="button" class="${(p.pc||'norm')===k?'on':''}" onclick="_pv3.set('pc','${k}');_pv3.rd()">${n}</button>`).join('')}</div>
  <h4>🎛️ เหตุการณ์พื้นฐานของเกม</h4><p class="pvSub">ลดเรื่องทั่วไปของเกมลง เพื่อให้เรื่องของคุณเด่นขึ้น เช่น โลกสืบสวนไม่อยากให้มีเรื่องฝึกวิชาบ่อย · <b>${p.bf==null?100:p.bf}%</b></p>
  <input type="range" min="20" max="100" step="10" value="${p.bf==null?100:p.bf}" oninput="_pv3.set('bf',+this.value);this.previousElementSibling.querySelector('b').textContent=this.value+'%'" style="width:100%">`}
-function secOg(){const p=P3();return`<h4>🧬 ต้นกำเนิดให้เลือกตอนเกิด ${cnt('og')}</h4><p class="pvSub">เผ่า อาชีพ ชนชั้น หรืออะไรก็ได้ แต่ละแบบมีค่าตั้งต้นและตอนจบของตัวเอง</p>
- ${p.og.map((o,i)=>`<div class="p3Bx"><div class="p3Row">${inp(`og.${i}.ic`,o.ic,'🌱',4,'52px')}${inp(`og.${i}.n`,o.n,'ชื่อ เช่น ลูกครึ่งเอลฟ์',20,'50%')}<button type="button" class="p3X" onclick="_pv3.del('og',${i})">✕</button></div>${inp(`og.${i}.d`,o.d,'คำอธิบายสั้นๆ',60)}${effEd(`og.${i}.e`,o.e)}${inp(`og.${i}.ed`,o.ed,'ตอนจบของต้นกำเนิดนี้',80)}</div>`).join('')}${addB('og','ต้นกำเนิด')}`}
+const OM={pick:['🙋','ให้ผู้เล่นเลือก','เห็นทุกแบบแล้วเลือกเอง'],rand:['🎲','สุ่มให้','ชะตาเลือกให้ตามความหายาก'],roll:['🎰','สุ่ม + ทอยใหม่ 2 ครั้ง','ไม่ชอบผลแรก ลองดวงได้อีก'],hide:['🎭','สุ่มแบบลับ','ไม่รู้ว่าตัวเองเป็นอะไรจนอายุ 15'],fix:['📌','กำหนดเอง','ทุกคนเกิดแบบเดียวกัน']};
+const RW={1:['⚪','ธรรมดา',60],2:['🔵','หายาก',30],3:['🟡','ตำนาน',10]};
+function secOg(){const p=P3(),om=p.om||'pick',rr=om==='rand'||om==='roll'||om==='hide';return`<h4>🧬 ต้นกำเนิดตอนเกิด ${cnt('og')}</h4><p class="pvSub">เผ่า อาชีพ ชนชั้น หรืออะไรก็ได้ แต่ละแบบมีค่าตั้งต้นและตอนจบของตัวเอง</p>
+ <p class="pvSub"><b>วิธีได้กำเนิด</b></p><div class="p3Om">${Object.entries(OM).map(([k,o])=>`<button type="button" class="${om===k?'on':''}" onclick="_pv3.set('om','${k}');_pv3.rd()"><b>${o[0]} ${o[1]}</b><small>${o[2]}</small></button>`).join('')}</div>
+ ${om==='fix'&&p.og.length?`<div class="p3Row">ทุกคนเกิดเป็น ${sel('oi',p.oi|0,Object.fromEntries(p.og.map((o,i)=>[i,(o.ic||'🌱')+' '+(o.n||'ต้นกำเนิด '+(i+1))])))}</div>`:''}
+ ${rr&&p.og.length?`<p class="pvSub">ความหายาก: ⚪ ธรรมดา 60 · 🔵 หายาก 30 · 🟡 ตำนาน 10 (น้ำหนักสุ่ม)</p>`:''}
+ ${p.og.map((o,i)=>`<div class="p3Bx"><div class="p3Row">${inp(`og.${i}.ic`,o.ic,'🌱',4,'52px')}${inp(`og.${i}.n`,o.n,'ชื่อ เช่น ลูกครึ่งเอลฟ์',20,'50%')}<button type="button" class="p3X" onclick="_pv3.del('og',${i})">✕</button></div>${inp(`og.${i}.d`,o.d,'คำอธิบายสั้นๆ',60)}${effEd(`og.${i}.e`,o.e)}${inp(`og.${i}.ed`,o.ed,'ตอนจบของต้นกำเนิดนี้',80)}${rr?`<div class="p3Row">ความหายาก ${sel(`og.${i}.w`,o.w||1,Object.fromEntries(Object.entries(RW).map(([k,v])=>[k,v[0]+' '+v[1]])))}</div>`:''}</div>`).join('')}${addB('og','ต้นกำเนิด')}`}
 function secPx(){const p=P3();if(PXI>=p.px.length)PXI=Math.max(0,p.px.length-1);const s=p.px[PXI];return`<h4>🎨 วาดพิกเซล 16×16 ${cnt('px')}</h4><p class="pvSub">ใช้เป็นหน้าตัวละครประจำโลก · แตะหรือลากเพื่อวาด</p>
  ${p.px.length?`<div class="p3Row">${p.px.map((x,i)=>`<button type="button" class="p3PxT${i===PXI?' on':''}" onclick="_pv3.pxSel(${i})">${pxImg(x,28)||'⬜'} ${i+1}</button>`).join('')}<button type="button" class="p3X" onclick="_pv3.del('px',${PXI})">✕ ลบรูปนี้</button></div>
  <div class="p3Pal">${PAL.map((c,i)=>`<button type="button" class="${i===PXC0?'on':''}" style="background:${c||'transparent'}" onclick="_pv3.pxCol(${i})" aria-label="สี ${i}">${i?'':'⌫'}</button>`).join('')}</div>
@@ -149,6 +154,24 @@ function tag(){try{const m=document.querySelector('.pvEdM');if(!m)return;if(!m.q
 function secDash(){const i=lvI(),nx=LV[i+1];const bar=nx?Math.round((PL-LV[i][0])/(nx[0]-LV[i][0])*100):100;
  return`<h4>📈 แผงผู้สร้าง</h4><div class="p3Lv"><b>${LV[i][1]}</b> · ยอดเล่นรวม ${PL}${nx?` · อีก ${nx[0]-PL} ครั้งถึง ${nx[1]}`:' · ระดับสูงสุดแล้ว'}<div class="p3Bar"><i style="width:${bar}%"></i></div><small>ระดับสูงขึ้น = ช่องตาราง แม่แบบ ตัวละคร กฎ ต้นกำเนิด และรูปพิกเซลเพิ่มขึ้น</small></div>
  ${MY==null?'<p class="pvSub">กำลังโหลดโลกของคุณ…</p>':MY.length?`<div class="p3My">${MY.map(w=>`<button type="button" onclick="_pv.view('${esc(w.c)}')"><b>${esc(w.n)}</b><small>🎮 เล่น ${w.pl|0} · 🏁 จบ ${w.fin|0} · ❤️ ${w.lk|0}${w.pl?` · จบครบ ${Math.round((w.fin|0)/(w.pl|0)*100)}%`:''}</small></button>`).join('')}</div><p class="pvSub">แตะโลกเพื่อดูสถิติเต็ม: คนตายตรงไหน เลือกตอนจบไหน และอารมณ์ของคนเล่น</p>`:'<p class="pvSub">ยังไม่มีโลกที่เปิดแล้ว</p>'}`}
+// ================================================================ 🖼️ กรอบโลก VIP (x.fx · เซิร์ฟเวอร์ตรวจตามระดับ sanFx)
+const FXA={shine:[1,'✨','ประกายวิ่ง'],pulse:[1,'💗','เรืองแสงเต้น'],fire:[2,'🔥','เปลวไฟ'],snow:[2,'❄️','หิมะโปรย'],meteor:[2,'☄️','ดาวตก'],mist:[2,'🌫️','หมอกลอย'],leaf:[2,'🍃','ใบไม้ร่วง'],bolt:[2,'⚡','สายฟ้า'],custom:[3,'🎨','ออกแบบเอง']};
+const PEM={fire:'🔥',snow:'❄️',meteor:'☄️',leaf:'🍃'};const TBG=['','🏮','🏯','👑'];
+const tr=()=>{try{return PV().tier()|0}catch(e){return 0}};const hx=v=>/^#[0-9a-f]{6}$/i.test(v||'');
+function fxHtml(P){try{const f=P&&P.x&&P.x.fx;const t=P&&P.tr|0;let h=t>=1?`<span class="p3Tb">${TBG[Math.min(3,t)]}</span>`:'';if(!f||!f.a||!FXA[f.a])return h?`<div class="p3Ax">${h}</div>`:'';
+ const c1=hx(f.c1)?f.c1:(hx(P.col)?P.col:'#d4a017'),c2=hx(f.c2)?f.c2:c1,c3=hx(f.c3)?f.c3:c2,sp=[0,7,4.5,2.6][f.sp|0||2],dn=[0,5,9,14][f.dn|0||2];
+ const em=f.a==='custom'?(f.em||'✨'):PEM[f.a];let pt='';if(em){for(let i=0;i<dn;i++){const l=(i*97+13)%100,d=-((i*1.37)%sp).toFixed(2),z=(12+(i*7)%10);pt+=`<i style="left:${l}%;animation-delay:${d}s;font-size:${z}px">${esc(em)}</i>`}}
+ return`<div class="p3Ax p3A_${f.a}${f.gl?' p3Gl':''}${c2!==c1?' p3Gr':''}" style="--a1:${c1};--a2:${c2};--a3:${c3};--sp:${sp}s"><div class="p3Ar"></div>${pt}${h}</div>`}catch(e){return''}}
+function fxSec(){const F=FF();if(!F)return'';F.x=F.x||{};const f=F.x.fx||{},t=tr(),lk=n=>t<n?` <span class="p3Lk" onclick="event.stopPropagation();_pv.lock(${n})">🔒 ${['','🏮 ผู้สนับสนุน','🏯 ผู้สนับสนุนพิเศษ','👑 ผู้ก่อตั้ง'][n]}</span>`:'';
+ return`<h4>🖼️ กรอบโลก (สำหรับผู้สนับสนุน)</h4><p class="pvSub">ทุกคนเห็นกรอบนี้ตอนเลื่อนหาโลก ในหน้าปก และหน้าเปิดโลก · ตกแต่งอย่างเดียว ไม่มีผลกับการเล่น</p>
+ <div class="p3Om p3Fx">${Object.entries(FXA).map(([k,o])=>`<button type="button" class="${f.a===k?'on':''}${t<o[0]?' lk':''}" onclick="${t<o[0]?`_pv.lock(${o[0]})`:`_pv3.fxSet('a','${f.a===k?'':k}')`}"><b>${o[1]} ${o[2]}</b><small>${['','🏮 ผู้สนับสนุนขึ้นไป','🏯 ผู้สนับสนุนพิเศษขึ้นไป','👑 ผู้ก่อตั้ง'][o[0]]}</small></button>`).join('')}</div>
+ ${f.a?`<div class="p3Bx"><div class="p3Row">🎨 สีหลัก <input type="color" value="${hx(f.c1)?f.c1:'#d4a017'}" onchange="_pv3.fxSet('c1',this.value)">${t>=2?`ไล่สี <input type="color" value="${hx(f.c2)?f.c2:'#c8553d'}" onchange="_pv3.fxSet('c2',this.value)">`:lk(2)}${t>=3?`สีที่ 3 <input type="color" value="${hx(f.c3)?f.c3:'#7a4fb3'}" onchange="_pv3.fxSet('c3',this.value)">`:lk(3)}</div>
+  <div class="p3Row">⏩ ความเร็ว ${[1,2,3].map(v=>`<button type="button" class="p3Ch${(f.sp|0||2)===v?' on':''}" onclick="_pv3.fxSet('sp',${v})">${['','🐢','🚶','🏃'][v]}</button>`).join('')} · ✨ ความหนาแน่น ${[1,2,3].map(v=>`<button type="button" class="p3Ch${(f.dn|0||2)===v?' on':''}" onclick="_pv3.fxSet('dn',${v})">${['','น้อย','กลาง','มาก'][v]}</button>`).join('')}</div>
+  ${t>=3?`<div class="p3Row">🌟 เรืองแสงรอบกรอบ <button type="button" class="p3Ch${f.gl?' on':''}" onclick="_pv3.fxSet('gl',${f.gl?0:1})">${f.gl?'เปิด':'ปิด'}</button>${f.a==='custom'?` · อนุภาค <input value="${esc(f.em||'✨')}" maxlength="4" style="width:60px" onchange="_pv3.fxSet('em',this.value)">`:''}</div>`:`<div class="p3Row">🌟 เรืองแสง + ออกแบบอนุภาคเอง${lk(3)}</div>`}</div>`:''}`}
+function fxSet(k,v){const F=FF();if(!F)return;F.x.fx=F.x.fx||{};if(k==='a'&&!v){F.x.fx=null;return rd()}F.x.fx[k]=v;rd()}
+// เล่นแอนิเมชันเฉพาะกรอบที่อยู่บนจอ
+let IO=null;function fxWatch(){try{if(!('IntersectionObserver'in window))return;IO=IO||new IntersectionObserver(es=>es.forEach(e=>{const on=e.isIntersecting;if(e.target.classList.contains('p3On')!==on)e.target.classList.toggle('p3On',on)}));document.querySelectorAll('.p3Ax:not([data-io])').forEach(el=>{el.dataset.io=1;IO.observe(el)})}catch(e){}}
+setInterval(fxWatch,1200);
 function sec(){if(!P3())return'';if(MY==null)loadMine(()=>{try{const m=document.querySelector('.pvEdM[data-s="p3"]');if(m)rd()}catch(e){}});
  return`<div class="p3W">${secDash()}${secEx()}${secTb()}${secNp()}${secWg()}${secRu()}${secOg()}${secPc()}${secPx()}${secMap()}</div>`}
 function quick(op){return`<details class="p3Qd"${op?' open':''}><summary>⚡ สร้างใน 1 นาที (ตอบ 5 ข้อ)</summary>${secQuick()}</details>`}
@@ -186,12 +209,18 @@ function rules(){const K=K3();if(!K)return false;const s=st(),a=S.age|0;for(let 
   if(s.done[lk]&&!r.rep)continue;if(r.rep&&s.ly[lk]!=null&&a-s.ly[lk]<5)continue;if(!cmp(sv(r.k),r.op,+r.v||0))continue;if(r.k2&&!cmp(sv(r.k2),r.op2,+r.v2||0))continue;
   let ok=false;if(r.d==='tp')ok=fireTp(r.i|0);else if(r.d==='np')ok=meet(r.i|0);else if(r.d==='ev'){try{ok=PV().runEv(K,r.i|0)}catch(e){}}
   if(ok){s.done[lk]=1;s.ly[lk]=a;return true}}return false}
-function origin(){const K=K3();if(!K)return;const L=(K.x.p3.og||[]).filter(o=>o.n);if(!L.length)return;const s=st();if(s.og>=0)return;
+function origin(){const K=K3();if(!K)return;const p=K.x.p3,L=(p.og||[]).filter(o=>o.n);if(!L.length)return;const s=st();if(s.og>=0||s.ogh!=null)return;const om=p.om||'pick';
+ const wp=()=>{const T=L.reduce((a,o)=>a+RW[o.w||1][2],0);let r=Math.random()*T;for(const o of L){r-=RW[o.w||1][2];if(r<=0)return o}return L[0]},rar=o=>{const w=RW[o.w||1];return`${w[0]} ${w[1]}`};
+ const ap=(o,pre)=>{s.og=p.og.indexOf(o);lg(`${pre||'🧬 คุณเกิดมาเป็น'}<b>${esc(o.n)}</b>${o.d?' — '+esc(o.d):''}${(o.w|0)>=3?' <b>🟡 ตำนาน!</b>':(o.w|0)===2?' 🔵 หายาก':''}${effT(o.e)}`,'myth');if((o.w|0)>=3)try{M().isl&&M().isl({ic:o.ic||'🟡',h:'กำเนิดระดับตำนาน',t:o.n})}catch(e){}};
+ if(om==='fix'){const o=p.og[p.oi|0]&&p.og[p.oi|0].n?p.og[p.oi|0]:L[0];return ap(o,'📌 ทุกคนในโลกนี้เกิดมาเป็น')}
+ if(om==='rand')return ap(wp(),'🎲 ชะตาสุ่มให้คุณเกิดเป็น');
+ if(om==='hide'){const o=wp();s.ogh=p.og.indexOf(o);lg('🎭 ชะตากำเนิดของคุณถูกปิดไว้ จะรู้ก็ต่อเมื่ออายุ 15','myth');return}
+ if(om==='roll'){let left=2;const show=o=>choice('🎰 ผลสุ่มกำเนิด',`${esc(o.ic||'🌱')} <b>${esc(o.n)}</b> · ${rar(o)}${o.d?'<br>'+esc(o.d):''}`,[{_my:1,t:'✅ รับชะตานี้',f(){ap(o)}}].concat(left>0?[{_my:1,t:`🎲 ทอยใหม่ (เหลือ ${left})`,s:'ผลใหม่อาจแย่กว่าเดิม',f(){left--;setTimeout(()=>{try{show(wp())}catch(e){}},350)}}]:[]));return show(wp())}
  choice('🧬 คุณเกิดมาเป็น…','โลกนี้มีหลายต้นทาง เลือกต้นกำเนิดของชีวิตนี้',L.map(o=>({_my:1,t:`${esc(o.ic||'🌱')} ${esc(o.n)}`,s:esc(o.d||''),f(){s.og=K.x.p3.og.indexOf(o);lg(`🧬 คุณเกิดมาเป็น<b>${esc(o.n)}</b>${o.d?' — '+esc(o.d):''}${effT(o.e)}`,'myth')}})))}
 function goalChk(){const K=K3();if(!K)return;const w=K.x.p3.wg,s=st();if(!w||!w.c||!w.c.length||s.won||s.lost)return;const a=S.age|0;
  if(w.c.every(c=>cmp(sv(c.k),c.op,+c.v||0))){s.won=1;lg(`🏆 <b>เป้าหมายสำเร็จ: ${esc(w.n)}</b>${w.ok?' — '+esc(w.ok):''}${effT({fame:40,karma:5})}`,'myth');try{M().isl&&M().isl({ic:'🏆',h:'เป้าหมายสำเร็จ',t:w.n})}catch(e){}}
  else if(w.by&&a>w.by){s.lost=1;lg(`⌛ <b>ทำไม่ทัน: ${esc(w.n)}</b>${w.no?' — '+esc(w.no):''}`,'myth')}}
-function yearRun(){const K=K3();if(!K)return;const p=K.x.p3,s=st(),a=S.age|0;goalChk();const pm=({slow:.6,fast:1.6})[p.pc]||1;try{if(M()&&M().busy())return}catch(e){}
+function yearRun(){const K=K3();if(!K)return;const p=K.x.p3,s=st(),a=S.age|0;goalChk();if(s.ogh!=null&&a>=15){const o=p.og[s.ogh];s.ogh=null;if(o){s.og=p.og.indexOf(o);lg(`🎭 <b>ชะตาที่ถูกปิดไว้เปิดออก</b> — คุณคือ<b>${esc(o.n)}</b>${(o.w|0)>=3?' <b>🟡 ตำนาน!</b>':(o.w|0)===2?' 🔵 หายาก':''}${o.d?' · '+esc(o.d):''}${effT(o.e)}`,'myth')}return}const pm=({slow:.6,fast:1.6})[p.pc]||1;try{if(M()&&M().busy())return}catch(e){}
  if(rules())return;const np=(p.np||[]).map((n,i)=>n.n?i:-1).filter(i=>i>=0);
  if(np.length&&a>=6&&Math.random()<.18*pm)return void meet(np[Math.random()*np.length|0]);
  const tp=(p.tp||[]).map((t,i)=>t.t&&a>=((t.a||[])[0]|0)&&a<=((t.a||[])[1]==null?120:t.a[1])?i:-1).filter(i=>i>=0);
@@ -227,8 +256,27 @@ try{const c=document.createElement('style');c.id='pv3css';c.textContent=`
 .p3Qd{border:1px solid #d4a01766;border-radius:10px;padding:8px 10px;margin:8px 0}.p3Qd summary{cursor:pointer;font-weight:700}.p3Qd label{display:flex;flex-direction:column;gap:3px;margin:6px 0;font-size:13px}.p3Qd .p3QGo{margin-top:8px;width:100%}
 .p3W .p3PtL{font-size:12px;display:flex;align-items:center;gap:4px}.p3W .p3Ck{border:1px solid #c8553d88;background:#c8553d14;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.6;margin:6px 0}.p3W .p3Ck.ok{border-color:#3f8f6b88;background:#3f8f6b14}
 .p3Lg{font-size:12px;opacity:.85;margin:0 0 6px}.p3Tg{display:inline-block;font-size:11px;font-weight:600;border-radius:6px;padding:1px 6px;vertical-align:middle}.p3Tg.m{background:#3f8f6b33;color:#9fe0bf}.p3Tg.n{background:#ffffff14;color:#cfc8bb}
+#modal .p3Om{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:6px 0}#modal .p3Om button{text-align:left;border:1px solid #ffffff22;background:#ffffff08;color:inherit;border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:2px}#modal .p3Om button.on{border-color:#d4a017;background:#d4a0171c}#modal .p3Om button.lk{opacity:.55}#modal .p3Om small{font-size:11.5px;opacity:.7}
+#modal .p3Ch{border:1px solid #ffffff22;background:none;color:inherit;border-radius:8px;padding:4px 9px;cursor:pointer;font:inherit;font-size:12.5px}#modal .p3Ch.on{border-color:#d4a017;background:#d4a0171c}.p3Lk{font-size:11.5px;opacity:.8;cursor:pointer;border:1px dashed #ffffff44;border-radius:6px;padding:1px 6px}
+.p3Ax{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit;z-index:1}.p3Ax .p3Tb{position:absolute;right:6px;bottom:4px;font-size:15px;filter:drop-shadow(0 1px 2px #000a)}
+.p3Ax .p3Ar{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--a1)}.p3Ax.p3Gr .p3Ar{box-shadow:none;padding:2px;background:linear-gradient(135deg,var(--a1),var(--a2),var(--a3),var(--a1));background-size:300% 300%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:p3kGr calc(var(--sp)*2) linear infinite}
+.p3Ax.p3Gl{box-shadow:inset 0 0 18px color-mix(in srgb,var(--a1) 55%,transparent)}
+.p3Ax>i{position:absolute;top:-20px;font-style:normal;opacity:0;animation:p3kFall var(--sp) linear infinite}
+.p3A_fire>i{top:auto;bottom:-18px;animation-name:p3kRise}.p3A_meteor>i{animation-name:p3kMet}.p3A_leaf>i{animation-name:p3kLeaf}
+.p3A_shine::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,color-mix(in srgb,var(--a1) 45%,#fff0),transparent);animation:p3kShine var(--sp) ease-in-out infinite}
+.p3A_pulse .p3Ar{animation:p3kPulse var(--sp) ease-in-out infinite}
+.p3A_mist::after{content:'';position:absolute;inset:-20%;background:radial-gradient(40% 30% at 30% 60%,color-mix(in srgb,var(--a1) 35%,transparent),transparent),radial-gradient(35% 25% at 70% 40%,color-mix(in srgb,var(--a2) 30%,transparent),transparent);animation:p3kMist calc(var(--sp)*2) ease-in-out infinite alternate}
+.p3A_bolt::after{content:'';position:absolute;inset:0;background:color-mix(in srgb,var(--a1) 40%,#fff0);opacity:0;animation:p3kBolt calc(var(--sp)*1.4) steps(1) infinite}
+.p3Ax:not(.p3On),.p3Ax:not(.p3On) *,.p3Ax:not(.p3On)::after{animation-play-state:paused!important}
+@keyframes p3kFall{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.9}100%{transform:translateY(260px) rotate(200deg);opacity:0}}
+@keyframes p3kRise{0%{transform:translateY(0) scale(.8);opacity:0}15%{opacity:.95}100%{transform:translateY(-200px) scale(1.2);opacity:0}}
+@keyframes p3kMet{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(-220px,240px);opacity:0}}
+@keyframes p3kLeaf{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:.9}50%{transform:translate(28px,130px) rotate(140deg)}100%{transform:translate(-10px,260px) rotate(300deg);opacity:0}}
+@keyframes p3kShine{0%{left:-60%}60%,100%{left:130%}}@keyframes p3kPulse{0%,100%{box-shadow:inset 0 0 0 2px var(--a1)}50%{box-shadow:inset 0 0 0 2px var(--a1),inset 0 0 22px var(--a1)}}
+@keyframes p3kMist{to{transform:translate(12%,-6%)}}@keyframes p3kBolt{0%,86%,90%,100%{opacity:0}88%,92%{opacity:1}}@keyframes p3kGr{to{background-position:300% 300%}}
+@media (prefers-reduced-motion:reduce){.p3Ax *,.p3Ax::after{animation:none!important}.p3Ax>i{display:none}}
 .p3Toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99998;background:#1d1a24;color:#f4efe6;border:1px solid #d4a017;border-radius:12px;padding:10px 14px;font-size:14px;max-width:88vw;box-shadow:0 6px 20px #0008}`;document.head.appendChild(c)}catch(e){}
-window._pv3={tag,check,wgSet:v=>{const p=P3();p.wg=v?{n:'',c:[{k:'pt',op:'>=',v:3}],by:0,ok:'',no:''}:null;rd()},wgC:i=>{const w=P3().wg;if(!w)return;if(i<0){if(w.c.length<3)w.c.push({k:'pt',op:'>=',v:1})}else w.c.splice(i,1);rd()},sec,quick,quickGo,set,add,del,topt,rd,exLoad,pxSel:i=>{PXI=i;rd()},pxCol:i=>{PXC0=i;rd()},pxDn,pxMv,pxFill:v=>{const p=P3();if(p.px[PXI]!=null){p.px[PXI]=String(v).repeat(256);rd()}},
+window._pv3={fxHtml,fxSec,fxSet,tag,check,wgSet:v=>{const p=P3();p.wg=v?{n:'',c:[{k:'pt',op:'>=',v:3}],by:0,ok:'',no:''}:null;rd()},wgC:i=>{const w=P3().wg;if(!w)return;if(i<0){if(w.c.length<3)w.c.push({k:'pt',op:'>=',v:1})}else w.c.splice(i,1);rd()},sec,quick,quickGo,set,add,del,topt,rd,exLoad,pxSel:i=>{PXI=i;rd()},pxCol:i=>{PXC0=i;rd()},pxDn,pxMv,pxFill:v=>{const p=P3();if(p.px[PXI]!=null){p.px[PXI]=String(v).repeat(256);rd()}},
  pxFlip:()=>{const p=P3(),s=p.px[PXI];if(!s)return;let o='';for(let y=0;y<16;y++)o+=s.slice(y*16,y*16+16).split('').reverse().join('');p.px[PXI]=o;rd()},
  compose,fireTp,meet,rules,origin,yearRun,notify,lv:()=>({i:lvI(),pl:PL,cap:CAP[lvI()]}),pxURL,EX};
 try{setTimeout(notify,4000)}catch(e){}
