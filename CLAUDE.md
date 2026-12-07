@@ -31,6 +31,12 @@ H.on('menu','ชื่อระบบ',m=>{ ... })             // เปิด�
 - เก็บสถานะใน S ใช้ชื่อที่ไม่ซ้ำ (เช็ค `grep -o "S\.ชื่อ" app.js w/*.js` ก่อน) · เคยชนกันจริงมาแล้ว (S.fx / S.fq)
 - ห้าม `requestAnimationFrame` วนทุกเฟรมถ้าไม่ได้วาดทุกเฟรมจริง → `setTimeout(()=>requestAnimationFrame(f),ms)` (เฟรมว่างทำให้แอนิเมชัน CSS ต้องคำนวณสไตล์ทั้งหน้าใหม่) · ชื่อ `@keyframes` ห้ามซ้ำกับของเดิม · เช็คค่าก่อนเขียน class/attribute/innerHTML ในตัววนเช็ค · ห้ามใช้ `[class*=...]` / `[class^=...]` ที่ตัวแม่ของตัวจับ (เช่น `.x[class*=a] > b`) → ทุกการเปลี่ยน class ทั้งเว็บต้องคำนวณสไตล์ใหม่ ใช้ class ตัวบ่งชี้แทน (ตัวอย่าง `.ccx`)
 
+## มาตรฐาน UI (ใช้ทุกครั้งที่แก้หน้าจอ)
+- skill ใน `.claude/skills/` (จาก jakubkrehel/skills · MIT): `better-interface` ตรวจทั้งหน้าแล้วจัดอันดับ · `better-ui` `better-layout` `better-typography` `better-colors` `better-motion` `better-accessibility` `better-writing` · `break` ทดสอบคอมโพเนนต์ทุกสถานการณ์ (ข้อความยาว จอ 320px ข้อมูลว่าง) · `interface-review` ตรวจเฉพาะส่วนที่แก้
+- ตัวตรวจแบบเรนเดอร์จริง: `node tools/ui/lint.mjs [url]` (sloplint ของ Hallmark กรองเหลือข้อที่ใช้กับเกม: คอนทราสต์ วงโฟกัส reduced-motion ตัวอักษรถูกทับ/ชิดขอบ/เล็กเกิน ป้ายปุ่มตัดบรรทัด) · ครั้งแรก `npm i --prefix tools/ui puppeteer-core`
+- เอกลักษณ์เกม = พิกเซล + อีโมจิเป็นไอคอน + ไทย → ห้ามเปลี่ยนธีม/ฟอนต์ตามรสนิยมแลนดิ้งเพจ · แก้เฉพาะสิ่งที่ผู้เล่นเจอจริง (ปุ่มทับ ลอย อ่านไม่ออก กดไม่ถึง กระตุก)
+- แผนผังโค้ด: `docs/map.html` (สร้างใหม่ด้วย `node tools/map.mjs`)
+
 ## ทดสอบ
 - เซิร์ฟเวอร์ทดสอบ: `python3 -m http.server 8765` ที่ root
 - บอต: `python3 tools/bot/play.py <โลก> <วินาที>` · รวมทุกโลก: `bash tools/gate.sh` · เล่นยาวหาบั๊กลึก: `SEC=150 bash tools/gate.sh` (ผลค้างมีป้าย 🔴 ค้างจริง / 🟡 บอตกดไม่ผ่าน / ⚪ อื่นๆ) · ตัวกันค้างกลาง `w/guard.js` (`_guard.log` ดูว่ากู้อะไรไป)

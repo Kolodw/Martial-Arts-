@@ -1,3 +1,8 @@
 dump.rdb
 *.log
 _br/
+
+# ตัวตรวจ UI
+tools/ui/node_modules/
+tools/ui/hallmark/.hallmark/
+.hallmark/
