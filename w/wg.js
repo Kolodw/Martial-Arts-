@@ -10,11 +10,12 @@ const T=x=>String(x==null?'':x).slice(0,40);
  const X=window._wgX&&window._wgX[wk];let xr=null;try{xr=X?X():null}catch(e){}
  if(xr&&xr.length&&wk!=='mw'){xr.forEach(c=>g.push([c[0],T(c[1]),T(c[2])]))}
  else if(S.beastMode){const m=S.beastMode;g.push(['🐾','สายพันธุ์',T(m.sp)]);try{g.push(['🌟','ขั้นอสูร',T(BL_ST[m.st])])}catch(e){}if(m.el)g.push(['✨','ธาตุ',T(Array.isArray(m.el)?m.el.join(' '):m.el)]);g.push([m.human?'🧑':'🐉','ร่าง',m.human?'แปลงกายเป็นมนุษย์':'ร่างอสูร']);try{g.push(['🏔️','ขั้นพลัง',T(realmLabel().base)])}catch(e){}}
- if(S.mw&&window._mxOf&&!S.mw.sky){const mx=_mxOf(S.mw);if(mx.r)g.push(['🏅','แรงก์/สถานะ',T(mx.r)]);(mx.g||[]).slice(0,6).forEach(c=>g.push([c[0],T(c[1]),T(c[2])]));if(!(mx.g||[]).length&&xr)xr.forEach(c=>g.push([c[0],T(c[1]),T(c[2])]));if(mx.ar)g.push([mx.ar[0],'ตัวตน',T(mx.ar[1])])}
+ if(S.mw&&window._mxOf&&!S.mw.sky){const mx=_mxOf(S.mw);if(mx.r)g.push(['🏅','แรงก์/สถานะ',T(mx.r)]);(mx.g||[]).slice(0,6).forEach(c=>g.push([c[0],T(c[1]),T(c[2])]));if(mx.ar)g.push([mx.ar[0],'ตัวตน',T(mx.ar[1])]);if(xr)xr.forEach(c=>{if(g.length<9)g.push([c[0],T(c[1]),T(c[2])])})}
  else if(S.mw&&S.mw.sky){const K=S.mw.sky;try{g.push(['🌠','ขั้น',T(realmLabel().base)])}catch(e){}if(K.gp!=null)g.push(['🧬','แต้มยีน',fmt(K.gp|0)]);if(K.av)g.push(['👥','ร่างแยก',T(K.av.n||K.av.lv||'มี')])}
  else if(S.ch==='soul'&&S.sv){g.push(['⭕','ระดับจิต',S.sv.lv|0]);try{g.push(['🔮','ดวงจิต',T((S.sv.sp||[]).map(s=>spNow(s).n).join(' · ')||'-')])}catch(e){}g.push(['💍','วงแหวน',(S.sv.rings||[]).length+' วง'])}
  else if(S.rg){g.push(['🔁','รอบย้อนกาล',(S.rg.loop|0)+' รอบ']);if(S.flags&&S.flags.rgFree)g.push(['🕊️','หลุดพ้นวงวน','สำเร็จ'])}
  else if(S.ch==='hell'&&S.hell){g.push(['🔥','ชั้นขุมนรก',S.hell.lv|0]);if(S.hell.cs!=null)g.push(['⛓️','ทัณฑ์ที่ผ่าน',S.hell.cs|0])}
+ try{const Q=S.mw&&S.mw.ngt;if(Q&&(Q.n||Q.on)){const nr=[['🌑','ราตรีนิรันดร์',(Q.n|0)+' ด่านที่รอด'+(Q.end?' · จบแล้ว':'')],['🧩','ชิ้นส่วนความจริง',(Q.clue|0)+'/6'],['🪙','เงินวิญญาณ',fmt(Q.sm|0)]];while(g.length+nr.length>9)g.pop();g.push(...nr)}}catch(e){}
  if(!g.length&&/^(murim|xian|god)$/.test(wk)){try{g.push(['🏔️','ขั้นพลัง',T(realmLabel().base)])}catch(e){}g.push(['🏯','สังกัด',T(S.faction?S.faction.n:'พเนจร')]);const A=(S.arts||[]).slice().sort((a,b)=>(b.b||0)-(a.b||0));g.push(['📜','วิชาที่รู้',A.length+' วิชา']);if(A[0])g.push(['🗡️','วิชาเด่น',T(A[0].n)]);if(S.kalpa&&S.kalpa.n)g.push(['♾️','ก้าวข้ามกัลป์',(S.kalpa.n|0)+' ครั้ง'])}
  if(g.length)d.wg=g.slice(0,9)}catch(e){}return d}}
 // ฝั่งดู: วาดตารางค่าประจำโลก (ชีวิตเก่าที่ไม่มี wg ใช้ข้อมูลเท่าที่มี)

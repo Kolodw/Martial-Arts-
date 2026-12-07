@@ -1690,7 +1690,7 @@ function mxOf(M){
   else if(w==='loop'){const L=S0;
    g=[['🧩','เบาะแส',(L.clue|0)+'/5'],['🧠','ความทรงจำ',n0(v1)],['⌛','ความล้าเวลา',n0(v2)+'/100'],['⏪','ย้อนไปแล้ว',(L.rw|0)+' ครั้ง']];
    l.push('🧩 เก็บเบาะแสได้ '+(L.clue|0)+' จาก 5 ชิ้น (เนื้อหายังเป็นความลับ)');if(L.my)l.push('🧍 คนสำคัญในลูป: '+tx(L.my));l.push('⏪ ย้อนเวลาไปแล้ว '+(L.rw|0)+' ครั้ง');secret=1;}
-  else if(w==='zombie'){const Z=S0,zd=W4.zDef?W4.zDef(M,Z):0;
+  else if(w==='zombie'){const Z=S0,zd=W4.zDef&&Array.isArray(Z.com)?W4.zDef(M,Z):0;
    g=[['🏘️','คนในที่พัก',(Z.com||[]).length+' คน'],['🥫','เสบียง',n0(Z.sup)],['🛡️','ป้องกัน',n0(zd)],['☣️','เสี่ยงติดเชื้อ',n0(v2)+'/100']];
    (Z.com||[]).slice(0,8).forEach(c=>l.push((ROLEN[c.r]||'🧑')+' '+tx(c.n)));if(!(Z.com||[]).length)l.push('🧍 อยู่คนเดียว');l.push('🥫 เสบียงเหลือ '+n0(Z.sup));}
  }
