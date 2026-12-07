@@ -1401,7 +1401,7 @@ function side(){try{const M=window._mbGet&&window._mbGet(),o=document.getElement
  if(!s){s=document.createElement('div');s.className='mbSide';W.appendChild(s)}if(s._h!==h){s._h=h;s.innerHTML=h}}catch(e){}}
 
 // ---------- 🧑‍🎨 สร้างตัวละคร/สร้างเอง: แผงสรุป + แสดงตัวเลือกทุกหมวดพร้อมกัน ----------
-if(typeof lkBody==='function'){const _lb=lkBody;lkBody=function(){if(!DK())return _lb.apply(this,arguments);const t0=C.tab;let out='';try{LK_TABS.forEach(([k,ic,t])=>{C.tab=k;const h=_lb.apply(this,arguments).replace(/^<div class="lktabs">[\s\S]*?<\/div>/,'');if(h.trim())out+=`<div class="lkSec"><div class="lkSh">${ic} ${t}</div>${h}</div>`})}catch(e){console.error(e)}finally{C.tab=t0}return out||_lb.apply(this,arguments)}}
+if(typeof lkBody==='function'){const _lb=lkBody;lkBody=function(){if(!DK())return _lb.apply(this,arguments);const t0=C.tab;let out='';try{LK_TABS.forEach(([k,ic,t])=>{if(window.lkModern&&lkModern()&&k==='set')return;C.tab=k;const h=_lb.apply(this,arguments).replace(/^<div class="lktabs">[\s\S]*?<\/div>/,'');if(h.trim())out+=`<div class="lkSec"><div class="lkSh">${ic} ${t}</div>${h}</div>`})}catch(e){console.error(e)}finally{C.tab=t0}return out||_lb.apply(this,arguments)}}
 function crSide(){try{const c=document.getElementById('create');if(!c)return;let s=document.getElementById('crSide');if(!DK()){if(s)s.remove();return}
  if(!s){s=document.createElement('div');s.id='crSide';s.className='box';c.appendChild(s)}let L={};try{L=lkFromC()}catch(e){}
  const sw=(n,v)=>v?`<div class="crSw"><i style="background:${v}"></i>${n}</div>`:'';const st=(document.getElementById('crStep')||{}).textContent||'',ti=(document.getElementById('crTitle')||{}).textContent||'';
