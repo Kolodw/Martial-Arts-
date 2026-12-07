@@ -146,7 +146,7 @@ H.on('year','pv7',()=>{const p=act();if(!p)return;const s=S._p7,a=S.age|0;
  else if(p.npc.length&&a>=6&&Math.random()<.09)T_(()=>npcEv());
  else if(p.fac.length&&s.fc>=0&&a>=15&&Math.random()<.08)T_(()=>facEv());
  else if(p.rlg&&p.rlg.hunt&&s.dv<=-3&&Math.random()<.1)T_(()=>huntEv());
- if(p.ins&&(s.il||[]).length&&Math.random()<.06){const x=rp(s.il);lg(`🪨 ${L('คุณเจอจารึกบนหิน','You find words carved in stone')}: “${E(x.t)}” — ${E(x.n)}, ${L('อายุ','age')} ${x.a|0}`,'sum')}});
+ if(p.ins&&(s.il||[]).length&&Math.random()<.06){const x=rp(s.il);lg(`🪨 ${L('คุณเจอจารึกบนหิน','You find words carved in stone')}: “${E(x.t)}” — ${E(x.n)}, ${L('อายุ','age')} ${x.a|0}${x.i?` <button type="button" class="p7Rp" aria-label="${L('รายงานข้อความนี้','Report')}" onclick="_pv7.rpI('${E(S.pvK.c)}','${E(x.i)}',this,0)">🚩</button>${T_(()=>ADM.ok)||T_(()=>S.pvK.mine)?` <button type="button" class="p7Rp" aria-label="ซ่อน" onclick="_pv7.rpI('${E(S.pvK.c)}','${E(x.i)}',this,1)">🛡️</button>`:''}`:''}`,'sum')}});
 
 function run(e){const p=PX(),s=S._p7;if(!p)return;const R={heir,sec:secEv,feud,curse,rel:relEv,join,dun:dunGo,rit,sk:skEv,bf:bfEv}[e.k];R&&R(e.i,e.st)}
 function heir(i){const f=PX().fam[i];if(!f||!f.hl)return;ask(`${E(f.ic||'🏯')} ${L('ของตกทอด','The heirloom')}`,L(`ผู้อาวุโสของ${E(f.n)}ยื่น「${E(f.hl)}」ให้คุณ "ถึงตาเจ้าแล้ว"`,`The elder of ${E(f.n)} hands you “${E(f.hl)}”: "It's your turn now."`),[{t:L('🙇 รับไว้ด้วยความเคารพ','🙇 Accept with respect'),f(){S._p7.fs+=1;lg(`${E(f.hl)} ${L('อยู่ในมือคุณแล้ว','is yours now')}${eff(mul(f.hb,3))}`,'epic')}},{t:L('💰 แอบเอาไปจำนำ','💰 Pawn it in secret'),f(){S._p7.fs-=2;lg(L('ได้เงินก้อนโต แต่บรรพบุรุษคงไม่ยกโทษ','A fat purse — the ancestors won’t forgive it')+eff({mp:.5,karma:-4}),'')}},{t:L('🙅 ไม่ขอรับ','🙅 Refuse it'),f(){lg(L('คุณอยากเดินทางของตัวเอง','You want your own path')+eff({int:2}),'')}}])}
@@ -278,11 +278,12 @@ H.on('death','pv7',()=>{const k=T_(()=>S&&S.pvK),p=k&&k.x&&N7(k.x.p7),s=S&&S._p7
   e.insertAdjacentHTML('beforeend',`<div class="p7Ins"><label for="p7InT">🪨 ${L('ทิ้งจารึกไว้ให้คนรุ่นหลัง','Leave words for those who come after')}</label><div class="p7InR"><input id="p7InT" maxlength="60" placeholder="${L('ไม่เกิน 60 ตัวอักษร','up to 60 characters')}"><button class="gbtn" onclick="_pv7.ins('${E(k.c)}',${a})">${L('สลัก','Carve')}</button></div></div>`)},500)}});
 function ins(c,a){const el=document.getElementById('p7InT');if(!el)return;const t=el.value.trim();if(t.length<2)return;el.disabled=1;api7('ins',{c,t,a,n:T_(()=>String(S.name||'').slice(0,20))||''}).then(j=>{const b=el.parentNode.querySelector('button');if(b)b.textContent=j&&j.ok?'✅':j&&j.rate?'⏳':'✖'}).catch(()=>{})}
 
-const css=document.createElement('style');css.textContent=`#modal .p7W{grid-column:1/-1}#modal .p7C .p7Cr{display:grid;grid-template-columns:1fr 80px 32px;gap:6px;margin:4px 0}#modal .p7C input{width:100%;box-sizing:border-box}#modal .p6R textarea{width:100%;box-sizing:border-box}
+const css=document.createElement('style');css.textContent=`#modal .p7W{grid-column:1/-1}#modal .p7C .p7Cr{display:grid;grid-template-columns:minmax(0,1fr) 64px 36px;gap:6px;margin:4px 0}#modal .p7C .p7Cr select{min-width:0;width:100%;min-height:36px}#modal .p7C .p7Cr input{min-height:36px}#modal .p7C input{width:100%;box-sizing:border-box}#modal .p6R textarea{width:100%;box-sizing:border-box}
 #p7Sc{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;background:#000d;opacity:0;transition:opacity var(--tx-m,200ms) var(--tx-ez,ease)}#p7Sc.on{opacity:1}
 #p7Sc .p7Card{max-width:min(86vw,420px);text-align:center;padding:24px 20px;color:#f4ecd8}#p7Sc .p7Ic{font-size:64px;line-height:1.2;margin-bottom:12px}#p7Sc p{font-size:18px;line-height:1.6;margin:0 0 14px}#p7Sc small{opacity:.6}
-.p7N{opacity:.75;font-size:.92em}#end .p7Ins{margin:12px 0;padding:10px;border-radius:12px;background:#ffffff08}#end .p7InR{display:flex;gap:6px;margin-top:6px}#end .p7InR input{flex:1;min-width:0}
+.p7N{opacity:.75;font-size:.92em}#feed .p7Rp{background:none;border:0;padding:2px 6px;min-height:28px;opacity:.65;cursor:pointer}#end .p7Ins{margin:12px 0;padding:10px;border-radius:12px;background:#ffffff08}#end .p7InR{display:flex;gap:6px;margin-top:6px}#end .p7InR input{flex:1;min-width:0}
 @media (prefers-reduced-motion:reduce){#p7Sc{transition:none}}`;document.head.appendChild(css);
-window._pv7={sec,set,add,addc,del,fill,panel,ins,SCH,ONE};
+function rpI(c,i,el,h){T_(()=>api('pvw7',{o:h?'hide':'rep',c,i,key:T_(()=>admK())||''})).then(j=>{if(el)el.textContent=j&&j.ok?(h||j.hid?'🙈':'✓'):'✖';if(j&&j.ok&&S._p7)S._p7.il=(S._p7.il||[]).filter(x=>x.i!==i)}).catch(()=>{})}
+window._pv7={rpI,sec,set,add,addc,del,fill,panel,ins,SCH,ONE};
 try{wReady('pv7')}catch(e){}
 })();

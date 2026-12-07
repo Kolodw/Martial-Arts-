@@ -168,6 +168,22 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
   }
   { srv.store.delete('pvrl:pvlore1'); const q0 = await call('pvnew', P('pvlore1', { n: 'โลกมีคำอธิบาย', d: 'x', b: 'murim', f: ['fq_guild'], r: [], x: { lo: 'ย่อหน้าแรก <b>หนา</b>\nบรรทัดต่อ\n\nย่อหน้าสอง www.spam.com\n\n\n\nย่อหน้าสาม' } }));
     const q1 = await call('pvget', P('pvbbb2', { c: q0.j && q0.j.c })); const lo = (q1.j && q1.j.P && q1.j.P.x && q1.j.P.x.lo) || ''; ok(lo.split('\n\n').length === 3 && !/<b>/.test(lo) && /\[ลิงก์\]/.test(lo) && lo.startsWith('ย่อหน้าแรก'), 'คำอธิบายโลกคงย่อหน้า + กรองแท็ก/ลิงก์'); }
+  { let q = await call('pvan', P('pvanx1', { o: 'ev', k: 'bopen' })); ok(q.j && q.j.ok, 'นับเหตุการณ์สถิติได้');
+    await call('pvan', P('pvanx1', { o: 'ev', k: 'bopen' })); await call('pvan', P('pvanx2', { o: 'ev', k: 'bopen' })); await call('pvan', P('pvanx2', { o: 'ev', k: 'btab:deep' }));
+    q = await call('pvan', P('pvanx1', { o: 'ev', k: 'hack<script>' })); ok(q.j && !q.j.ok, 'เหตุการณ์แปลกถูกปฏิเสธ');
+    q = await call('pvan', P('pvanx1', { o: 'st' })); ok(q.j && !q.j.ok, 'คนทั่วไปดูสถิติไม่ได้');
+    q = await call('pvan', P('pvanx1', { o: 'st', key: 'admk' })); const td = q.j && q.j.d && Object.values(q.j.d).find(o => o.bopen); ok(q.j && q.j.ok && td && td.bopen === 2 && td['btab:deep'] === 1, 'แอดมินดูสถิติได้ · คนเดียวกันนับครั้งเดียวต่อวัน');
+    q = await call('pvnew', P('pvrepw1', { n: 'โลกจารึก', d: 'x', b: 'murim', f: ['fq_guild'], r: [], x: { p7: { ins: 1, fam: [{ n: 'หลง' }] } } })); const cw = q.j && q.j.c;
+    await call('pvw7', P('pvrepa1', { c: cw, o: 'ins', t: 'ข้อความแย่ๆ', a: 30, n: 'ก' })); q = await call('pvw7', P('pvrepa1', { c: cw, o: 'state' })); const ii = q.j && q.j.i[0] && q.j.i[0].i; ok(ii, 'จารึกมีรหัสอ้างอิง');
+    for (const u of ['pvrepb1', 'pvrepb2']) await call('pvw7', P(u, { c: cw, o: 'rep', i: ii })); q = await call('pvw7', P('pvrepa1', { c: cw, o: 'state' })); ok(q.j.i.length === 1, 'รายงาน 2 คนยังไม่ซ่อน');
+    q = await call('pvw7', P('pvrepb3', { c: cw, o: 'rep', i: ii })); ok(q.j && q.j.hid, 'รายงานครบ 3 คนซ่อนอัตโนมัติ'); q = await call('pvw7', P('pvrepa1', { c: cw, o: 'state' })); ok(q.j.i.length === 0, 'จารึกที่ถูกซ่อนไม่แสดงแล้ว');
+    q = await call('pvw7', P('pvrepb1', { c: cw, o: 'hide', i: 'abc' })); ok(q.j && !q.j.ok, 'คนทั่วไปกดซ่อนเองไม่ได้');
+    q = await call('pvw7', P('pvrepw1', { c: cw, o: 'hide', i: 'abc' })); ok(q.j && q.j.ok, 'เจ้าของโลกซ่อนจารึกในโลกตัวเองได้');
+    q = await call('pvlib', P('pvlibz1', { o: 'put', ty: 'law', n: 'กฎแย่', by: 'x', d: { n: 'กฎแย่' } })); q = await call('pvlib', P('pvlibz2', { o: 'ls', ty: 'law' })); const li = q.j.L.find(x => x.n === 'กฎแย่').i;
+    q = await call('pvlib', P('pvlibz2', { o: 'hide', ty: 'law', i: li })); ok(q.j && !q.j.ok, 'คนทั่วไปซ่อนคลังไม่ได้');
+    q = await call('pvlib', P('pvlibz2', { o: 'hide', ty: 'law', i: li, key: 'admk' })); ok(q.j && q.j.ok, 'แอดมินซ่อนชิ้นส่วนในคลังได้');
+    q = await call('pvlib', P('pvlibz2', { o: 'ls', ty: 'law' })); ok(!q.j.L.some(x => x.i === li), 'ชิ้นส่วนที่ซ่อนไม่แสดงในคลัง');
+  }
   ok(h.an === 'หมาป่า' && h.hx.length === 1 && h.hx[0].ps === '' && h.hx[0].ol === 'sect', 'ตัวเอกเป็นสัตว์ + ตัวเอกหลายคนถูกตรวจ');
   r = await call('pvw5', P('pvbbb2', { c, o: 'tally', v: { v0_1: 1, v9_0: 1, hack: 1, d0_2: 1, d9_1: 1 } })); ok(r.j && r.j.ok, 'ส่งผลโหวตได้');
   r = await call('pvw5', P('pvbbb2', { c, o: 'tally', v: { v0_1: 1 } })); ok(r.j && r.j.rate, 'โหวตรัวถูกกัน');
