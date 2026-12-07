@@ -44,7 +44,7 @@ async function collect(){
   if(!lp.wkGot&&!lp.wkC)W.push({k:'lpwk',ic:'📦',n:'หีบใหญ่หอชะตา',d:'ทำกระดานครบ 5 วันในสัปดาห์',p:[lp.wk,5],gl:'ดู',go:()=>lpOpen('day')});
   if(lp.nw&&lp.nw.length){const w=lp.nw[0];W.push({k:'nw',ic:w.ic||'🆕',n:'ยังไม่เคยลอง: '+E(w.n),d:'จบชีวิตในโลกนี้ได้ XP พาสปอร์ต'+(lp.nw.length>1?' · ยังเหลืออีก '+(lp.nw.length-1)+' โลก':''),gl:'ดู',go:()=>lpOpen('pp')})}}
  // ลานหมื่นเงา
- if(online&&fn('openOnline')){try{if(!arS||Date.now()-arT>300e3){arS=await api('ar2');arT=Date.now()}}catch(e){}
+ if(false&&online&&fn('openOnline')){try{if(!arS||Date.now()-arT>300e3){arS=await api('ar2');arT=Date.now()}}catch(e){}
   if(arS&&!arS.err){const r=Array.isArray(arS.rule)?arS.rule:null;W.unshift({k:'ar',ic:'⚔️',n:'ลานหมื่นเงา',d:(r?'กฎวันนี้: '+E(r[1])+' — '+E(r[2]):'ดวลเงาผู้เล่นอื่น')+(arS.nw?' · มีคนมาท้า '+arS.nw+' ครั้ง':''),gl:'ไปลาน',go:()=>{closeM();openOnline('arena')}})}}
  // ส่วนเสริมจากระบบอื่น: window._tdX.push(async(R,T,W,o)=>{...}) · รายการใน R ใส่ claim:async()=>'ข้อความ' ให้ ⚡ รับทั้งหมด เรียกได้
  for(const f of (window._tdX||[])){try{await f(R,T,W,{online,alive:alive()})}catch(e){console.error('tdX',e)}}

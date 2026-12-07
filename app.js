@@ -3479,7 +3479,7 @@ async function arenaGo(){if(arenaBusy||!S)return;if(S.arY===S.age&&(S.arN||0)>=3
   if(S.arY!==S.age){S.arY=S.age;S.arN=0}S.arN++;const o=j.o;let a=me.p*(.8+Math.random()*.4),b=o.p*(.8+Math.random()*.4);const win=a>=b;
   if(win){S.fame+=10;joy(3)}else S.hp-=R(5,15);api('arenaRes',{w:win?1:0,n:pname(),on:o.n}).catch(()=>{});
   log(`⚔️ ประลองเงา: ${win?'ชนะ':'แพ้'} <b>${esc(o.n)}</b> (${esc(o.r)} · พลัง ${fmt(o.p)})${win?' · ชื่อเสียง +10':''}`,win?'good':'bad');render();openOnline('arena')}catch(e){toast('เชื่อมต่อไม่ได้')}finally{arenaBusy=false}}
-async function openOnline(tab){tab=tab||'chat';clearInterval(chatT);const tabs=[['chat','💬 แชทโลก'],['live','👁 ดูคนอื่นเล่น'],['board','🏆 ทำเนียบ'],['arena','⚔️ ประลองเงา'],['hall','🏛 หอผู้ก่อตั้ง'],['me','⚙️ ชื่อ']].map(t=>`<button class="tabb ${t[0]===tab?'on':''}" onclick="${t[0]==='live'?'openLiveList()':t[0]==='hall'?'hallOpen(\'online\')':`openOnline('${t[0]}')`}">${t[1]}</button>`).join('');
+async function openOnline(tab){tab=tab||'chat';if(tab==='arena')tab='chat';clearInterval(chatT);const tabs=[['chat','💬 แชทโลก'],['live','👁 ดูคนอื่นเล่น'],['board','🏆 ทำเนียบ'],['hall','🏛 หอผู้ก่อตั้ง'],['me','⚙️ ชื่อ']].map(t=>`<button class="tabb ${t[0]===tab?'on':''}" onclick="${t[0]==='live'?'openLiveList()':t[0]==='hall'?'hallOpen(\'online\')':`openOnline('${t[0]}')`}">${t[1]}</button>`).join('');
  const head=`<button class="xbtn" onclick="clearInterval(chatT);closeM()">✕</button><h3>🌐 ออนไลน์</h3><p class="tag2">${onlineOK?`🟢 ${fmt(onlineN)} คนออนไลน์ · ${fmt(onlineLives)} ชีวิต`:Date.now()<_quotaUntil?'🛠️ ระบบออนไลน์ปิดชั่วคราว':'🔴 ยังเชื่อมต่อเซิร์ฟเวอร์ไม่ได้'}${ONL_HOST(location.hostname)?'':' · ระบบออนไลน์ใช้ได้บนเว็บ 1inanovel.com'}</p><div class="tabs">${tabs}</div>`;
  if(!onlineOK){modal(head+`<p class="tag2">${Date.now()<_quotaUntil?'แชทโลก ทำเนียบ และดูคนอื่นเล่น ปิดชั่วคราว ข้อมูลทั้งหมดยังอยู่ครบ จะกลับมาเร็วๆ นี้ ระหว่างนี้เล่นเกมได้ตามปกติ เซฟในเครื่องปลอดภัย':'ระบบออนไลน์ต้องเปิดฐานข้อมูลก่อน หรือเครือข่ายตอนนี้ใช้ไม่ได้'}</p><button class="gbtn" style="width:100%" onclick="onlinePing().then(()=>openOnline('${tab}'))">ลองใหม่</button>`,'online');return}
  if(tab==='chat'){modal(head+`<div id="chatBox" class="chatbox"><div class="tag2">กำลังโหลด…</div></div><div class="chatin"><input id="chatIn" maxlength="200" placeholder="พิมพ์ข้อความ… (ลิงก์และคำหยาบถูกปิด)" onkeydown="if(event.key==='Enter')chatSend()"><button class="pbtn" onclick="chatSend()">ส่ง</button></div>${S?'<button class="gbtn" style="width:100%;margin-top:6px" onclick="shareLife()">📤 แชร์ชีวิตตอนนี้เข้าแชท</button>':''}<p class="tag2">⚑ รายงานข้อความที่ผิดกฎ · รายงานครบ 5 คนข้อความจะถูกซ่อน</p>`,'online');chatPoll();chatT=setInterval(()=>{if($('modal').dataset.k!=='online'||!$('chatBox'))return clearInterval(chatT);if(!document.hidden)chatPoll()},10000)}
@@ -12484,7 +12484,6 @@ try{TUT.push(
  ['#modal','💥 ปลดปล่อยพลัง','เลือกสถานที่ วิชา และความแรง แล้วกดปลดปล่อย ดูฉาก pixel ตอนพลังถล่ม ได้เกรด F → ∞ ปีละครั้ง',()=>relOpen()],
  ['#modal','💬 ออนไลน์ · แชทโลก','คุยกับผู้เล่นคนอื่น แชร์ชีวิต และดูคนอื่นเล่นสดได้จากแถบด้านบน',()=>openOnline('chat')],
  ['#modal','🏆 ทำเนียบ','ชีวิตที่จบแล้วคะแนนสูงจะขึ้นที่นี่ แยกตามโลก มนุษย์ เซียน เทพ สัตว์อสูร และโหมดท้าทาย · ติดอันดับได้ฉายาและกรอบพิเศษ',()=>openOnline('board')],
- ['#modal','⚔️ ลานประลองหมื่นเงา','สู้กับเงาของผู้เล่นอื่นเพื่อแต้มและลีก · ได้ 🪙 เหรียญลานไปแลกฉายา กรอบ ออร่า และหีบลาน · ทำภารกิจรายวันได้เหรียญเพิ่ม',()=>openOnline('arena')],
  ['.box.top','✨ พร้อมแล้ว!','กด <b>❓ วิธีเล่น</b> ในเมนูเพื่อดูการสอนนี้อีกครั้งได้ทุกเมื่อ ขอให้ชีวิตนี้เป็นตำนาน!'])}catch(e){}
 {const _td=tutDraw;tutDraw=function(){const st=TUT[tutI];
  if(tutI<0||tutI>=TUT.length){tutDraw._pi=-2;if(tutDraw._open){tutDraw._open=0;window._tutQ=0;try{closeM()}catch(e){}}return _td()}
@@ -13410,7 +13409,7 @@ button.errf{box-shadow:0 0 0 2px #e04050!important}
   try{const ls=lastSave();if(ls)L.push(`▶ ${ls.sv.S.name} ยังรอคุณอยู่ — อายุ ${ls.sv.S.age} ปี`)}catch(e){}
   L.push('🏟️ ลานประลองเงา สู้กับเงาของผู้เล่นอื่น เก็บเหรียญแลกฉายา');L.push('🏛️ ประมูลทั่วยุทธภพ ของหายากจากผู้เล่นทั้งแผ่นดิน');return L};
  let nI=0,nT=null;
- function tickNews(){const el=$('tNews');if(!el||!$('title').classList.contains('on'))return;const L=NEWS();if(!L.length)return;nI=(nI+1)%L.length;el.innerHTML=`<span>${esc(L[nI])}</span>`;el.onclick=()=>{const t=L[nI]||'';if(/แชท|คนกำลัง/.test(t))openOnline();else if(/ลาน/.test(t))openOnline('arena');else if(/ประมูล/.test(t))openOnline();else if(/ชะตา/.test(t))goDaily();else if(/รอคุณ/.test(t)){const ls=lastSave();if(ls)loadGame(ls.n)}else openUpdate()}}
+ function tickNews(){const el=$('tNews');if(!el||!$('title').classList.contains('on'))return;const L=NEWS();if(!L.length)return;nI=(nI+1)%L.length;el.innerHTML=`<span>${esc(L[nI])}</span>`;el.onclick=()=>{const t=L[nI]||'';if(/แชท|คนกำลัง/.test(t))openOnline();else if(/ประมูล/.test(t))openOnline();else if(/ชะตา/.test(t))goDaily();else if(/รอคุณ/.test(t)){const ls=lastSave();if(ls)loadGame(ls.n)}else openUpdate()}}
  function build(){const T=$('title');if(!T)return;T.classList.add('redo');
   try{mkDock()}catch(e){console.error('tDock',e);try{jsErrSend('หน้าแรก dock: '+(e&&e.message),e&&e.stack,0,0)}catch(x){}}
   try{
@@ -13429,7 +13428,7 @@ button.errf{box-shadow:0 0 0 2px #e04050!important}
  function mkDock(){
   // A + F: แถบล่าง
   if(!$('tDock'))document.body.insertAdjacentHTML('beforeend',`<div id="tDock"><div class="row"><button class="tcont" id="tCont" style="display:none"></button><button class="tgo" id="tGo"><i>🎲</i> เกิดใหม่</button></div>
-   <div class="nav"><button onclick="goDaily()"><i>📅</i>ชะตาวันนี้</button><button onclick="openBook()"><i>📖</i>สมุดตำนาน</button><button onclick="openOnline('arena')"><i>🏟️</i>ลาน</button><button onclick="openOnline()"><i>🌐</i>ออนไลน์</button><button class="navGd" onclick="window.openGuild?openGuild():toast('กำลังโหลดกลุ่มผู้เล่น… ลองอีกครั้ง')"><i>🛡️</i>กลุ่มผู้เล่น</button><button onclick="openTitleMenu()"><i>☰</i>เมนู</button></div></div>`);
+   <div class="nav"><button onclick="goDaily()"><i>📅</i>ชะตาวันนี้</button><button onclick="openBook()"><i>📖</i>สมุดตำนาน</button><button onclick="openOnline()"><i>🌐</i>ออนไลน์</button><button class="navGd" onclick="window.openGuild?openGuild():toast('กำลังโหลดกลุ่มผู้เล่น… ลองอีกครั้ง')"><i>🛡️</i>กลุ่มผู้เล่น</button><button onclick="openTitleMenu()"><i>☰</i>เมนู</button></div></div>`);
   $('tGo').onclick=function(){this.classList.remove('dspin');void this.offsetWidth;this.classList.add('dspin');setTimeout(()=>{this.classList.remove('dspin');goBirthPick()},520)};
   const ls=lastSave(),tc=$('tCont');if(ls&&tc){tc.style.display='';tc.innerHTML=`<b>▶ เล่นต่อ</b><small>${esc(ls.sv.S.name)} · ${ls.sv.S.age} ปี${ls.sv.S.xian?' ☁️':''}</small>`;tc.onclick=()=>loadGame(ls.n)}else if(tc)tc.style.display='none'}
  window.tRedo=build;
@@ -31560,7 +31559,7 @@ const BIG=[
 
 // ---------- แจ้งเตือนตอนเปิดเกม: มีคนท้าเงาในลานประลองหมื่นเงา (อ่านอย่างเดียว) ----------
 try{(()=>{
-async function arNote(){try{if(!onlineOK||!pid||document.hidden||!LS.get('murim_arU',0))return;if(Date.now()-LS.get('murim_arnT',0)<4*3600*1000)return;LS.set('murim_arnT',Date.now());
+async function arNote(){return;try{if(!onlineOK||!pid||document.hidden||!LS.get('murim_arU',0))return;if(Date.now()-LS.get('murim_arnT',0)<4*3600*1000)return;LS.set('murim_arnT',Date.now());
  const j=await api('ar2n',{});if(!j||!(j.nw>0))return;
  island({big:1,pri:1,ms:10000,ic:'🏟️',h:'เงาคุณถูกท้า',t:`ระหว่างที่คุณไม่อยู่ มีคนมาท้าเงาคุณ ${j.nw} ครั้ง`,d:'แตะเพื่อดูบันทึกและล้างแค้น',act:{t:'ดูลาน',f:()=>{try{openOnline('arena')}catch(e){}}}})}catch(e){}}
 {const _ap=arPage;arPage=async function(){try{LS.set('murim_arU',1)}catch(e){}return _ap.apply(this,arguments)}}
@@ -40278,7 +40277,7 @@ try{setTimeout(()=>{try{wLoad('annal').catch(()=>{})}catch(e){}},3800)}catch(e){
 try{setTimeout(()=>{try{wLoad('hud').catch(()=>{})}catch(e){}},400)}catch(e){console.error('hudStub',e)} /* 🎨 HUD สกินตามโลก (/w/hud.js) */
 try{setTimeout(()=>{try{wLoad('front').catch(()=>{})}catch(e){}},300)}catch(e){console.error('frStub',e)} /* 🏯 หน้าแรกใหม่ ธีมตามโลก (/w/front.js) */
 try{setTimeout(()=>{try{wLoad('hall').catch(()=>{})}catch(e){}},1500)}catch(e){console.error('hallStub',e)} /* 🏯 หอผู้ก่อตั้งใหม่ (/w/hall.js) */
-try{setTimeout(()=>{try{wLoad('arena2').catch(()=>{})}catch(e){}},1700)}catch(e){console.error('ar2Stub',e)} /* ⚔️ ลานหมื่นเงา ภาค 2 (/w/arena2.js) */
+/* ⚔️ ลานหมื่นเงา ถูกเอาออกแล้ว (บอสสั่ง 7 ธ.ค. 2026) */
 try{setTimeout(()=>{try{if(window._wRel&&!window._wRel().soul){const iv=setInterval(()=>{if(wIs('soul')){clearInterval(iv);wLoad('soul2').catch(()=>{})}},3000);return}wLoad('soul2').catch(()=>setTimeout(()=>wLoad('soul2').catch(()=>{}),6000))}catch(e){}},2600)}catch(e){console.error('sv2Stub',e)} /* ⭕ วิญญาณยุทธ์ภาค 2: ขีดปีวงแหวน · บัลลังก์เทพ · สัตว์ผู้เล่น (/w/soul2.js) */
 try{setTimeout(()=>{try{wLoad('store').catch(()=>setTimeout(()=>wLoad('store').catch(()=>{}),5000))}catch(e){}},900)}catch(e){console.error('stStub',e)} /* 💎 ร้านค้าหลักโฉมใหม่ (/w/store.js) */
 

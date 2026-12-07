@@ -2520,7 +2520,7 @@ const TKM=5,TKR=1200e3,rec=()=>LS.get('murim_arlast',null);
 const est=()=>{const r=rec();if(!r)return null;return Math.max(0,Math.min(TKM,(r.n|0)+Math.floor((Date.now()-(r.t||0))/TKR)))};
 const save=n=>LS.set('murim_arlast',{n:Math.max(0,Math.min(TKM,n)),t:Date.now()});
 const inGame=()=>{try{return S&&S.alive&&S.ch!=='short'&&!(S.beastMode&&!S.beastMode.human)&&$('game').classList.contains('on')}catch(e){return false}};
-const need=()=>{const r=rec();return !r?'new':est()>=TKM?'full':''};
+const need=()=>'';const need0=()=>{const r=rec();return !r?'new':est()>=TKM?'full':''};
 window._arNeed=need;
 // ตั๋วในเครื่อง = ค่าประมาณจากครั้งล่าสุดที่เห็นจริง (เซิร์ฟเวอร์เป็นตัวตัดสิน)
 {const _ap=arPage;arPage=async function(){const r=await _ap.apply(this,arguments);try{const j=AR.info;if(j&&j.tk)save(j.tk.n|0);
