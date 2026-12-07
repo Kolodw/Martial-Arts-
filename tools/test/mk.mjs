@@ -78,6 +78,15 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
   ok(r.j && r.j.ok, 'สร้างโลกมีชีวิตได้: ' + JSON.stringify(r.j).slice(0, 80)); const c = r.j && r.j.c; r = await call('pvget', P('pvbbb2', { c })); const X = (r.j && r.j.P && r.j.P.x) || {}, w = X.w5 || {}, h = X.hr || {};
   ok(w.by && w.by[0] === 50 && w.by[1] === 50 && w.cal.length === 1 && w.cal[0].y === 500 && w.tv[0].k1 === '' && w.law[0].p === 'fine' && w.en.n === 'Living', 'โลกมีชีวิต: ค่าถูกตรวจและจำกัด');
   ok(w.dv && w.dv.length === 2 && w.dv[0].ty === 'person' && w.dv[0].y === 500 && w.dv[0].en === 'merge' && w.dv[1].ty === 'me', 'ผู้มาจากมิติอื่นถูกตรวจ');
+  { const P6 = { tl: [{ n: 'ตาทิพย์', r: 'l', p: 300, on: 'kw', kw: 'ไฟ', m: 150, dx: 'cursed', aw: 20, ev: 1 }, { n: 'สอง', on: 'zz' }, { n: 'สาม' }, { n: '' }], sy: { on: 1, n: 'ระบบ', ps: 'evil', an: 2, tw: 'host', q: [{ t: 'ก', k: 'kw', kw: 'x', dl: 99, pn: 'zap' }, { t: 'ข' }, { t: 'ค' }], sh: [{ n: 'ยา', c: 99 }], ln: { hi: 'สวัสดี' } }, ai: { on: 1, n: 'ปู่', pri: 'chaos', en: 'body', al: 1, tr: 500, ln: { ok: 'ดี' } } };
+    let q = await call('pvnew', P('pvfre6', { n: 'โลกพลังฟรี', d: 'x', b: 'murim', f: ['fq_guild'], r: [], x: { p6: P6 } })); ok(q.j && q.j.ok, 'สร้างโลกพลัง (ฟรี) ได้');
+    q = await call('pvget', P('pvbbb2', { c: q.j && q.j.c })); let p = ((q.j && q.j.P && q.j.P.x) || {}).p6 || {};
+    ok(p.tl && p.tl.length === 2 && p.tl[0].on === 'any' && p.tl[0].kw === '' && p.tl[0].m === 0 && p.tl[0].dx === 'none' && p.tl[0].aw === 0 && p.tl[0].p === 100 && p.tl[1].on === 'any', 'พรสวรรค์ฟรี: ตัดลูกเล่น VIP');
+    ok(p.sy && p.sy.an === 1 && p.sy.tw === 'none' && p.sy.sh.length === 0 && p.sy.q.length === 2 && p.sy.q[0].dl === 10 && p.sy.q[0].k === 'any' && !p.sy.ln.hi && p.ai.en === 'open' && !p.ai.al && p.ai.tr === 100, 'ระบบ/AI ฟรี: ตัดลูกเล่น VIP');
+    q = await call('pvnew', P('pvvip6', { key: 'admk', n: 'โลกพลังวีไอพี', d: 'x', b: 'murim', f: ['fq_guild'], r: [], x: { p6: P6 } })); ok(q.j && q.j.ok, 'สร้างโลกพลัง (VIP) ได้');
+    q = await call('pvget', P('pvbbb2', { c: q.j && q.j.c })); p = ((q.j && q.j.P && q.j.P.x) || {}).p6 || {};
+    ok(p.tl.length === 3 && p.tl[0].on === 'kw' && p.tl[0].kw === 'ไฟ' && p.tl[0].m === 150 && p.tl[0].dx === 'cursed' && p.tl[0].aw === 20 && p.tl[0].ev === 1 && p.sy.an === 2 && p.sy.tw === 'host' && p.sy.sh[0].c === 20 && p.sy.ln.hi === 'สวัสดี' && p.ai.en === 'body' && p.ai.al === 1, 'VIP: ลูกเล่นครบ');
+  }
   ok(h.an === 'หมาป่า' && h.hx.length === 1 && h.hx[0].ps === '' && h.hx[0].ol === 'sect', 'ตัวเอกเป็นสัตว์ + ตัวเอกหลายคนถูกตรวจ');
   r = await call('pvw5', P('pvbbb2', { c, o: 'tally', v: { v0_1: 1, v9_0: 1, hack: 1, d0_2: 1, d9_1: 1 } })); ok(r.j && r.j.ok, 'ส่งผลโหวตได้');
   r = await call('pvw5', P('pvbbb2', { c, o: 'tally', v: { v0_1: 1 } })); ok(r.j && r.j.rate, 'โหวตรัวถูกกัน');
