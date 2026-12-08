@@ -4773,6 +4773,9 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       const t = String(b.t || '').slice(0, 80), O = (Array.isArray(b.o) ? b.o : []).slice(0, 8).map(x => String(x || '').slice(0, 40)), p = Math.floor(+b.p);
       if (t.length < 2 || O.length < 2 || !(p >= 0 && p < O.length)) return res.json({ err: 'bad' });
       const K = 'cv:' + hs(t), oh = O.map(hs), mk = 'cvr:' + id + ':' + Math.floor(now / 60000);
+      // 👀 peek: ดูยอดก่อนเลือก (ไม่นับเสียง · จำกัด 60 ครั้ง/นาที/คน) — w/qol4.js เปิดเมื่อผู้เล่นเปิดสวิตช์เอง
+      if (b.peek) { const pk = 'cvp:' + id + ':' + Math.floor(now / 60000); const rp = await pipe([['INCR', pk], ['EXPIRE', pk, 120]]); if (+((rp && rp[0] && (rp[0].result ?? rp[0])) || 0) > 60) return res.json({ err: 'rate' });
+        const v = (await cmd('HMGET', K, ...oh)) || []; return res.json({ c: oh.map((_, i) => +(v[i] || 0)) }) }
       const r0 = await pipe([['INCR', mk], ['EXPIRE', mk, 120]]); const n0 = +((r0 && r0[0] && (r0[0].result ?? r0[0])) || 0);
       const ops = []; if (n0 <= 40) ops.push(['HINCRBY', K, oh[p], 1], ['EXPIRE', K, 90 * 86400]); ops.push(['HMGET', K, ...oh]);
       const r = await pipe(ops); const last = r[r.length - 1]; const v = (last && (last.result ?? last)) || [];

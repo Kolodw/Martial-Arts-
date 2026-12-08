@@ -123,5 +123,5 @@ const st=D.createElement('style');st.id='qolCss';st.textContent=`
 `;D.head.appendChild(st);
 window._qol={liteTg(){try{const v=LS.get('murim_lite','auto');const n=v==='on'?'off':v==='off'?'auto':'on';if(window.setLite)setLite(n);closeM();setTimeout(()=>{try{openMenu()}catch(e){}},120)}catch(e){}},pinPick,pinT,bmOpen,resume,pkTog:()=>{LSs('murim_qpkOn',pkOn()?0:1);try{toast(pkOn()?'🏷️ จำตัวเลือกชาติก่อน: เปิด':'🏷️ จำตัวเลือกชาติก่อน: ปิด')}catch(e){}try{closeM();openMenu()}catch(e){}},PK:()=>PK};
 })()}catch(e){console.error('qol.js',e)}
-try{setTimeout(()=>{try{wLoad('qol2').then(()=>wLoad('qol3'))}catch(e){}},300)}catch(e){}
+try{setTimeout(()=>{try{wLoad('qol2').then(()=>wLoad('qol3')).then(()=>wLoad('qol4'))}catch(e){}},300)}catch(e){}
 try{wReady('qol')}catch(e){}

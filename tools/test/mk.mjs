@@ -264,6 +264,8 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
   let r = (await call('cv', P(A, { t: 'เจอโจรกลางทาง', o, p: 0 }))).j; ok(Array.isArray(r.c) && r.c[0] === 1 && r.c[1] === 0, 'cv: นับยอดตัวเลือก ' + JSON.stringify(r));
   r = (await call('cv', P(B, { t: 'เจอโจรกลางทาง', o: ['หนี', 'ช่วย', 'รอ'], p: 1 }))).j; ok(r.c[0] === 0 && r.c[1] === 2, 'cv: ลำดับตัวเลือกสลับก็นับถูก (ผูกกับชื่อตัวเลือก)');
   ok((await call('cv', P(A, { t: 'x', o: ['a'], p: 0 }))).j.err === 'bad', 'cv: ตัวเลือกเดียวไม่นับ');
+  r = (await call('cv', P(A, { t: 'เจอโจรกลางทาง', o: ['หนี', 'ช่วย', 'รอ'], p: 0, peek: 1 }))).j; ok(Array.isArray(r.c) && r.c[0] === 0 && r.c[1] === 2, 'cv peek: อ่านยอดได้ ' + JSON.stringify(r));
+  r = (await call('cv', P(A, { t: 'เจอโจรกลางทาง', o: ['หนี', 'ช่วย', 'รอ'], p: 0, peek: 1 }))).j; ok(r.c[1] === 2 && r.c[0] === 0, 'cv peek: ไม่นับเสียงเพิ่ม');
   r = (await call('wv', P(A, { op: 'vote', w: 'murim', o: 1 }))).j; ok(r.w && r.w.murim.now[1] === 1 && r.mine === 1, 'wv: โหวตได้ ' + JSON.stringify(r.w && r.w.murim));
   r = (await call('wv', P(A, { op: 'vote', w: 'murim', o: 0 }))).j; ok(r.w.murim.now[0] === 0 && r.w.murim.now[1] === 1 && r.mine === 1, 'wv: โหวตซ้ำไม่นับ/เปลี่ยนไม่ได้');
   r = (await call('wv', P(B, { op: 'get', w: 'murim' }))).j; ok(r.mine === null && r.wk && r.pw && r.wk !== r.pw, 'wv get: ยังไม่โหวต + มีสัปดาห์นี้/ก่อน');
