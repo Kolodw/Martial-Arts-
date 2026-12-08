@@ -76,7 +76,7 @@ let MAP={};try{fetch('/itm/map.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{
 const icon=it=>{const m=MAP[it.id];if(m)return`<i class="itmIc" style="background-image:url(/itm/itm${m[0]}.webp);background-position:${(m[1]%8)/7*100}% ${((m[1]/8|0))/11*100}%"></i>`;return`<span class="itmE">${it.ic}</span>`};
 // ---- หน้าจอ ----
 let css=0;const CSS=()=>{if(css)return;css=1;const s=document.createElement('style');s.textContent=`#modal[data-k="itm"] .itmR{display:flex;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid #ffffff12}
-#modal[data-k="itm"] .itmIc{flex:0 0 34px;height:34px;background-size:800% 1200%;image-rendering:pixelated}#modal[data-k="itm"] .itmE{flex:0 0 34px;font-size:24px;text-align:center}
+#modal[data-k="itm"] .itmIc{flex:0 0 34px;height:34px;background-size:800% 1200%}#modal[data-k="itm"] .itmE{flex:0 0 34px;font-size:24px;text-align:center}
 #modal[data-k="itm"] .itmT{flex:1;min-width:0}#modal[data-k="itm"] .itmT b{display:block}#modal[data-k="itm"] .itmT small{display:block;opacity:.75;font-size:12px}
 #modal[data-k="itm"] .itmA{display:flex;gap:4px;flex:0 0 auto}#modal[data-k="itm"] .itmA button{padding:5px 9px}#modal[data-k="itm"] .itmTb{display:flex;gap:6px;margin:6px 0}#modal[data-k="itm"] .itmTb button{flex:1}`;document.head.appendChild(s)};
 window.itmOpen=function(tab){if(!S||!S.alive)return;CSS();const s=st(),P=pool(),t=tab||'bag';const bk=LSg('murim_itmBook',{})||{};

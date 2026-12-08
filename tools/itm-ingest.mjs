@@ -20,7 +20,7 @@ for g in L:
   im=Image.open(f).convert('RGBA');W,H=im.size;cw,ch=W/4,H/4
   for k,iid in enumerate(g['ids']):
     c=im.crop((int((k%4)*cw),int((k//4)*ch),int((k%4+1)*cw),int((k//4+1)*ch)))
-    bb=c.getbbox()
+    bb=c.getchannel('A').point(lambda v:255 if v>40 else 0).getbbox()
     if bb:
       c=c.crop(bb);s=max(c.size);sq=Image.new('RGBA',(s,s),(0,0,0,0));sq.paste(c,((s-c.size[0])//2,(s-c.size[1])//2));c=sq
     c=c.resize((56,56),Image.LANCZOS);t=Image.new('RGBA',(64,64),(0,0,0,0));t.paste(c,(4,4),c);cells.append((iid,t))
@@ -40,7 +40,7 @@ for iid,t in cells:
     if ci>=96: n+=1;ci=0
     else: ci+=1
   sheet(n).paste(t,((ci%8)*64,(ci//8)*64));mp[iid]=[n,ci];used.setdefault(n,set()).add(ci);ci+=1
-for k,im in sheets.items(): im.save(os.path.join(root,'itm','itm%d.webp'%k),'WEBP',lossless=True)
+for k,im in sheets.items(): im.save(os.path.join(root,'itm','itm%d.webp'%k),'WEBP',quality=85,method=6)
 json.dump(mp,open(mp_path,'w'))
 print('นำเข้า',len(cells),'ชิ้น · ชีต',sorted(sheets),'· มีรูปรวม',len(mp))
 `;
