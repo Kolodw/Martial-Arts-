@@ -7,6 +7,8 @@ const W = new Set(['murim', 'xian', 'god', 'mw', 'sky', 'soul', 'beast']), PH = 
 const EK = new Set(['pw', 'hp', 'mp', 'fame', 'karma', 'int', 'cha']);
 const all = [], err = [], warn = [];
 const MG = new Set((fs.readFileSync(path.join(root, 'w/wmg.js'), 'utf8').match(/^ (\w+):\{n:'/gm) || []).map(x => x.trim().split(':')[0]));
+// มินิเกมแดนเทพ (godx2/godx3 ลงทะเบียนแบบ G2.ชื่อ={n:…}) ใช้กับ fx:'gdmg'
+const GMG = new Set(['w/godx2.js', 'w/godx3.js'].flatMap(f => { try { return (fs.readFileSync(path.join(root, f), 'utf8').match(/G2\.(\w+)=\{n:'/g) || []).map(x => x.slice(3).split('=')[0]) } catch (e) { return [] } }));
 const ctx = { setTimeout() {}, setInterval() {}, H: { on() {}, filter() {} }, EVD: { pack(n, l) { for (const e of l) all.push(Object.assign({ _p: n }, e)) } }, wReady() {}, window: {}, console };
 vm.createContext(ctx);
 const files = fs.readdirSync(path.join(root, 'w')).filter(f => /^evp-.*\.js$/.test(f) && /EVD\.pack\(/.test(fs.readFileSync(path.join(root, 'w', f), 'utf8'))); // ชุดที่ไม่ใช้ EVD.pack (evp-bev ฯลฯ) มีตัวอ่านของตัวเอง
@@ -42,7 +44,8 @@ for (const e of all) {
     if (!o.t) err.push(`${e.id}: ${w} ไม่มีข้อความ`); scChk(e, o.sc, w); scReal(e, o.sc, w, allText(e)); phChk(e, o.t, w); phChk(e, o.log, w + ' log'); effChk(e, o.e, w);
     if (o.chance) { if (!Array.isArray(o.chance) || o.chance.length < 3) err.push(`${e.id}: ${w} chance ไม่ครบ`); else { effChk(e, o.chance[1], w + ' ผลสำเร็จ'); effChk(e, o.chance[2], w + ' ผลพลาด'); if (o.chance.length < 5) warn.push(`${e.id}: ${w} chance ไม่มี log สำเร็จ/พลาด (จะขึ้นแค่ชื่อตัวเลือก)`); phChk(e, o.chance[3], w); phChk(e, o.chance[4], w) } }
     if (o.fx === 'mg') { const m = o.mg || {}; if (!MG.has(m.id)) err.push(`${e.id}: ${w} มินิเกม "${m.id}" ไม่มีใน w/wmg.js`); effChk(e, m.win, w + ' มินิเกมผ่าน'); effChk(e, m.lose, w + ' มินิเกมพลาด'); phChk(e, m.wl, w); phChk(e, m.ll, w); if (!m.wl || !m.ll) warn.push(`${e.id}: ${w} มินิเกมไม่มีข้อความผล`) }
-    if (o.fx && !['mg', 'san', 'okset', 'strike', 'hum'].includes(o.fx) && !/_evfx\.|_evfx\[|\.(\w+)=\(ctx/.test('')) warn.push(`${e.id}: ${w} fx "${o.fx}" — ตรวจว่ามีตัวจัดการใน window._evfx`)
+    if (o.fx === 'gdmg') { if (!GMG.has(o.mg)) err.push(`${e.id}: ${w} มินิเกมแดนเทพ "${o.mg}" ไม่มีใน godx2/godx3`); for (const [k, r] of [['ok', o.ok], ['ng', o.ng]]) { if (!r) { warn.push(`${e.id}: ${w} gdmg ไม่มีผล ${k}`); continue } effChk(e, r.e, `${w} ${k}`); phChk(e, r.log, `${w} ${k}`); if (r.next) { if (!ids.has(r.next[0])) err.push(`${e.id}: ${w} ${k} ภาคต่อชี้ไป ${r.next[0]} ที่ไม่มี`); pointed.add(r.next[0]) } } }
+    if (o.fx && !['mg', 'gdmg', 'san', 'okset', 'strike', 'hum'].includes(o.fx) && !/_evfx\.|_evfx\[|\.(\w+)=\(ctx/.test('')) warn.push(`${e.id}: ${w} fx "${o.fx}" — ตรวจว่ามีตัวจัดการใน window._evfx`)
     for (const nx of [o.next, o.nextF]) if (nx) { if (!ids.has(nx[0])) err.push(`${e.id}: ${w} ภาคต่อชี้ไป ${nx[0]} ที่ไม่มี`); pointed.add(nx[0]) } });
 }
 for (const e of all) if (e.root && !pointed.has(e.id)) warn.push(`${e.id}: เป็นภาคต่อ (root) แต่ไม่มีเรื่องไหนชี้มา`);
