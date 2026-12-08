@@ -43116,3 +43116,8 @@ try{setTimeout(()=>{try{wLoad('chtidy').catch(()=>{})}catch(e){}},2500)}catch(e)
 // BLOCK 391: 📦 ของสะสมตามโลก ~1,000 ชิ้น (w/itm.js + w/itm-a/m/x.js) — ร้าน/ดรอป/หลักไมล์ · ผลจากตารางสมดุลเดียว · ปุ่มในกระเป๋าทุกโลก
 // ============================================================
 try{setTimeout(()=>wLoad('itm').catch(()=>setTimeout(()=>wLoad('itm').catch(()=>{}),5000)),1600)}catch(e){console.error('block391',e)}
+
+// ============================================================
+// BLOCK 392: 💬 แชท: รีแอคชัน + @ชื่อ (w/chatx.js · ไม่ห่อ chatRender)
+// ============================================================
+try{setTimeout(()=>{try{wLoad('chatx').catch(()=>{})}catch(e){}},3000)}catch(e){console.error('block392',e)}

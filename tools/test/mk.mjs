@@ -330,6 +330,15 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
   r = (await call('lkget', P('jdl666', {}))).j; ok(r.c === 10, 'lkget เห็นตั๋วที่ซื้อด้วยหยก');
   ok((await call('jdgift', P('jdl777', { k: 'lk1' }))).j.err === 'item', 'jdgift: ตั๋วล็อกให้เป็นของขวัญไม่ได้');
 }
+{ // 😂 รีแอคชันแชท
+  await call('say', P('chx111', { n: 'ทดสอบ', x: 'สวัสดีทุกคน' }));
+  let r = (await call('chat', null)).j; const mi = r.m && r.m.length ? r.m[r.m.length - 1].i || r.m[0].i : ''; ok(!!mi, 'chat: มีข้อความให้กด');
+  r = (await call('chre', P('chx222', { i: mi, e: '😂' }))).j; ok(r.ok && r.re['😂'] === 1, 'chre: กดได้');
+  { const so = require_net().connect(port, '127.0.0.1', () => so.write('*2\r\n$3\r\nDEL\r\n$11\r\nchrl:chx222\r\n')); await new Promise(z => setTimeout(() => { so.end(); z() }, 80)) } // redis ปลอมไม่หมดอายุ → ลบตัวกันกดรัวเอง
+  r = (await call('chre', P('chx222', { i: mi, e: '🔥' }))).j; ok(r.ok && !r.re['😂'] && r.re['🔥'] === 1, 'chre: เปลี่ยนอีโมจิ = ย้ายเสียง ' + JSON.stringify(r));
+  ok((await call('chre', P('chx333', { i: mi, e: '💩' }))).j.err === 'bad', 'chre: อีโมจินอกรายการไม่รับ');
+  r = (await call('chat', null)).j; const m = r.m.find(x => x.i === mi); ok(m && m.re && m.re['🔥'] === 1, 'chat: ส่งยอดรีแอคชันมาด้วย');
+}
 console.log = _log;
 console.log(fail ? `❌ ทดสอบตลาด/เซิร์ฟเวอร์ไม่ผ่าน ${fail}/${n}` : `✅ ทดสอบตลาด/เซิร์ฟเวอร์ ${n} ข้อผ่าน`);
 srv.close(); process.exit(fail ? 1 : 0);

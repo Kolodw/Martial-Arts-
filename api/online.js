@@ -2804,10 +2804,23 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       const log = (r[k] || []).map(jp).filter(Boolean);
       return res.json({ days: out, log });
     }
+    if (a === 'chre') { // 😂 กดรีแอคชันข้อความแชท · คนละ 1 ครั้งต่อข้อความ (เปลี่ยนอีโมจิได้ = ย้ายเสียง)
+      if (req.method !== 'POST' || !okId(id)) return res.status(400).json({ err: 'id' });
+      const RX = ['👍', '😂', '😮', '😢', '🔥', '❤️'], mi = String(b.i || '').replace(/[^a-z0-9]/gi, '').slice(0, 24), e = String(b.e || '');
+      if (!mi || !RX.includes(e)) return res.json({ err: 'bad' });
+      if (!(await cmd('SET', 'chrl:' + id, 1, 'NX', 'EX', 1))) return res.json({ err: 'rate' });
+      const uk = 'chru:' + mi + ':' + id, old = await cmd('GET', uk); if (old === e) return res.json({ ok: 1, same: 1 });
+      const raw = await cmd('HGET', 'chrx', mi); let o = {}; try { o = JSON.parse(raw || '{}') || {} } catch {}
+      if (old && o[old]) { o[old]--; if (o[old] <= 0) delete o[old] } o[e] = (o[e] | 0) + 1;
+      await pipe([['HSET', 'chrx', mi, JSON.stringify(o)], ['SET', uk, e, 'EX', 86400 * 10]]);
+      try { if (+(await cmd('HLEN', 'chrx')) > 600) { const keep = new Set(((await cmd('LRANGE', 'chat', 0, 199)) || []).map(jp).filter(Boolean).map(m => m.i)); const ks = (await cmd('HKEYS', 'chrx')) || []; const del = ks.filter(k => !keep.has(k)); if (del.length) await cmd('HDEL', 'chrx', ...del.slice(0, 500)) } } catch (e2) {}
+      return res.json({ ok: 1, re: o }) }
     if (a === 'chat') {
       const [list, hidden] = await pipe([['LRANGE', 'chat', 0, 79], ['SMEMBERS', 'chat:hidden']]);
       const hs = new Set(hidden || []);
       const ms = (list || []).map(jp).filter(Boolean).filter(m => !hs.has(m.i));
+      // 😂 รีแอคชัน (w/chatx.js): chrx = HASH msgId → {"👍":3,...}
+      try { const ids = ms.map(m => m.i).filter(Boolean); if (ids.length) { const rv = await cmd('HMGET', 'chrx', ...ids); ms.forEach(m => { const k = ids.indexOf(m.i); if (k >= 0 && rv && rv[k]) { try { m.re = JSON.parse(rv[k]) } catch {} } }) } } catch (e) {}
       const pus = [...new Set(ms.map(m => m.pu).filter(Boolean))];
       const pv = pus.length ? await cmd('HMGET', 'prof', ...pus) : [];
       const p = {}; pus.forEach((u, i) => { if (pv[i]) { try { p[u] = JSON.parse(pv[i]) } catch {} } });
