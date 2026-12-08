@@ -4,6 +4,7 @@
 //     เกมหยุด · เหตุการณ์รอตอบแต่ไม่ขึ้น · คิวเหตุการณ์ของชีวิตเก่าค้าง · ทะลุฟ้าดาราติดด่าน (_skyUnstick) · หน้าต่างค้าง
 //  2) 🐞 แจ้งบั๊กแนบข้อมูลเอง: โลก/ขั้น/เป้าหมาย/เหตุการณ์ค้าง/ออโต้/จอ/error ล่าสุด (ไม่มีข้อมูลส่วนตัว) ต่อหน้า bugInfo เดิม
 //  3) 🤖 ออโต้ฉลาดขึ้น (LS murim_autoCfg): เลี่ยงตัวเลือกเสี่ยง · หยุดเมื่อเจอเหตุการณ์สำคัญ · หยุดเมื่อเงินลดต่ำกว่า X% · สรุปตอนหยุด
+//     + หยุดเมื่อเลือดต่ำ/ครบ N ปี/เหตุการณ์หายาก (H.filter choice)/มีลูก/คนสำคัญจากไป · แยกค่าต่อโลก (murim_autoCfgW) · กดค้างปุ่ม 🤖 = ตั้งค่า
 //  4) 🏬 ร้านสมบัติ: กล่อง "⭐ คุ้มสำหรับคุณตอนนี้" (คิดจากผลจริงต่อเงินที่มี + สิ่งที่ขาด)
 //  5) ⭐ ดาวเหนือนิรันดร์ (แดนเทพชั้นสูงสุด): เป้าหมายใหม่ในแผง 🎯 · สถิติข้ามชาติ murim_ovs · ดาวใหม่ = +1 แต้มเส้นทางชะตา
 // ============================================================
@@ -52,21 +53,37 @@ function diag(){try{const L=[`🌍 ${WK()}${S&&S.ch&&S.ch!=='normal'?' · โห
 setInterval(()=>{try{const t=$$('bugTx');if(!t||t.dataset.dg)return;t.dataset.dg=1;const p=document.createElement('p');p.className='tag2';p.style.margin='4px 0';p.innerHTML='📎 แนบข้อมูลเกมให้อัตโนมัติ: โลก ขั้น เป้าหมาย เหตุการณ์ที่ค้าง และ error ล่าสุด · ไม่มีข้อมูลส่วนตัว — เขียนแค่ว่าเกิดอะไรขึ้นก็พอ';t.insertAdjacentElement('afterend',p)}catch(e){}},800);
 
 // ---------- 3) ออโต้ฉลาดขึ้น ----------
-const AK='murim_autoCfg',AC=()=>Object.assign({risk:1,money:50,sum:1},LSG(AK,{})||{},{stop:!LSG('murim_fa',0)?1:0});
+// ⚙️ ค่าตั้ง: ส่วนกลาง (murim_autoCfg) + แยกเฉพาะโลก (murim_autoCfgW[ชื่อโลก] เมื่อ on=1)
+const AK='murim_autoCfg',AKW='murim_autoCfgW';
+const DEF={risk:1,money:50,sum:1,hp:30,yrs:0,rare:1,kid:0,loss:1};
+const ACW=()=>{try{const W=LSG(AKW,{})||{};const w=W[WK()];return w&&w.on?w:null}catch(e){return null}};
+const AC=()=>Object.assign({},DEF,LSG(AK,{})||{},ACW()||{},{stop:!LSG('murim_fa',0)?1:0});
 const IMP=/แต่งงาน|ขอแต่ง|ทะลวง|ทัณฑ์|ฉากจบ|ฟ้าสุดท้าย|สืบทอด|ภารกิจชาตินี้|ประตู|รอยแยก|เลือกโลก|ทางแยก|ทายาท|หลงยุค|แปลงกาย/;
 const RISK=/เสี่ยง|ดวลจริง|ตาย|อันตราย|เดิมพัน/;
+const DIED=/เสียชีวิต|จากไป|สิ้นใจ|สิ้นลม|ตายจาก|ลาโลก/;
 let AS=null;
-function aStart(){lastBig='';AS={a:S.age,p:total(),m:S.money||0,k:S.karma||0,f:S.fame||0,h:S.maxHp||0,ev:[],t:Date.now(),why:''}}
-function aStop(why){const c=AC();if(AS&&why)AS.why=why;if(typeof auto!=='undefined'&&auto){auto=false;try{render()}catch(e){}}if(why)try{island({big:1,pri:1,ic:'🤖',h:'ออโต้หยุดให้แล้ว',t:why,kind:'gold',ms:5000})}catch(e){}const A=AS;AS=null;if(c.sum&&A&&alive()&&S.age-A.a>=2)setTimeout(()=>aSum(A),why?1200:300)}
+const kidsN=()=>{try{return(S.children||[]).length}catch(e){return 0}};
+function aStart(){lastBig='';AS={a:S.age,p:total(),m:S.money||0,k:S.karma||0,f:S.fame||0,h:S.maxHp||0,kids:kidsN(),sp:S.spouse&&S.spouse.n||'',ev:[],lost:[],t:Date.now(),why:'',pend:''}}
+function aStop(why){const c=AC();if(AS&&why)AS.why=why;if(typeof auto!=='undefined'&&auto){auto=false;try{render()}catch(e){}}if(why)try{island({big:1,pri:1,ic:'🤖',h:'ออโต้หยุดให้แล้ว',t:why,kind:'gold',ms:5000,act:{t:'⚙️ ตั้งค่า',f:()=>aOpen()}})}catch(e){}const A=AS;AS=null;if(c.sum&&A&&alive()&&S.age-A.a>=2)setTimeout(()=>aSum(A),why?1200:300)}
 function aSum(A){try{if(!A||!alive())return;const d=(x,y,f)=>{const v=x-y;return`<b style="color:${v>=0?'#5ad87a':'#ff7a7a'}">${v>=0?'+':'−'}${f(Math.abs(v))}</b>`};
- const html=`<button class="xbtn" onclick="closeM()">✕</button><h3>🤖 ระหว่างออโต้เกิดอะไรขึ้น</h3>${A.why?`<p class="aWhy">⏸ ${E(A.why)}</p>`:''}
+ const kids=(S.children||[]).slice(A.kids).map(k=>k&&k.n).filter(Boolean),sp=S.spouse&&S.spouse.n&&S.spouse.n!==A.sp?S.spouse.n:'';
+ const ppl=[sp&&`💍 คู่ครอง: <b>${E(sp)}</b>`,kids.length&&`👶 ลูกใหม่: <b>${kids.map(E).join(', ')}</b>`,A.lost.length&&`🕯️ จากไป: <b>${A.lost.slice(-6).map(E).join(', ')}</b>`].filter(Boolean);
+ const pend=()=>{try{return choice._cur&&!(modalOpen&&$$('modal').dataset.k==='choice')}catch(e){return false}};
+ const html=()=>`<button class="xbtn" onclick="closeM()">✕</button><h3>🤖 ระหว่างออโต้เกิดอะไรขึ้น</h3>${A.why?`<p class="aWhy">⏸ ${E(A.why)}</p>`:''}
+ ${pend()?`<button class="pbtn aGo" onclick="closeM();setTimeout(()=>{try{choice._min=false;choiceShow()}catch(e){}},60)">📩 ไปเลือกเรื่องที่รออยู่</button>`:''}
  <div class="aGr"><div>⏳ ผ่านไป<b>${N(S.age-A.a)} ปี</b></div><div>⚔️ พลังรวม${d(total(),A.p,N)}</div><div>💰 เงิน${d(S.money||0,A.m,v=>fmtM(v))}</div><div>☯️ กรรม${d(S.karma||0,A.k,N)}</div><div>📣 ชื่อเสียง${d(S.fame||0,A.f,N)}</div><div>❤️ เลือดสูงสุด${d(S.maxHp||0,A.h,N)}</div></div>
- ${A.ev.length?`<h5>📜 เรื่องสำคัญ</h5><ul class="aEv">${A.ev.slice(-12).map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
- <p class="tag2">ปิดสรุปนี้ได้ที่ 🤖 ตั้งค่าออโต้</p>`;
- const show=()=>{if(!alive())return;if(choice._cur||modalOpen)return setTimeout(show,1500);modal(html,'autosum')};show()}catch(e){console.error('aSum',e)}}
-{const _ta=toggleAuto;toggleAuto=function(){const was=auto;const r=_ta.apply(this,arguments);try{if(!was&&auto&&alive()){aStart();if(!LSG('murim_autoTip',0)){LSS('murim_autoTip',1);setTimeout(()=>{try{island({ic:'🤖',h:'ออโต้แบบใหม่',t:'เลี่ยงตัวเลือกเสี่ยง · หยุดเมื่อเจอเรื่องสำคัญ · มีสรุปตอนกลับมา — ตั้งค่าได้ที่ ☰ → 🤖',ms:5000})}catch(e){}},900)}}else if(was&&!auto)aStop('')}catch(e){}return r}}
-// เก็บเรื่องสำคัญระหว่างออโต้
-{const _lg=log;log=function(t,c){try{if(AS&&auto&&(c==='myth'||c==='epic'||c==='bad')){const x=strip(t).slice(0,110);if(x&&AS.ev[AS.ev.length-1]!==x){AS.ev.push(E(x));if(AS.ev.length>40)AS.ev.shift()}}}catch(e){}return _lg.apply(this,arguments)}}
+ ${ppl.length?`<h5>👥 ผู้คน</h5><div class="aPp">${ppl.map(x=>`<div>${x}</div>`).join('')}</div>`:''}
+ ${A.ev.length?`<h5>📜 เรื่องสำคัญ <small class="tag2">แตะเพื่อดูในบันทึกชีวิต</small></h5><ul class="aEv">${A.ev.slice(-12).map(x=>`<li><button type="button" class="aEvB" onclick="aLog(${x.a|0})"><b class="px">${x.a|0}</b> ${x.t}</button></li>`).join('')}</ul>`:''}
+ <p class="tag2">ปรับได้ที่ <a href="#" onclick="closeM();aOpen();return false">🤖 ตั้งค่าออโต้</a> · กดค้างปุ่ม 🤖 ก็เปิดได้</p>`;
+ const show=()=>{if(!alive())return;if(modalOpen)return setTimeout(show,1500);modal(html(),'autosum')};show()}catch(e){console.error('aSum',e)}}
+window.aLog=a=>{try{closeM();openLifeLog();setTimeout(()=>{try{window._llD&&_llD(Math.floor(a/10)*10)}catch(e){}},60)}catch(e){}};
+{const _ta=toggleAuto;toggleAuto=function(){const was=auto;const r=_ta.apply(this,arguments);try{if(!was&&auto&&alive()){aStart();if(!LSG('murim_autoTip',0)){LSS('murim_autoTip',1);setTimeout(()=>{try{island({ic:'🤖',h:'ออโต้แบบใหม่',t:'เลี่ยงตัวเลือกเสี่ยง · หยุดเมื่อเจอเรื่องสำคัญ · มีสรุปตอนกลับมา — กดค้างปุ่ม 🤖 เพื่อตั้งค่า',ms:5000})}catch(e){}},900)}}else if(was&&!auto)aStop('')}catch(e){}return r}}
+// เก็บเรื่องสำคัญ + คนที่จากไประหว่างออโต้
+{const _lg=log;log=function(t,c){try{if(AS&&auto&&(c==='myth'||c==='epic'||c==='bad')){const x=strip(t).slice(0,110);if(x&&(!AS.ev.length||AS.ev[AS.ev.length-1].r!==x)){AS.ev.push({r:x,t:E(x),a:S.age});if(AS.ev.length>40)AS.ev.shift()}
+  if(c==='bad'&&DIED.test(x)&&!/คุณ(?:ตาย|เสียชีวิต|สิ้นใจ)/.test(x)){const nm=whoIn(x);if(nm&&!AS.lost.includes(nm)){AS.lost.push(nm);if(AC().loss&&!AS.pend)AS.pend=`${nm} จากไป`}}}}catch(e){}return _lg.apply(this,arguments)}}
+// ชื่อคนสำคัญที่อยู่ในบรรทัด (คู่ครอง ลูก พ่อแม่ อาจารย์ เพื่อนร่วมรุ่น)
+function whoIn(x){try{const L=[];if(S.spouse&&S.spouse.n)L.push(S.spouse.n);(S.children||[]).forEach(k=>k&&k.n&&L.push(k.n));try{(peers||[]).forEach(p=>p&&p.name&&L.push(p.name))}catch(e){}
+ const n=L.find(n=>n&&n.length>=2&&x.includes(n));if(n)return n;const m=/(พ่อ|แม่|บิดา|มารดา|อาจารย์|ศิษย์พี่|ศิษย์น้อง|ภรรยา|สามี|ลูกชาย|ลูกสาว|ปู่|ย่า|ตา|ยาย)/.exec(x);return m?m[1]:''}catch(e){return''}}
 // เลี่ยงตัวเลือกเสี่ยง (ถ้ามีทางที่ปลอดภัยกว่า) — ใช้ระบบ noFate เดิม: ออโต้/ชะตาจะไม่เลือกให้
 {const _c=choice;choice=function(title,text,opts){try{if(typeof auto!=='undefined'&&auto&&AC().risk&&Array.isArray(opts)&&opts.length>1){const rk=o=>o&&RISK.test(strip((o.t||'')+' '+(o.s||'')));if(opts.some(o=>o&&!rk(o)&&!o.skip&&!o.noFate)&&opts.some(rk))opts=opts.map(o=>rk(o)&&!o.noFate?Object.assign({},o,{_risk:1}):o)}}catch(e){}return _c.call(this,title,text,opts)};Object.keys(_c).forEach(k=>{try{choice[k]=_c[k]}catch(e){}})}
 // ⚠️ เดิมใช้ noFate → ระบบเดิมถือว่าเป็น "เรื่องสำคัญ" ออโต้เลยหยุดแทบทุกคำถาม · ตอนนี้แค่ซ่อนตัวเลือกเสี่ยงชั่วคราวตอนชะตา/ออโต้เลือก
@@ -75,16 +92,42 @@ function aSum(A){try{if(!A||!alive())return;const d=(x,y,f)=>{const v=x-y;return
 // หยุดเมื่อเจอเรื่องสำคัญ = ระบบเดิม murim_fa=0 (afBig) · ออโต้ถูกปิดจากทางไหนก็ตาม → โชว์สรุป
 let lastBig='';{const _cs=choiceShow;choiceShow=function(){try{const c=choice._cur;if(c&&IMP.test(strip(c.title)))lastBig=strip(c.title).slice(0,40)}catch(e){}return _cs.apply(this,arguments)}}
 setInterval(()=>{try{if(AS&&!(typeof auto!=='undefined'&&auto))aStop(lastBig?`เจอเหตุการณ์สำคัญ “${lastBig}” ให้คุณเลือกเอง`:'')}catch(e){}},1200);
-// หยุดเมื่อเงินลดลงมาก
-{const _py=passYear;passYear=function(){const r=_py.apply(this,arguments);try{const c=AC();if(AS&&auto&&alive()&&c.money>0&&AS.m>1000&&(S.money||0)<AS.m*c.money/100)aStop(`เงินลดเหลือต่ำกว่า ${c.money}% ของตอนเริ่มออโต้`)}catch(e){}return r}}
-function aOpen(){const c=AC(),row=(k,on,t,d)=>`<div class="wsC"><div><b>${t}</b><br><small>${d}</small></div><button class="sysb" onclick="aSet('${k}',${on?0:1})">${on?'✅ เปิด':'ปิด'}</button></div>`;
+// ✨ เหตุการณ์หายาก (เหตุการณ์ข้อมูลที่เกิดครั้งเดียว/โอกาส ≤2%) → หยุดก่อนออโต้เลือกให้ (ใช้จุดเกาะกลาง ไม่ห่อเพิ่ม)
+try{H.filter('choice','help-auto-rare',a=>{try{const X=window._pxe&&_pxe.C;if(AS&&auto&&AC().rare&&X&&X.evRare&&Date.now()-X.evT<1500)aStop(`เจอเหตุการณ์หายาก ✨ “${strip(a.title).slice(0,40)}” ให้คุณเลือกเอง`)}catch(e){}return a})}catch(e){}
+// หยุดตามเงื่อนไขรายปี: เงินลด · เลือดต่ำ · ครบจำนวนปี · มีลูก · คนสำคัญจากไป
+{const _py=passYear;passYear=function(){const r=_py.apply(this,arguments);try{const c=AC();if(AS&&auto&&alive()){
+ if(c.money>0&&AS.m>1000&&(S.money||0)<AS.m*c.money/100)aStop(`เงินลดเหลือต่ำกว่า ${c.money}% ของตอนเริ่มออโต้`);
+ else if(c.hp>0&&S.maxHp>0&&S.hp>0&&S.hp<S.maxHp*c.hp/100)aStop(`พลังชีวิตเหลือต่ำกว่า ${c.hp}% (${N(Math.round(S.hp))}/${N(Math.round(S.maxHp))})`);
+ else if(c.yrs>0&&S.age-AS.a>=c.yrs)aStop(`เดินครบ ${c.yrs} ปีตามที่ตั้งไว้`);
+ else if(c.kid&&kidsN()>AS.kids){const k=(S.children||[])[kidsN()-1];aStop(`มีลูกใหม่${k&&k.n?' — '+k.n:''} 👶`)}
+ else if(AS.pend){const w=AS.pend;AS.pend='';aStop(`${w} 🕯️`)}}}catch(e){}return r}}
+function aOpen(){const c=AC(),wk=WK(),W=LSG(AKW,{})||{},per=!!(W[wk]&&W[wk].on);
+ const row=(k,on,t,d)=>`<div class="wsC"><div><b>${t}</b><br><small>${d}</small></div><button class="sysb" onclick="aSet('${k}',${on?0:1})">${on?'✅ เปิด':'ปิด'}</button></div>`;
+ const seg=(k,L,t,d)=>`<div class="wsC"><div><b>${t}</b><br><small>${d}</small></div><span class="aSeg">${L.map(([v,l])=>`<button class="sysb ${c[k]===v?'on':''}" onclick="aSet('${k}',${v})">${l}</button>`).join('')}</span></div>`;
  modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>🤖 ตั้งค่าออโต้</h3>
+ <div class="wsC aWld"><div><b>🌍 ตั้งค่าแยกเฉพาะโลก “${E(wk)}”</b><br><small>${per?'ตอนนี้ใช้ค่าของโลกนี้ · ปิดเพื่อกลับไปใช้ค่ากลาง':'ตอนนี้ใช้ค่ากลางทุกโลก · เปิดถ้าอยากให้โลกนี้หยุดบ่อย/น้อยต่างจากโลกอื่น'}</small></div><button class="sysb ${per?'on':''}" onclick="aSet('_w',${per?0:1})">${per?'✅ แยก':'ใช้ค่ากลาง'}</button></div>
+ <h5>🛡️ การเลือก</h5>
  ${row('risk',c.risk,'🛡️ เลี่ยงตัวเลือกเสี่ยง','ถ้ามีทางที่ปลอดภัยกว่า ออโต้จะไม่เลือกตัวเลือกที่เขียนว่าเสี่ยง/ดวลจริง/อาจตาย')}
- ${row('stop',c.stop,'⏸️ หยุดเมื่อเจอเรื่องสำคัญ','แต่งงาน ทะลวงขั้น ทัณฑ์สวรรค์ ฉากจบ ประตูข้ามโลก สืบทอด — ให้คุณเลือกเอง')}
- ${row('sum',c.sum,'📋 สรุปตอนหยุดออโต้','บอกว่าผ่านไปกี่ปี ได้/เสียอะไร และเรื่องสำคัญที่เกิดขึ้น')}
- <div class="wsC"><div><b>💰 หยุดเมื่อเงินลดต่ำกว่า</b><br><small>เทียบกับเงินตอนเริ่มเปิดออโต้</small></div><span>${[0,30,50,80].map(v=>`<button class="sysb ${c.money===v?'on':''}" style="margin:2px" onclick="aSet('money',${v})">${v?v+'%':'ไม่หยุด'}</button>`).join('')}</span></div>
- <p class="tag2">ตัวเลือกย้ายโลก (รอยแยก/ประตู) ออโต้ไม่เลือกให้เสมอ</p>`,'autocfg')}
-window.aOpen=aOpen;window.aSet=(k,v)=>{if(k==='stop'){LSS('murim_fa',v?0:1);return aOpen()}const c=AC();delete c.stop;c[k]=v;LSS(AK,c);aOpen()};
+ <h5>⏸️ หยุดให้เมื่อ</h5>
+ ${row('stop',c.stop,'⭐ เจอเรื่องสำคัญ','แต่งงาน ทะลวงขั้น ทัณฑ์สวรรค์ ฉากจบ ประตูข้ามโลก สืบทอด — ให้คุณเลือกเอง')}
+ ${row('rare',c.rare,'✨ เจอเหตุการณ์หายาก','เรื่องที่เกิดครั้งเดียวในชีวิต หรือโอกาสเกิดต่ำมาก')}
+ ${row('kid',c.kid,'👶 มีลูก','หยุดตอนลูกเกิด จะได้ตั้งชื่อ/เลี้ยงเอง')}
+ ${row('loss',c.loss,'🕯️ คนสำคัญจากไป','คู่ครอง ลูก พ่อแม่ อาจารย์ หรือเพื่อนร่วมรุ่นเสียชีวิต')}
+ ${seg('hp',[[0,'ไม่หยุด'],[30,'30%'],[50,'50%']],'❤️ พลังชีวิตต่ำกว่า','กันออโต้พาไปตายโดยไม่รู้ตัว')}
+ ${seg('money',[[0,'ไม่หยุด'],[30,'30%'],[50,'50%'],[80,'80%']],'💰 เงินลดต่ำกว่า','เทียบกับเงินตอนเริ่มเปิดออโต้')}
+ ${seg('yrs',[[0,'ไม่จำกัด'],[10,'10 ปี'],[30,'30 ปี'],[100,'100 ปี']],'⏳ เดินครบ','นับจากตอนกดเปิดออโต้')}
+ <h5>📋 ตอนหยุด</h5>
+ ${row('sum',c.sum,'📋 สรุปตอนหยุดออโต้','ผ่านไปกี่ปี ได้/เสียอะไร ใครมาใครจากไป และเรื่องสำคัญ (แตะเพื่อดูในบันทึก)')}
+ <p class="tag2">ตัวเลือกย้ายโลก (รอยแยก/ประตู) ออโต้ไม่เลือกให้เสมอ · กดค้างปุ่ม 🤖 เพื่อเปิดหน้านี้</p>`,'autocfg')}
+window.aOpen=aOpen;window.aSet=(k,v)=>{if(k==='stop'){LSS('murim_fa',v?0:1);return aOpen()}const wk=WK(),W=LSG(AKW,{})||{};
+ if(k==='_w'){if(v){W[wk]=Object.assign({},DEF,LSG(AK,{})||{},W[wk]||{},{on:1})}else if(W[wk])W[wk].on=0;LSS(AKW,W);return aOpen()}
+ if(W[wk]&&W[wk].on){W[wk][k]=v;LSS(AKW,W)}else{const c=Object.assign({},LSG(AK,{})||{});c[k]=v;LSS(AK,c)}aOpen()};
+// 🤖 กดค้างปุ่มออโต้ (แถบล่าง/ปุ่มลอยมือถือ) = เปิดตั้งค่า · แตะปกติ = เปิด/ปิดเหมือนเดิม
+{let lpT=0,lpB=null,lpDone=0;const SEL='#autoBtn,#mDock .dA';
+ document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest(SEL);if(!b||e.button>0)return;lpB=b;lpDone=0;clearTimeout(lpT);lpT=setTimeout(()=>{if(lpB!==b)return;lpDone=Date.now();try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}aOpen()},550)},true);
+ ['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,e=>{if(ev==='pointerleave'&&e.target!==lpB)return;clearTimeout(lpT);lpB=null},true));
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest(SEL);if(b&&lpDone&&Date.now()-lpDone<1500){lpDone=0;e.stopImmediatePropagation();e.preventDefault()}},true);
+ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest(SEL))e.preventDefault()},true)}
 
 // ---------- 🛟 กันเกมค้าง (เจอจากรายงานผู้เล่น) ----------
 // ก) ออโต้เปิดอยู่แต่เกมถูกหยุด (หน้าต่างที่หยุดเวลาถูกปิดโดยไม่คืนค่า) และไม่มีอะไรรอ → เดินเวลาต่อ
@@ -151,7 +194,11 @@ const st=document.createElement('style');st.textContent=`
 .wsB{margin:6px 0;font-size:13px}.wsB i{display:block;height:7px;border-radius:5px;background:#8884;overflow:hidden;margin-top:3px}.wsB u{display:block;height:100%;background:linear-gradient(90deg,#e0a030,#5ad87a)}
 .wsC{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;margin:5px 0;border-radius:10px;border:1px solid var(--line,#5554);font-size:13.5px}.wsC .sysb{white-space:nowrap}.wsC .sysb.on{outline:2px solid #e0a030}
 .aGr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.aGr div{padding:8px;border-radius:10px;border:1px solid var(--line,#5554);font-size:12px;text-align:center}.aGr b{display:block;font-size:15px}
-.aEv{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}.aWhy{padding:6px 10px;border-radius:10px;background:#e0a03022;font-weight:700}
+.aEv{margin:4px 0;padding-left:0;list-style:none;font-size:13px;line-height:1.5}
+.aEv li{margin:2px 0}.aEvB{all:unset;box-sizing:border-box;display:block;width:100%;padding:6px 8px;border-radius:8px;cursor:pointer;line-height:1.45}.aEvB:hover{background:#ffffff10}.aEvB:focus-visible{outline:2px solid #e0a030}.aEvB .px{display:inline-block;min-width:2.2em;opacity:.75;font-size:12px}
+.aPp{display:grid;gap:4px;font-size:13.5px;margin:4px 0 8px}.aGo{width:100%;margin:4px 0 8px}
+#modal[data-k="autocfg"] h5{margin:12px 0 2px;opacity:.85}.aSeg{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}.aSeg .sysb{margin:0}.aWld{border-color:#6a5aa8;background:#6a5aa814}
+@media (max-width:420px){#modal[data-k="autocfg"] .wsC{flex-wrap:wrap}.aSeg{justify-content:flex-start}}.aWhy{padding:6px 10px;border-radius:10px;background:#e0a03022;font-weight:700}
 .mnMoreH{display:none!important}.fsB{display:inline-flex;gap:6px;margin-left:8px}.fsB button{font:inherit;font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid #e0a03088;background:#e0a03022;color:inherit;cursor:pointer}.spRec{margin:6px 0 10px;padding:10px 12px;border-radius:12px;border:1.5px solid #e0a030;background:linear-gradient(160deg,#e0a03022,transparent)}.spR{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line,#5554);font-size:13px}.spR:last-child{border:0}
 @media (max-width:420px){.aGr{grid-template-columns:repeat(2,1fr)}}
 `;document.head.appendChild(st);
