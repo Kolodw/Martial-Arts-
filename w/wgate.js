@@ -49,10 +49,22 @@ function parentDead(t){try{const m=PCALL.exec(strip(t));if(!m)return false;const
  if(who==='แม่')return !alive('แม่');if(who==='พ่อ')return !alive('พ่อ');return !alive('')}catch(e){return false}}
 
 // ลูกของเราที่ไม่มีอยู่จริง (ผู้เล่นแจ้ง: ไม่มีลูกแต่ขึ้น "ลูกจะเปิดร้านบะหมี่")
-const KIDREF=/ลูก(ชาย|สาว)?(คนโต|คนเล็ก)?ของ(คุณ|ท่าน)|ร้านของลูก|ลายมือลูก|ลูกที่หายไป|ลูกเดินออกจากบ้าน|หลาน(ชาย|สาว)?ของ(คุณ|ท่าน)/;
-const KIDOK=/เกิด|คลอด|ลืมตาดูโลก|ตั้งชื่อ|รับเลี้ยง|ลูกศิษย์|ลูกน้อง|ลูกค้า|ลูกทีม|ลูกมือ|ลูกบุญธรรมที่จะรับ|อยากมีลูก|ไม่มีลูก|ตั้งครรภ์|ท้อง|ฝัน|ชาติก่อน|ลูกของ(เขา|เธอ|นาง|มัน|ศัตรู|คนอื่น|เพื่อน)/;
-function hasKid(){try{if((S.children||[]).some(c=>c&&c.alive!==false))return true;if((+S.kids||0)>0)return true;const M=S.mw;if(M&&(M.kids||[]).length)return true;if(S._rp&&(S._rp.kids|0)>0)return true}catch(e){return true}return false}
+const KIDREF=/ลูก(ชาย|สาว)?(แท้ๆ|แท้|คนโต|คนเล็ก|คนแรก)?\s?ของ(คุณ|ท่าน)|หลานคนแรก|ร้านของลูก|ลายมือลูก|ลูกที่หายไป|ลูกเดินออกจากบ้าน|หลาน(ชาย|สาว)?ของ(คุณ|ท่าน)/;
+const KIDOK=/คือลูกของคุณ|ลูกที่คุณไม่รู้|ลูกนอกสมรส|ลูกลับ|สายเลือดของคุณ|ลูกหลาน|ปู่ย่า|ทายาทรุ่น|เกิด|คลอด|ลืมตาดูโลก|ตั้งชื่อ|รับเลี้ยง|ลูกศิษย์|ลูกน้อง|ลูกค้า|ลูกทีม|ลูกมือ|ลูกบุญธรรมที่จะรับ|อยากมีลูก|ไม่มีลูก|ตั้งครรภ์|ท้อง|ฝัน|ชาติก่อน|ลูกของ(เขา|เธอ|นาง|มัน|ศัตรู|คนอื่น|เพื่อน)/;
+function hasKid(){try{if((S.children||[]).some(c=>c&&c.alive!==false))return true;if((+S.kids||0)>0)return true;const M=S.mw;if(M&&(M.kids||[]).length)return true;if(M&&M.sky&&M.sky.fam&&(M.sky.fam.kids||[]).length)return true;if(M&&M.fog&&M.fog.kid)return true;if(S._rp&&(S._rp.kids|0)>0)return true}catch(e){return true}return false}
 function noKid(t){try{const x=strip(t);return KIDREF.test(x)&&!KIDOK.test(x)&&!hasKid()}catch(e){return false}}
+
+// คู่ชีวิตที่ไม่มีอยู่จริง
+const SPREF=/(คู่ชีวิต|สามี|ภรรยา|คู่ครอง)(ของคุณ|ของท่าน)|(ภรรยา|สามี)คุณ(?!ภาพ)/;
+const SPOK=/แต่งงาน|หมั้น|ขอ(คุณ)?แต่ง|ในอนาคต|จะเป็น|อดีต|เคยเป็น|ฝัน|ชาติก่อน|จากไป|เสียชีวิต|หม้าย|หย่า|ของ(เขา|เธอ|นาง|มัน|เพื่อน)/;
+function hasSp(){try{if(S.spouse&&!(typeof S.spouse==='object'&&S.spouse.alive===false))return true;if(S.mw&&S.mw.sp)return true;if(S._rp&&(S._rp.P||[]).some(p=>p&&(p.st==='wed'||p.st==='eng')))return true;if(S.married)return true}catch(e){return true}return false}
+function noSp(t){try{const x=strip(t);return SPREF.test(x)&&!SPOK.test(x)&&!hasSp()}catch(e){return false}}
+// ออฟฟิศ/ที่ทำงาน ตอนไม่มีงาน (ผู้เล่นแจ้ง: ว่างงานแต่ขึ้นเพื่อนในออฟฟิศ · เด็ก 7 ขวบได้ของจากเพื่อนร่วมงาน)
+const JOBW=[[/ทุกคนในออฟฟิศ/g,'ทุกคนรอบตัว'],[/เพื่อนในออฟฟิศ/g,'เพื่อน'],[/เพื่อนร่วมงาน/g,'เพื่อน'],[/รสกาแฟในออฟฟิศ/g,'รสกาแฟร้านประจำ'],[/ถนนหน้าที่ทำงาน/g,'ถนนหน้าบ้าน'],[/หน้าที่ทำงาน(คุณ)?/g,'หน้าบ้านคุณ'],[/(ใน|ที่)ออฟฟิศ/g,'แถวบ้าน']];
+const JOBTEST=/ออฟฟิศ|เพื่อนร่วมงาน|หน้าที่ทำงาน/;
+function jobless(){try{if(!/^mw/.test(key())||!S.mw)return false;const M=S.mw;if(M.job)return false;if(M.H&&M.H.ret)return false;return true}catch(e){return false}}
+const fixJob=h=>{let x=String(h);for(const [a,b] of JOBW)x=x.replace(a,b);return x};
+const KIDJOB=/เสนองาน|เงินเดือนสูง|สมัครงาน|รับเข้าทำงาน|ชวนไปทำงาน|ทำงานกับ(เขา|ฉัน|ผม)/;
 
 // ---------- ② เหตุการณ์ข้อมูล ----------
 function ev(e){if(OFF||!e||!S)return true;try{const t=(e.t||'')+' '+(e.x||'');
@@ -60,15 +72,16 @@ function ev(e){if(OFF||!e||!S)return true;try{const t=(e.t||'')+' '+(e.x||'');
  if(isApoc()&&e.w!=='*'&&(e.w||[]).includes('mw')&&!APOC[sub()].test(strip(t))&&!/^r20|^rz_|^mgf_/.test(e.id||'_')){note('ev-apoc',e.id);return false}
  if(isApoc()&&e.w!=='*'&&(e.w||[]).includes('mw')&&/^(rz_|mgf_)/.test(e.id||'')&&SOC.test(strip(t))){note('ev-apoc',e.id);return false}
  const k=key();if((k==='fan'||k==='fog')&&e.need&&/^wk_/.test(e.need)&&e.need!=='wk_'+k)return false;
- const r=why(t,{anyWorld:e.w==='*'})||(noKid(t)?'ลูกที่ไม่มีอยู่จริง':'');if(r){note('ev '+r,e.id);return false}return true}catch(x){return true}}
+ const r=why(t,{anyWorld:e.w==='*'})||(noKid(t)?'ลูกที่ไม่มีอยู่จริง':'')||(noSp(t)?'คู่ชีวิตที่ไม่มีอยู่จริง':'');if(r){note('ev '+r,e.id);return false}return true}catch(x){return true}}
 
 // ---------- ③ หน้าต่างเหตุการณ์ + บันทึกชีวิต จากระบบอื่น ----------
 let lastWhy=0;
 try{H.filter('choice','wgate',a=>{if(OFF||!a||!S||!S.alive)return a;try{const t=(a.title||'')+' '+(a.text||'');if(WHY.test(strip(t)))lastWhy=Date.now();
  if(window._wgNext){window._wgNext=0;return a}
- const r=why(t)||(parentDead(t)?'พ่อแม่ที่ตายแล้ว':'')||(noKid(t)?'ลูกที่ไม่มีอยู่จริง':'');if(r){note('ch '+r,a.title);return false}}catch(e){}return a})}catch(e){}
+ const r=why(t)||(parentDead(t)?'พ่อแม่ที่ตายแล้ว':'')||(noKid(t)?'ลูกที่ไม่มีอยู่จริง':'')||(noSp(t)?'คู่ชีวิตที่ไม่มีอยู่จริง':'')||((S.age|0)<15&&KIDJOB.test(strip(t))?'งานผู้ใหญ่ตอนเป็นเด็ก':'');if(r){note('ch '+r,a.title);return false}
+ if(jobless()&&JOBTEST.test(t)){note('ch ออฟฟิศตอนว่างงาน',a.title);a=Object.assign({},a,{title:fixJob(a.title||''),text:fixJob(a.text||''),opts:Array.isArray(a.opts)?a.opts.map(o=>o&&typeof o.t==='string'?Object.assign(o,{t:fixJob(o.t)}):o):a.opts})}}catch(e){}return a})}catch(e){}
 try{H.filter('feed','wgate',a=>{if(OFF||!a||!S||!S.alive||Date.now()-lastWhy<6000)return a;try{const t=strip(a.html);if(!t||WHY.test(t))return a;
- if(ANCIENT()&&(TECH.test(t)||MODSOC.test(t))){note('feed tech',t);return null}if(isApoc()&&SOC.test(t)&&!APOC[sub()].test(t)){note('feed apoc',t);return null}if(parentDead(t)){note('feed parent',t);return null}}catch(e){}return a})}catch(e){}
+ if(ANCIENT()&&(TECH.test(t)||MODSOC.test(t))){note('feed tech',t);return null}if(isApoc()&&SOC.test(t)&&!APOC[sub()].test(t)){note('feed apoc',t);return null}if(parentDead(t)){note('feed parent',t);return null}if(jobless()&&JOBTEST.test(t)){note('feed ออฟฟิศตอนว่างงาน',t);return Object.assign({},a,{html:fixJob(a.html)})}}catch(e){}return a})}catch(e){}
 
 // ---------- ④ หยุดแล้วหยุดจริง ----------
 let tapT=0,defer=0;document.addEventListener('pointerdown',()=>{tapT=Date.now()},{capture:true,passive:true});document.addEventListener('keydown',()=>{tapT=Date.now()},{capture:true,passive:true});
@@ -96,6 +109,6 @@ try{const pb=document.getElementById('pauseBtn');pb.addEventListener('pointerdow
 try{const pb0=document.getElementById('pauseBtn');new MutationObserver(()=>{if(MAN)setBtns()}).observe(pb0,{childList:true,characterData:true,subtree:true});const sb0=document.getElementById('spdBtn');if(sb0)new MutationObserver(()=>{if(MAN)setBtns()}).observe(sb0,{childList:true,characterData:true,subtree:true})}catch(e){}
 const st=document.createElement('style');st.textContent='#pauseBtn.wgMan{font-size:14px!important;font-weight:800;white-space:nowrap}#wgRun{position:fixed;z-index:9990;width:200px;display:grid;gap:6px;padding:8px;border-radius:14px;background:#1c1929;border:1px solid #3a3354;box-shadow:0 10px 28px #0008}#wgRun button{min-height:44px;border-radius:10px;border:1px solid #ffffff22;background:#ffffff0a;color:#eee7d7;font:inherit;font-size:15px}';document.head.appendChild(st);
 setBtns();
-window._wg={key,sub,ev,why,parentDead,noKid,hasKid,log:L,get manual(){return MAN},runN:n=>{try{runN(n)}catch(e){}}};
+window._wg={key,sub,ev,why,parentDead,noKid,hasKid,noSp,hasSp,jobless,fixJob,log:L,get manual(){return MAN},runN:n=>{try{runN(n)}catch(e){}}};
 })()}catch(e){console.error('wgate',e)}
 try{wReady('wgate')}catch(e){}

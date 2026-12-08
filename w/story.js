@@ -79,7 +79,7 @@ const ARCS=[
 {id:'friend',n:'เพื่อนสมัยประถม',w:['mw'],min:6,max:10,hid:['boss','cop','whistle'],b:[
  {t:'🍱 เพื่อนที่ไม่มีข้าวกลางวัน',x:(A)=>`<b>${A.npc}</b> เพื่อนร่วมห้องนั่งคนเดียวตอนพักเที่ยง ไม่มีข้าวกิน`,o:[{t:'แบ่งข้าวให้ครึ่งหนึ่ง',k:'share',e:{karma:1}},{t:'ไม่ได้สนใจ',k:'pass'}]},
  {t:'🛵 เพื่อนกลุ่มใหม่',x:(A)=>`${A.npc} เริ่มเข้าไปยุ่งกับกลุ่มรุ่นพี่ที่ขับมอเตอร์ไซค์ซิ่ง มีเงินใช้เยอะผิดปกติ ${A.p[0]==='share'?'เขายังจำข้าวกล่องวันนั้นได้ และชวนคุณมาด้วย':''}`,o:[{t:'เตือนเขาตรงๆ',k:'warn'},{t:'ไปด้วยสักครั้ง',k:'join',e:{mp:.1}},{t:'บอกครู',k:'tell'}]},
- {t:'🚗 รถหรูหน้าบ้าน',x:(A)=>`${A.age(1)} ปีต่อมา ${A.npc} ขับรถหรูมาจอดหน้าบ้านคุณ เปิดบริษัท "ที่ปรึกษาการลงทุน" มีลูกน้องเต็มไปหมด เขาเสนองานเงินเดือนสูงให้คุณ`,o:[{t:'รับงาน',k:'work',e:{mp:.3}},{t:'ปฏิเสธอย่างสุภาพ',k:'no'}]},
+ {t:'🚗 รถหรูหน้าบ้าน',ma:20,x:(A)=>`${A.age(1)} ปีต่อมา ${A.npc} ขับรถหรูมาจอดหน้าบ้านคุณ เปิดบริษัท "ที่ปรึกษาการลงทุน" มีลูกน้องเต็มไปหมด เขาเสนองานเงินเดือนสูงให้คุณ`,o:[{t:'รับงาน',k:'work',e:{mp:.3}},{t:'ปฏิเสธอย่างสุภาพ',k:'no'}]},
  {t:'🚔 ตำรวจมาเคาะประตู',x:(A)=>`ตำรวจมาถามเรื่อง ${A.npc} "คุณรู้จักเขามานานที่สุด เขาเป็นคนยังไง"`,o:[{t:'ปกป้องเขา',k:'protect'},{t:'เล่าทุกอย่างที่รู้',k:'testify'}]}],
  end:(A)=>{const h=A.f.hid,w=A.p[2]==='work';
   if(h==='boss')return{t:'💸 ตัวตนของเพื่อนเก่า',x:`${A.npc} คือ<b>หัวหน้าแก๊งแชร์ลูกโซ่</b> ที่ทำคนหมดตัวนับพัน ${w?'ชื่อคุณอยู่ในเอกสารบริษัทด้วย':'โชคดีที่คุณไม่เคยรับงานเขา'}`,o:w?[{t:'จ้างทนาย สู้คดี',e:{mp:-.5}},{t:'เป็นพยานซัดทอดเขา',e:{fame:-5,karma:3}}]:[{t:'ไปเยี่ยมเขาในเรือนจำ',e:{karma:6,cha:2}},{t:'ตัดขาด',e:{}}]};
@@ -150,6 +150,7 @@ function arcStep(){if(!S||!S.alive||!S._arcs)return;try{if(choice._cur||modalOpe
  for(const A of S._arcs){if(A.done||S.age<A.nx)continue;const a=ARCS.find(x=>x.id===A.id);if(!a){A.done=1;continue}
   A.age=i=>Math.max(1,(S.age|0)-(A.ag[i]||S.age));const c=ctx();let b,last=false;
   if(A.i<a.b.length)b=a.b[A.i];else{b=a.end(A,c);last=true}
+  if(b&&b.ma&&(S.age|0)<b.ma){A.nx=b.ma+rnd(0,2);continue}
   const x=typeof b.x==='function'?b.x(A,c):b.x;const tot=a.b.length+1;
   const opts=(b.o||[{t:'…'}]).map((o,oi)=>({t:o.t,s:o.s,f(){const fx=eff(o.e);const t=o.t;A.p[A.i]=o.k||('e'+oi);A.pt[A.i]=t;A.ag[A.i]=S.age|0;
    if(last){A.done=1;log(`🧵 <b>${a.n}</b> · ตอนจบ: ${E(t)}${fx}`,'myth',true)}else{log(`🧵 ${a.n} · ตอน ${A.i+1}/${tot}: ${E(t)}${fx}`,'epic');A.i++;const g=lifeGap();A.nx=(S.age|0)+rnd(Math.max(2,Math.round(g*.6)),Math.round(g*1.4))}}}));
