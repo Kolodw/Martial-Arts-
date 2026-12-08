@@ -5879,7 +5879,7 @@ function eyeGlowOn(o){if(!o||!o.me||!S)return false;if(typeof DU!=='undefined'&&
 // ---------- v8.7 ความแข็งแกร่งของโลก · กาลเวลาแดนเทพ · พบผู้เล่นจริง ----------
 const WSTR={m:[{w:18,n:'ยุคยุทธภพเสื่อมถอย',d:'ยอดฝีมือหายาก ศัตรูอ่อนแอกว่าปกติ',m:.5},{w:42,n:'ยุคยุทธภพปกติ',d:'ศัตรูแข็งแกร่งตามปกติ',m:1},{w:24,n:'ยุคยอดฝีมือรุ่งเรือง',d:'ยอดฝีมือผุดขึ้นทุกหัวระแหง ศัตรูแข็งแกร่งขึ้น',m:1.6},{w:12,n:'ยุคที่มารสวรรค์ไร้เทียมทาน',d:'มารสวรรค์และสมุนแข็งแกร่งจนน่าสะพรึง',m:3},{w:4,n:'ยุคสวรรค์ลงทัณฑ์',d:'ศัตรูโคตรโกง ทุกการต่อสู้คือความตาย',m:6}],
  x:[{w:18,n:'ยุคเต๋าเสื่อม',d:'ปราณฟ้าดินเบาบาง ผู้ฝึกตนอ่อนแอ',m:.5},{w:42,n:'ยุคแดนเซียนปกติ',d:'ศัตรูแข็งแกร่งตามปกติ',m:1},{w:24,n:'ยุคเซียนรุ่งเรือง',d:'ปราณฟ้าดินหนาแน่น ผู้ฝึกตนแข็งแกร่งขึ้น',m:1.6},{w:12,n:'ยุคราชันมารครองฟ้า',d:'จอมราชันมารและกองทัพมารแข็งแกร่งเหนือทุกสิ่ง',m:3},{w:4,n:'ยุคทัณฑ์สวรรค์',d:'ศัตรูโคตรโกง แม้แต่สัตว์อสูรข้างทางก็อาจฆ่าคุณได้',m:6}]};
-function wsGet(){if(!S)return null;if(!S.ws){const L=WSTR[S.xian?'x':'m'];const i=L.indexOf(pickW(L).v);S.ws={i,x:S.xian?1:0}}if(S.ws.x!==(S.xian?1:0)){S.ws={i:S.ws.i,x:S.xian?1:0}}return WSTR[S.ws.x?'x':'m'][S.ws.i]}
+function wsGet(){if(!S)return null;if(!S.ws){const L=WSTR[S.xian?'x':'m'];const i=L.indexOf(pickW(L).v);S.ws={i,x:S.xian?1:0}}if(S.ws.x!==(S.xian?1:0)){S.ws={i:S.ws.i,x:S.xian?1:0}}const r=WSTR[S.ws.x?'x':'m'][S.ws.i];if(r&&S.mw){const w=S.mw.sky?'จักรวาล':S.mw.fan?'ทวีป':S.mw.fog?'นคร':'โลก';return Object.assign({},r,{n:String(r.n).replace('ยุทธภพ',w)})}return r} // โลกสมัยใหม่/ทะลุฟ้า/แฟนตาซี/หมอก: ไม่ใช้คำ "ยุคยุทธภพ"
 function wsM(){try{const w=wsGet();return w?w.m:1}catch(e){return 1}}
 const WS_NOSCALE=new Set([...BOSS_M,...BOSS_X].map(b=>b.n));
 function wsScale(name,ep){const m=wsM();if(m===1||!S||WS_NOSCALE.has(name))return ep;return Math.round(ep*(ep>=total()*.55?Math.sqrt(m):m))}
@@ -25893,7 +25893,8 @@ const NK=['es','mo','mof','set_d','set_c'];
 const _li=lkInit;lkInit=function(){_li.apply(this,arguments);NK.forEach(k=>{if(C[k]==null)C[k]=0})};
 const _lf=lkFromC;lkFromC=function(){const L=_lf.apply(this,arguments);L.es=C.es|0;L.mo=C.mo|0;L.mof=C.mof|0;return L};
 const _la=lookApply;lookApply=function(o,L,age,gd,fac){const r=_la.apply(this,arguments);try{if(r&&L&&!r.beast&&age>=12){const k=r.ck||(r.ck={});k.es=L.es|0;k.mo=L.mo|0;
-  if((L.sty|0)>=ST0&&!r.sash)r.sash=r.trim||'#c8183a';const m=L.mof|0;if(m>0&&MWX[m-1]){Object.assign(r,mwOF(MWX[m-1]));k.sty=0;k.mof=m;if(MWX[m-1].hat==='hood')k.hw2=null}}}catch(e){}return r};
+  if((L.sty|0)>=ST0&&!r.sash)r.sash=r.trim||'#c8183a';let m=L.mof|0;try{if(!m&&typeof S!=='undefined'&&S&&S.mw&&!S.mw.fan&&!S.mw.fog&&MWX.length)m=1+((String(S.name||'').length*7)%Math.min(8,MWX.length))}catch(e){} // ตัวละครยุคปัจจุบันเก่าที่เลือก "ไม่ใส่ชุดสมัยใหม่" ไว้ → ได้ชุดสมัยใหม่แทนชุดจีน
+  if(m>0&&MWX[m-1]){Object.assign(r,mwOF(MWX[m-1]));k.sty=0;k.mof=m;if(MWX[m-1].hat==='hood')k.hw2=null}}}catch(e){}return r};
 const cIdx=(A,hex,nm)=>{if(!hex)return 0;let i=A.findIndex(v=>v[1]===hex);if(i<0){A.push([nm||hex,hex]);i=A.length-1}return i};
 const hwIdx=v=>{if(!v)return 0;const i=LK_HW.findIndex(x=>x[1]===v);return i<0?0:i};
 function setApply(p){C.sty=p[1];C.rb=cIdx(CR_RB,p[2]);C.tr=cIdx(LK_TRIM,p[3]);C.pt=cIdx(LK_PANT,p[4]);C.hw=hwIdx(p[5]);C.acc=p[6]|0;C.es=p[7]|0;C.mo=p[8]|0;C.mark=p[9]|0;C.mof=0}

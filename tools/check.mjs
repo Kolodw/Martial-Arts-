@@ -33,6 +33,7 @@ const bl = blocks(); const seen = {}; bl.forEach(n => seen[n] = (seen[n] || 0) +
 const dupNew = Object.keys(seen).filter(n => seen[n] > 1 && (!base || +n >= (base.maxBlock || 0)));
 if (dupNew.length) bad.push(`❌ เลข BLOCK ซ้ำ: ${dupNew.join(', ')} · ขอเลขใหม่ด้วย node tools/check.mjs --next`);
 // 5) ขนาดไฟล์หลัก
+if (base && tot > base.total) warn.push(`⚠️ ตัวห่อทั้งหมด (รวมฟังก์ชันที่ไม่อยู่ในรายการห้าม) เพิ่ม ${base.total} → ${tot} · ห่อฟังก์ชันใหม่ทำให้ลำดับการเรียกซับซ้อนขึ้น · ถ้าเกาะ H ได้ใช้ H`);
 if (base && size > base.appBytes + 300 * 1024) warn.push(`⚠️ app.js โตขึ้น ${((size - base.appBytes) / 1024).toFixed(0)} KB จากเพดาน · ระบบใหม่ควรอยู่ใน /w/`);
 // 6) CSS ชนกันข้ามโลก (คลาสที่สองไฟล์แย่งกันเป็นเจ้าของ เช่น .sgL ทะลุฟ้า × มินิเกมป้องกัน)
 // ชื่อ @keyframes ซ้ำแต่เนื้อต่างกัน → ตัวหลังทับตัวแรกทั้งเว็บ (เคยทำให้แสงปุ่มเล่นต่อกลายเป็นวิ่งทุกเฟรม)
