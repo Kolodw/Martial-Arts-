@@ -553,29 +553,66 @@ const MPS={'':'🌾 แผ่นดิน',sea:'🌊 หมู่เกาะ',s
 function mapBg(mp){return'pvMap pvMap_'+(MPS[mp]&&mp?mp:'land')}
 // 🗺️ แผนที่วาดจากหมุดจริง (SVG): ทุกหมุดมีแผ่นดิน/เกาะของตัวเองใต้หมุด · ถนนเชื่อมหมุดที่ใกล้กัน (ต้นไม้แผ่กว้างน้อยสุด) · ลวดลายตามชนิดแผนที่
 //  หมุดที่ยังไม่เคยวาง (ไม่มี px/py) ได้ตำแหน่งวนก้นหอยรอบกลาง ไม่ซ้อนกันที่จุดเดียว · ป้ายชื่อชนกัน → ย้ายป้ายไปเหนือไอคอน
-const MPAL={land:['#284f6b','#356685','#5f8a45','#7ba65a','#2c4524','#ead7a0','tree'],sea:['#1b4a72','#2b6a94','#cdb57c','#e3cf97','#7a663b','#fff1c2','palm'],sky:['#5f9bd2','#8dbde8','#eef4fd','#ffffff','#93a9c6','#f2c14e','cloud'],city:['#1f1f29','#2a2a36','#3f3f50','#525266','#14141b','#f2c14e','block'],desert:['#a87a3e','#bd914f','#e0bd78','#f0d397','#93682f','#6e4520','dune'],snow:['#4f6f8c','#6d8cab','#e6eef8','#ffffff','#93a8bf','#7f97b1','pine']};
+// 🗺️ แผนที่พิกเซลวาดจากหมุดจริง (canvas 160×100 แล้วขยายแบบ pixelated · แคชตามข้อมูลหมุด)
+//  แผ่นดิน = สนามแรงดึงรอบหมุด (หมุดใกล้กันแผ่นดินเชื่อมเป็นผืนเดียว) + noise ให้ชายฝั่งเป็นธรรมชาติ
+//  น้ำ: ลึก/ตื้น/ฟองตามระยะจากฝั่ง · ฝั่ง: หาดทราย + เงาใต้ฝั่ง + ไฮไลต์มุมซ้ายบน · ถนนจุดเชื่อมหมุด (ต้นไม้แผ่กว้างน้อยสุด)
+//  ของตกแต่งตามชนิดแผนที่ (ต้นไม้/สน/ภูเขา/ตึก/กระบองเพชร/ดาว) วางห่างหมุดและถนน
+const MPAL={
+ land:{d:'#1d3a54',w:'#25506f',s:'#336b8f',f:'#5d95b6',sh:'#16304a',c:'#d8c48a',l1:'#4c7a38',l2:'#5b8b43',l3:'#73a457',hi:'#8fc06c',o:'#243a1d',t1:'#2c5627',t2:'#48803a',r:'#efdca4',dec:'tree'},
+ sea:{d:'#163e63',w:'#1e5583',s:'#2c76a6',f:'#64aed4',sh:'#123250',c:'#efe0a8',l1:'#d2b878',l2:'#dcc589',l3:'#e8d59f',hi:'#f6e8bd',o:'#8a7442',t1:'#3f7a34',t2:'#62a04c',r:'#fff4cf',dec:'palm'},
+ sky:{d:'#5d9ad2',w:'#73acdf',s:'#8fc0ea',f:'#b9d9f5',sh:'#4f86bd',c:'#ffffff',l1:'#e9f1fb',l2:'#f3f8fe',l3:'#ffffff',hi:'#ffffff',o:'#a7bfdc',t1:'#f2c14e',t2:'#fff1b8',r:'#f2c14e',dec:'star'},
+ city:{d:'#15151d',w:'#1b1b25',s:'#22222e',f:'#2c2c3a',sh:'#0f0f15',c:'#565668',l1:'#3a3a4a',l2:'#424254',l3:'#4c4c60',hi:'#62627a',o:'#202029',t1:'#6c6c88',t2:'#f2c14e',r:'#f2c14e',dec:'block'},
+ desert:{d:'#9c6c30',w:'#a97a3a',s:'#b88945',f:'#c99a55',sh:'#855a24',c:'#d2a65e',l1:'#dfb86f',l2:'#e6c27c',l3:'#efd193',hi:'#f8e2ad',o:'#8f622a',t1:'#4f7d3a',t2:'#6c9a4c',r:'#7a4b1f',dec:'cactus'},
+ snow:{d:'#2f4d69',w:'#3b5e7e',s:'#527798',f:'#8db0cc',sh:'#25405a',c:'#c7d5e3',l1:'#dfe8f2',l2:'#e9f0f7',l3:'#f6f9fd',hi:'#ffffff',o:'#8ea4ba',t1:'#2f4f52',t2:'#4b6f6f',r:'#7f97b1',dec:'pine'}};
 function mapPos(L){const n=L.length,set=(q,i)=>q&&q.px!=null&&q.py!=null&&!(q.px===50&&q.py===50&&n>1&&i>0);const out=L.map((q,i)=>set(q,i)?[+q.px,+q.py]:null);if(n===1&&!out[0])return[[50,55]];
  // หมุดที่ยังไม่ได้วาง: เลือกจุดที่ห่างจากหมุดอื่นมากที่สุด (ตารางผู้สมัคร · คิดระยะแนวตั้งเบากว่าเพราะแผนที่กว้างกว่าสูง)
  const C=[];for(let y=32;y<=80;y+=12)for(let x=18;x<=82;x+=8)C.push([x,y]);for(let i=0;i<n;i++){if(out[i])continue;const used=out.filter(Boolean);let best=[50,55],bd=-1;for(const c of C){const d=used.length?Math.min(...used.map(u=>Math.hypot(u[0]-c[0],(u[1]-c[1])*.75))):100-Math.hypot(c[0]-50,c[1]-55);if(d>bd){bd=d;best=c}}out[i]=best}return out}
 function mapRng(t){let h=2166136261;for(const c of String(t))h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
-function mapBlob(cx,cy,r,R,box){const N=box?4:12,P=[];for(let k=0;k<N;k++){const a=k/N*Math.PI*2+(box?Math.PI/4:0),rr=r*(box?1:.78+R()*.38);P.push([cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*1.55])}
- if(box)return'M'+P.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')+'Z';const m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];let d='M'+m(P[N-1],P[0]).map(v=>v.toFixed(1)).join(' ');for(let k=0;k<N;k++){const q=m(P[k],P[(k+1)%N]);d+=`Q${P[k][0].toFixed(1)} ${P[k][1].toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`}return d+'Z'}
-function mapSvg(x,L,Pz){const id='pvWv'+Math.random().toString(36).slice(2,7),k=MPS[x.mp]&&x.mp?x.mp:'land',C=MPAL[k],box=k==='city',R=mapRng((x.n||'')+L.map(q=>q.n).join('|'));const n=L.length,r0=n<=2?17:n<=4?14:n<=7?11:9;
- const isl=Pz.map(([px,py],i)=>({px,py,r:r0*(.85+R()*.35),R:mapRng((L[i].n||'')+i)}));
- const lay=(sc,dx,dy)=>isl.map(o=>`<path d="${mapBlob(o.px+dx,o.py+dy,o.r*sc,mapRng((L[isl.indexOf(o)].n||'')+isl.indexOf(o)),box)}"/>`).join('');
- // ถนน: ต้นไม้แผ่กว้างน้อยสุดตามระยะ
- const E=[],inT=[0];if(n>1){const D=(a,b)=>Math.hypot(Pz[a][0]-Pz[b][0],(Pz[a][1]-Pz[b][1])*.6);while(inT.length<n){let best=null;for(const a of inT)for(let b=0;b<n;b++){if(inT.includes(b))continue;const d=D(a,b);if(!best||d<best[2])best=[a,b,d]}inT.push(best[1]);E.push(best)}}
- const road=E.map(([a,b])=>{const A=Pz[a],B=Pz[b],mx=(A[0]+B[0])/2+(R()-.5)*8,my=(A[1]+B[1])/2+(R()-.5)*8;return`<path d="M${A[0]} ${A[1]}Q${mx.toFixed(1)} ${my.toFixed(1)} ${B[0]} ${B[1]}"/>`}).join('');
- const dec=isl.map(o=>{let s='';const m=3+Math.floor(o.R()*3);for(let j=0;j<m;j++){const a=o.R()*Math.PI*2,rr=o.r*(.35+o.R()*.4),dx=o.px+Math.cos(a)*rr,dy=o.py+Math.sin(a)*rr*1.55;if(Math.hypot(dx-o.px,(dy-o.py)/1.55)<4)continue;const t=C[6];
-  s+=t==='tree'?`<ellipse cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" rx="1.3" ry="2" fill="${C[4]}"/>`:t==='pine'?`<path d="M${dx.toFixed(1)} ${(dy-2.6).toFixed(1)}l1.4 3.6h-2.8z" fill="#5b7a8f"/>`:t==='palm'?`<ellipse cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" rx="1.4" ry="1.6" fill="#5d8a3f"/>`:t==='dune'?`<path d="M${(dx-2.5).toFixed(1)} ${dy.toFixed(1)}q2.5 -2.6 5 0" fill="none" stroke="${C[4]}" stroke-width=".6"/>`:t==='block'?`<rect x="${(dx-1.4).toFixed(1)}" y="${(dy-2).toFixed(1)}" width="2.8" height="4" fill="#6a6a82"/>`:`<ellipse cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" rx="2.4" ry="2.6" fill="#ffffffcc"/>`}return s}).join('');
- const wav=k==='city'?`<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 0H8M0 0V8" stroke="${C[1]}" stroke-width=".4"/></pattern>`:k==='sky'?`<pattern id="${id}" width="20" height="14" patternUnits="userSpaceOnUse"><ellipse cx="6" cy="7" rx="3" ry="1.2" fill="#ffffff22"/></pattern>`:k==='desert'?`<pattern id="${id}" width="14" height="10" patternUnits="userSpaceOnUse"><path d="M1 6q3 -3 6 0" fill="none" stroke="${C[1]}" stroke-width=".5"/></pattern>`:`<pattern id="${id}" width="12" height="9" patternUnits="userSpaceOnUse"><path d="M1 5q1.5 -1.6 3 0t3 0" fill="none" stroke="${C[1]}" stroke-width=".45"/></pattern>`;
- return`<svg class="pvMapS" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs>${wav}</defs><rect width="100" height="100" fill="${C[0]}"/><rect width="100" height="100" fill="url(#${id})"/>
- <g fill="${C[1]}" opacity=".85">${lay(1.32,0,0)}</g><g fill="${C[4]}">${lay(1,0,1.6)}</g><g fill="${C[2]}">${lay(1,0,0)}</g><g fill="${C[3]}" opacity=".45">${lay(.62,-1.2,-1.6)}</g>
- <g fill="none" stroke="${C[5]}" stroke-width="2.2" stroke-dasharray="4 4" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".9">${road}</g>${dec}</svg>`}
+const MAPC=new Map();
+function mapPix(x,L,Pz){const k=MPS[x.mp]&&x.mp?x.mp:'land',key=k+'|'+(x.n||'')+'|'+L.map((q,i)=>(q.n||'')+'@'+Pz[i].join(',')).join(';');if(MAPC.has(key))return MAPC.get(key);
+ const W=160,H=100,C=MPAL[k],R=mapRng(key),n=L.length;let cv;try{cv=document.createElement('canvas');cv.width=W;cv.height=H}catch(e){return''}const g=cv.getContext('2d');if(!g)return'';
+ const img=g.createImageData(W,H),D=img.data,hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],P={};for(const z in C)if(C[z][0]==='#')P[z]=hex(C[z]);
+ const put=(x0,y0,c)=>{if(x0<0||y0<0||x0>=W||y0>=H)return;const i=(y0*W+x0)*4,v=P[c]||c;D[i]=v[0];D[i+1]=v[1];D[i+2]=v[2];D[i+3]=255};
+ // noise
+ const vn=(sz)=>{const gw=Math.ceil(W/sz)+2,gh=Math.ceil(H/sz)+2,G=[];for(let i=0;i<gw*gh;i++)G.push(R());return(x0,y0)=>{const gx=x0/sz,gy=y0/sz,ix=gx|0,iy=gy|0,fx=gx-ix,fy=gy-iy,s=t=>t*t*(3-2*t),a=G[iy*gw+ix],b=G[iy*gw+ix+1],c=G[(iy+1)*gw+ix],d=G[(iy+1)*gw+ix+1];return a+(b-a)*s(fx)+(c-a)*s(fy)+(a-b-c+d)*s(fx)*s(fy)}};
+ const n1=vn(9),n2=vn(4);const pts=Pz.map(([px,py])=>[px*W/100,py*H/100]),r0=(n<=1?34:n<=2?23:n<=4?19:n<=7?16:13),rr=pts.map(()=>r0*(.85+R()*.3));
+ const F=new Float32Array(W*H),land=new Uint8Array(W*H);
+ for(let y=0;y<H;y++)for(let x0=0;x0<W;x0++){let f=0;for(let i=0;i<n;i++){const dx=x0-pts[i][0],dy=(y-pts[i][1])*1.15;f+=rr[i]*rr[i]/(dx*dx+dy*dy+40)}const nz=(n1(x0,y)-.5)*.9+(n2(x0,y)-.5)*.35,v=f*.85+nz;F[y*W+x0]=v;land[y*W+x0]=v>1?1:0}
+ // ระยะจากฝั่ง (BFS ทั้งสองฝั่ง)
+ const dist=(want)=>{const d=new Int16Array(W*H).fill(99),q=[];for(let i=0;i<W*H;i++)if(land[i]!==want){d[i]=0;q.push(i)}for(let h=0;h<q.length;h++){const i=q[h],x0=i%W,y=(i/W)|0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x0+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const j=Y*W+X;if(d[j]>d[i]+1){d[j]=d[i]+1;if(d[j]<12)q.push(j)}}}return d};
+ const dW=dist(0),dL=dist(1);// dW: ระยะของน้ำจากแผ่นดิน · dL: ระยะของแผ่นดินจากน้ำ
+ const city=k==='city';
+ for(let y=0;y<H;y++)for(let x0=0;x0<W;x0++){const i=y*W+x0;
+  if(!land[i]){const d=dW[i];let c=d<=1?'f':d<=3?'s':d<=7?'w':'d';if(y>0&&land[i-W])c='sh';else if(y>1&&land[i-2*W]&&d<=2)c='sh';
+   if(c==='d'||c==='w'){const h=((x0*73856093)^(y*19349663))>>>0;if(!city&&h%173===0){put(x0,y,'f');put(x0+1,y-1,'f');put(x0+2,y,'f');continue}}
+   if(city&&(x0%10===0||y%10===0))c='s';put(x0,y,c);continue}
+  const d=dL[i];let c;
+  if(city){c=(x0%6===0||y%6===0)?'l3':((x0>>1)+(y>>1))%2?'l1':'l2';if(d<=1)c='o'}
+  else{c=d<=1?(k==='land'||k==='sea'?'c':'o'):F[i]>2.3?'l3':(n2(x0,y)>.55?'l2':'l1');if(d===2&&(k==='land'))c='l2';if(d>1&&x0>0&&y>0&&!land[i-W-1])c='hi'}
+  put(x0,y,c)}
+ // ถนน
+ const E=[],inT=[0];if(n>1){const Dd=(a,b)=>Math.hypot(pts[a][0]-pts[b][0],pts[a][1]-pts[b][1]);while(inT.length<n){let best=null;for(const a of inT)for(let b=0;b<n;b++){if(inT.includes(b))continue;const d=Dd(a,b);if(!best||d<best[2])best=[a,b,d]}inT.push(best[1]);E.push(best)}}
+ const roadPx=new Uint8Array(W*H);for(const [a,b] of E){const A=pts[a],B=pts[b],M=[(A[0]+B[0])/2+(R()-.5)*14,(A[1]+B[1])/2+(R()-.5)*10],len=Math.hypot(A[0]-B[0],A[1]-B[1]),N=Math.ceil(len*1.6);
+  for(let s2=0;s2<=N;s2++){const t=s2/N,u=1-t,X=Math.round(u*u*A[0]+2*u*t*M[0]+t*t*B[0]),Y=Math.round(u*u*A[1]+2*u*t*M[1]+t*t*B[1]);if(X<0||Y<0||X>=W||Y>=H)continue;roadPx[Y*W+X]=1;
+   if(((s2/2)|0)%2===0){put(X,Y,'r');if(Y+1<H&&!roadPx[(Y+1)*W+X])put(X,Y+1,land[(Y+1)*W+X]?'o':'sh')}}}
+ // ของตกแต่ง (ห่างหมุด ≥9px · ไม่ทับถนน)
+ const far=(x0,y)=>pts.every(p=>Math.hypot(p[0]-x0,(p[1]-y)*1.2)>9),free=(x0,y)=>{for(let a=-2;a<=2;a++)for(let b=-3;b<=2;b++){const X=x0+a,Y=y+b;if(X<0||Y<0||X>=W||Y>=H||roadPx[Y*W+X])return false}return true};
+ const occ=new Uint8Array(W*H);let MN=0;
+ for(let y=4;y<H-3;y++)for(let x0=3;x0<W-3;x0++){const i=y*W+x0;if(!land[i]||dL[i]<3||occ[i])continue;const h=R();
+  const mnt=F[i]>2.6&&!city&&k!=='sky'&&h<.03&&MN<n*2+1,dec=h<(city?.07:.055);if(!(mnt||dec)||!far(x0,y)||!free(x0,y))continue;for(let a=-3;a<=3;a++)for(let b=-4;b<=3;b++){const X=x0+a,Y=y+b;if(X>=0&&Y>=0&&X<W&&Y<H)occ[Y*W+X]=1}
+  if(mnt){MN++;const cap=k==='desert'?'c':'#e9eef2';for(let r2=0;r2<4;r2++)for(let a=-r2;a<=r2;a++)put(x0+a,y-3+r2,r2===0?(P[cap]||hex(cap)):k==='desert'?(a<0?'l3':'o'):a<0?hex('#9aa092'):hex('#6f7568'));continue}
+  const t=C.dec;
+  if(t==='tree'||t==='palm'){put(x0,y-2,'t2');put(x0-1,y-1,'t1');put(x0,y-1,'t2');put(x0+1,y-1,'t1');put(x0,y,'t1');put(x0,y+1,'o')}
+  else if(t==='pine'){put(x0,y-3,'t2');put(x0-1,y-2,'t1');put(x0,y-2,'t2');put(x0+1,y-2,'t1');put(x0-1,y-1,'t1');put(x0,y-1,'t1');put(x0+1,y-1,'t1');put(x0,y,'o')}
+  else if(t==='cactus'){put(x0,y-3,'t2');put(x0,y-2,'t1');put(x0,y-1,'t1');put(x0-1,y-2,'t1');put(x0+1,y-1,'t1');put(x0,y,'o')}
+  else if(t==='block'){const hh=2+Math.floor(R()*3);for(let a=-1;a<=1;a++)for(let b=0;b<hh;b++)put(x0+a,y-b,b===hh-1?'hi':'t1');if(R()<.4)put(x0,y-hh,'t2')}
+  else{put(x0,y-1,'t1');put(x0-1,y,'t1');put(x0,y,'t2');put(x0+1,y,'t1');put(x0,y+1,'t1')}}
+ g.putImageData(img,0,0);let u='';try{u=cv.toDataURL('image/png')}catch(e){}if(MAPC.size>40)MAPC.clear();MAPC.set(key,u);return u}
 function mapV(x,ed){const L=x.pl||[],Pz=mapPos(L);
  // ป้ายชนกัน: ประมาณความกว้างป้ายจากจำนวนตัวอักษร (คิดที่กว้าง ~420px) → ป้ายที่ชนกันย้ายขึ้นเหนือไอคอน
  const up=L.map(()=>0);for(let i=0;i<L.length;i++)for(let j=0;j<i;j++){const wi=((L[i].n||'').length*1.6+4)/2,wj=((L[j].n||'').length*1.6+4)/2;if(Math.abs(Pz[i][0]-Pz[j][0])<wi+wj&&Math.abs(Pz[i][1]-Pz[j][1])<11&&!up[j])up[i]=1}
- return`<div class="${mapBg(x.mp)}${ed?' pvMapE':''}"${ed?' onclick="_pv.mapAt(event)"':''}>${L.length?mapSvg(x,L,Pz):''}<span class="pvCmp" aria-hidden="true">N<i>▲</i></span>${L.map((q,i)=>`<span class="pvPin${ed&&i===MAPI?' on':''}${up[i]?' up':''}" style="left:${Pz[i][0]}%;top:${Pz[i][1]}%"${ed?` onclick="event.stopPropagation();_pv.mapSel(${i})"`:''}><i>${E(q.ic||'📍')}</i><b>${E(q.n||'ที่ '+(i+1))}</b></span>`).join('')}</div>`}
+ const bg=L.length?mapPix(x,L,Pz):'';
+ return`<div class="${mapBg(x.mp)}${ed?' pvMapE':''}"${bg?` style="background-image:url(${bg})"`:''}${ed?' onclick="_pv.mapAt(event)"':''}><span class="pvCmp" aria-hidden="true">N<i>▲</i></span>${L.map((q,i)=>`<span class="pvPin${ed&&i===MAPI?' on':''}${up[i]?' up':''}" style="left:${Pz[i][0]}%;top:${Pz[i][1]}%"${ed?` onclick="event.stopPropagation();_pv.mapSel(${i})"`:''}><i>${E(q.ic||'📍')}</i><b>${E(q.n||'ที่ '+(i+1))}</b></span>`).join('')}</div>`}
 function mapEd(){const X=F.x;if(!X.pl.length)return'';return`<h4>🗺️ แผนที่โลก</h4><p class="pvSub">แตะหมุดเพื่อเลือก แล้วแตะบนแผนที่เพื่อย้าย · ผู้เล่นเห็นแผนที่นี้ในหน้าโลก</p><div class="pvTw">${Object.entries(MPS).map(([k,n])=>`<button type="button" class="${(X.mp||'')===k?'on':''}" onclick="_pv.xs3('mp','${k}')">${n}</button>`).join('')}</div>${mapV(X,1)}`}
 function mapSel(i){MAPI=i;redraw()}
 function mapAt(ev){const q=F.x.pl[MAPI];if(!q)return;mapPos(F.x.pl).forEach((p,i)=>{const z=F.x.pl[i];if(z&&(z.px==null||z.py==null)){z.px=p[0];z.py=p[1]}});const r=ev.currentTarget.getBoundingClientRect();q.px=Math.max(4,Math.min(96,Math.round((ev.clientX-r.left)/r.width*100)));q.py=Math.max(6,Math.min(94,Math.round((ev.clientY-r.top)/r.height*100)));redraw()}
@@ -990,9 +1027,8 @@ body.pvAdm.ttl.nbOn #tDock{display:block!important}
 #pvEndBox .pvGl{font-size:12.5px;margin-top:4px;opacity:.9}
 #pvEndBox{margin:0 0 12px}
 .pvW .pvIntro{margin:8px 0;padding:10px 12px;border-radius:12px;background:#2c5d3d55;border:1px solid #6fd39a88;font-size:13px}.pvW .pvIntro ol{margin:4px 0 4px;padding-left:20px}.pvW .pvIntro button{margin-top:6px;padding:5px 12px;border-radius:8px;border:1px solid #ffffff33;background:#ffffff12;color:inherit;font:inherit;font-size:12.5px;cursor:pointer}
-.pvW .pvMap{position:relative;height:250px;margin:8px 0;border-radius:14px;overflow:hidden;border:1px solid #3a3354;background:#284f6b;box-shadow:inset 0 0 0 1px #0004}
-.pvW .pvMapS{position:absolute;inset:0;width:100%;height:100%;display:block}
-.pvW .pvMap::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 28px #0007;border-radius:inherit}
+.pvW .pvMap{position:relative;width:100%;max-width:640px;aspect-ratio:16/10;margin:8px auto;border-radius:14px;overflow:hidden;border:2px solid #3a3354;background:#1d3a54 center/100% 100% no-repeat;image-rendering:pixelated;image-rendering:crisp-edges}
+.pvW .pvMap::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 2px #0005,inset 0 0 24px #0006;border-radius:inherit}
 .pvW .pvCmp{position:absolute;right:10px;top:8px;z-index:1;display:flex;flex-direction:column-reverse;align-items:center;font:700 10px/1 sans-serif;color:#fff;opacity:.75;pointer-events:none}.pvW .pvCmp i{font-style:normal;font-size:9px;color:#f2c14e}
 .pvW .pvMapE{cursor:crosshair}.pvW .pvPin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;cursor:pointer}.pvW .pvPin i{font-style:normal;font-size:22px;filter:drop-shadow(0 2px 2px #0008)}.pvW .pvPin{z-index:2}.pvW .pvPin b{font-size:11px;padding:2px 7px;border-radius:7px;background:#141220e6;color:#fff;white-space:nowrap;border:1px solid #ffffff1f;box-shadow:0 1px 3px #0008}.pvW .pvPin.up{flex-direction:column-reverse;transform:translate(-50%,-100%)}.pvW .pvPin.up b{margin-bottom:2px}.pvW .pvPin.on i{transform:scale(1.15)}.pvW .pvPin.on b{background:#f2c46d;color:#2a1a12}
 .pvW .pvCo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;padding:8px 10px;border-radius:12px;background:#ffffff0a;font-size:13px}.pvW .pvCo span{padding:2px 8px;border-radius:999px;background:#ffffff14}.pvW .pvCo span button{background:none;border:0;color:inherit;cursor:pointer}
