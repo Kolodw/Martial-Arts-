@@ -78,11 +78,17 @@ function ev(e){if(OFF||!e||!S)return true;try{const t=(e.t||'')+' '+(e.x||'');
 let lastWhy=0;
 try{H.filter('choice','wgate',a=>{if(OFF||!a||!S||!S.alive)return a;try{const t=(a.title||'')+' '+(a.text||'');if(WHY.test(strip(t)))lastWhy=Date.now();
  if(window._wgNext){window._wgNext=0;return a}
+ try{const wb=document.getElementById('wrB');if(window._wrOn&&wb&&wb.isConnected&&getComputedStyle(wb).display!=='none'){note('ch ระหว่างข้ามโลก',a.title);return false}}catch(e){}
  const r=why(t)||(parentDead(t)?'พ่อแม่ที่ตายแล้ว':'')||(noKid(t)?'ลูกที่ไม่มีอยู่จริง':'')||(noSp(t)?'คู่ชีวิตที่ไม่มีอยู่จริง':'')||((S.age|0)<15&&KIDJOB.test(strip(t))?'งานผู้ใหญ่ตอนเป็นเด็ก':'');if(r){note('ch '+r,a.title);return false}
  if(jobless()&&JOBTEST.test(t)){note('ch ออฟฟิศตอนว่างงาน',a.title);a=Object.assign({},a,{title:fixJob(a.title||''),text:fixJob(a.text||''),opts:Array.isArray(a.opts)?a.opts.map(o=>o&&typeof o.t==='string'?Object.assign(o,{t:fixJob(o.t)}):o):a.opts})}}catch(e){}return a})}catch(e){}
 try{H.filter('feed','wgate',a=>{if(OFF||!a||!S||!S.alive||Date.now()-lastWhy<6000)return a;try{const t=strip(a.html);if(!t||WHY.test(t))return a;
  if(ANCIENT()&&(TECH.test(t)||MODSOC.test(t))){note('feed tech',t);return null}if(isApoc()&&SOC.test(t)&&!APOC[sub()].test(t)){note('feed apoc',t);return null}if(parentDead(t)){note('feed parent',t);return null}if(jobless()&&JOBTEST.test(t)){note('feed ออฟฟิศตอนว่างงาน',t);return Object.assign({},a,{html:fixJob(a.html)})}}catch(e){}return a})}catch(e){}
 
+// ---------- ③b เหตุการณ์ที่ค้างคิวจากชีวิตก่อน (บอตเจอ: สอบเลื่อนขั้นของชีวิตเก่าขึ้นตอนเกิดใหม่อายุ 0) ----------
+try{H.on('death','wgate-q',()=>{try{if(choice._q&&choice._q.length){note('q ชีวิตเก่า '+choice._q.length,'death');choice._q=[]}}catch(e){}})}catch(e){}
+try{H.on('life','wgate-q',()=>{try{if(choice._q)choice._q=choice._q.filter(q=>q&&(!q[3]||q[3]===S));if(choice._cur&&choice._cur._S&&choice._cur._S!==S){choice._cur=null}}catch(e){}})}catch(e){}
+
+setInterval(()=>{try{if(window._wrOn&&modalOpen&&document.getElementById('modal').dataset.k==='choice'&&document.getElementById('wrB')){choice._cur=null;closeM();note('ปิดเหตุการณ์ค้างตอนข้ามโลก','wr')}}catch(e){}},900);
 // ---------- ④ หยุดแล้วหยุดจริง ----------
 let tapT=0,defer=0;document.addEventListener('pointerdown',()=>{tapT=Date.now()},{capture:true,passive:true});document.addEventListener('keydown',()=>{tapT=Date.now()},{capture:true,passive:true});
 function hold(){try{return !!(window._uLock&&paused&&S&&S.alive&&!(typeof auto!=='undefined'&&auto))&&Date.now()-tapT>900}catch(e){return false}}
