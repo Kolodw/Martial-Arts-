@@ -48,7 +48,7 @@ document.head.appendChild(st);
 // ---------- กล่องในหน้าตัวเลือก ----------
 let pend=null;// {title,t}
 const voted=()=>LSg('murim_dmVoted',{})||{},mine=()=>LSg('murim_dmMine',{})||{};
-H.filter('choice','dmsg',a=>{try{if(!a||!a.title||auto)return a;const t=norm(a.title);if(t.length<2||/^🗳️/.test(t))return a;const h=hs(t);let add='';
+H.filter('choice','dmsg',a=>{try{if(!a||!a.title||auto||(window._sxOff&&_sxOff('dm')))return a;const t=norm(a.title);if(t.length<2||/^🗳️/.test(t))return a;const h=hs(t);let add='';
  const m=IDX&&IDX[h];if(m&&Array.isArray(m)){const V=voted()[m[0]];add+=`<div class="dmBox"><span class="dmQ">🪦 ข้อความจากผู้ล่วงลับ</span><b>«${E(say(+m[1],+m[2],+m[3]))}»</b><span class="dmV"><button type="button" class="${V===1?'on':''}" ${V?'disabled':''} onclick="dmVote('${E(m[0])}',1,this)">👍 <i>${+m[4]||0}</i></button><button type="button" class="${V===-1?'on':''}" ${V?'disabled':''} onclick="dmVote('${E(m[0])}',-1,this)">👎 <i>${+m[5]||0}</i></button></span></div>`}
  if(on()&&!mine()[h])add+=`<button type="button" class="dmLv" onclick="dmLeave(this)">🪦 ทิ้งข้อความไว้ให้คนหลัง</button>`;
  if(!add)return a;return Object.assign({},a,{text:(a.text||'')+add})}catch(e){return a}});

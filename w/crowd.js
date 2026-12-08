@@ -41,8 +41,17 @@ const endBox=(html,id)=>{let n=0,seen=0;const t=setInterval(()=>{try{n++;const e
  if(end.offsetParent!==null&&document.getElementById(id))seen++;if(seen>4||n>400)clearInterval(t)}catch(e){clearInterval(t)}},250)};
 window._crEndBox=endBox;
 
+
+// ---------- ⚙️ เปิด/ปิดระบบเสริม (เมนู ☰ ในเกม → 🧩 ระบบเสริม) · LS murim_off_<คีย์> = 1 ปิด ----------
+const SX=[['cv','📊','บอก % ทั้งเว็บหลังเลือก','บันทึกบอกว่ากี่ % ของผู้เล่นเลือกแบบเดียวกับคุณ'],['wv','🗳️','โหวตเปลี่ยนโลก','เหตุการณ์ให้ลงเสียงโจทย์ประจำสัปดาห์ และผลจากเสียงทั้งเว็บ'],['dm','🪦','ข้อความจากผู้ล่วงลับ','กล่องข้อความของผู้เล่นคนอื่นและปุ่มทิ้งข้อความในหน้าตัวเลือก'],['reel','🎬','ปุ่มหนังสั้นชีวิต','ปุ่มสร้างคลิปในแท็บสรุปตอนจบ']];
+const off=k=>{try{return !!LS.get('murim_off_'+k,0)}catch(e){return false}};window._sxOff=off;
+const sxCss=document.createElement('style');sxCss.textContent=`#modal[data-k="sysx"] .sxR{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin:6px 0;padding:8px 12px;border-radius:14px;border:1px solid #3a3354;background:#1c1929;color:#d9cfb8;font:inherit;text-align:left;cursor:pointer}#modal[data-k="sysx"] .sxR i{font-style:normal;font-size:20px}#modal[data-k="sysx"] .sxR b{display:block;color:#efe6d4;font-size:14px}#modal[data-k="sysx"] .sxR small{display:block;font-size:12px;color:#a9a2bd}#modal[data-k="sysx"] .sxS{margin-left:auto;flex:none;width:44px;height:26px;border-radius:999px;background:#3a3354;position:relative}#modal[data-k="sysx"] .sxS:after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#a9a2bd;transition:transform var(--tx-s,120ms) var(--tx-ez,ease)}#modal[data-k="sysx"] .sxR.on .sxS{background:#f2c14e}#modal[data-k="sysx"] .sxR.on .sxS:after{transform:translateX(18px);background:#12100d}@media (prefers-reduced-motion:reduce){#modal[data-k="sysx"] .sxS:after{transition:none}}`;document.head.appendChild(sxCss);
+window.sxOpen=function(){modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>🧩 ระบบเสริม</h3><p class="tag2">เปิด/ปิดได้ตลอด มีผลทันที</p>${SX.map(([k,ic,n,d])=>`<button type="button" class="sxR ${off(k)?'':'on'}" role="switch" aria-checked="${off(k)?'false':'true'}" onclick="sxTog('${k}',this)"><i>${ic}</i><span><b>${n}</b><small>${d}</small></span><span class="sxS"></span></button>`).join('')}`,'sysx')};
+window.sxTog=function(k,b){try{const v=!off(k);LS.set('murim_off_'+k,v?1:0);b.classList.toggle('on',!v);b.setAttribute('aria-checked',v?'false':'true')}catch(e){}};
+H.on('menu','sysx',m=>{try{const g=m&&m.querySelector('.mgrid');if(!g||g.querySelector('[data-sx]'))return;g.insertAdjacentHTML('beforeend',`<button class="opt" data-sx="1" onclick="sxOpen()">🧩 ระบบเสริม<small>เปิด/ปิด % ทั้งเว็บ · โหวตโลก · ข้อความผู้ล่วงลับ · หนังสั้น</small></button>`)}catch(e){}});
+
 // ================= 📊 ทั้งเว็บเลือกอะไร =================
-H.on('picked','crowd',({title,i})=>{try{if(!S||!manual(title,i))return;const snap=tap;tap=null;const t=norm(title);if(t.length<2||!snap||snap.o.length<2||/^🗳️/.test(t))return;
+H.on('picked','crowd',({title,i})=>{try{if(!S||!manual(title,i))return;if(off('cv')){tap=null;return}const snap=tap;tap=null;const t=norm(title);if(t.length<2||!snap||snap.o.length<2||/^🗳️/.test(t))return;
  const cv=S._cv=S._cv||{n:0,m:0,r:0,rt:[]};cv.n++;if(!on())return;
  api('cv',{t,o:snap.o,p:i}).then(r=>{try{if(!r||!Array.isArray(r.c)||!S||!S.alive)return;const tot=r.c.reduce((a,b)=>a+(+b||0),0);if(tot<15)return;
   const me=+r.c[i]||0,pc=Math.round(me/tot*100),mx=Math.max(...r.c),rare=pc<12;
@@ -146,12 +155,12 @@ const wkN=wk=>Math.floor(Date.parse(wk+'T00:00:00Z')/6048e5);
 const issueOf=(w,wk)=>{const L=ISS[w];if(!L||!wk)return null;const n=wkN(wk);if(!isFinite(n))return null;return L[((n%L.length)+L.length)%L.length]};
 window._wvState=()=>({WV,WVw,ISS:Object.keys(ISS)});
 // เริ่มชีวิต: ผลสัปดาห์ก่อน
-H.on('life','crowd-wv',S0=>{setTimeout(async()=>{try{if(S!==S0||!S||!S.alive||!on())return;const w=WKEY();if(!w)return;await wvGet(w);if(S!==S0||!WV||!WV.w||!WV.w[w])return;
+H.on('life','crowd-wv',S0=>{setTimeout(async()=>{try{if(S!==S0||!S||!S.alive||!on()||off('wv'))return;const w=WKEY();if(!w)return;await wvGet(w);if(S!==S0||!WV||!WV.w||!WV.w[w])return;
  const P=WV.w[w].prev,tot=(P[0]|0)+(P[1]|0);if(tot<5)return;const iss=issueOf(w,WV.pw);if(!iss)return;const win=P[1]>P[0]?1:0,sd=iss[2+win],pc=Math.round((P[win]|0)/tot*100);
  try{sd.fx()}catch(e){}S._wvE={w,i:win,t:iss[0]};
  log(`🗳️ <b>ผลเสียงทั้งเว็บสัปดาห์ก่อน</b> · ${E(iss[0])}: ${E(sd.l)} ชนะ ${pc}% (${F0(tot)} เสียง) — ${E(sd.o)}`,'sum')}catch(e){}},1600)});
 // ระหว่างชีวิต: เรื่องที่ตามมา + โจทย์สัปดาห์นี้
-H.on('year','crowd-wv',S0=>{try{if(!S||!S.alive)return;const w=WKEY();if(!w)return;
+H.on('year','crowd-wv',S0=>{try{if(!S||!S.alive||off('wv'))return;const w=WKEY();if(!w)return;
  if(S._wvE&&!S._wvL&&S.age>=16&&S.age<=55&&Math.random()<.09){S._wvL=1;const iss=(ISS[S._wvE.w]||[]).find(x=>x[0]===S._wvE.t);if(iss){const sd=iss[2+S._wvE.i];try{sd.lf()}catch(e){}log(`🗳️ ${E(sd.ln)} <small class="tag2">(ผลจากเสียงทั้งเว็บ: ${E(sd.l)})</small>`,'')}}
  if(S._wvAsk||auto||S.age<14||S.age>70||!on()||choice._cur)return;
  if(!WV||WVw!==w||Date.now()-WVt>6e5){if(!S._wvF){S._wvF=1;wvGet(w).finally(()=>{try{S._wvF=0}catch(e){}})}return}

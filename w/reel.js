@@ -25,7 +25,7 @@ H.on('death','reel',()=>{try{if(!S)return;let sc=0;try{sc=Math.round(lifeScore()
  const wl=(()=>{try{const k=window._wg&&_wg.key?_wg.key():'';return({murim:'ยุทธภพ',xian:'โลกเซียน',soul:'ทวีปจิตวิญญาณยุทธ์',beast:'โลกสัตว์อสูร',sky:'ทะลุฟ้าดารา',fan:'แฟนตาซี',fog:'นครม่านหมอก'})[k]||(k.startsWith('mw:')?'ยุคปัจจุบัน':'')}catch(e){return''}})();
  window._reelSnap={n:strip(S.name||'ไร้นาม'),age:S.age|0,w:wl,cause:strip(S.cause||''),s:sc,ep:strip(S.epithet||''),al:(S.album||[]).slice(-7).map(p=>({a:p.a|0,c:strip(p.c),u:p.u})),
   key:(S.key||[]).slice(-12).map(strip).filter(x=>x.length>6)};
- if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return;
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream||(window._sxOff&&_sxOff('reel')))return;
  if(window._crEndBox)_crEndBox(`<div class="reelEnd"><span style="font-size:26px">🎬</span><span><b>หนังสั้นชีวิตนี้</b><small>คลิปแนวตั้ง 20 วิ ลง TikTok / Reels ได้เลย</small></span><button class="pbtn" onclick="reelOpen()">สร้าง</button></div>`,'reelEndBox')}catch(e){}});
 
 // ---------- วาด ----------
