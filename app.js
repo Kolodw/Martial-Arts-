@@ -43106,3 +43106,8 @@ try{setTimeout(()=>wLoad('witems').catch(()=>setTimeout(()=>wLoad('witems').catc
 // BLOCK 389: ✍️ หน้าสร้างตัวละครรุ่นใหม่ (w/cr2.js) — การ์ดเห็นทุกตัวเลือก · ทวีปวิญญาณยุทธ์มีแคว้น/ลาง/ดวงจิตพ่อแม่ของตัวเอง
 // ============================================================
 try{setTimeout(()=>{try{wLoad('cr2').catch(()=>setTimeout(()=>{try{wLoad('cr2').catch(()=>{})}catch(e){}},5000))}catch(e){}},1200)}catch(e){console.error('block389',e)}
+
+// ============================================================
+// BLOCK 390: 🧵 หัวตัวเลือกไม่ซ้อนอีโมจิ (w/chtidy.js · H.filter ลำดับท้ายสุด)
+// ============================================================
+try{setTimeout(()=>{try{wLoad('chtidy').catch(()=>{})}catch(e){}},2500)}catch(e){console.error('block390',e)}
