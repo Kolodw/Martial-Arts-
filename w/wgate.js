@@ -48,19 +48,25 @@ function parentDead(t){try{const m=PCALL.exec(strip(t));if(!m)return false;const
  const alive=r=>P.some(p=>p.alive&&(!r||p.role===r||(r==='แม่'&&p.g==='หญิง')||(r==='พ่อ'&&p.g==='ชาย')));if(/ความทรงจำ|ป้ายวิญญาณ|หลุมศพ|ฝัน|วิญญาณ|ชาติก่อน|ตอนเด็ก|เมื่อก่อน|ครั้งสุดท้าย/.test(strip(t)))return false;
  if(who==='แม่')return !alive('แม่');if(who==='พ่อ')return !alive('พ่อ');return !alive('')}catch(e){return false}}
 
+// ลูกของเราที่ไม่มีอยู่จริง (ผู้เล่นแจ้ง: ไม่มีลูกแต่ขึ้น "ลูกจะเปิดร้านบะหมี่")
+const KIDREF=/ลูก(ชาย|สาว)?(คนโต|คนเล็ก)?ของ(คุณ|ท่าน)|ร้านของลูก|ลายมือลูก|ลูกที่หายไป|ลูกเดินออกจากบ้าน|หลาน(ชาย|สาว)?ของ(คุณ|ท่าน)/;
+const KIDOK=/เกิด|คลอด|ลืมตาดูโลก|ตั้งชื่อ|รับเลี้ยง|ลูกศิษย์|ลูกน้อง|ลูกค้า|ลูกทีม|ลูกมือ|ลูกบุญธรรมที่จะรับ|อยากมีลูก|ไม่มีลูก|ตั้งครรภ์|ท้อง|ฝัน|ชาติก่อน|ลูกของ(เขา|เธอ|นาง|มัน|ศัตรู|คนอื่น|เพื่อน)/;
+function hasKid(){try{if((S.children||[]).some(c=>c&&c.alive!==false))return true;if((+S.kids||0)>0)return true;const M=S.mw;if(M&&(M.kids||[]).length)return true;if(S._rp&&(S._rp.kids|0)>0)return true}catch(e){return true}return false}
+function noKid(t){try{const x=strip(t);return KIDREF.test(x)&&!KIDOK.test(x)&&!hasKid()}catch(e){return false}}
+
 // ---------- ② เหตุการณ์ข้อมูล ----------
 function ev(e){if(OFF||!e||!S)return true;try{const t=(e.t||'')+' '+(e.x||'');
  if(e.sw){const s=sub()||key();return [].concat(e.sw).includes(s)}
  if(isApoc()&&e.w!=='*'&&(e.w||[]).includes('mw')&&!APOC[sub()].test(strip(t))&&!/^r20|^rz_|^mgf_/.test(e.id||'_')){note('ev-apoc',e.id);return false}
  if(isApoc()&&e.w!=='*'&&(e.w||[]).includes('mw')&&/^(rz_|mgf_)/.test(e.id||'')&&SOC.test(strip(t))){note('ev-apoc',e.id);return false}
  const k=key();if((k==='fan'||k==='fog')&&e.need&&/^wk_/.test(e.need)&&e.need!=='wk_'+k)return false;
- const r=why(t,{anyWorld:e.w==='*'});if(r){note('ev '+r,e.id);return false}return true}catch(x){return true}}
+ const r=why(t,{anyWorld:e.w==='*'})||(noKid(t)?'ลูกที่ไม่มีอยู่จริง':'');if(r){note('ev '+r,e.id);return false}return true}catch(x){return true}}
 
 // ---------- ③ หน้าต่างเหตุการณ์ + บันทึกชีวิต จากระบบอื่น ----------
 let lastWhy=0;
 try{H.filter('choice','wgate',a=>{if(OFF||!a||!S||!S.alive)return a;try{const t=(a.title||'')+' '+(a.text||'');if(WHY.test(strip(t)))lastWhy=Date.now();
  if(window._wgNext){window._wgNext=0;return a}
- const r=why(t)||(parentDead(t)?'พ่อแม่ที่ตายแล้ว':'');if(r){note('ch '+r,a.title);return false}}catch(e){}return a})}catch(e){}
+ const r=why(t)||(parentDead(t)?'พ่อแม่ที่ตายแล้ว':'')||(noKid(t)?'ลูกที่ไม่มีอยู่จริง':'');if(r){note('ch '+r,a.title);return false}}catch(e){}return a})}catch(e){}
 try{H.filter('feed','wgate',a=>{if(OFF||!a||!S||!S.alive||Date.now()-lastWhy<6000)return a;try{const t=strip(a.html);if(!t||WHY.test(t))return a;
  if(ANCIENT()&&(TECH.test(t)||MODSOC.test(t))){note('feed tech',t);return null}if(isApoc()&&SOC.test(t)&&!APOC[sub()].test(t)){note('feed apoc',t);return null}if(parentDead(t)){note('feed parent',t);return null}}catch(e){}return a})}catch(e){}
 
@@ -90,6 +96,6 @@ try{const pb=document.getElementById('pauseBtn');pb.addEventListener('pointerdow
 try{const pb0=document.getElementById('pauseBtn');new MutationObserver(()=>{if(MAN)setBtns()}).observe(pb0,{childList:true,characterData:true,subtree:true});const sb0=document.getElementById('spdBtn');if(sb0)new MutationObserver(()=>{if(MAN)setBtns()}).observe(sb0,{childList:true,characterData:true,subtree:true})}catch(e){}
 const st=document.createElement('style');st.textContent='#pauseBtn.wgMan{font-size:14px!important;font-weight:800;white-space:nowrap}#wgRun{position:fixed;z-index:9990;width:200px;display:grid;gap:6px;padding:8px;border-radius:14px;background:#1c1929;border:1px solid #3a3354;box-shadow:0 10px 28px #0008}#wgRun button{min-height:44px;border-radius:10px;border:1px solid #ffffff22;background:#ffffff0a;color:#eee7d7;font:inherit;font-size:15px}';document.head.appendChild(st);
 setBtns();
-window._wg={key,sub,ev,why,parentDead,log:L,get manual(){return MAN},runN:n=>{try{runN(n)}catch(e){}}};
+window._wg={key,sub,ev,why,parentDead,noKid,hasKid,log:L,get manual(){return MAN},runN:n=>{try{runN(n)}catch(e){}}};
 })()}catch(e){console.error('wgate',e)}
 try{wReady('wgate')}catch(e){}

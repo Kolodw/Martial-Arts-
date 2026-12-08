@@ -1447,8 +1447,8 @@ EV('hx_fam',M=>{const sp=M.sp&&!M.sp.d,kn=kids(M),t=ch([sp&&['💔 คืนท�
 // 7) อายุและการเกษียณ
 // ============================================================
 EV('hx_age',M=>{const H=M.H;H.ageQ=1;choice('🦴 ร่างกายเริ่มไม่เหมือนเดิม',`อายุ ${S.age} ปี บาดแผลเก่าปวดทุกครั้งที่ฝนตก ความเร็วที่เคยภูมิใจช้าลงครึ่งจังหวะ ฮันเตอร์รุ่นใหม่อายุยี่สิบเริ่มแซงหน้า`,[
- O('🎓 เป็นครูฝึกที่โรงเรียนฮันเตอร์',()=>{H.ret='coach';M.fl.hCoach=1;say('🎓 ห้องเรียนแรกของคุณมีเด็กสามสิบคน ทุกคนมองคุณแบบที่คุณเคยมองฮันเตอร์ในทีวี','epic');keyAdd('เป็นครูฝึกฮันเตอร์')}),
- O('⚒️ เปิดร้านอาวุธ',()=>{H.ret='shop';say(`⚒️ ร้านเล็กๆ ใกล้สมาคม ชิ้นส่วนมอนสเตอร์ ${H.mp||0} ชิ้นที่สะสมไว้กลายเป็นสต็อกแรก`,'epic');keyAdd('เปิดร้านอาวุธฮันเตอร์')}),
+ O('🎓 เป็นครูฝึกที่โรงเรียนฮันเตอร์',()=>{H.ret='coach';M.fl.hCoach=1;try{window._hQuitJob&&window._hQuitJob(M,'มาสอนที่โรงเรียนฮันเตอร์เต็มตัว')}catch(e){}say('🎓 ห้องเรียนแรกของคุณมีเด็กสามสิบคน ทุกคนมองคุณแบบที่คุณเคยมองฮันเตอร์ในทีวี','epic');keyAdd('เป็นครูฝึกฮันเตอร์')}),
+ O('⚒️ เปิดร้านอาวุธ',()=>{H.ret='shop';try{window._hQuitJob&&window._hQuitJob(M,'มาเปิดร้านอาวุธเต็มตัว')}catch(e){}say(`⚒️ ร้านเล็กๆ ใกล้สมาคม ชิ้นส่วนมอนสเตอร์ ${H.mp||0} ชิ้นที่สะสมไว้กลายเป็นสต็อกแรก`,'epic');keyAdd('เปิดร้านอาวุธฮันเตอร์')}),
  O('🔥 ฝืนต่อ ยังไม่ถึงเวลา',()=>{H.old=1;say('🔥 คุณกลับเข้าเกตในอาทิตย์เดียวกัน ช้าลง แต่ฉลาดขึ้น','')})])});
 EV('hx_ret',M=>{const H=M.H;const t=H.ret==='coach'?ch([['👦 ลูกศิษย์คนเก่ง','ลูกศิษย์ที่คุณสอนมาสอบเลื่อนแรงก์ผ่านเป็นคนแรกของรุ่น เขาโค้งให้คุณกลางเวที',2],['🩹 ลูกศิษย์บาดเจ็บ','ลูกศิษย์คนหนึ่งแอบเข้าเกตเกินแรงก์แล้วบาดเจ็บหนัก พ่อแม่เขามาถามว่าคุณสอนอะไรไป',-1]]):ch([['🗡️ ลูกค้าแรงก์ S','ฮันเตอร์แรงก์ S เดินเข้าร้านคุณ สั่งดาบหนึ่งเล่ม "ช่างทุกคนในประเทศบอกให้มาหาคุณ"',2],['📉 ร้านเงียบ','ร้านอาวุธยี่ห้อดังเปิดสาขาหน้าร้านคุณ ลูกค้าหายไปครึ่ง',-1]]);
  if(t[2]>0){mwFx({fame:4000,mon:money(M,H.ret==='shop'?5:2),joy:5});say(t[0]+' — '+t[1],'epic')}else{joy(-4);say(t[0]+' — '+t[1],'bad')}});
@@ -6414,13 +6414,15 @@ __done=1;SL.impl.openSoul=openSoul;openSoul=function(){return globalThis.openSou
 try{(()=>{
 const HRL=['E','D','C','B','A','S'];
 const hunt=M=>!!(M&&M.hw>0&&M.H&&M.H.r>=0&&!M.H.hide&&!M.job);
+const RET={coach:['🎓','ครูฝึกโรงเรียนฮันเตอร์','สอนเด็กฝึกหัดที่โรงเรียนฮันเตอร์'],shop:['⚒️','เจ้าของร้านอาวุธฮันเตอร์','ขายและซ่อมอาวุธให้ฮันเตอร์รุ่นใหม่']};
+window._hQuitJob=(M,why)=>{try{if(!M||!M.job)return;const J=(typeof MW_JOBS!=='undefined'&&MW_JOBS[M.job.id])||{};const n=J.n||'งานเดิม';M.job=null;addFeed('ev',`📄 ยื่นใบลาออกจาก<b>${esc(n)}</b> — ${esc(why||'')}`,'sum');try{keyAdd('ลาออกจาก'+n)}catch(e){}}catch(e){}};
 const BLK=/^(job0|car4|car13|sc7)$/;
 try{const L=window._lifeTbl&&window._lifeTbl.LE;if(L)L.forEach(e=>{if(!BLK.test(e.id))return;const c0=e.c;e.c=function(M){if(hunt(M))return false;return c0?c0.apply(this,arguments):true}})}catch(e){console.error('hjob LE',e)}
 try{const e=MW_R.find(x=>x.id==='job0');if(e){const c0=e.c;e.c=function(M){if(hunt(M))return false;return c0.apply(this,arguments)}}}catch(e){console.error('hjob R',e)}
-try{const _jy=mwJobYear;mwJobYear=function(M){if(!hunt(M))return _jy.apply(this,arguments);
+try{const _jy=mwJobYear;mwJobYear=function(M){if(!hunt(M))return _jy.apply(this,arguments);if(M.H.ret&&RET[M.H.ret]){const R0=RET[M.H.ret];addFeed('ev',`${R0[0]} ${R0[2]} ในฐานะ<b>${R0[1]}</b>`,'sum');return}
  const loc=MW_MIN[M.cc||'th']*12*(.6+Math.random()*.25)*(M.fl&&M.fl.agency?2:1);mwFx({mon:mwToB(loc,M),adapt:2});
  addFeed('ev',`🌀 รับงานจากสมาคมฮันเตอร์ (ลาดตระเวนรอบเกต · คุ้มกันทีมเก็บแก่น) ในฐานะ<b>ฮันเตอร์แรงก์ ${HRL[M.H.r]||'?'}</b> · ทั้งปีได้ราว ${mwLocal(loc,M)} <span class="tag2">— อยากได้แก่นและแต้มแรงก์ ตั้งโฟกัส 🌀 ลงเกต</span>`,'sum')}}catch(e){console.error('hjob Y',e)}
-try{const _r=render;render=function(){const r=_r.apply(this,arguments);try{const M=S&&S.mw;if(hunt(M)){const j=document.querySelector('#mwHud .mwJob:not(.mwGoalR)');if(j&&/ยังไม่มีงานประจำ/.test(j.textContent)){const b=j.querySelector('.mwJobB');j.innerHTML=`🌀 <b>ฮันเตอร์แรงก์ ${HRL[M.H.r]||'?'}</b>${M.H.gu?' · '+esc(M.H.gu):' · อิสระ'} `;if(b){b.textContent='งานประจำ';j.appendChild(b)}}}}catch(e){}return r}}catch(e){console.error('hjob H',e)}
+try{const _r=render;render=function(){const r=_r.apply(this,arguments);try{const M=S&&S.mw;if(hunt(M)){const j=document.querySelector('#mwHud .mwJob:not(.mwGoalR)');if(j&&/ยังไม่มีงานประจำ/.test(j.textContent)){const b=j.querySelector('.mwJobB');const R0=M.H.ret&&RET[M.H.ret];j.innerHTML=R0?`${R0[0]} <b>${R0[1]}</b> · อดีตฮันเตอร์แรงก์ ${HRL[M.H.r]||'?'} `:`🌀 <b>ฮันเตอร์แรงก์ ${HRL[M.H.r]||'?'}</b>${M.H.gu?' · '+esc(M.H.gu):' · อิสระ'} `;if(b){b.textContent='งานประจำ';j.appendChild(b)}}}}catch(e){}return r}}catch(e){console.error('hjob H',e)}
 })()}catch(e){console.error('hunterNoJob',e)}
 
 wReady('mw');

@@ -523,6 +523,7 @@ function pvGo(M,l,id,why){if(!PV[id]||M.pv===id)return;const A=mwAst(M),from=pvO
  if(A.h===2){sold=Math.round(mwCO(M).home[1]*(A.mort?.3:.85));S.money=(S.money||0)+sold;A.h=0;A.mort=0;A.mortY=0}
  const c=Math.round(14000*l.cpi*(from.r===to.r?1:1.7));lfx(M,l,{mon:-c,st:6});M.job=null;l.fl.friend=0;l.vis=l.vis||[];if(!l.vis.includes(M.pv))l.vis.push(M.pv);if(!l.vis.includes(id))l.vis.push(id);if(id===M.home)l.fl.back=1;M.pv=id;M.fl.moved=(M.fl.moved||0)+1;
  log(`🧳 <b>${esc(why||'ย้ายถิ่น')}</b> — คุณย้ายจาก${from.n}ไป<b>${to.n}</b>${sold?' (ขายบ้านทิ้ง)':''} ค่าย้ายและมัดจำ ${fmt(c)} บาท ต้องหางานและคนรู้จักใหม่`,'epic',true);keyAdd('ย้ายไป'+to.n);try{render();saveGame()}catch(e){}}
+window._pvGo=(M,why,id)=>{try{if(!M)return false;const a=M.pv;pvGo(M,Ls(M),id||ch(pvK.filter(k=>k!==M.pv)),why);return M.pv!==a}catch(e){console.error('pvGo',e);return false}};
 const PEv=(id,w,c,t,d,o,cd)=>E(id,w,c,t,d,o,cd);
 // เทศกาลประจำจังหวัด (แม่แบบเดียวใช้ทุกจังหวัด)
 E('pv_fest',7,(M,l)=>true,(M,l)=>'🎊 '+pvOf(M).fest[0],(M,l)=>pvOf(M).fest[1],[
