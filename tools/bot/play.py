@@ -2,7 +2,7 @@
 """บอตเล่นจริง — เปิดเกมในเบราว์เซอร์ ปล่อยเวลาเดินตามตัวจับเวลาจริงของเกม แล้วกดปุ่มเหมือนผู้เล่น
 ใช้หาเวลาค้าง (ปีไม่เดิน) · ข้อผิดพลาด JS · เหตุการณ์ที่วนซ้ำ ในแต่ละโลก
 วิธีใช้:  python3 -m http.server 8765  (ที่ root ของ repo)  แล้ว  python3 tools/bot/play.py <world> <วินาที> [out.json]
-world = murim xian mw soul loop beast sky fog hell short junk
+world = murim xian mw soul loop beast sky fog fan hell short junk
 ต้องมี: pip install playwright && playwright install chromium (หรือมี Google Chrome)
 ไม่แตะเซฟจริงของใคร — ใช้โปรไฟล์เบราว์เซอร์ชั่วคราวทุกครั้ง"""
 import json,sys,time,random,collections,os
@@ -50,7 +50,7 @@ def main():
     pg.goto(URL);pg.wait_for_timeout(6000)
     SJ={'mw':"wpSel('mw');mwBornPage();setTimeout(()=>{try{mwBRand();mwBStart()}catch(e){console.error('BOTSTART '+e)}},4000)",
         'beast':"wpSel('beast');window._bpDirect=1;goBeastLife()",
-        'sky':"wpSel('sky');skyStart()",'fog':"wpSel('fog');window._fogSel=0;fogStart()"}
+        'sky':"wpSel('sky');skyStart()",'fan':"wpSel('fan');wLoad('fan').then(()=>{window.fanStart('iso');setTimeout(()=>{try{window.fanGo()}catch(e){console.error('BOTSTART '+e)}},1800)})",'fog':"wpSel('fog');window._fogSel=0;fogStart()"}
     def start():
       k='murim' if W in CH else W
       js=SJ.get(W,f"wpSel('{k}');"+(f"CFG.chm={CH[W]};" if W in CH else '')+"qStart()")

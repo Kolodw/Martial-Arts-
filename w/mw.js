@@ -947,7 +947,7 @@ let lastPY=0;
   const d=cats(M).find(c=>c[0]===pl.d);addFeed('ev',`📅 <b>สรุปแผนปี</b> เรื่องหลัก: ${d?d[1]+' '+d[2]+' '+a[pl.d]+' เดือน':'-'}${parts.length?' · '+parts.join(' · '):''}`,'sum');
   // เหตุการณ์กลางปีตามเดือนที่ลง
   const pool=[];Object.keys(a).forEach(k=>{if(a[k]>=2)for(let i=0;i<a[k];i++)pool.push(k)});const n=Math.random()<.75?(Math.random()<.3?2:1):0;const used={};
-  for(let i=0;i<n&&pool.length;i++){const k=ch(pool);if(used[k])continue;used[k]=1;const L=PME.filter(e=>e.k===k&&(!e.w||e.w===w)&&!(k==='work'&&S.age>=60)&&(!e.c||e.c(M))&&!((M.pms||{})[e.id]>M.y-6));if(!L.length)continue;const e=ch(L);M.pms=M.pms||{};M.pms[e.id]=M.y;e.mo=R(1,12);fire(e.id)}
+  for(let i=0;i<n&&pool.length;i++){const k=ch(pool);if(used[k])continue;used[k]=1;const L=PME.filter(e=>e.k===k&&(!e.w||e.w===w)&&!(k==='work'&&(S.age>=60||!M.job))&&(!e.c||e.c(M))&&!((M.pms||{})[e.id]>M.y-6));if(!L.length)continue;const e=ch(L);M.pms=M.pms||{};M.pms[e.id]=M.y;e.mo=R(1,12);fire(e.id)}
   M.pl=null}}catch(e){console.error(e)}return r}}
 // แถบแผนบนหน้าหลัก
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{const M=S&&S.mw;if(M&&M.native&&!M.kid&&S.alive){const h=$('mwHud');if(h&&!h.querySelector('.plChip')){const a=fit(M,M.plLast||def(M)),d=dom(M,a);h.insertAdjacentHTML('afterbegin',`<div class="mwJob plChip" style="border:none;margin:0 0 6px;padding:0;cursor:pointer" onclick="plOpen(true)">📅 แผนปี: ${d[1]} ${d[2]} ${a[d[0]]} เดือน${M.plAsk===0?' · ใช้แผนเดิมอัตโนมัติ':''} <span class="tag2">แตะเพื่อแก้</span></div>`)}}}catch(e){}return r}}
