@@ -5760,8 +5760,8 @@ const window=new Proxy(globalThis,{get(t,k){if(!__done&&k in __G)return __G[k]()
 
 try{(function(){
 const ON=()=>!!(S&&S.mw&&S.alive);
-const WK=M=>!M?'normal':M.hw>0?'hunter':(M.wx&&M.wx.on?M.wx.id:'normal');
-const WNM={normal:'',hunter:'🌀 ของโลกฮันเตอร์',under:'🌃 ของโลกใต้ดิน',ghost:'👻 ของโลกผีไทย',loop:'🔁 ของโลกวนลูป',zombie:'🧟 ของโลกซอมบี้',tower:'🏰 ของโลกหอคอย',game:'🎮 ของโลกระบบเกม',gatewon:'💀 ของโลกที่เกตชนะ',doom:'☄️ ของโลกวันสิ้นโลก'};
+const WK=M=>!M?'normal':M.fan?'fan':M.fog?'fog':M.sky?'sky':M.hw>0?'hunter':(M.wx&&M.wx.on?M.wx.id:'normal');
+const WNM={sky:'🌠 ตลาดในกำแพง',fog:'🌫️ ร้านในนครหมอก',normal:'',hunter:'🌀 ของโลกฮันเตอร์',under:'🌃 ของโลกใต้ดิน',ghost:'👻 ของโลกผีไทย',loop:'🔁 ของโลกวนลูป',zombie:'🧟 ของโลกซอมบี้',tower:'🏰 ของโลกหอคอย',game:'🎮 ของโลกระบบเกม',gatewon:'💀 ของโลกที่เกตชนะ',doom:'☄️ ของโลกวันสิ้นโลก'};
 const hpP=p=>{const g=Math.round(S.maxHp*p);S.hp=Math.min(S.maxHp,S.hp+g);return g};
 const pw=p=>{const g=Math.max(1,Math.round((S.power||0)*p));S.power=(S.power||0)+g;return g};
 const st=(k,f,v,lo,hi)=>{try{const o=S.mw[k];if(o&&typeof o[f]==='number'){o[f]=Math.max(lo,Math.min(hi,o[f]+v));return true}}catch(e){}return false};
@@ -5796,15 +5796,17 @@ const IT={
 const price=(id,M)=>{const mn=MW_MIN[M.cc||'th']||MW_MIN.th;return Math.max(1,Math.round(mn*IT[id][2]))};
 const B=()=>{const M=S.mw;if(!M.bag)M.bag={it:{}};return M.bag};
 const avail=M=>{const w=WK(M);return Object.keys(IT).filter(id=>!IT[id][6]||IT[id][6].includes(w))};
-window.mwBagOpen=function(tab){if(!ON())return;const M=S.mw,b=B(),w=WK(M),my=(S.money||0)*mwCC().rate,t=tab||window._mwBagT||'bag';window._mwBagT=t;
+// โลกที่มีร้าน/กระเป๋าของตัวเอง: แฟนตาซี → กระเป๋าแฟนตาซี · ทะลุฟ้า/ม่านหมอก → ร้านของโลกนั้น (เดิมขึ้นร้านสะดวกซื้อ บะหมี่ ลอตเตอรี่ มือถือ ในโลกเหล่านี้)
+const OWN={fan:()=>window.fanInv&&fanInv(),sky:()=>window.skyShop&&skyShop(),fog:()=>window.fogShop&&fogShop()};
+window.mwBagOpen=function(tab){if(!ON())return;{const w0=WK(S.mw);if(w0==='fan'&&OWN.fan){closeM();return OWN.fan()}if(OWN[w0]&&tab==='shop'){closeM();return OWN[w0]()}}const M=S.mw,b=B(),w=WK(M),my=(S.money||0)*mwCC().rate,t=tab||window._mwBagT||'bag';window._mwBagT=t;
  const ks=Object.keys(b.it).filter(k=>IT[k]&&b.it[k]>0);
  const row=(id,btns)=>{const x=IT[id];return`<div class="jobC"><div class="jobH">${x[0]} <b>${x[1]}</b>${b.it[id]?` <span class="tag2">×${b.it[id]}</span>`:''}</div><div class="tag2">${x[3]}</div>${btns}</div>`};
  const Bt=(f,txt,dis)=>`<button class="gbtn jobA" ${dis?'disabled style="opacity:.5"':''} onclick="${f}">${txt}</button>`;
  let body;
- if(t==='bag')body=ks.length?ks.map(id=>row(id,(IT[id][4]?Bt(`mwBagUse('${id}')`,'ใช้'):'<span class="tag2">✅ ถือไว้ ได้ผลทุกปี</span> ')+Bt(`mwBagSell('${id}')`,`ขาย ${mwLocal(Math.round(price(id,M)*.4),M)}`))).join(''):'<p class="tag2" style="text-align:center;padding:14px 0">กระเป๋ายังว่าง ไปซื้อของที่แท็บ 🏪 ร้านค้า หรือเก็บของจากเรื่องราวระหว่างปี</p>';
+ if(t==='bag')body=ks.length?ks.map(id=>row(id,(IT[id][4]?Bt(`mwBagUse('${id}')`,'ใช้'):'<span class="tag2">✅ ถือไว้ ได้ผลทุกปี</span> ')+Bt(`mwBagSell('${id}')`,`ขาย ${mwLocal(Math.round(price(id,M)*.4),M)}`))).join(''):`<p class="tag2" style="text-align:center;padding:14px 0">กระเป๋ายังว่าง ${w==='sky'||w==='fog'?'ของของโลกนี้ซื้อและใช้ได้ที่แท็บร้านด้านบน':'ไปซื้อของที่แท็บ 🏪 ร้านค้า หรือเก็บของจากเรื่องราวระหว่างปี'}</p>`;
  else{const L=avail(M),sp=L.filter(id=>IT[id][6]),cm=L.filter(id=>!IT[id][6]);body=(sp.length?`<h4 style="margin:6px 0">${WNM[w]||'ของพิเศษ'}</h4>`+sp.map(id=>row(id,Bt(`mwBagBuy('${id}')`,`ซื้อ ${mwLocal(price(id,M),M)}`,my<price(id,M)))).join(''):'')+`<h4 style="margin:6px 0">🏪 ร้านสะดวกซื้อและห้าง</h4>`+cm.map(id=>row(id,Bt(`mwBagBuy('${id}')`,`ซื้อ ${mwLocal(price(id,M),M)}`,my<price(id,M)||((id==='phone'||id==='laptop')&&b.it[id]>0)))).join('')}
- modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>🎒 กระเป๋า</h3><p class="tag2">เงินที่มี <b>${mwLocal(my,M)}</b>${w!=='normal'&&WNM[w]?' · '+WNM[w].split(' ')[0]+' มีของเฉพาะโลกนี้ขาย':''}</p>
- <div class="brow" style="margin:6px 0"><button class="${t==='bag'?'pbtn':'gbtn'}" style="flex:1" onclick="mwBagOpen('bag')">🎒 ของในกระเป๋า (${ks.reduce((a,k)=>a+b.it[k],0)})</button><button class="${t==='shop'?'pbtn':'gbtn'}" style="flex:1" onclick="mwBagOpen('shop')">🏪 ร้านค้า</button></div>
+ modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>🎒 กระเป๋า</h3><p class="tag2">เงินที่มี <b>${w==='sky'?fmt(Math.round(S.money||0))+' เครดิต':mwLocal(my,M)}</b>${w!=='normal'&&WNM[w]?' · '+WNM[w].split(' ')[0]+' มีของเฉพาะโลกนี้ขาย':''}</p>
+ <div class="brow" style="margin:6px 0"><button class="${t==='bag'?'pbtn':'gbtn'}" style="flex:1" onclick="mwBagOpen('bag')">🎒 ของในกระเป๋า (${ks.reduce((a,k)=>a+b.it[k],0)})</button><button class="${t==='shop'?'pbtn':'gbtn'}" style="flex:1" onclick="mwBagOpen('shop')">${w==='sky'?'🏪 ร้านนักล่า':w==='fog'?'🏪 ร้านนครหมอก':'🏪 ร้านค้า'}</button></div>
  <div>${body}</div><button class="gbtn" style="width:100%;margin-top:6px" onclick="openAssets()">🏠 บ้านและทรัพย์สิน</button>`,'mwbag')};
 window.mwBagBuy=function(id){if(!ON()||!IT[id])return;const M=S.mw,b=B();if(!avail(M).includes(id))return;if((id==='phone'||id==='laptop')&&b.it[id]>0)return toast('มีแล้ว');const v=mwToB(price(id,M),M);if((S.money||0)<v)return toast('เงินไม่พอ');S.money-=v;b.it[id]=(b.it[id]||0)+1;toast(`🎒 ซื้อ ${IT[id][0]} ${IT[id][1]} แล้ว`);try{render()}catch(e){}mwBagOpen('shop')};
 window.mwBagUse=function(id){if(!ON())return;const b=B(),x=IT[id];if(!x||!x[4]||!(b.it[id]>0))return;const r=x[4]();if(r==null){toast('ปีนี้ใช้ไปแล้ว');return}b.it[id]--;if(b.it[id]<=0)delete b.it[id];mwSay(r,'good');try{render()}catch(e){}mwBagOpen('bag')};
