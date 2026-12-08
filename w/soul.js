@@ -1584,6 +1584,7 @@ function famOf(fv){const n=fv.n||'';if(fv.demon)return['🌑','สายเล�
 // พลังวิญญาณแต่กำเนิด ← ระดับพรสวรรค์เดิม (ความเร็วฝึกเท่าเดิม แต่ตอนนี้กำหนดระดับตอนปลุกด้วย)
 const INN=[[.6,'พลังวิญญาณอ่อน',[1,2]],[1,'พลังวิญญาณปกติ',[2,5]],[1.4,'พลังวิญญาณดี',[4,7]],[2,'พลังวิญญาณสูง',[7,9]],[3,'พลังวิญญาณเต็มเปี่ยมแต่กำเนิด',[10,10]]];
 const innOf=m=>{let o=INN[0];INN.forEach(x=>{if((m||1)>=x[0])o=x});return o};
+window._svCr={isSoul,REG,TYN,OMT,OTIER,famOf,innOf,spRoll,spOf,INN};/* ✍️ หน้าสร้างตัวละครของทวีปวิญญาณ (w/cr2.js) ใช้ข้อมูลชุดนี้ */
 // ---------- สุ่มช่องใหม่ (ล็อกได้ผ่านระบบล็อกเดิม) ----------
 {const _gr=genRoll;genRoll=function(){let r=_gr.apply(this,arguments);try{if(isSoul()&&r){for(let i=0;i<30&&r&&((r.f&&r.f.v&&r.f.v.oid)||(r.t&&r.t.v&&r.t.v.id));i++)r=_gr.apply(this,arguments)}}catch(e){}try{if(isSoul()&&r){const L=window._LK;if(L&&L.inRoll){if(L.undo&&L.prev&&L.prev.svO){r.svR=L.prev.svR;r.svO=L.prev.svO;r.svP=L.prev.svP}else['svR','svO','svP'].forEach(k=>{if(L.on[k])r[k]=JSON.parse(JSON.stringify(L.on[k].v))})}
  if(r.svR==null)r.svR=REG[Math.floor(Math.random()*REG.length)][0];
