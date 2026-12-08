@@ -6881,7 +6881,7 @@ function bagGive(lo,hi,why){const id=bagRand(lo,hi);if(bagAdd(id,1,1))log(`🎁 
 openBag=function(){if(!S.bag)bagInit();const b=S.bag,ks=Object.keys(b.it).sort((x,y)=>bRar(y)-bRar(x)||BAGIT[y].v-BAGIT[x].v);
  const row=k=>{const x=BAGX[k]||{},R0=rarC(bRar(k)),sv=Math.round(BAGIT[k].v*b.it[k]*.6*(S.xian?1:.7));
   return `<div class="item bagit" style="--rc:${R0.x?'#c86bff':R0.c}"><div class="h" style="gap:6px;flex-wrap:wrap"><span>${rarName(k)} ×${b.it[k]} ${rarTag(bRar(k))}</span><span style="display:flex;gap:4px">${x.use?`<button class="sysb" style="padding:4px 10px" onclick="bagUseManual('${k}')">ใช้</button>`:''}<button class="sysb" style="padding:4px 10px" onclick="bagSell('${k}')">ขาย ${fmtM(sv)}</button></span></div><p class="tag2" style="margin:4px 0 0">${bagDesc(k)}</p></div>`};
- modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>🎒 ${b.nm}</h3><button class="gbtn" style="width:100%;margin-bottom:6px" onclick="openEquip()">⚔️ ชุดสวมใส่ (${eqOn().length} ชิ้น)</button><p class="tag2">${b.sp?bagCount()+' ชิ้น · ∞ ไม่จำกัด':bagCount()+'/'+b.cap+' ช่อง'}${b.sp?' · ✨ พื้นที่มิติ ไม่มีวันถูกขโมย':' · กระเป๋าธรรมดา อาจถูกปล้นได้'}</p>
+ modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>🎒 ${b.nm}</h3><button class="gbtn" style="width:100%;margin-bottom:6px" onclick="openEquip()">⚔️ ชุดสวมใส่ (${eqOn().length} ชิ้น)</button>${window.itmBtn?itmBtn():''}<p class="tag2">${b.sp?bagCount()+' ชิ้น · ∞ ไม่จำกัด':bagCount()+'/'+b.cap+' ช่อง'}${b.sp?' · ✨ พื้นที่มิติ ไม่มีวันถูกขโมย':' · กระเป๋าธรรมดา อาจถูกปล้นได้'}</p>
  ${ks.length?ks.map(row).join(''):'<p class="tag2">ยังไม่มีของ</p>'}
  <details style="margin-top:8px"><summary class="tag2">ระดับความหายาก</summary><p class="tag2">${RAR.map((R0,i)=>rarTag(i)).join(' ')}<br>ยิ่งหายากยิ่งมีผลแรงและขายได้แพง · ของหายากได้จากมิติลับ ศึกใหญ่ ภารกิจ และซากศัตรู</p></details>
  ${S.xian?'<button class="gbtn" style="width:100%;margin-top:8px" onclick="openMe()">🧬 ดูตัวละครของฉัน (ราก · เต๋า · ถ้ำ)</button>':''}`)};
@@ -43111,3 +43111,8 @@ try{setTimeout(()=>{try{wLoad('cr2').catch(()=>setTimeout(()=>{try{wLoad('cr2').
 // BLOCK 390: 🧵 หัวตัวเลือกไม่ซ้อนอีโมจิ (w/chtidy.js · H.filter ลำดับท้ายสุด)
 // ============================================================
 try{setTimeout(()=>{try{wLoad('chtidy').catch(()=>{})}catch(e){}},2500)}catch(e){console.error('block390',e)}
+
+// ============================================================
+// BLOCK 391: 📦 ของสะสมตามโลก ~1,000 ชิ้น (w/itm.js + w/itm-a/m/x.js) — ร้าน/ดรอป/หลักไมล์ · ผลจากตารางสมดุลเดียว · ปุ่มในกระเป๋าทุกโลก
+// ============================================================
+try{setTimeout(()=>wLoad('itm').catch(()=>setTimeout(()=>wLoad('itm').catch(()=>{}),5000)),1600)}catch(e){console.error('block391',e)}
