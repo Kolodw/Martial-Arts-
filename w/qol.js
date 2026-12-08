@@ -33,12 +33,12 @@ H.filter('choice','qol-pk',a=>{try{if(!pkOn()||!a||!a.opts)return a;const r=PK[n
 // ---------- 2) ค่าบนแถบบน ----------
 const PIN_OPT={power:['⚡','พลัง',()=>+S.power||0],money:['💰','เงิน',()=>+S.money||0],karma:['☯','กรรม',()=>+S.karma||0],fame:['⭐','ชื่อเสียง',()=>+S.fame||0],hp:['❤️','พลังชีวิต',()=>+S.hp||0]};
 const pins=()=>{const v=LSg('murim_qpin',['power','money']);return Array.isArray(v)?v.filter(k=>PIN_OPT[k]).slice(0,2):[]};
-function pinDraw(){try{const top=D.querySelector('#game .box.top');if(!top||!live())return;let row=$i('qPinRow');const P=pins();
- if(!P.length){if(row)row.remove();return}
+function pinDraw(){try{const top=D.querySelector('#game .box.top');if(!top||!live())return;let row=$i('qPinRow');const P=pins();const gh=(()=>{try{return window._q3gh?_q3gh():''}catch(e){return''}})();
+ if(!P.length&&!gh){if(row)row.remove();return}
  if(!row||!top.contains(row)){row=D.createElement('div');row.id='qPinRow';const anchor=$i('gRealm')||top.querySelector('.gNm')||top.firstElementChild;(anchor&&anchor.parentNode===top?anchor:top.lastElementChild||top).insertAdjacentElement('afterend',row);row.onclick=e=>{e.stopPropagation();pinPick()}}
- const want=P.map((k,i)=>`<span class="qPin"><span class="qPinI">${PIN_OPT[k][0]}</span><span class="px" id="qpv${i}">${fmtN(PIN_OPT[k][2]())}</span></span>`).join('');
+ const want=P.map((k,i)=>`<span class="qPin"><span class="qPinI">${PIN_OPT[k][0]}</span><span class="px" id="qpv${i}">${fmtN(PIN_OPT[k][2]())}</span></span>`).join('')+gh;// 👻 เงาชาติก่อน (w/qol3.js)
  // เขียนเฉพาะตอนค่าเปลี่ยน (ไม่ไปลบเลขหมุนของ fx.js ระหว่างหมุน)
- const sig=P.map(k=>k+':'+fmtN(PIN_OPT[k][2]())).join('|');if(row.dataset.sig!==sig){row.dataset.sig=sig;row.innerHTML=want}}catch(e){}}
+ const sig=P.map(k=>k+':'+fmtN(PIN_OPT[k][2]())).join('|')+gh;if(row.dataset.sig!==sig){row.dataset.sig=sig;row.innerHTML=want}}catch(e){}}
 setInterval(pinDraw,500);
 function pinPick(){const P=pins();try{modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>📌 ค่าบนแถบบน</h3><p class="tag2">เลือกได้ 2 ค่า แตะซ้ำเพื่อเอาออก</p><div class="mgrid">${Object.keys(PIN_OPT).map(k=>`<button class="opt" onclick="_qol.pinT('${k}')" ${P.includes(k)?'style="outline:2px solid var(--fxc,#f0c860)"':''}>${PIN_OPT[k][0]} ${PIN_OPT[k][1]}<small>${P.includes(k)?'✅ แสดงอยู่':'แตะเพื่อแสดง'}</small></button>`).join('')}</div>`,'qpin')}catch(e){}}
 function pinT(k){let P=pins();if(P.includes(k))P=P.filter(x=>x!==k);else{P.push(k);if(P.length>2)P.shift()}LSs('murim_qpin',P);const r=$i('qPinRow');if(r)r.dataset.sig='';pinDraw();pinPick()}
@@ -123,5 +123,5 @@ const st=D.createElement('style');st.id='qolCss';st.textContent=`
 `;D.head.appendChild(st);
 window._qol={liteTg(){try{const v=LS.get('murim_lite','auto');const n=v==='on'?'off':v==='off'?'auto':'on';if(window.setLite)setLite(n);closeM();setTimeout(()=>{try{openMenu()}catch(e){}},120)}catch(e){}},pinPick,pinT,bmOpen,resume,pkTog:()=>{LSs('murim_qpkOn',pkOn()?0:1);try{toast(pkOn()?'🏷️ จำตัวเลือกชาติก่อน: เปิด':'🏷️ จำตัวเลือกชาติก่อน: ปิด')}catch(e){}try{closeM();openMenu()}catch(e){}},PK:()=>PK};
 })()}catch(e){console.error('qol.js',e)}
-try{setTimeout(()=>{try{wLoad('qol2')}catch(e){}},300)}catch(e){}
+try{setTimeout(()=>{try{wLoad('qol2').then(()=>wLoad('qol3'))}catch(e){}},300)}catch(e){}
 try{wReady('qol')}catch(e){}

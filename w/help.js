@@ -55,7 +55,7 @@ setInterval(()=>{try{const t=$$('bugTx');if(!t||t.dataset.dg)return;t.dataset.dg
 // ---------- 3) ออโต้ฉลาดขึ้น ----------
 // ⚙️ ค่าตั้ง: ส่วนกลาง (murim_autoCfg) + แยกเฉพาะโลก (murim_autoCfgW[ชื่อโลก] เมื่อ on=1)
 const AK='murim_autoCfg',AKW='murim_autoCfgW';
-const DEF={risk:1,money:50,sum:1,hp:30,yrs:0,rare:1,kid:0,loss:1};
+const DEF={risk:1,money:50,sum:1,hp:30,yrs:0,rare:1,kid:0,loss:1,sty:''};
 const ACW=()=>{try{const W=LSG(AKW,{})||{};const w=W[WK()];return w&&w.on?w:null}catch(e){return null}};
 const AC=()=>Object.assign({},DEF,LSG(AK,{})||{},ACW()||{},{stop:!LSG('murim_fa',0)?1:0});
 const IMP=/แต่งงาน|ขอแต่ง|ทะลวง|ทัณฑ์|ฉากจบ|ฟ้าสุดท้าย|สืบทอด|ภารกิจชาตินี้|ประตู|รอยแยก|เลือกโลก|ทางแยก|ทายาท|หลงยุค|แปลงกาย/;
@@ -87,7 +87,17 @@ function whoIn(x){try{const L=[];if(S.spouse&&S.spouse.n)L.push(S.spouse.n);(S.c
 // เลี่ยงตัวเลือกเสี่ยง (ถ้ามีทางที่ปลอดภัยกว่า) — ใช้ระบบ noFate เดิม: ออโต้/ชะตาจะไม่เลือกให้
 {const _c=choice;choice=function(title,text,opts){try{if(typeof auto!=='undefined'&&auto&&AC().risk&&Array.isArray(opts)&&opts.length>1){const rk=o=>o&&RISK.test(strip((o.t||'')+' '+(o.s||'')));if(opts.some(o=>o&&!rk(o)&&!o.skip&&!o.noFate)&&opts.some(rk))opts=opts.map(o=>rk(o)&&!o.noFate?Object.assign({},o,{_risk:1}):o)}}catch(e){}return _c.call(this,title,text,opts)};Object.keys(_c).forEach(k=>{try{choice[k]=_c[k]}catch(e){}})}
 // ⚠️ เดิมใช้ noFate → ระบบเดิมถือว่าเป็น "เรื่องสำคัญ" ออโต้เลยหยุดแทบทุกคำถาม · ตอนนี้แค่ซ่อนตัวเลือกเสี่ยงชั่วคราวตอนชะตา/ออโต้เลือก
-{const _fc=fateChoice;fateChoice=function(){const c=choice._cur,T=[];try{if(c&&AC().risk&&c.opts.some(o=>o._risk)&&c.opts.some(o=>!o._risk&&!o.skip&&!o.noFate))c.opts.forEach(o=>{if(o._risk&&!o.skip){o.skip=true;T.push(o)}})}catch(e){}try{return _fc.apply(this,arguments)}finally{T.forEach(o=>{o.skip=false})}}}
+// 🧭 แนวทางออโต้: ให้คะแนนตัวเลือกจากคำใบ้ (o.t + o.s) → ตอนออโต้เลือก ซ่อนข้อที่คะแนนต่ำกว่าข้อดีสุดชั่วคราว (ถ้ามีข้อที่ตรงแนว)
+const STY={good:['☯️','สายธรรมะ',/กรรม\s*\+|กรรมดี|บุญ|เมตตา|ช่วย|ธรรมะ|ให้อภัย|ปล่อยไป/g,/กรรม\s*[-−]|กรรมชั่ว|กรรมดิ่ง|มาร|ฆ่า/g],
+ evil:['😈','สายมาร',/กรรม\s*[-−]|กรรมชั่ว|กรรมดิ่ง|มาร|โหด|ฆ่า|ปล้น|ขโมย|แก้แค้น/g,/กรรม\s*\+|บุญ|เมตตา/g],
+ rich:['💰','สายรวย',/รวย|เงิน\s*\+|💰\s*\+|ตำลึง\s*\+|กำไร|ทรัพย์|ค้าขาย|ขาย|ได้เงิน/g,/เสียเงิน|เงิน\s*[-−]|ขาดทุน|💰\s*[-−]|บริจาค/g],
+ power:['⚔️','สายแกร่ง',/พลัง\s*\+|ใช้พลัง|ฝึก|ลมปราณ\s*\+|แกร่ง|วิชา|ประสบการณ์|คัมภีร์|ทะลวง/g,/บาดเจ็บ|พลัง\s*[-−]|อ่อนแรง/g],
+ love:['💞','สายรัก',/เสน่ห์|รัก|ความสุข\s*\+|สนิท|ครอบครัว|เพื่อน|คู่|แต่ง/g,/ความสุขลด|เลิก|หย่า|ทิ้ง/g]};
+window._aSTY=STY;
+const styScore=(o,S2)=>{const t=strip((o.t||'')+' '+(o.s||''));return (t.match(S2[2])||[]).length-(t.match(S2[3])||[]).length};
+{const _fc=fateChoice;fateChoice=function(){const c=choice._cur,T=[];try{if(c&&AC().risk&&c.opts.some(o=>o._risk)&&c.opts.some(o=>!o._risk&&!o.skip&&!o.noFate))c.opts.forEach(o=>{if(o._risk&&!o.skip){o.skip=true;T.push(o)}})}catch(e){}
+ try{const st=STY[AC().sty];if(c&&st&&typeof auto!=='undefined'&&auto){const L=c.opts.filter(o=>o&&!o.skip);if(L.length>1){const sc=L.map(o=>styScore(o,st)),mx=Math.max(...sc);if(mx>0)L.forEach((o,i)=>{if(sc[i]<mx){o.skip=true;T.push(o)}})}}}catch(e){}
+ try{return _fc.apply(this,arguments)}finally{T.forEach(o=>{o.skip=false})}}}
 // หยุดเมื่อเจอเหตุการณ์สำคัญ
 // หยุดเมื่อเจอเรื่องสำคัญ = ระบบเดิม murim_fa=0 (afBig) · ออโต้ถูกปิดจากทางไหนก็ตาม → โชว์สรุป
 let lastBig='';{const _cs=choiceShow;choiceShow=function(){try{const c=choice._cur;if(c&&IMP.test(strip(c.title)))lastBig=strip(c.title).slice(0,40)}catch(e){}return _cs.apply(this,arguments)}}
@@ -108,6 +118,8 @@ function aOpen(){const c=AC(),wk=WK(),W=LSG(AKW,{})||{},per=!!(W[wk]&&W[wk].on);
  <div class="wsC aWld"><div><b>🌍 ตั้งค่าแยกเฉพาะโลก “${E(wk)}”</b><br><small>${per?'ตอนนี้ใช้ค่าของโลกนี้ · ปิดเพื่อกลับไปใช้ค่ากลาง':'ตอนนี้ใช้ค่ากลางทุกโลก · เปิดถ้าอยากให้โลกนี้หยุดบ่อย/น้อยต่างจากโลกอื่น'}</small></div><button class="sysb ${per?'on':''}" onclick="aSet('_w',${per?0:1})">${per?'✅ แยก':'ใช้ค่ากลาง'}</button></div>
  <h5>🛡️ การเลือก</h5>
  ${row('risk',c.risk,'🛡️ เลี่ยงตัวเลือกเสี่ยง','ถ้ามีทางที่ปลอดภัยกว่า ออโต้จะไม่เลือกตัวเลือกที่เขียนว่าเสี่ยง/ดวลจริง/อาจตาย')}
+ <div class="wsC aStyR"><div><b>🧭 แนวทางของออโต้</b><br><small>เลือกข้อที่คำใบ้ตรงแนวนี้ก่อน (ถ้าไม่มีข้อไหนตรง ก็สุ่มตามเดิม)</small></div><span class="aSeg">${[['','⚖️ สมดุล']].concat(Object.keys(STY).map(k=>[k,STY[k][0]+' '+STY[k][1]])).map(([v,l])=>`<button class="sysb ${(c.sty||'')===v?'on':''}" onclick="aSet('sty','${v}')">${l}</button>`).join('')}</span></div>
+ <button class="gbtn" style="width:100%;margin:6px 0 2px" onclick="window._q3&&_q3.fpOpen()">🗓️ แผนโฟกัสตามช่วงอายุ</button>
  <h5>⏸️ หยุดให้เมื่อ</h5>
  ${row('stop',c.stop,'⭐ เจอเรื่องสำคัญ','แต่งงาน ทะลวงขั้น ทัณฑ์สวรรค์ ฉากจบ ประตูข้ามโลก สืบทอด — ให้คุณเลือกเอง')}
  ${row('rare',c.rare,'✨ เจอเหตุการณ์หายาก','เรื่องที่เกิดครั้งเดียวในชีวิต หรือโอกาสเกิดต่ำมาก')}
