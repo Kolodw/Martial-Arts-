@@ -13724,7 +13724,7 @@ function svCheck(o){try{const c=o&&o._sg;if(!c||typeof c!=='object')return'';if(
 {const _lgS=loadGame;loadGame=function(n){let bad='';try{const d=readSave(n==null?1:n);if(d&&d.S)bad=svCheck(d.S)}catch(e){}const r=_lgS.apply(this,arguments);try{if(bad&&S&&S.alive&&!S.custom){try{acSus(bad)}catch(e){}}}catch(e){}return r}}
 
 // ---------- ส่งชีวิตขึ้นทำเนียบไม่สำเร็จ (เน็ตหลุด/เซิร์ฟเวอร์ขัดข้อง) → เก็บไว้แล้วส่งใหม่เองภายหลัง ----------
-function lifeQAdd(P){const q=(LS.get('murim_lifeq',[])||[]).filter(x=>x&&x.lid!==P.lid);q.push(Object.assign({},P,{_q:Date.now()}));while(q.length>3)q.shift();LS.set('murim_lifeq',q);
+function lifeQAdd(P){const q=(LS.get('murim_lifeq',[])||[]).filter(x=>x&&x.lid!==P.lid);q.push(Object.assign({},P,{_q:Date.now()}));while(q.length>10)q.shift();LS.set('murim_lifeq',q);
  try{const end=$('end');if(end&&!$('lifeQN')){const b=document.createElement('div');b.id='lifeQN';b.className='box';b.style.cssText='border-color:#e8a23a;padding:8px 10px;margin:8px 0';b.innerHTML='<b>⏳ ส่งชีวิตนี้ขึ้นทำเนียบยังไม่สำเร็จ</b><p class="tag2">เซิร์ฟเวอร์ไม่ตอบในตอนนี้ เกมเก็บไว้แล้ว และจะส่งให้เองอัตโนมัติเมื่อเชื่อมต่อได้ (ไม่ต้องเล่นใหม่)</p>';end.insertBefore(b,end.firstChild)}}catch(e){}}
 async function lifeQFlush(){if(lifeQFlush._b||typeof onlineOK==='undefined'||!onlineOK)return;const q=LS.get('murim_lifeq',[])||[];if(!q.length)return;lifeQFlush._b=1;
  try{const left=[];for(const P of q){if(Date.now()-(P._q||0)>14*86400e3)continue;try{const B=Object.assign({},P);delete B._q;const r=await api('life',B);if(!r||!r.ok)left.push(P);else if(!r.skip){try{toast('🏆 ส่งชีวิต '+(P.n||'')+' ขึ้นทำเนียบแล้ว')}catch(e){}}}catch(e){left.push(P)}}LS.set('murim_lifeq',left)}finally{lifeQFlush._b=0}}
@@ -34557,11 +34557,16 @@ const _ag=ascendGod;ascendGod=function(){const was=!!(S&&S.ab&&S.ab.on);const r=
 try{(()=>{const PK='murim_pendEnd';
 {const _cd=checkDeath;checkDeath=function(){const was=S&&S.alive;const r=_cd.apply(this,arguments);try{if(was&&S&&S.alive===false&&!S._dt){S._dt=Date.now();try{LS.set(PK,{t:Date.now(),S})}catch(e){}}}catch(e){}return r}}
 {const _rl=recordLife;recordLife=function(){const r=_rl.apply(this,arguments);try{if(S){S._recd=1}LS.del(PK)}catch(e){}return r}}
-function finish(){try{if(!S||S.alive!==false||S._recd)return;try{endGame()}catch(e){console.error('endGame',e)}if(!S._recd){try{recordLife(lifeScore(),'')}catch(e){console.error('recordLife',e)}}}catch(e){}}
+// 🏆 ส่งขึ้นทำเนียบให้แน่ (ทุกโลกทุกโหมด): หน้าสรุปพังกลางทาง (endGame โยน error ก่อนถึง sendLife) หรือปิดเกมก่อนกดอำลา → เดิมบันทึกแค่ในเครื่อง ไม่ขึ้นทำเนียบ
+function sendSafe(){try{if(!S||S.alive!==false||S._sent||S._sendTry)return;S._sendTry=1;let sc=0;try{sc=lifeScore()}catch(e){}sendLife(sc)}catch(e){console.error('sendSafe',e)}}
+window._lifeSendSafe=sendSafe;
+function finish(){try{if(!S||S.alive!==false||S._recd)return;try{endGame()}catch(e){console.error('endGame',e)}if(!S._recd){try{recordLife(lifeScore(),'')}catch(e){console.error('recordLife',e)}}sendSafe()}catch(e){}}
 // ระหว่างเล่น: ตายแล้ว 6 วิ ยังไม่มีหน้าต่างอำลา → เปิดหน้าสรุปให้เลย
 setInterval(()=>{try{if(!S||S.alive!==false||S._recd||!S._dt||Date.now()-S._dt<6000)return;if(endGame._busy)return;const k=modalOpen&&$('modal').dataset.k;if(k==='bye')return;finish()}catch(e){}},1500);
+// หน้าสรุปขึ้นแล้ว (บันทึกในเครื่องแล้ว) แต่ยังไม่ได้ส่ง → ส่งตามหลัง 1 ครั้ง
+setInterval(()=>{try{if(S&&S.alive===false&&S._recd&&!S._sent&&!S._sendTry&&S._dt&&Date.now()-S._dt>8000&&!endGame._busy)sendSafe()}catch(e){}},2000);
 // เปิดเกมใหม่: มีชีวิตที่ตายแต่ยังไม่ถูกบันทึก (เช่น รีเฟรชตอนค้าง) → กู้มาสรุปให้
-setTimeout(()=>{try{const P=LS.get(PK,null);if(!P||!P.S||P.S.alive!==false)return;if(Date.now()-(P.t||0)>14*864e5){LS.del(PK);return}if(S&&S.alive)return;const prev=S;S=P.S;S._dt=1;const nm=S.name||'';try{recordLife(lifeScore(),'')}catch(e){console.error('pendEnd rec',e)}try{LS.del(PK)}catch(e){}S=prev;try{toast('🪦 บันทึกชีวิตของ '+nm+' ลงในชีวิตที่ผ่านมาแล้ว')}catch(e){}}catch(e){try{LS.del(PK)}catch(x){}}},2500);
+setTimeout(()=>{try{const P=LS.get(PK,null);if(!P||!P.S||P.S.alive!==false)return;if(Date.now()-(P.t||0)>14*864e5){LS.del(PK);return}if(S&&S.alive)return;const prev=S;S=P.S;S._dt=1;const nm=S.name||'';try{recordLife(lifeScore(),'')}catch(e){console.error('pendEnd rec',e)}try{LS.del(PK)}catch(e){}try{if(!S._sent)sendSafe()}catch(e){console.error('pendEnd send',e)}S=prev;try{toast('🪦 บันทึกชีวิตของ '+nm+' ลงในชีวิตที่ผ่านมาแล้ว')}catch(e){}}catch(e){try{LS.del(PK)}catch(x){}}},2500);
 })()}catch(e){console.error('endGuard',e)}
 
 // ✍️ ช่องพิมพ์: ถ้าพื้นหลังช่องเข้มแต่ตัวอักษรเข้มด้วย (มองไม่เห็นตอนพิมพ์) → บังคับตัวอักษรเป็นสีขาว ทุกธีม ทุกหน้า
