@@ -40086,14 +40086,15 @@ try{(()=>{const E=t=>{try{return esc(t)}catch(e){return t}};const R=(a,b)=>a+Mat
 // เดิม: หลายระบบโยนตัวเลือกมาในปีเดียวกัน → เข้าคิว แล้วเด้งต่อกัน 4–5 อันทันทีหลังปิดอันแรก
 // ใหม่: ปีหนึ่งปล่อยจากคิวได้ 1 อัน ที่เหลือรอปีถัดไป (ตัวเลือกต่อเนื่องของเหตุการณ์เดียวกันไม่ถูกกระทบ เพราะไม่ได้ผ่านคิว)
 //       ของในคิวที่ค้างเกิน 4 ปีถูกตัดทิ้ง ยกเว้นเรื่องสำคัญ · คิวเก็บได้ไม่เกิน 5 อัน
-try{(()=>{const KEEP=/ทัณฑ์|ทะลวง|เลื่อนขั้น|แต่งงาน|ขอแต่ง|คลอด|ตาย|สืบทอด|เชิญเข้าสำนัก|ระบบ|ประตู|กัลป์|🌌|📖|🧵|🏹|วงแหวน|ล้มลงตรงหน้า|ร่างกายรับไม่ไหว|Tribulation|Breakthrough/i;
+try{(()=>{const KEEP=/ทัณฑ์|ทะลวง|เลื่อนขั้น|แต่งงาน|ขอแต่ง|คลอด|ตาย|สืบทอด|เชิญเข้าสำนัก|ระบบ|ประตู|กัลป์|🌌|📖|🧵|🏹|วงแหวน|ล้มลงตรงหน้า|ร่างกายรับไม่ไหว|Tribulation|Breakthrough|ทางแยก|\(\d+\/\d+\)|เหลือ \d+ ปี|ภารกิจ|ครั้งที่ \d/i; // + เส้นเรื่องหลายตอน (2/4) · นับถอยหลัง · ทางแยกตามวัย — เคยถูกตัดทิ้งจนผู้เล่นไม่เคยเห็น (บอตวัด: 13/37 เรื่องในคิวหายเงียบ)
  const strip=t=>String(t||'').replace(/<[^>]*>/g,'');const yr=()=>S?Math.floor(S.age||0):0;
  const prune=()=>{const Q=choice._q;if(!Q||!Q.length)return;for(const q of Q)if(q[4]==null)q[4]=yr();
   for(let i=Q.length-1;i>=0;i--){const q=Q[i];if(q[3]!==S||yr()-q[4]>4&&!KEEP.test(strip(q[0])))Q.splice(i,1)}
   while(Q.length>5){const i=Q.findIndex(q=>!KEEP.test(strip(q[0])));Q.splice(i<0?0:i,1)}};
  const _dq=chDeq;chDeq=function(){try{if(choice._cur||!choice._q||!choice._q.length)return;prune();if(!choice._q.length)return;
-   if(S&&S._qrY===yr()&&!auto)return; // ปีนี้ปล่อยไปแล้ว รอปีหน้า
-   if(S)S._qrY=yr()}catch(e){}return _dq.apply(this,arguments)};
+   // ปีละ 1 เรื่อง · คิวยาว ≥3 ปล่อยได้ 2 (เดิม 1 เสมอ → คิวล้นแล้วถูกตัดทิ้ง)
+   if(S&&S._qrY===yr()&&!auto&&((S._qrN|0)>=2||choice._q.length<3))return; // ปีนี้ปล่อยครบแล้ว รอปีหน้า
+   if(S){if(S._qrY!==yr())S._qrN=0;S._qrY=yr();S._qrN=(S._qrN|0)+1}}catch(e){}return _dq.apply(this,arguments)};
  const _py=passYear;passYear=function(){let held=null;try{if(!auto&&S&&S.alive&&!choice._cur&&choice._q&&choice._q.length){prune();if(S._qrY===yr()&&!(S.kalpa&&S.kalpa.pend)){held=choice._q;choice._q=[]}}}catch(e){}
   let r;try{r=_py.apply(this,arguments)}finally{if(held){const nw=choice._q||[];choice._q=held.concat(nw.filter(x=>!held.some(h=>h[0]===x[0])))}}
   try{if(S&&S.alive&&!choice._cur&&choice._q&&choice._q.length&&(S._qrY!==yr()||(S.kalpa&&S.kalpa.pend)))setTimeout(()=>{try{chDeq()}catch(e){}},(typeof rdGap==='function'?rdGap():400))}catch(e){}return r};
