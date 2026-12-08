@@ -629,7 +629,7 @@ const okId = id => typeof id === 'string' && /^[a-z0-9]{6,24}$/.test(id);
 const COH_S = ['v', 'born', 'y5', 'y16', 'd1', 'l2', 'l5', 'r1', 'r7'];
 // 💠 หยก: เงินเติมล่วงหน้า (1 หยก = 1 บาท) · ยอดอยู่ที่เซิร์ฟเวอร์ที่เดียว (jd:<id>) · ราคาอยู่ที่นี่ที่เดียว ฝั่งเกมส่งแค่รหัสของ
 const JD_PK = { jd50: [50, 50], jd100: [100, 110], jd300: [300, 345] }; // แพ็กเติม: [บาท, หยกที่ได้]
-const JD_IT = { rr12: { p: 10, n: 12, t: '🎲 ตั๋วสุ่มเกิด 12 ใบ' }, rr40: { p: 29, n: 40, t: '🎲 ตั๋วสุ่มเกิด 40 ใบ' }, cc30: { p: 39, t: '✍️ ฝากตัวละครไว้ในนิยายคนอื่น 30 วัน' }, evq: { p: 99, t: '🖋️ เหตุการณ์ตามสั่ง 1 เรื่อง' } };
+const JD_IT = { rr12: { p: 10, n: 12, t: '🎲 ตั๋วสุ่มเกิด 12 ใบ' }, rr40: { p: 29, n: 40, t: '🎲 ตั๋วสุ่มเกิด 40 ใบ' }, lk1: { p: 5, n: 1, ty: 'lk', t: '🔒 ตั๋วล็อกชะตา 1 ใบ' }, lk10: { p: 45, n: 10, ty: 'lk', t: '🔒 ตั๋วล็อกชะตา 10 ใบ' }, cc30: { p: 39, t: '✍️ ฝากตัวละครไว้ในนิยายคนอื่น 30 วัน' }, evq: { p: 99, t: '🖋️ เหตุการณ์ตามสั่ง 1 เรื่อง' } };
 const EVQ_CAP = 5, CC_ROLE = { master: ['อาจารย์', 's'], rival: ['คู่ปรับ', ''], villain: ['ตัวร้าย', 'd'], lover: ['คนรัก', 's'], helper: ['ผู้ช่วยเหลือ', 's'], wander: ['คนพเนจร', ''] };
 const ymTH = ms => new Date(ms + 7 * 3600e3).toISOString().slice(0, 7);
 const jdLua = "local v=tonumber(redis.call('GET',KEYS[1]) or '0') if v<tonumber(ARGV[1]) then return -1 end return redis.call('DECRBY',KEYS[1],ARGV[1])";
@@ -1686,11 +1686,12 @@ module.exports = async (req, res) => {
       if (a === 'jdget') { const [b0, l, c0, n0] = await pipe([['GET', JK], ['LRANGE', 'jdl:' + id, 0, 14], ['GET', 'cc:' + id], ['GET', 'evqn:' + ym]]);
         return res.json({ ok: 1, b: +b0 || 0, l: (l || []).map(jp).filter(Boolean), it: JD_IT, pk: JD_PK, cc: ccPub(jp(c0)), evLeft: Math.max(0, EVQ_CAP - (+n0 || 0)), roles: Object.fromEntries(Object.entries(CC_ROLE).map(([k, v]) => [k, v[0]])) }) }
       if (a === 'jdbuy' || a === 'jdgift') {
-        const k = String(b.k || ''); const it = JD_IT[k]; if (!it || !it.n) return res.json({ err: 'item' });
+        const k = String(b.k || ''); const it = JD_IT[k]; if (!it || !it.n) return res.json({ err: 'item' }); if (it.ty && a === 'jdgift') return res.json({ err: 'item' });
         if (!(await cmd('SET', 'jdrl:' + id, 1, 'NX', 'PX', 1500))) return res.json({ err: 'rate' });
         if (a === 'jdgift' && +(await cmd('INCR', 'gfd:' + id + ':' + thDay(now))) > 20) return res.json({ err: 'day' });
         if (a === 'jdgift') await cmd('EXPIRE', 'gfd:' + id + ':' + thDay(now), 172800);
         if (!(await spend(it.p, (a === 'jdgift' ? 'ซื้อของขวัญ: ' : 'ซื้อ: ') + it.t))) return res.json({ err: 'bal', b: await bal() });
+        if (a === 'jdbuy' && it.ty === 'lk') { const tot = +(await cmd('INCRBY', 'lkc:' + id, it.n)) || 0; return res.json({ ok: 1, b: await bal(), got: it.n, lk: tot, ty: 'lk' }) }
         if (a === 'jdbuy') { const tot = +(await cmd('INCRBY', 'rrc:' + id, it.n)) || 0; return res.json({ ok: 1, b: await bal(), got: it.n, rr: tot }) }
         let code = ''; for (let t = 0; t < 5 && !code; t++) { const c = require('crypto').randomBytes(8).toString('base64').replace(/[^a-zA-Z0-9]/g, '').toLowerCase().slice(0, 8); if (c.length === 8 && await cmd('SET', 'gf:' + c, JSON.stringify({ k, n: it.n, u: id, fn: noAdm(clean(b.n, 24)) || 'เพื่อน', t: now }), 'NX', 'EX', 86400 * 90)) code = c }
         if (!code) { await refund(it.p, 'คืนหยก: สร้างโค้ดไม่สำเร็จ'); return res.json({ err: 'code' }) }

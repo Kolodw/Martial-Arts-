@@ -324,6 +324,12 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
   rr = await call('wbd', { id: 'zz0aa1bb2cc3', w: 'soul', p: 'r' }); ok(rr.j.list[0].lid === '' && rr.j.list[1].lid === 'wb0soul2', 'wbd p=r: ชีวิตส่วนตัวคนอื่นกดดูไม่ได้');
   rr = await call('wbd', { id: W0, w: 'hell', p: 'me' }); ok(rr.j.list.length === 1 && rr.j.list[0].lid === 'wb0hell1', 'wbd p=me: กรองเฉพาะโลกนี้');
   rr = await call('wbd', { id: 'zz0aa1bb2cc3', w: 'soul', p: 'me' }); ok(rr.j.list.length === 0, 'wbd p=me: คนที่ยังไม่มีชีวิต = ว่าง') }
+{ // 💠 หยก → 🔒 ตั๋วล็อกชะตา (redis ปลอมไม่มี EVAL จริง → เช็คแค่ได้ตั๋วเข้ากระเป๋าถูกที่ · ยอดหยกตรวจในของจริง)
+  let r = (await call('jdbuy', P('jdl555', { k: 'lk1' }))).j; ok(r.ok && r.ty === 'lk' && r.lk === 1, 'jdbuy lk1: ได้ตั๋วล็อก 1 ' + JSON.stringify(r));
+  r = (await call('jdbuy', P('jdl666', { k: 'lk10' }))).j; ok(r.ok && r.ty === 'lk' && r.lk === 10, 'jdbuy lk10: ได้ตั๋วล็อก 10 ' + JSON.stringify(r));
+  r = (await call('lkget', P('jdl666', {}))).j; ok(r.c === 10, 'lkget เห็นตั๋วที่ซื้อด้วยหยก');
+  ok((await call('jdgift', P('jdl777', { k: 'lk1' }))).j.err === 'item', 'jdgift: ตั๋วล็อกให้เป็นของขวัญไม่ได้');
+}
 console.log = _log;
 console.log(fail ? `❌ ทดสอบตลาด/เซิร์ฟเวอร์ไม่ผ่าน ${fail}/${n}` : `✅ ทดสอบตลาด/เซิร์ฟเวอร์ ${n} ข้อผ่าน`);
 srv.close(); process.exit(fail ? 1 : 0);

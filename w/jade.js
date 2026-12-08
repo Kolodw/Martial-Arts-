@@ -36,6 +36,7 @@ window.jdOpen=async function(sec){if(!OK()){tst('ต้องออนไลน�
  ${card('🖋️','ส่งเรื่องของคุณเข้าเกม',`เล่าเรื่องจริง มุกในกลุ่ม หรือคนที่อยากให้อยู่ในเกม แล้วผู้พัฒนาเขียนเป็นเหตุการณ์ให้ทุกคนเล่น พร้อมชื่อคุณ · ${(it.evq||{}).p||99} หยก · เดือนนี้เหลือ ${d.evLeft|0}/5 ที่`,'ส่งเรื่อง ›',"jdEV()")}
  <div class="jdSec">🎲 ตั๋วสุ่มเกิด</div>
  ${['rr12','rr40'].map(k=>it[k]?card('🎲',E(it[k].t),`${it[k].p} หยก · เข้ากระเป๋าตั๋วทันที`,'ซื้อ',`jdBuy('${k}')`):'').join('')}
+ ${it.lk1||it.lk10?`<div class="jdSec">🔒 ตั๋วล็อกชะตา</div><p class="tag2" style="margin:-2px 0 6px">ใช้ล็อกช่องกำเนิดตอนสุ่มเกิด และใช้เกิดตามรอยแบบนับอันดับ</p>${['lk1','lk10'].map(k=>it[k]?card('🔒',E(it[k].t),`${it[k].p} หยก · เข้ากระเป๋าทันที`,'ซื้อ',`jdBuy('${k}')`):'').join('')}`:''}
  <div class="jdSec">🎁 ของขวัญให้เพื่อน</div>
  ${['rr12','rr40'].map(k=>it[k]?card('🎁',`ของขวัญ: ${E(it[k].t)}`,`${it[k].p} หยก · ได้ลิงก์ไปส่งให้เพื่อน ใช้ได้ครั้งเดียว`,'ซื้อเป็นของขวัญ',`jdGift('${k}')`):'').join('')}
  <div class="jdRd"><input id="jdG" maxlength="8" placeholder="มีโค้ดของขวัญ? ใส่ตรงนี้"><button class="gbtn" onclick="jdUse($$v('jdG'))">รับ</button></div>
@@ -63,7 +64,7 @@ window.jdPaid=async function(btn,pk){const f=$$('jdImg')&&$$('jdImg').files&&$$(
 
 // ---------------------------------------------------------------- 🎲 ซื้อเอง / 🎁 ของขวัญ
 let busy=0;const once=async f=>{if(busy)return;busy=1;try{await f()}finally{setTimeout(()=>busy=0,600)}};
-window.jdBuy=k=>once(async()=>{const it=(D&&D.it||{})[k];if(!it)return;if(!confirmJ(`ใช้ ${it.p} หยก ซื้อ${it.t}?`))return;const j=await api('jdbuy',{k});if(j&&j.ok){tst(`🎲 ได้ตั๋วสุ่มเกิด ${j.got} ใบ (มีทั้งหมด ${j.rr} ใบ)`);try{window._RR&&(window._RR.c=null)}catch(e){}jdOpen()}else say(j)});
+window.jdBuy=k=>once(async()=>{const it=(D&&D.it||{})[k];if(!it)return;if(!confirmJ(`ใช้ ${it.p} หยก ซื้อ${it.t}?`))return;const j=await api('jdbuy',{k});if(j&&j.ok){if(j.ty==='lk'){tst(`🔒 ได้ตั๋วล็อกชะตา ${j.got} ใบ (มีทั้งหมด ${j.lk} ใบ)`);try{if(window._LK)_LK.c=j.lk}catch(e){}jdOpen();return}tst(`🎲 ได้ตั๋วสุ่มเกิด ${j.got} ใบ (มีทั้งหมด ${j.rr} ใบ)`);try{window._RR&&(window._RR.c=null)}catch(e){}jdOpen()}else say(j)});
 window.jdGift=k=>once(async()=>{const it=(D&&D.it||{})[k];if(!it)return;if(!confirmJ(`ใช้ ${it.p} หยก ซื้อ${it.t} เป็นของขวัญ?`))return;const j=await api('jdgift',{k,n:myName()});if(!j||!j.ok)return say(j);
  const M=LSg('murim_gfmine',[]);M.unshift({c:j.code,n:j.n,t:Date.now()});LSs('murim_gfmine',M.slice(0,30));giftBox(j.code,j.n)});
 function confirmJ(t){try{return confirm(t)}catch(e){return true}}
