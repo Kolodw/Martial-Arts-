@@ -148,6 +148,7 @@ function arcMore(){if(!S._arcs.every(a=>a.done)||S._arcs.length>=4)return;const 
 function ctx(){return WN[W()]||WN.murim}
 function arcStep(){if(!S||!S.alive||!S._arcs)return;try{if(choice._cur||modalOpen)return}catch(e){}
  for(const A of S._arcs){if(A.done||S.age<A.nx)continue;const a=ARCS.find(x=>x.id===A.id);if(!a){A.done=1;continue}
+  if(a.w&&a.w!=='*'&&Array.isArray(a.w)&&!a.w.includes(W())){A.done=1;continue}
   A.age=i=>Math.max(1,(S.age|0)-(A.ag[i]||S.age));const c=ctx();let b,last=false;
   if(A.i<a.b.length)b=a.b[A.i];else{b=a.end(A,c);last=true}
   if(b&&b.ma&&(S.age|0)<b.ma){A.nx=b.ma+rnd(0,2);continue}

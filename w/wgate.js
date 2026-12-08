@@ -60,8 +60,8 @@ const SPOK=/แต่งงาน|หมั้น|ขอ(คุณ)?แต่ง
 function hasSp(){try{if(S.spouse&&!(typeof S.spouse==='object'&&S.spouse.alive===false))return true;if(S.mw&&S.mw.sp)return true;if(S._rp&&(S._rp.P||[]).some(p=>p&&(p.st==='wed'||p.st==='eng')))return true;if(S.married)return true}catch(e){return true}return false}
 function noSp(t){try{const x=strip(t);return SPREF.test(x)&&!SPOK.test(x)&&!hasSp()}catch(e){return false}}
 // ออฟฟิศ/ที่ทำงาน ตอนไม่มีงาน (ผู้เล่นแจ้ง: ว่างงานแต่ขึ้นเพื่อนในออฟฟิศ · เด็ก 7 ขวบได้ของจากเพื่อนร่วมงาน)
-const JOBW=[[/ทุกคนในออฟฟิศ/g,'ทุกคนรอบตัว'],[/เพื่อนในออฟฟิศ/g,'เพื่อน'],[/เพื่อนร่วมงาน/g,'เพื่อน'],[/รสกาแฟในออฟฟิศ/g,'รสกาแฟร้านประจำ'],[/ถนนหน้าที่ทำงาน/g,'ถนนหน้าบ้าน'],[/หน้าที่ทำงาน(คุณ)?/g,'หน้าบ้านคุณ'],[/(ใน|ที่)ออฟฟิศ/g,'แถวบ้าน']];
-const JOBTEST=/ออฟฟิศ|เพื่อนร่วมงาน|หน้าที่ทำงาน/;
+const JOBW=[[/ทุกคนในออฟฟิศ/g,'ทุกคนรอบตัว'],[/เพื่อนในออฟฟิศ/g,'เพื่อน'],[/เพื่อนร่วมงาน/g,'เพื่อน'],[/รสกาแฟในออฟฟิศ/g,'รสกาแฟร้านประจำ'],[/ถนนหน้าที่ทำงาน/g,'ถนนหน้าบ้าน'],[/ที่ทำงาน(ของ)?คุณ/g,'ที่อยู่ของคุณ'],[/หน้าที่ทำงาน(คุณ)?/g,'หน้าบ้านคุณ'],[/(ใน|ที่)ออฟฟิศ/g,'แถวบ้าน']];
+const JOBTEST=/ออฟฟิศ|เพื่อนร่วมงาน|หน้าที่ทำงาน|ที่ทำงาน(ของ)?คุณ/;
 function jobless(){try{if(!/^mw/.test(key())||!S.mw)return false;const M=S.mw;if(M.job)return false;if(M.H&&M.H.ret)return false;return true}catch(e){return false}}
 const fixJob=h=>{let x=String(h);for(const [a,b] of JOBW)x=x.replace(a,b);return x};
 const KIDJOB=/เสนองาน|เงินเดือนสูง|สมัครงาน|รับเข้าทำงาน|ชวนไปทำงาน|ทำงานกับ(เขา|ฉัน|ผม)/;

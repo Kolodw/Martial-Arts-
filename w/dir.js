@@ -286,6 +286,7 @@ function omenStep(){const D=S._dr,P=D.pl;if(!P)return;const T=TW.find(t=>t.id===
   const line=fill(src.om[Math.min(i,src.om.length-1)](cx(),P),P);P.sh.push({a:S.age|0,t:line});P.oi++;D.om++;
   omenLine(line,P.id);try{stat('om',1)}catch(e){}}}
 function fire(){const D=S._dr,P=D.pl;if(!P||busy()||D.xv)return false;const T=TW.find(t=>t.id===P.id);if(!T){D.pl=null;return false}
+ if(T.w&&T.w!=='*'&&Array.isArray(T.w)&&!T.w.includes(wk())){D.pl=null;return false}
  if(P.oi<P.oa.length){P.oa=P.oa.map(x=>Math.min(x,S.age|0));omenStep()}
  const c=cx(),B=T.pay(c,P),rec=P.sh.length?`<div class="drRec">🔮 <b>ย้อนดูลางที่เคยเห็น</b>${P.sh.map(o=>`<div>อายุ ${o.a} — ${strip(o.t).replace(/^🔮\s*/,'')}</div>`).join('')}${(P.rd|0)?`<div style="margin-top:4px">🔓 คุณจดจำลางไว้ ${P.rd} ครั้ง</div>`:''}</div>`:'';
  const opts=B.o.slice();
