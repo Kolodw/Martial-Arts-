@@ -22,7 +22,7 @@ const SUB={book:[['ชีวิตนี้',/บันทึกชีวิต|
 const OFFW=()=>{try{const bm=S&&S.beastMode&&!S.beastMode.human;if(bm)return /ตู้เสื้อผ้า|ชุดสวมใส่|อาชีพ|งานช่าง|สำนัก|ความรัก|ของคู่ชีวิต|การ์ดตัวละคร|แสงเรือง/;if(S&&S.ch==='short')return /บ้านตระกูล|ต้นตระกูล|วงศ์ตระกูล|แผนผังตระกูล/}catch(e){}return null};
 const SET=/unstickNow|liteTg|_q4\.cb|mEye|_qol\.pinPick|_qol\.pkTog|mUISet|lenCustom|akMenu|openGfx|openUiZ|toggleChSum|openAuto|startTut|openUpdate|openSound|openPMode|cycleTheme|cycleFs|toggleScene|openPush|openSaveCode|openReport|openFeedback|nothink|pfxTog|mgyToggle|langopt|uxTg|glossoff|uiall|ctStart|openGuide|คู่มือ|Island|ตั้งค่าออโต้|faSet|จังหวะเล่น|จังหวะเหตุการณ์|ตัวหนังสือเหตุการณ์|ระบบเสริม|บรรยากาศ|โหมด 20\+/;
 const SETG=[['จอ','รูปแบบหน้าจอ',/mUISet|openUiZ|cycleFs|toggleScene|cycleTheme|openGfx|pfxTog|uxTg|Island|glossoff|uiall|openPMode|langopt|mEye|liteTg|_q4\.cb/],['play','การเล่น',/จังหวะ|ตัวหนังสือเหตุการณ์|ระบบเสริม|บรรยากาศ|โหมด 20\+|lenCustom|akMenu|toggleChSum|openAuto|ตั้งค่าออโต้|nothink|mgyToggle|faSet|_qol\.pinPick|_qol\.pkTog/],['help','บัญชีและช่วยเหลือ',/./]];
-const QUICK=[/openAdvice/,/openRoadmap/,/ทำไมไปต่อไม่ได้/,/openLifeLog/,/_now\.open/];
+const QUICK=[/openAdvice/,/openRoadmap/,/ทำไมไปต่อไม่ได้/,/openLifeLog/,/_now\.open/,/openRealm\(\)/,/_kq\.wi/]; // 2 ตัวท้าย = 📜 คัมภีร์ · 📖 โลกนี้ (w/kq.js)
 const TODAY=/claimAll|tdOpen|lpOpen|openKrt|dailyOpen|openAQ/;
 const SKIP=/^(✕|แสดงทั้งหมด|⚙️|🎬 ดูวิธีใช้เมนู)$|^▾ อีก|…$/;
 let ST={pg:'hub',q:'',cat:null},ITEMS=[],SIG='',busy=0,rec=0;

@@ -29,7 +29,7 @@ CLICK=r"""()=>{const vis=b=>b&&b.offsetParent&&!b.disabled&&getComputedStyle(b).
  const skipTour=all.find(b=>/ไม่ต้องสอนแล้ว/.test(txt(b)));if(skipTour){skipTour.setAttribute('data-bot','1');return'tour'}
  const m=document.getElementById('modal');const inM=m?all.filter(b=>m.contains(b)):[];
  const opts=inM.filter(b=>b.matches('.opt[data-i]'));if(opts.length){const b=opts[Math.floor(Math.random()*opts.length)];b.setAttribute('data-bot','1');return'opt:'+txt(b).slice(0,24)}
- const meta=/chInfoTog|chLockTog|minChoice|LS\.set|toggle|Tog\(|share|copy|buy|shop|pay|slip|reset|clearSave|endLife|goHome|delSave/i;
+ const meta=/chInfoTog|chLockTog|minChoice|LS\.set|toggle|Tog\(|share|copy|buy|shop|pay|slip|reset|clearSave|endLife|goHome|delSave|openRealm/i; // openRealm: ปุ่มเปิดคัมภีร์ในหน้า 📖 โลกนี้ (w/kq.js) พาไปหน้าคัมภีร์ทะลุฟ้าที่บอตปิดไม่เป็น
  const bad=/✕|ปิด|ยกเลิก|ลบ|จบชีวิตนี้|เกิดใหม่|กลับหน้าแรก|ซื้อ|เติม|สลิป|ตั๋ว|รีเซ็ต|แชร์|คัดลอก|ดาวน์โหลด|ไม่ต้องถามอีก|ย่อไว้/;
  const ok=inM.filter(b=>(!meta.test(oc(b))||/เข้าใจแล้ว|ตกลง|เริ่มเลย/.test(txt(b)))&&!bad.test(txt(b)));const pref=ok.filter(b=>/ข้าม|ถัดไป|ตกลง|เข้าใจ|เริ่ม|ไปต่อ|ยืนยัน|รับ|เลือก|เกิด|ดำเนินต่อ/.test(txt(b)));
  const c=pref.length?pref:ok;if(c.length){const b=c[Math.floor(Math.random()*Math.min(c.length,5))];b.setAttribute('data-bot','1');return txt(b).slice(0,30)}
