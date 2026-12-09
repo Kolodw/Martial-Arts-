@@ -40,13 +40,13 @@ function open(tab){TAB=tab||TAB;if(!S||!S.alive)TAB='set';const td=todo();let b=
   b+=`<div class="nwQ">${window._idl?`<button onclick="closeM();setTimeout(()=>_idl.hub('home'),120)">🏡 บ้านตระกูล</button>`:''}${window.calOpen?`<button onclick="closeM();setTimeout(()=>calOpen('ev'),120)">📅 ปฏิทิน</button>`:''}${window.treeOpen?`<button onclick="closeM();setTimeout(treeOpen,120)">🌳 ต้นตระกูล</button>`:''}</div>`}
  else{const cm=LSg('murim_cine','full'),fq=+LSg('murim_evf',1),fc=FC(),op=LSg('murim_dhop',1)!==0;
   const seg=(k,cur,L)=>`<div class="nwSg">${L.map(([v,t])=>`<button class="${String(cur)===String(v)?'on':''}" onclick="_now.set('${k}','${v}')">${t}</button>`).join('')}</div>`;
-  b=`<h4>🎬 ฉากเต็มจอ (ตะโกนชื่อท่า อาณาเขต ฯลฯ)</h4>${seg('cine',cm,[['full',T('เต็มจอ','Full')],['short',T('สั้น','Short')],['off',T('ไม่แสดง','Off')]])}
+  b=`${window._pace2?_pace2.seg():''}<h4>🎬 ฉากเต็มจอ (ตะโกนชื่อท่า อาณาเขต ฯลฯ)</h4>${seg('cine',cm,[['full',T('เต็มจอ','Full')],['short',T('สั้น','Short')],['off',T('ไม่แสดง','Off')]])}
   <h4>🎞️ ฉากเปิดต้นชีวิต</h4>${seg('op',op?1:0,[[1,T('แสดง','On')],[0,T('ไม่แสดง','Off')]])}
   <h4>🎲 ความถี่เหตุการณ์ชุดใหม่ (สหาย ตัวร้าย ผู้ล่ากาย ทัวร์ ฯลฯ)</h4>${seg('evf',fq,[[0.5,T('ห่างๆ','Low')],[1,T('ปกติ','Normal')],[1.6,T('ถี่','High')]])}
   <h4>🧹 แสดงในบันทึก</h4><div class="nwFc">${Object.keys(FCN).map(k=>`<button class="${fc[k]===0?'':'on'}" onclick="_now.fc('${k}')">${FCN[k][0]} ${FCN[k][1]}</button>`).join('')}</div>
   <button class="gbtn" style="width:100%;margin-top:8px" onclick="_now.tipsReset()">💡 แสดงป้ายแนะนำทั้งหมดอีกครั้ง</button>${window._lsg?_lsg.card():''}`}
  modal(`<button class="xbtn" onclick="closeM()">✕</button><div class="nwW"><h3>🌟 ชีวิตนี้</h3><div class="nwTb">${[['sum','📋 สรุป'],['set','⚙️ ตั้งค่า']].map(([k,n])=>`<button class="${TAB===k?'on':''}" onclick="_now.open('${k}')">${n}</button>`).join('')}</div>${b}</div>`,'now')}
-function set(k,v){if(k==='cine')LSs('murim_cine',v);if(k==='evf')LSs('murim_evf',+v);if(k==='op')LSs('murim_dhop',+v);open('set')}
+function set(k,v){if(k==='read'&&window._pace2)_pace2.set(v);if(k==='cine')LSs('murim_cine',v);if(k==='evf')LSs('murim_evf',+v);if(k==='op')LSs('murim_dhop',+v);open('set')}
 function fc(k){const o=FC();o[k]=o[k]===0?1:0;LSs('murim_fc',o);open('set')}
 H.on('menu','now',m=>{try{if(!alive())return;const g=m.querySelector('.mgrid');if(!g||g.querySelector('.nwMB'))return;const td=todo();
  g.insertAdjacentHTML('afterbegin',`<button class="opt nwMB" onclick="closeM();setTimeout(()=>_now.open('sum'),120)">🌟 ชีวิตนี้${td.length?` <b class="nwBd">${td.length}</b>`:''}<small>${td.length?E(td.slice(0,2).join(' · ')):'ปณิธาน ท่าไม้ตาย ทีม ภาค บัญชี ตั้งค่า'}</small></button>`+(nLives()>=1?`<button class="opt nwMX" onclick="closeM();setTimeout(()=>_now.extra(),120)">🌟 ระบบเสริม<small>บ้านตระกูล · ตลาด · ฤดูกาล · ปฏิทิน · แผนที่ศึก</small></button>`:''))}catch(e){}});
