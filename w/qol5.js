@@ -35,7 +35,7 @@ const st=D.createElement('style');st.id='q5Css';st.textContent=`
 #q5W:empty{display:none}
 
 #q5W span{padding:4px 7px;border-radius:999px;border:1px solid var(--line,rgba(255,255,255,.14));white-space:nowrap}
-#q5W span.w{border-color:#e0ad52;color:#f3c878}#q5W span.d{border-color:#e0503c;color:#ff9a8a}
+#q5W span.g{cursor:pointer;border-color:#8fb4ff;color:#cfe0ff}#q5W span.w{border-color:#e0ad52;color:#f3c878}#q5W span.d{border-color:#e0503c;color:#ff9a8a}
 #modal .q5Fg{margin:8px 0 2px;padding:7px 9px;border-radius:10px;border:1px dashed var(--line,rgba(255,255,255,.2));font-size:12px;line-height:1.5}
 body.q5f1 #modal[data-k="choice"]{font-size:110%}body.q5f1 #modal[data-k="choice"] .opt{font-size:105%}
 body.q5f2 #modal[data-k="choice"]{font-size:122%}body.q5f2 #modal[data-k="choice"] .opt{font-size:112%}
@@ -117,6 +117,9 @@ function chips(){const c=[];try{
  const gr=Array.isArray(S.grudge)?S.grudge.length:0;if(gr)c.push(['',`📕 บัญชีแค้น ${gr}`]);
  if(S.xian){const hd=Math.round(+S.hd||0),tx=Math.round(+S.tox||0);if(hd>=10)c.push([hd>=40?'d':hd>=30?'w':'',`😈 ใจมาร ${hd}/100`]);if(tx>=10)c.push([tx>=50?'d':tx>=35?'w':'',`🧪 พิษยา ${tx}/100`])}
  try{const bt=window._bk&&_bk.txt();if(bt)c.push(['w',bt])}catch(e){}
+ // ☁️ เป้าขึ้นโลกเทพเห็นตลอด (ผู้เล่นผ่านเหนือขีดจำกัด 20 ขั้นแล้วไม่รู้ว่ายังขาดเวลาในโลกเซียน) · แตะเปิดเช็คลิสต์ godCheck
+ try{if(S.xian&&!S.xt&&!(S.beastMode&&!S.beastMode.human)&&S.ch!=='soul'&&typeof godReady==='function'&&rawRealm()>=7){const g=godReady(),pl=postLv();
+  const t1=g.pOK?'✅':`★${pl<0?0:Math.min(pl,8)+1}/9`,t2=g.tOK?'✅':`อีก ${fmt(Math.ceil(g.left))} ปี`;c.push([g.ok&&realmIdx()>=7?'w g':'g',g.ok&&realmIdx()>=7?'☁️ พร้อมขึ้นโลกเทพ':`☁️ โลกเทพ · ขีดจำกัด ${t1} · รากฐาน ${t2} ›`])}}catch(e){}
  if(S.edf&&S.edf.gd_on&&S._gd){const p=S._gd.pf||{};const t=k=>`${p[k]>0?'+':''}${p[k]|0}`;c.push(['',`☀️ ${t('sun')} 🌙 ${t('moon')} ✨ ${t('star')}`]);const f=S._gx&&S._gx.fol;if(f!=null)c.push(['',`⛩️ ${typeof fmt==='function'?fmt(f|0):f|0}`])}
 }catch(e){}return c}
 function warn(){try{if(!S.xian)return;S.q5w=S.q5w||{};const hd=+S.hd||0,tx=+S.tox||0;
@@ -125,6 +128,7 @@ function warn(){try{if(!S.xian)return;S.q5w=S.q5w||{};const hd=+S.hd||0,tx=+S.to
 let lastW='';
 function drawW(){try{const top=D.querySelector('#game .box.top');if(!top||!alive())return;let w=$i('q5W');if(!w||w.previousElementSibling!==top){if(!w){w=D.createElement('div');w.id='q5W'}top.insertAdjacentElement('afterend',w)}
  const h=chips().map(([c,t])=>`<span class="${c}">${E(t)}</span>`).join('');if(h!==lastW||w.innerHTML!==h){lastW=h;w.innerHTML=h}}catch(e){}}
+D.addEventListener('click',e=>{try{if(e.target.closest&&e.target.closest('#q5W span.g')&&typeof godCheck==='function')godCheck()}catch(x){}});
 H.on('year','qol5',()=>{warn();drawW()});H.on('life','qol5',()=>{lastW='';setTimeout(drawW,400)});H.on('picked','qol5w',()=>setTimeout(drawW,700));setTimeout(drawW,1500);
 
 // ---------- 🌠 ทะลุฟ้า: ปุ่มที่กดบ่อยขึ้นหน้าแถว ----------
