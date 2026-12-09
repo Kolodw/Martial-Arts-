@@ -1,8 +1,8 @@
 // ============================================================
 // /w/qol5.js 🧰 ความสะดวกรอบ 5 (BLOCK 394 · H ล้วน + ตะขอเล็กใน mg2 play)
 //  ทุกโลก
-//   ↩️ แตะผิด ย้อนได้ 3 วิ: ห่อ f ของตัวเลือก (filter choice p:100) → เก็บ S + บันทึกก่อนเลือก → แถบ "ย้อน"
-//      ไม่ขึ้นถ้าตัวเลือกเปิดหน้าต่างอื่นต่อ (มินิเกม ต่อสู้) / ข้ามปี / มีเรื่องอื่นรอ / ออโต้ · สวิตช์ q5u
+//   ✋ แตะผิด ยกเลิกได้ 2 วิ: ห่อ f ของตัวเลือก (filter choice p:100) → ผลยังไม่เกิดจนพ้น 2 วิ (กันย้อนสุ่มใหม่)
+//      มินิเกม/ต่อสู้/noFate/ออโต้ ทำงานทันที · หน้าต่างใหม่เปิดระหว่างรอ = ยืนยันทันที · สวิตช์ q5u
 //   📊 ชิปผลลัพธ์หลังเลือก (❤️ 💰 ⭐ ☯️ 🧠 💗 ⚔️) อยู่ในแถบเดียวกับปุ่มย้อน · สวิตช์ q5rc
 //   🔁 เรื่องซ้ำ: เจอเรื่องเดิมครั้งที่ 3 ในชีวิตนี้ หรือปีนั้นมีเรื่องเกิน 3 เรื่องและเรื่องนี้เคยตัดสินมาแล้ว
 //      → เลือกแบบครั้งก่อนให้เลย แล้วลงบันทึก 🫧 (ไม่แตะเรื่องที่ยังไม่เคยเจอ · ไม่แตะตัวเลือกมินิเกม/noFate) · สวิตช์ q5au
@@ -51,35 +51,38 @@ H.on('menu','qol5',m=>{try{const g=m.querySelector('.mgrid');if(!g||g.querySelec
 
 // ---------- 🏝️ เกาะหลบตอนกำลังเลือก + กรอบข้อความเลื่อนได้ ----------
 const mask=$i('mask'),modalEl=$i('modal');
-function chSync(){const on=!!(mask&&mask.classList.contains('on')&&modalEl&&modalEl.dataset.k==='choice');try{if(mask&&mask.classList.contains('on')&&bar.classList.contains('on')&&bar.querySelector('button'))hideBar()}catch(e){}if(D.body.classList.contains('q5ch')!==on)D.body.classList.toggle('q5ch',on);
+function chSync(){const on=!!(mask&&mask.classList.contains('on')&&modalEl&&modalEl.dataset.k==='choice');try{if(mask&&mask.classList.contains('on')&&pend)q5choiceRunCommit()}catch(e){}if(D.body.classList.contains('q5ch')!==on)D.body.classList.toggle('q5ch',on);
  if(on){const p=modalEl.querySelector(':scope > p');if(p&&!p.classList.contains('q5Tx')&&p.scrollHeight>0)p.classList.add('q5Tx')}}
 if(mask){new MutationObserver(chSync).observe(mask,{attributes:true,attributeFilter:['class']})}
 if(modalEl){new MutationObserver(()=>{if(mask&&mask.classList.contains('on'))chSync()}).observe(modalEl,{attributes:true,attributeFilter:['data-k']})}
 
-// ---------- ↩️ ย้อน + 📊 ชิปผลลัพธ์ ----------
+// ---------- ⏳ ยกเลิกก่อนมีผล 2 วิ + 📊 ชิปผลลัพธ์ ----------
+// เดิมเป็น "ย้อนหลังเห็นผล" → ผู้เล่นย้อนสุ่มใหม่จนได้ผลดีได้ (เซฟสกัม) · ตอนนี้ผลยังไม่เกิดจนกว่าจะพ้น 2 วิ
+// ยกเลิก = ตัวเลือกยังไม่เคยทำงาน ไม่มีผลอะไรให้เห็นก่อน → ใช้แก้แตะพลาดได้อย่างเดียว
 const bar=D.createElement('div');bar.id='q5Bar';bar.setAttribute('role','status');bar.innerHTML='<span class="q5D"></span><span class="q5T"></span>';D.body.appendChild(bar);
-let barT=0,barIv=0,snap=null,pendRaw=null;
+let barT=0,barIv=0,pend=null,pendRaw=null;const WAIT=2;
 const KS=[['hp','❤️',1],['money','💰',1],['fame','⭐',1],['karma','☯️',1],['int','🧠',1],['cha','💗',1]];
 function stat0(){const o={};KS.forEach(([k])=>o[k]=+S[k]||0);o.power=+S.power||0;return o}
 function delta(a){if(!a)return'';const b=stat0(),out=[];for(const [k,ic,min] of KS){const d=Math.round(b[k]-a[k]);if(Math.abs(d)>=min)out.push(`${ic} ${d>0?'+':'−'}${typeof fmtM==='function'&&k==='money'?fmtM(Math.abs(d)):Math.abs(d)}`)}
  if(a.power>0){const p=(b.power-a.power)/a.power*100;if(Math.abs(p)>=.5)out.push(`⚔️ ${p>0?'+':'−'}${Math.abs(p).toFixed(p>=10||p<=-10?0:1)}%`)}return out.slice(0,4).join(' · ')}
-function hideBar(){clearTimeout(barT);clearInterval(barIv);bar.classList.remove('on');const b=bar.querySelector('button');if(b)b.remove();snap=null}
-function showBar(txt,undoOk){clearTimeout(barT);clearInterval(barIv);const d=bar.querySelector('.q5D'),t=bar.querySelector('.q5T');d.textContent=txt||'เลือกแล้ว';let b=bar.querySelector('button');
- if(undoOk){if(!b){b=D.createElement('button');b.type='button';b.textContent='↩️ ย้อน';bar.insertBefore(b,t)}b.onclick=doUndo;let n=3;t.textContent=n;barIv=setInterval(()=>{n--;t.textContent=n>0?n:'';if(n<=0)clearInterval(barIv)},1000)}
- else{if(b)b.remove();t.textContent=''}
- bar.classList.add('on');barT=setTimeout(hideBar,undoOk?3100:1800)}
-function doUndo(){const s=snap;hideBar();if(!s||!alive()||(S.age|0)!==s.age||choice._cur)return;
- try{const o=JSON.parse(s.S);for(const k of Object.keys(S))delete S[k];Object.assign(S,o);const f=$i('feed');if(f&&s.feed!=null)f.innerHTML=s.feed;try{render()}catch(e){}
-  setTimeout(()=>{try{choice(s.raw.title,s.raw.text,s.raw.opts)}catch(e){}},60)}catch(e){console.error('q5 undo',e);try{toast('ย้อนไม่สำเร็จ')}catch(x){}}}
+function hideBar(){clearTimeout(barT);clearInterval(barIv);bar.classList.remove('on');const b=bar.querySelector('button');if(b)b.remove()}
+function showChip(txt){hideBar();if(!txt)return;bar.querySelector('.q5D').textContent=txt;bar.querySelector('.q5T').textContent='';bar.classList.add('on');barT=setTimeout(hideBar,1800)}
+function chipAfter(before){setTimeout(()=>{try{if(alive()&&!off('q5rc')&&!(mask&&mask.classList.contains('on')))showChip(delta(before))}catch(e){}},500)}
+// ⚠️ ชื่อฟังก์ชันมีคำว่า choiceRun โดยตั้งใจ: w/beat.js ดู stack หา /choiceRun/ เพื่อรู้ว่าเป็น "ตอนต่อจากการเลือก" (ขึ้นทันที ไม่โดนชะตาเลือกแทน)
+function q5choiceRunCommit(){const p=pend;if(!p)return;pend=null;hideBar();if(!alive())return;const before=stat0();try{p.of.apply(p.self,p.args)}catch(e){console.error('q5 commit',e)}try{render();checkDeath()}catch(e){}chipAfter(before)}
+function cancel(){const p=pend;if(!p)return;pend=null;hideBar();if(!alive()||!p.raw)return;q5choiceRunReshow(p.raw)}
+function q5choiceRunReshow(r){try{choice(r.title,r.text,r.opts)}catch(e){}}
+function showPend(label){hideBar();const d=bar.querySelector('.q5D'),t=bar.querySelector('.q5T');d.textContent=`⏳ เลือก「${label}」`;const b=D.createElement('button');b.type='button';b.textContent='✋ ยกเลิก';b.onclick=cancel;bar.insertBefore(b,t);
+ let n=WAIT;t.textContent=n;barIv=setInterval(()=>{n--;t.textContent=n>0?n:'';if(n<=0)clearInterval(barIv)},1000);bar.classList.add('on');barT=setTimeout(q5choiceRunCommit,WAIT*1000)}
+// ตัวเลือกที่เปิดมินิเกม/ต่อสู้/หน้าต่างต่อ หรือห้ามชะตาเลือก → ทำงานทันที (รอแล้วเสียจังหวะ และไม่ใช่ผลสุ่มที่ซ่อนอยู่)
+const NOW=o=>o.noFate||/มินิเกม|ต่อสู้|ประลอง|ดวล/.test(strip(o.s)+strip(o.t));
 H.filter('choice','qol5raw',a=>{try{pendRaw={title:a.title,text:a.text,opts:(a.opts||[]).map(o=>o&&o._q5o||o)}}catch(e){pendRaw=null}return a},{p:-99});
 H.filter('choice','qol5wrap',a=>{const raw=pendRaw;pendRaw=null;if(!a||!Array.isArray(a.opts)||isAuto())return a;
  a.opts=a.opts.map(o=>{if(!o||typeof o.f!=='function'||o._q5w)return o;const of=o.f,src=o._q5o||o;
-  return Object.assign({},o,{_q5w:1,_q5o:src,f:function(){let sp=null;const before=alive()?stat0():null;
-   if(alive()&&raw&&!off('q5u')){try{const js=JSON.stringify(S);if(js.length<1.8e6)sp={S:js,feed:($i('feed')||{}).innerHTML,age:S.age|0,raw}}catch(e){}}
-   const r=of.apply(this,arguments);
-   setTimeout(()=>{try{if(!alive())return;const dl=off('q5rc')?'':delta(before);const ok=!!(sp&&!modalOpen&&!choice._cur&&(S.age|0)===sp.age);snap=ok?sp:null;if(ok||dl)showBar(dl||'เลือกแล้ว',ok)}catch(e){}},600);
-   return r}})});return a},{p:100});
-
+  return Object.assign({},o,{_q5w:1,_q5o:src,f:function(){
+   if(pend)q5choiceRunCommit();
+   if(!alive()||off('q5u')||!raw||NOW(o)||isAuto()){const before=alive()?stat0():null;const r=of.apply(this,arguments);if(before)chipAfter(before);return r}
+   pend={of,self:this,args:arguments,raw};showPend(strip(o.t).slice(0,28))}})});return a},{p:100});
 // ---------- 🔁 เรื่องซ้ำ / ปีที่เรื่องเยอะ ----------
 const HK='murim_q5h';let HI=LSg(HK,{})||{};
 function hSave(){try{const ks=Object.keys(HI);if(ks.length>900){ks.sort((a,b)=>(HI[a].t|0)-(HI[b].t|0)).slice(0,ks.length-700).forEach(k=>delete HI[k])}LSs(HK,HI)}catch(e){}}
