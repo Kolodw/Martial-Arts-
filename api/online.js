@@ -116,6 +116,9 @@ const CHC = { hell: 'ch', short: 'cs', junk: 'cj', soul: 'cl', sky: 'ck' }, CHM 
 const CG_L = [['m_ghost', 300], ['soul', 300], ['murim', 500], ['m_zombie', 250], ['xian', 400], ['m_hunter', 300], ['sky', 200], ['rg', 250], ['m_tower', 200], ['beast', 200], ['m_game', 200], ['hell', 250]];
 const cgOf = wk => { const x = CG_L[((wk % CG_L.length) + CG_L.length) % CG_L.length]; return { w: x[0], n: x[1] } };
 const chrWk = t => Math.floor((t + 7 * 3600e3 - 4 * 86400e3) / 604800e3); // สัปดาห์เริ่มวันจันทร์ เวลาไทย
+// 📍 แท็กโลก/โหมดของรายงานบั๊ก/ฟีเจอร์ (ต้องตรงกับ TG ใน /w/bugtag.js)
+const BUG_TG = { all: '🌐 ทุกโลก', murim: '⚔️ ยุทธภพ', xian: '☁️ เซียน', god: '🌟 แดนเทพ', beast: '🐉 สัตว์อสูร', soul: '⭕ ดวงจิต', loop: '🔁 ย้อนกาล', hell: '🔥 อเวจี', short: '⏳ อายุสั้น', junk: '🗑️ รากขยะ', sky: '🌠 ทะลุฟ้า', fog: '🌉 ม่านหมอก', fan: '✨ แฟนตาซี', ani: '🐾 สัตว์ยุคปัจจุบัน', mw_normal: '🏙️ ยุคปัจจุบัน', mw_hunter: '🌀 ฮันเตอร์', mw_under: '🌃 โลกใต้ดิน', mw_ghost: '👻 ผีไทย', mw_loop: '🔂 วนลูป', mw_zombie: '🧟 ซอมบี้', mw_tower: '🏰 หอคอย', mw_game: '🎮 ระบบเกม', mw_gatewon: '💀 เกตชนะ', mw_doom: '☄️ วันสิ้นโลก', custom: '✍️ สร้างตัวละคร/โลก', sys: '🏠 หน้าแรก/ออนไลน์/ร้าน' };
+const bugTags = g => (Array.isArray(g) ? g : []).map(x => String(x)).filter((x, i, A) => BUG_TG[x] && A.indexOf(x) === i).slice(0, 3);
 // 🏆 ทำเนียบประจำโลก (wbd) — ค่ามาจาก det ของชีวิตที่ผ่านด่านตรวจแล้ว (D.wb ที่ w/wg.js แนบ)
 const WB_OK = ['murim', 'xian', 'god', 'beast', 'soul', 'loop', 'hell', 'sky', 'fog', 'fan', 'ani', 'mw_normal', 'mw_hunter', 'mw_under', 'mw_ghost', 'mw_loop', 'mw_zombie', 'mw_tower', 'mw_game', 'mw_gatewon', 'mw_doom'];
 // 🌀 รอยแยกประจำสัปดาห์: คู่โลกที่ข้ามง่ายที่สุดของสัปดาห์ (ต้องตรงกับ RW_L/rwOf ใน /w/rift2.js)
@@ -2680,7 +2683,7 @@ function cpErr(i,b){const t=i<0?'ช่วยแก้ error ของเกม�
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,fb);else fb()}</script>
 <h2>🏆 ทำเนียบสัปดาห์นี้ <small style="font-weight:normal;color:#aaa">· กด 🗑 เพื่อลบรายการที่คะแนนผิดปกติ</small></h2>${brd.length ? brd.map((x, i) => `<div class="pl" id="bd_${e(x.lid)}"><div class="plh"><b>#${i + 1} ${e(x.n)} · ${(+x.s || 0).toLocaleString('th-TH')}</b><button onclick="bdRm('${e(x.lid)}',this)" style="background:#3a1d24;color:#ff9b9b;border:1px solid #c55;border-radius:6px;padding:3px 10px">🗑 ลบ</button></div><small>${e(x.r)} · ${e(x.f)} · อายุ ${(+x.age || 0).toLocaleString('th-TH')}${x.x ? ' · ☁️' : ''} · ${e(x.c)}</small></div>`).join('') : '<p><small>ยังไม่มีชีวิตในทำเนียบสัปดาห์นี้</small></p>'}
 <script>async function bdRm(l,btn){if(!confirm('ลบรายการนี้ออกจากทำเนียบ?'))return;btn.disabled=true;try{const r=await fetch('?a=bdrm&key=${K}&l='+l);const j=await r.json();if(j.ok){const d=document.getElementById('bd_'+l);d.style.opacity=.35;btn.textContent='ลบแล้ว'}else{btn.disabled=false;alert('ลบไม่สำเร็จ')}}catch(x){btn.disabled=false;alert('ลบไม่สำเร็จ')}}</script>
-${[['bug', '🐞 แจ้งบั๊ก', 'แก้แล้ว'], ['idea', '💡 เสนอฟีเจอร์', 'เพิ่มแล้ว']].map(([kk, tt, dn]) => { const L = bugs.filter(b => (b.k === 'idea' ? 'idea' : 'bug') === kk).sort((x, y) => (ds.has(x.i) ? 1 : 0) - (ds.has(y.i) ? 1 : 0)); const pend = L.filter(b => !ds.has(b.i)).length; return `<h2>${tt} <small style="font-weight:normal;color:#aaa">· รอ ${pend} · ${dn} ${L.length - pend}</small></h2>` + (L.map(b => `<div class="bug k-${kk} ${ds.has(b.i) ? 'done' : ''}">${kk === 'idea' ? '💡' : '🐞'} <b>${e(b.n)}</b> <small>v${e(b.v)} · ${new Date(b.t).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' })}</small><br>${e(b.x)}<br><div class="adAc">${ds.has(b.i) ? `<span class="adOk">✅ ${dn}</span><a class="adBtn ghost" href="?a=bugfix&key=${K}&bid=${b.i}&undo=1">↩ ยกเลิก</a>` : `<a class="adBtn" href="?a=bugfix&key=${K}&bid=${b.i}">✅ ${dn}</a>`}</div></div>`).join('') || '<p>ยังไม่มี</p>') }).join('')}
+${[['bug', '🐞 แจ้งบั๊ก', 'แก้แล้ว'], ['idea', '💡 เสนอฟีเจอร์', 'เพิ่มแล้ว']].map(([kk, tt, dn]) => { const L = bugs.filter(b => (b.k === 'idea' ? 'idea' : 'bug') === kk).sort((x, y) => (ds.has(x.i) ? 1 : 0) - (ds.has(y.i) ? 1 : 0)); const pend = L.filter(b => !ds.has(b.i)).length; return `<h2>${tt} <small style="font-weight:normal;color:#aaa">· รอ ${pend} · ${dn} ${L.length - pend}</small></h2>` + (L.map(b => `<div class="bug k-${kk} ${ds.has(b.i) ? 'done' : ''}">${kk === 'idea' ? '💡' : '🐞'} <b>${e(b.n)}</b> ${(b.g || []).map(t => `<span style="display:inline-block;padding:0 6px;margin:0 2px;border-radius:9px;background:#2e2838;color:#f0c860;font-size:12px">${e(BUG_TG[t] || t)}</span>`).join('')} <small>v${e(b.v)} · ${new Date(b.t).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' })}</small><br>${e(b.x)}<br><div class="adAc">${ds.has(b.i) ? `<span class="adOk">✅ ${dn}</span><a class="adBtn ghost" href="?a=bugfix&key=${K}&bid=${b.i}&undo=1">↩ ยกเลิก</a>` : `<a class="adBtn" href="?a=bugfix&key=${K}&bid=${b.i}">✅ ${dn}</a>`}</div></div>`).join('') || '<p>ยังไม่มี</p>') }).join('')}
 <p><small>หน้านี้เปิดได้เฉพาะลิงก์ที่มีรหัสผู้ดูแล อย่าแชร์ลิงก์นี้</small></p><style>
 body.adtab{max-width:1200px}
 #adNav{position:sticky;top:0;z-index:20;background:#16131cf2;backdrop-filter:blur(6px);margin:0 -14px 10px;padding:8px 14px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #2e2838}
@@ -5383,6 +5386,7 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       const x = clean(b.x, 600);
       if (x.length < 3) return res.status(400).json({ err: 'empty' });
       const m = { i: 'b' + now.toString(36) + Math.random().toString(36).slice(2, 5), t: now, n: clean(b.n, 20) || 'นิรนาม', k: b.k === 'idea' ? 'idea' : 'bug', x, v: clean(b.v, 10), u: id.slice(0, 4) };
+      { const g = bugTags(b.g); if (g.length) m.g = g }
       await pipe([['LPUSH', 'bugs2', JSON.stringify(m)], ['LTRIM', 'bugs2', 0, 299], ['HSET', 'buginfo', m.i, String(b.info || '').slice(0, 1500)], ['HSET', 'bugown', m.i, id]]);
       return res.json({ ok: 1, i: m.i });
     }
@@ -6096,7 +6100,7 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       const cnt = L.length ? await pipe(L.map(m => ['SCARD', 'bv:' + m.i])) : [];
       const ed = L.length ? await cmd('HMGET', 'bugedit', ...L.map(m => m.i)) : [];
       const voted = L.length && okId(id) ? await pipe(L.map(m => ['SISMEMBER', 'bv:' + m.i, id])) : [];
-      const out = L.map((m, k) => { let e = null; try { e = ed && ed[k] ? JSON.parse(ed[k]) : null } catch {} return { i: m.i, n: m.n, t: m.t, x: e ? e.x : m.x, c: +cnt[k] || 0, d: ds.has(m.i) ? 1 : 0, mv: voted[k] ? 1 : 0 } }).sort((x, y) => (x.d - y.d) || (y.c - x.c) || (y.t - x.t)).slice(0, 40);
+      const out = L.map((m, k) => { let e = null; try { e = ed && ed[k] ? JSON.parse(ed[k]) : null } catch {} return { i: m.i, n: m.n, t: m.t, g: m.g || [], x: e ? e.x : m.x, c: +cnt[k] || 0, d: ds.has(m.i) ? 1 : 0, mv: voted[k] ? 1 : 0 } }).sort((x, y) => (x.d - y.d) || (y.c - x.c) || (y.t - x.t)).slice(0, 40);
       return res.json({ m: out });
     }
     if (a === 'review') {
