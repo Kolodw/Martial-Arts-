@@ -65,7 +65,7 @@ let base=null,setV=null;
 function paceYear(){try{if(typeof CFG==='undefined')return;if(setV!==null&&CFG.len!==setV)base=CFG.len;if(base===null)base=CFG.len;
  const p=P(),use=on()&&p.pace&&speed===1&&!(typeof auto!=='undefined'&&auto);let want=base;
  if(use){let ch=0;try{(revealQ||[]).forEach(e=>{if(e&&!e.classList.contains('pcMin'))ch+=strip(e.textContent).length})}catch(e){}
-  want=Math.round(Math.max(base,Math.min(Math.max(base,p.max),base*.6+ch*22*p.pace)))}
+  want=Math.round(Math.max(base,Math.min(Math.max(base,p.max),base*.6+ch*22*p.pace)));if(base===5000)want=Math.max(want,lvl()==='easy'||+((LSg('murim_stats',{})||{}).lives||0)<1?8000:7000)}
  if(CFG.len!==want){CFG.len=want}setV=want}catch(e){}}
 H.on('year','pace-len',paceYear);H.on('life','pace-len',()=>{try{if(base!==null&&setV!==null&&CFG.len===setV)CFG.len=base;setV=null}catch(e){}});
 

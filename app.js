@@ -21563,10 +21563,10 @@ startTimer=function(){clearInterval(timer);timer=setInterval(()=>{try{
  if(!S||!S.alive)return;
  const blocked=paused||modalOpen||choice._cur||document.hidden||speed>=32||Date.now()<(window._rdU||0);
  // ถูกหยุด (มีหน้าต่าง/ตัวเลือก/พัก): ข้อความที่ค้างอยู่ทยอยขึ้นให้ครบ ไม่ต้องรอแถบ
- if(blocked){if(revealQ.length&&++CK.fb>=2){CK.fb=0;if(auto||speed>=4)flushReveal();else ckShow()}return}
+ if(blocked){if(revealQ.length&&++CK.fb>=(window._bRv||2)){CK.fb=0;if(auto||speed>=4)flushReveal();else ckShow()}return}
  if(CK.hold){if(Date.now()<CK.hold)return;if(revealQ.length){if(auto||speed>=4||speed===0)flushReveal();else{ckShow();return}}CK.hold=0;acc=0;ckBar(0,true);CK.yShown=0;CK.yN=0;passYear();CK.yN=revealQ.length;return}
  const eff=speed||((Date.now()-lastNotable<1800)?1:8);let b=1;try{b=_pbC()}catch(e){}
- const quietSkip=b>1&&!revealQ.length;acc+=100*eff*(quietSkip?b:1);
+ if(window._btQ)b=Math.min(b,window._btQ);const quietSkip=b>1&&!revealQ.length;acc+=100*eff*(quietSkip?b:1);
  const p=Math.min(1,acc/CFG.len);ckBar(p);
  {const ym=$('ymon');if(ym)ym.textContent=MON_N[curMon()]+(quietSkip?' ⏩ ข้ามช่วงเงียบ':'')}
  {const yb=$('ybar');if(yb)yb.classList.toggle('pfast',quietSkip)}
