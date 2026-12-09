@@ -63,7 +63,7 @@ function fire(e,force,ctx){if(!e||!S||!S.alive)return false;try{if(!force&&(choi
  if(!opts.length)return false;
  if(ctx.pa!=null)ctx.ago=Math.max(1,(S.age|0)-ctx.pa);
  try{window._pxe&&window._pxe.ev(e,ctx)}catch(x){}
- choice(tx(e.t,ctx),tx(e.x,ctx),opts);return true}
+ window._evdChain=ctx.pa!=null?1:0;try{choice(tx(e.t,ctx),tx(e.x,ctx),opts)}finally{window._evdChain=0}return true}
 // ---------- เดินทุกปี ----------
 H.on('year','evd',()=>{need();if(!S||!S.alive)return;setTimeout(()=>{try{if(choice._cur||modalOpen)return;
   // 1) ภาคต่อที่ถึงคิว (ตรงเวลา ไม่สุ่ม)

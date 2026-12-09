@@ -43137,3 +43137,8 @@ try{setTimeout(()=>wLoad('itm').catch(()=>setTimeout(()=>wLoad('itm').catch(()=>
 // BLOCK 392: 💬 แชท: รีแอคชัน + @ชื่อ (w/chatx.js · ไม่ห่อ chatRender)
 // ============================================================
 try{setTimeout(()=>{try{wLoad('chatx').catch(()=>{})}catch(e){}},3000)}catch(e){console.error('block392',e)}
+
+// ============================================================
+// BLOCK 393: ⏳ จังหวะเหตุการณ์ (w/pace.js) — จำกัดเรื่องจรต่อปีตามที่ผู้เล่นตั้ง (ค่าเริ่ม 3) · เส้นเรื่อง/หมุดหมายชีวิตขึ้นเสมอ · ปุ่มในเมนู ☰
+// ============================================================
+try{setTimeout(()=>wLoad('pace').catch(()=>setTimeout(()=>wLoad('pace').catch(()=>{}),4000)),2500)}catch(e){console.error('block393',e)}
