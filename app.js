@@ -24467,7 +24467,7 @@ function storeRescue(lv){let freed=0;try{
 
 // ===================== v17.17 ไม่เส้นตรง · ยากขึ้น (ยุทธภพ · โลกเซียน · แดนเทพ · กัลป์) =====================
 (function(){try{
-window._nlWD=()=>WD();const WD=()=>!S?'':S.mw&&S.mw.native?'m':S.flags&&S.flags.eternal?'k':S.xt?'g':S.xian?'x':'w';
+window._nlWD=()=>WD();const WD=()=>!S?'':S.mw?'m':S.flags&&S.flags.eternal?'k':S.xt?'g':S.xian?'x':'w';
 const busy=()=>!!(((choice._q||[]).length>=5)||(S.kalpa&&S.kalpa.pend)||S.beastMode||S.ch==='hell');
 const pw=v=>Math.max(1,Math.round(pctPow(v)));
 const ep=m=>Math.round(total()*m*(.92+Math.random()*.16));
