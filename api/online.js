@@ -5430,6 +5430,13 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
     if (a === 'meet') {
       const x = b.x ? 1 : 0, key = 'mp:' + x;
       const me = { n: clean(b.n, 20) || 'นิรนาม', ri: Math.max(0, Math.min(12, +b.ri || 0)), p: Math.max(0, Math.min(1e300, +b.p || 0)), f: clean(b.f, 30), age: Math.max(0, +b.age || 0), c: Math.max(0, Math.min(999, Math.round(+b.cha || 0))), t: now, g: b.g === 'f' ? 'f' : 'm', ms: b.ms ? 1 : 0, w: Math.max(0, Math.min(3, +b.w || 0)), td: ['fight', 'ally', 'betray', 'leave', 'bond'].includes(b.td) ? b.td : 'ally' };
+      // โลกที่อยู่ (wk) + ชื่อขั้นพลัง (rn) → จับคู่คนโลกเดียวกันก่อน · rv = รหัสคู่แค้น ≤3 คน (เก็บที่เครื่องผู้เล่น ไม่เก็บบนเซิร์ฟเวอร์)
+      if (/^[a-z_]{2,14}$/.test(String(b.wk || ''))) me.wk = String(b.wk); if (b.rn) me.rn = clean(b.rn, 18);
+      const rvK = (Array.isArray(b.rv) ? b.rv : []).slice(0, 3).map(s0 => String(s0 || '').replace(/[^a-z0-9]/g, '').slice(0, 12)).filter(Boolean);
+      const wkPick = (L) => { const rv = L.filter(c => rvK.includes(c.k)); if (rv.length) return Object.assign(rv[Math.floor(Math.random() * rv.length)], { rv: 1 });
+        const sm = L.filter(c => !me.wk || !c.wk || c.wk === me.wk), ot = L.filter(c => !sm.includes(c));
+        const P = sm.length && (!ot.length || Math.random() < .85) ? sm : ot.length ? ot : sm; const v = P[Math.floor(Math.random() * P.length)];
+        if (v && me.wk && v.wk && v.wk !== me.wk) v.rift = 1; return v };
       if (b.bm) { me.bm = 1; me.sp = clean(b.sp, 20); me.st = Math.max(0, Math.min(9, +b.st || 0)); me.p = Math.min(me.p, 1e12) }
       const okMe = !b.tp && (me.bm ? me.p <= 1e12 : powOk(me.p, me.ri, x, me.age)) && !(await isBanned());
       const [, all, box, gbox] = await pipe([okMe ? ['HSET', key, id, JSON.stringify(me)] : ['HDEL', key, id], ['HGETALL', key], ['LRANGE', 'mbox:' + id, 0, 9], ['LRANGE', 'gbox:' + id, 0, 9]]);
@@ -5441,7 +5448,7 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       await pipe(L2);
       // สัตว์อสูรไม่เป็นฝ่ายเริ่ม · มนุษย์มีโอกาสเจอสัตว์อสูร (ผู้เล่นจริง) มากขึ้นเมื่อมีในเซิร์ฟเวอร์
       let o = null;
-      if (!me.bm && cand.length) { const bc = cand.filter(c => c.bm), hc = cand.filter(c => !c.bm); const pool = bc.length && (!hc.length || Math.random() < .45) ? bc : hc.length ? hc : bc; o = pool[Math.floor(Math.random() * pool.length)] }
+      if (!me.bm && cand.length) { const bc = cand.filter(c => c.bm), hc = cand.filter(c => !c.bm); const pool = bc.length && (!hc.length || Math.random() < .45) ? bc : hc.length ? hc : bc; o = pool === hc ? wkPick(hc) : pool[Math.floor(Math.random() * pool.length)] }
       let pa = null, pw = 0; try { pa = paSum(await paTick(now)); pw = +(await cmd('LLEN', 'pa:win:' + id)) || 0 } catch {}
       let gh = null;
       if (!o && !me.bm && me.age >= 14 && Math.random() < .5) {
@@ -5450,7 +5457,7 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
           const gs = [], old = [];
           for (let i = 0; i < (rf || []).length; i += 2) { const k0 = rf[i]; let v = null; try { v = JSON.parse(rf[i + 1]) } catch {} if (!v || now - v.t > 172800e3) { old.push(k0); continue } if (k0 === id || live.has(k0) || now - v.t < 300e3) continue; gs.push(Object.assign(v, { k: k0.slice(0, 6) + k0.slice(-4), ago: now - v.t })) }
           if (old.length) await cmd('HDEL', 'mpold:' + x, ...old);
-          if (gs.length) { const near = gs.filter(v => Math.abs((v.ri || 0) - me.ri) <= 2); const pool = near.length ? near : gs; gh = pool[Math.floor(Math.random() * pool.length)] }
+          if (gs.length) { const near = gs.filter(v => Math.abs((v.ri || 0) - me.ri) <= 2 || rvK.includes(v.k)); gh = wkPick(near.length ? near : gs) }
         } catch {}
       }
       const inbox0 = (gbox || []).map(s0 => { try { return JSON.parse(s0) } catch { return null } }).filter(Boolean);
@@ -5584,7 +5591,7 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       const load = async rid => { const v = await cmd('GET', 'mr:' + rid); try { return v ? JSON.parse(v) : null } catch { return null } };
       const save = (rid, r) => ['SET', 'mr:' + rid, JSON.stringify(r), 'EX', 600];
       const mask = c => c === 'betray' ? 'ally' : c;
-      const view = (r, side) => { const os = side === 'a' ? 'b' : 'a', R0 = r.res; return { rid: r.rid, side, o: side === 'a' ? r.B : r.A, picked: !!r.c[side], opicked: !!r.c[os], ph: R0 ? 0 : r.r2 ? 2 : 1, r2dl: r.r2 ? r.r2 + 6000 : 0, ost: r.r2 && r.c[os] ? camp(r.c[os]) : '', my1: r.c[side] || '', picked2: !!(r.c2 && r.c2[side]), res: R0 ? Object.assign({}, R0, { my: R0['f' + side] || r.c[side], their: mask(R0['f' + os] || r.c[os]), auto: (r.auto || '').includes(side) ? 1 : 0 }) : null, msg: r.m[os] || '', dl: side === 'a' ? r.t0 + 10e3 : (r.seen || now) + 10e3 } };
+      const view = (r, side) => { const os = side === 'a' ? 'b' : 'a', R0 = r.res; return { rid: r.rid, side, co: r.co || 0, o: side === 'a' ? r.B : r.A, picked: !!r.c[side], opicked: !!r.c[os], ph: R0 ? 0 : r.r2 ? 2 : 1, r2dl: r.r2 ? r.r2 + 6000 : 0, ost: r.r2 && r.c[os] ? camp(r.c[os]) : '', my1: r.c[side] || '', picked2: !!(r.c2 && r.c2[side]), res: R0 ? Object.assign({}, R0, { my: R0['f' + side] || r.c[side], their: mask(R0['f' + os] || r.c[os]), auto: (r.auto || '').includes(side) ? 1 : 0 }) : null, msg: r.m[os] || '', dl: side === 'a' ? r.t0 + 10e3 : (r.seen || now) + 10e3 } };
       if (a === 'mtopen') {
         const ok = await cmd('SET', 'mtl:' + id, 1, 'NX', 'EX', 15);
         if (!ok) return res.status(429).json({ err: 'rate' });
@@ -5592,10 +5599,12 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
         const all = await cmd('HGETALL', 'mp:' + x); let tid = null, B = null;
         for (let i = 0; i < (all || []).length; i += 2) if (all[i].slice(0, 6) + all[i].slice(-4) === to) { tid = all[i]; try { B = JSON.parse(all[i + 1]) } catch {} }
         if (!tid || tid === id || !B || now - B.t > 330e3 || B.bm) return res.json({ ok: 0 });
-        const A = { n: clean(b.n, 20) || 'นิรนาม', ri: Math.max(0, Math.min(12, +b.ri || 0)), p: Math.max(0, Math.min(1e300, +b.p || 0)), f: clean(b.f, 30), age: Math.max(0, +b.age || 0), c: Math.max(0, Math.min(999, Math.round(+b.cha || 0))), k: id.slice(0, 6) + id.slice(-4), g: b.g === 'f' ? 'f' : 'm', ms: b.ms ? 1 : 0, w: Math.max(0, Math.min(3, +b.w || 0)) };
-        B = { n: B.n, ri: B.ri, p: B.p, f: B.f, age: B.age, c: B.c || 0, k: to, g: B.g || '', ms: B.ms ? 1 : 0, w: B.w || 0 };
+        const A = { n: clean(b.n, 20) || 'นิรนาม', ri: Math.max(0, Math.min(12, +b.ri || 0)), p: Math.max(0, Math.min(1e300, +b.p || 0)), f: clean(b.f, 30), age: Math.max(0, +b.age || 0), c: Math.max(0, Math.min(999, Math.round(+b.cha || 0))), k: id.slice(0, 6) + id.slice(-4), g: b.g === 'f' ? 'f' : 'm', ms: b.ms ? 1 : 0, w: Math.max(0, Math.min(3, +b.w || 0)), wk: /^[a-z_]{2,14}$/.test(String(b.wk || '')) ? String(b.wk) : '', rn: clean(b.rn, 18) || '' };
+        B = { n: B.n, ri: B.ri, p: B.p, f: B.f, age: B.age, c: B.c || 0, k: to, g: B.g || '', ms: B.ms ? 1 : 0, w: B.w || 0, wk: B.wk || '', rn: B.rn || '', td: B.td || '' };
         const rid = (now.toString(36) + Math.random().toString(36).slice(2, 6)).slice(-10);
         const r = { rid, a: id, b: tid, A, B, t0: now, c: {}, m: {}, x };
+        // ภารกิจร่วม: โลกเดียวกัน 30% → ทั้งสองฝ่ายเห็นภารกิจเดียวกัน (co = เลขภารกิจ 1–6) · ตัดสินผลด้วยกติกาเดิม
+        if (A.wk && A.wk === B.wk && Math.random() < .3) r.co = 1 + Math.floor(Math.random() * 6);
         await pipe([save(rid, r), ['LPUSH', 'mbox:' + tid, JSON.stringify({ kind: 'room', rid, n: A.n, t: now })], ['LTRIM', 'mbox:' + tid, 0, 9], ['EXPIRE', 'mbox:' + tid, 3600]]);
         return res.json({ ok: 1, st: view(r, 'a') });
       }

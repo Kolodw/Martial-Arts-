@@ -125,6 +125,7 @@ window._qol={liteTg(){try{const v=LS.get('murim_lite','auto');const n=v==='on'?'
 })()}catch(e){console.error('qol.js',e)}
 try{setTimeout(()=>{try{wLoad('bugtag')}catch(e){}},900)}catch(e){}
 try{setTimeout(()=>{try{wLoad('kq')}catch(e){}},700)}catch(e){}
+try{setTimeout(()=>{try{wLoad('pvp')}catch(e){}},1100)}catch(e){}
 try{setTimeout(()=>{try{wLoad('pace2').then(()=>wLoad('beat'))}catch(e){}},150)}catch(e){}
 try{setTimeout(()=>{try{wLoad('qol2').then(()=>wLoad('qol3')).then(()=>wLoad('qol4'))}catch(e){}},300)}catch(e){}
 try{wReady('qol')}catch(e){}

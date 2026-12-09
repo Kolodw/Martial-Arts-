@@ -348,6 +348,18 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
   ok((await call('chre', P('chx333', { i: mi, e: '💩' }))).j.err === 'bad', 'chre: อีโมจินอกรายการไม่รับ');
   r = (await call('chat', null)).j; const m = r.m.find(x => x.i === mi); ok(m && m.re && m.re['🔥'] === 1, 'chat: ส่งยอดรีแอคชันมาด้วย');
 }
+{ // 🌐 พบผู้เล่นตามโลก: จับคู่โลกเดียวกันก่อน · รอยแยกข้ามโลก · คู่แค้นได้ก่อน · ห้องส่งโลก/ขั้น/ภารกิจร่วม
+  const sk = id => id.slice(0, 6) + id.slice(-4), base = { ri: 2, p: 500, age: 30, n: 'ทดสอบ' };
+  const Z = 'pvzomb1111', M1 = 'pvmuri1111', M2 = 'pvmuri2222';
+  let r = (await call('meet', P(Z, Object.assign({}, base, { wk: 'mw_zombie', rn: 'ผู้รอดชีวิต' })))).j; ok(r && !r.o, 'meet: คนแรกยังไม่เจอใคร');
+  r = (await call('meet', P(M1, Object.assign({}, base, { wk: 'murim', rn: 'ขั้นปราณ' })))).j; ok(r.o && r.o.k === sk(Z) && r.o.rift === 1 && r.o.wk === 'mw_zombie' && r.o.rn === 'ผู้รอดชีวิต', 'meet: ต่างโลกอย่างเดียว = รอยแยก + ส่งโลก/ขั้น ' + JSON.stringify(r.o));
+  let same = 0; for (let i = 0; i < 12; i++) { r = (await call('meet', P(M2, Object.assign({}, base, { wk: 'murim' })))).j; if (r.o && r.o.k === sk(M1)) same++ } ok(same >= 7, 'meet: โลกเดียวกันได้ก่อน (' + same + '/12)');
+  let rv = 0; for (let i = 0; i < 6; i++) { r = (await call('meet', P(M2, Object.assign({}, base, { wk: 'murim', rv: [sk(Z), 'x!@#'] })))).j; if (r.o && r.o.k === sk(Z) && r.o.rv === 1) rv++ } ok(rv === 6, 'meet: คู่แค้นออนไลน์ได้ก่อนเสมอ (' + rv + '/6)');
+  ok(!(await call('meet', P('pvbad01111', Object.assign({}, base, { wk: 'BAD wk!' })))).j.err, 'meet: wk แปลกไม่พัง');
+  r = (await call('mtopen', P(M1, Object.assign({}, base, { to: sk(M2), wk: 'murim', rn: 'ขั้นปราณ' })))).j;
+  ok(r.ok && r.st.o.wk === 'murim' && typeof r.st.co === 'number' && r.st.co >= 0 && r.st.co <= 6, 'mtopen: ห้องส่งโลกของอีกฝ่าย + เลขภารกิจร่วม ' + JSON.stringify(r.st && { o: r.st.o, co: r.st.co }));
+  const rid = r.st && r.st.rid; r = (await call('mtst', P(M2, { rid }))).j; ok(r.ok && r.st.o.rn === 'ขั้นปราณ' && r.st.o.wk === 'murim', 'mtst: อีกฝั่งเห็นโลก/ขั้นของผู้เปิดห้อง');
+}
 console.log = _log;
 console.log(fail ? `❌ ทดสอบตลาด/เซิร์ฟเวอร์ไม่ผ่าน ${fail}/${n}` : `✅ ทดสอบตลาด/เซิร์ฟเวอร์ ${n} ข้อผ่าน`);
 srv.close(); process.exit(fail ? 1 : 0);
