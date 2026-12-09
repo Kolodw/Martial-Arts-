@@ -18,7 +18,7 @@ html body.ui2.ui2.ui2:not(.desk):not(.mLand) #game>.box.top .info>.t2Row[hidden]
 html body.ui2.ui2.ui2:not(.desk):not(.mLand) #game>.box.top .info>.t2Row .t2K{grid-area:k}html body.ui2.ui2.ui2:not(.desk):not(.mLand) #game>.box.top .info>.t2Row .t2V{grid-area:v;text-align:right}html body.ui2.ui2.ui2:not(.desk):not(.mLand) #game>.box.top .info>.t2Row .t2Slot{grid-area:b;width:100%!important;display:block!important}html body.ui2.ui2.ui2:not(.desk):not(.mLand) #game>.box.top .info>.t2Row .t2Slot>*{width:100%!important;display:block!important;height:5px!important}
 html body.ui2.ui2.ui2:not(.desk):not(.mLand) #game>.box.top .info>.t2Row .t2K,html body.ui2.ui2.ui2:not(.desk):not(.mLand) #game>.box.top .info>.t2Row .t2V{font-size:12px!important;opacity:.9}
 html body.ui2.ui2.ui2:not(.desk):not(.mLand) #game>#feed{margin:var(--u2g) var(--u2x) 0!important;width:auto!important;padding:0 2px!important}
-html body.ui2.ui2.ui2:not(.desk):not(.mLand) #game #feed>.yr{display:flex!important;align-items:center;gap:8px;margin:14px 0 4px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;justify-content:flex-start!important}
+html body.ui2.ui2.ui2:not(.desk):not(.mLand) #game #feed>.yr{display:flex!important;align-items:center;gap:8px;margin:10px 0 2px!important;padding:6px 0!important;background:var(--u2bg,#13111c)!important;border:0!important;box-shadow:none!important;justify-content:flex-start!important}
 html body.ui2.ui2.ui2:not(.desk):not(.mLand) #game #feed>.yr>span{background:none!important;border:0!important;padding:0!important;font-size:13px!important;color:#e9dcff!important;box-shadow:none!important}
 html body.ui2.ui2.ui2:not(.desk):not(.mLand) #game #feed>.yr::after{content:'';flex:1;height:1px;background:#ffffff1f}
 html body.ui2.ui2.ui2:not(.desk):not(.mLand) #game #feed>.bub,html body.ui2.ui2.ui2:not(.desk):not(.mLand) #game #feed>.quiet{position:relative;padding:3px 0 3px 24px!important;margin:0!important;max-width:none!important;background:none!important;border:0!important;box-shadow:none!important;font-size:14px;line-height:1.55}
@@ -27,9 +27,13 @@ html body.ui2.ui2.ui2:not(.desk):not(.mLand) #game #feed>.bub.sum,html body.ui2.
 html body.ui2.ui2.ui2:not(.desk):not(.mLand) #game #feed>.bub.epic,html body.ui2.ui2.ui2:not(.desk):not(.mLand) #game #feed>.bub.u2k{margin:4px 0!important;padding:8px 10px 8px 34px!important;background:#2a2340!important;border-left:3px solid #c39bff!important;border-radius:0 10px 10px 0!important;opacity:1}
 html body.ui2.ui2.ui2:not(.desk):not(.mLand) #game #feed>.bub.epic>.pxi:first-child,html body.ui2.ui2.ui2:not(.desk):not(.mLand) #game #feed>.bub.u2k>.pxi:first-child{left:10px!important;top:10px!important}
 `;
-function apply(){const v=on();document.body.classList.toggle('ui2',v);if(v&&!document.getElementById('ui2Css')){const s=document.createElement('style');s.id='ui2Css';s.textContent=css;document.head.appendChild(s)}}
+function apply(){const v=on();document.body.classList.toggle('ui2',v);try{const c=getComputedStyle(document.body).backgroundColor;if(c&&!/rgba\(0, 0, 0, 0\)|transparent/.test(c))document.documentElement.style.setProperty('--u2bg',c)}catch(e){}if(v&&!document.getElementById('ui2Css')){const s=document.createElement('style');s.id='ui2Css';s.textContent=css;document.head.appendChild(s)}}
 window._ui2={set(v){try{v?localStorage.removeItem('murim_ui2'):localStorage.setItem('murim_ui2','0')}catch(e){}apply()},on};
 if(document.body)apply();else document.addEventListener('DOMContentLoaded',apply);
+/* หัวปีติดบนจอ (sticky) → ต้องมีพื้นทึบสีเดียวกับพื้นเกม ไม่งั้นข้อความเลื่อนลอดทับ · ธีมเปลี่ยนสีพื้น = อ่านใหม่ตอนเริ่มชีวิต */
+try{H.on('life','ui2',()=>apply())}catch(e){}
+/* แตะพื้นที่ว่างบนแถบหัวเคยกาง "แผงสถานะ" เอง (ผู้เล่นงงว่าขยายมาเอง) → กางได้เฉพาะปุ่ม ▾ · ปุ่ม/ชิปข้างในยังกดได้ตามเดิม */
+document.addEventListener('click',e=>{try{if(!document.body.classList.contains('ui2'))return;const t=e.target,top=t&&t.closest&&t.closest('#game>.box.top');if(!top)return;if(t.closest('button,a,[role=button],[onclick]:not(.box),.islChip,.meTap,#t2Chev,#gRealm,input,select,label'))return;e.stopPropagation()}catch(x){}},true);
 try{H.on('menu','ui2',m=>{try{const g=m&&m.querySelector('.mgrid');if(!g||g.querySelector('.u2MB'))return;const b=document.createElement('button');b.type='button';b.className='opt u2MB';const v=on();b.innerHTML=v?'🧩 หน้าจอแบบเดิม<small>กลับไปผังก่อนปรับ</small>':'🧩 หน้าจอแบบใหม่<small>ผังเรียบ อ่านง่าย</small>';b.onclick=()=>{window._ui2.set(!on());try{closeM()}catch(e){}try{toast(on()?'🧩 ใช้หน้าจอแบบใหม่แล้ว':'🧩 กลับเป็นหน้าจอแบบเดิมแล้ว')}catch(e){}};g.appendChild(b)}catch(e){}})}catch(e){}
 }catch(e){console.error('ui2',e)}})();
 if(typeof wReady==='function')wReady('ui2');
