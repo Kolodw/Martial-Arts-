@@ -43217,3 +43217,12 @@ try{setTimeout(()=>wLoad('fit').catch(()=>setTimeout(()=>wLoad('fit').catch(()=>
 // BLOCK 405: 🧩 หน้าจอตอนเล่นแบบจัดผังใหม่ (w/ui2.js · ขอบเท่ากัน · แถบหัว 2 แถว · บันทึกชีวิตอีโมจิตรงคอลัมน์ · แถบล่างคงเดิม)
 // ============================================================
 try{wLoad('ui2').catch(()=>setTimeout(()=>wLoad('ui2').catch(()=>{}),3000))}catch(e){console.error('block405',e)}
+
+// ===================== ⚡ ทัณฑ์สวรรค์ไม่ถูกเรื่องจรแทรกคิว =====================
+// ผู้เล่นแจ้ง (คลิป): ผ่านระลอกที่ 3 แล้วไม่มีอะไรเกิดขึ้น ขึ้นโลกเทพไม่ได้ — เรื่องจรที่ค้างคิวถูกดึงขึ้นมาระหว่างมินิเกมทัณฑ์
+// แล้วถูกพักไว้ตอนหยุดเวลา (มองไม่เห็น) ทำให้ "ระลอกถัดไป/ขึ้นสู่โลกเทพ" ไปต่อท้ายคิว → ทัณฑ์แซงเรื่องจรที่ยังไม่ได้แสดงเสมอ
+try{(()=>{const TR=/^⚡ ทัณฑ์สวรรค์/;const shown=()=>{try{return modalOpen&&$('modal').dataset.k==='choice'}catch(e){return false}};
+ const _ch=choice;const nc=function(title){try{if(TR.test(String(title))&&S&&S.alive){const c=choice._cur;if(c&&c.title!==title&&!TR.test(String(c.title))&&!shown()){if(!choice._q)choice._q=[];if(!choice._q.some(x=>x[0]===c.title))choice._q.unshift([c.title,c.text,c.opts,S]);choice._cur=null;choice._min=false;try{pendBar()}catch(e){}}}}catch(e){}return _ch.apply(this,arguments)};
+ for(const k in _ch)try{nc[k]=_ch[k]}catch(e){}choice=nc;
+ const _dq=chDeq;chDeq=function(){try{const q=choice._q;if(q&&q.length>1){const i=q.findIndex(x=>x&&TR.test(String(x[0])));if(i>0)q.unshift(q.splice(i,1)[0])}}catch(e){}return _dq.apply(this,arguments)};
+})()}catch(e){console.error('tribQ',e)}

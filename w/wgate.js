@@ -96,8 +96,10 @@ try{H.on('life','wgate-q',()=>{try{if(choice._q)choice._q=choice._q.filter(q=>q&
 setInterval(()=>{try{if(window._wrOn&&modalOpen&&document.getElementById('modal').dataset.k==='choice'&&document.getElementById('wrB')){choice._cur=null;closeM();note('ปิดเหตุการณ์ค้างตอนข้ามโลก','wr')}}catch(e){}},900);
 // ---------- ④ หยุดแล้วหยุดจริง ----------
 let tapT=0,defer=0;document.addEventListener('pointerdown',()=>{tapT=Date.now()},{capture:true,passive:true});document.addEventListener('keydown',()=>{tapT=Date.now()},{capture:true,passive:true});
+// เรื่องสำคัญ/ตอนต่อที่ผู้เล่นเริ่มเอง (ทัณฑ์สวรรค์ระลอกถัดไป ทะลวง ฯลฯ) ไม่พักไว้ · เดิมระลอกที่ 4 หลังมินิเกมถูกพักแบบมองไม่เห็น (แถบเรื่องรอซ่อน) → ขึ้นโลกเทพไม่ได้
+const bigCh=()=>{try{const c=choice._cur;if(!c)return false;const t=strip(c.title);if(/ทัณฑ์|ระลอก|ทะลวง|เหาะ|ขึ้นสู่|ก้าวข้าม/.test(t))return true;const B=window._beat;return !!(B&&B.IMP&&B.IMP.test(t))}catch(e){return false}};
 function hold(){try{return !!(window._uLock&&paused&&S&&S.alive&&!(typeof auto!=='undefined'&&auto))&&Date.now()-tapT>900}catch(e){return false}}
-try{if(typeof choiceShow==='function'&&!choiceShow._wg){const _cs=choiceShow;window.choiceShow=function(){if(hold()){if(!defer)defer=setInterval(()=>{try{if(!choice._cur){clearInterval(defer);defer=0;return}if(!hold()){clearInterval(defer);defer=0;_cs.apply(window,[])}}catch(e){clearInterval(defer);defer=0}},400);return}return _cs.apply(this,arguments)};window.choiceShow._wg=1}}catch(e){}
+try{if(typeof choiceShow==='function'&&!choiceShow._wg){const _cs=choiceShow;window.choiceShow=function(){if(hold()&&!bigCh()){try{choice._min=true;pendBar()}catch(e){}if(!defer)defer=setInterval(()=>{try{if(!choice._cur){clearInterval(defer);defer=0;return}if(!hold()){clearInterval(defer);defer=0;try{choice._min=false;pendBar()}catch(e){}_cs.apply(window,[])}}catch(e){clearInterval(defer);defer=0}},400);return}return _cs.apply(this,arguments)};window.choiceShow._wg=1}}catch(e){}
 
 // ---------- ⑤ ✋ กดเพิ่มอายุเอง ----------
 let MAN=String(LSg('murim_manual',0))==='1';
