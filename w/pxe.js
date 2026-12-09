@@ -47,10 +47,11 @@ function cue(sc,d,src,why){if(!sc||!S)return;const t=now(),D=d||14000;
  if(sc.show)C.show=t;
  if(sc.mem)memGo();if(sc.back)backGo();if(sc.past)pastGo();
  if(sc.place)placeMark(sc.place);
+ if(sc.loc)C.loc={k:sc.loc,u:t+Math.max(D,20000)};
  const w=why&&why.length?why:whyOf(sc);if(w.length){C.why=w.slice(0,6);C.src=src||'';C.whyT=t+D}}
 function guess(t){const P=PX();if(!P)return{sc:{},why:[]};return P.infer(t,names())}
 // ---------- ทางเข้าจาก evd.js ----------
-window._pxe={cue:(sc,d)=>{try{if(on()){cue(sc,d,'ข้อมูลฉากของตัวเลือก');C.ex=now()+600}}catch(e){}},
+window._pxe={loc:(k,ms)=>{try{if(on()&&k)C.loc={k,u:now()+(ms||20000)}}catch(e){}},cue:(sc,d)=>{try{if(on()){cue(sc,d,'ข้อมูลฉากของตัวเลือก');C.ex=now()+600}}catch(e){}},
  ev(e,ctx){try{if(!on()||!e)return;C.evId=e.id;C.evT=now();C.evRare=(e.once||(e.p!=null&&e.p<=.02))?1:0;C.npc=(ctx&&ctx.npc)||'';C.npcT=now();C.npcAs='';
   if(e.sc){cue(e.sc,16000,`ข้อมูลฉากของเหตุการณ์ “${strip(e.t).trim().slice(0,28)}”`);C.ex=now()+600}}catch(x){}}};
 // =====================================================================
@@ -146,6 +147,8 @@ function over(nc,I){if(!S||!S.alive)return;const t=now(),T=I.T,hx=I.fx-I.x0,gy=I
   const bn=PROP.banner;if(bn){[cl(hx-70,2,I.OW-16),cl(hx+56,2,I.OW-16)].forEach(px=>blit(nc,{f:bn.f},px,gy-bn.h*2,((T/2)|0)%bn.f.length,{a:'#5a3a22',b:'#c8a020',c:'#8a1a1a'}))}}
  // --- ซ. ประกาศจับ ---
  if((S.bounty|0)>0&&/village|market|teahouse|road/.test(type)&&!MOD(w))blit(nc,SP.wanted,cl(hx-62,4,I.OW-22),cl(gy-58,bt+2,I.OH-24),0);
+ // --- ค2. สถานที่ของเหตุการณ์ (sc.loc) ---
+ locDraw(nc,I,hx,gy,T);
  // --- ค. ร่องรอยสถานที่ ---
  placeDraw(nc,I,hx,gy,type);
  // --- ค. หลุมศพ / ป้ายวิญญาณ ---
@@ -236,6 +239,20 @@ EXT.hero=(o2,x,y,pose,arm)=>{const t=now(),el=t-C.aT,r={x,y};
 // ฤดูตามเนื้อเรื่อง (ปีนี้เท่านั้น)
 EXT.wx=w=>{try{const z=S.pxeWx;if(z&&z.a===(S.age|0)&&w!=='sky')return z.k}catch(e){}return null};
 
+// =====================================================================
+// ค2. สถานที่ของเหตุการณ์ (sc.loc หรือ _pxe.loc(k,ms)) — วาดทับฉากประจำโลกแบบโปร่ง ไม่แทนฉากเดิม · ติดคุก (S._r20.pr) = คุกตลอดปี
+// =====================================================================
+function locNow(){try{if(S&&S._r20&&S._r20.pr>0)return'prison';if(C.loc&&now()<C.loc.u)return C.loc.k}catch(e){}return''}
+function locDraw(nc,I,hx,gy,T){const k=locNow();if(!k)return;const W=I.OW,H=I.OH,t=(T|0);
+ if(k==='prison'){box(nc,0,0,W,H,'#0c0c14',.45);for(let x=6;x<W;x+=16)box(nc,x,0,3,gy,'#3a3a46');box(nc,0,18,W,3,'#4a4a56');box(nc,0,gy-22,W,3,'#4a4a56');box(nc,cl(hx+40,4,W-30),gy-56,22,14,'#8a9ab8',.35);for(let x=0;x<3;x++)box(nc,cl(hx+44,4,W-30)+x*6,gy-56,2,14,'#3a3a46')}
+ else if(k==='cave'){box(nc,0,0,W,H,'#08060a',.55);for(let i=0;i<W;i+=10){const h=8+((i*37)%17);box(nc,i,0,10,h,'#241c1a');box(nc,i,h,10,3,'#30262a')}[[cl(hx-60,4,W-8),gy-40],[cl(hx+56,4,W-8),gy-40]].forEach(([x,y])=>{box(nc,x,y,3,12,'#4a3420');const f=(t+x)%6<3;box(nc,x-1,y-5,5,5,f?'#ffb040':'#ff7a20');box(nc,x,y-8,3,3,'#ffd070',f?.9:.5);box(nc,x-10,y-14,23,22,'#ff9a30',.08)})}
+ else if(k==='court'){box(nc,0,0,W,gy,'#1a0e0e',.3);for(const x of [cl(hx-90,0,W),cl(hx-50,0,W),cl(hx+44,0,W),cl(hx+84,0,W)]){if(x>W-10)continue;box(nc,x,14,8,gy-14,'#7a2a22');box(nc,x-2,12,12,4,'#c8a040');box(nc,x-2,gy-4,12,4,'#c8a040')}box(nc,cl(hx-30,0,W),gy-2,60,3,'#8a1a1a');box(nc,0,8,W,4,'#5a1a14')}
+ else if(k==='ship'){box(nc,0,0,W,H,'#060a14',.6);const wx=cl(hx-110,6,W-90),wy=Math.max(4,gy-64),ww=80,wh=30;box(nc,wx-2,wy-2,ww+4,wh+4,'#3a4458');box(nc,wx,wy,ww,wh,'#02040a');for(let i=0;i<18;i++){const sx=wx+((i*53+t)%ww),sy=wy+((i*29)%wh);box(nc,sx,sy,1,1,i%5?'#c8d8ff':'#ffe8a0')}for(let x=0;x<W;x+=24)box(nc,x,gy-30,1,30,'#2a3448');box(nc,0,gy-30,W,1,'#2a3448');box(nc,cl(hx+50,4,W-12),gy-20,6,3,(t%8<4)?'#40ff90':'#1a6040')}
+ else if(k==='alley'){for(let i=0;i<4;i++){const y=gy-14-i*14,o=((t/3+i*40)|0)%(W+80)-80;box(nc,o,y,120,8,'#c8ccd0',.16);box(nc,o-W/2,y+4,90,6,'#c8ccd0',.12)}const lx=cl(hx+58,4,W-10);box(nc,lx,gy-46,2,46,'#2a2a30');box(nc,lx-3,gy-50,8,5,'#3a3a40');box(nc,lx-1,gy-46,4,3,'#ffd890');box(nc,lx-14,gy-56,30,30,'#ffd890',.07)}
+ else if(k==='shelter'){for(let y=gy-48;y<gy;y+=8){box(nc,0,y,W,6,'#4a3a2a',.55);box(nc,0,y+6,W,2,'#2a1e14',.55)}for(const x of [cl(hx-70,0,W-20),cl(hx+50,0,W-20)]){box(nc,x,gy-14,18,14,'#6a5032');box(nc,x,gy-14,18,2,'#8a6a42');box(nc,x+8,gy-14,2,14,'#4a3420')}}
+ else if(k==='heaven'){box(nc,0,0,W,gy,'#fff2c8',.12);for(let i=0;i<6;i++){const cx=((i*71+t/4)|0)%(W+40)-20,cy=10+((i*23)%30);box(nc,cx,cy,26,5,'#ffffff',.55);box(nc,cx+5,cy-3,14,4,'#ffffff',.55)}const gx=cl(hx-34,4,W-72);box(nc,gx,gy-50,6,50,'#c84a2a');box(nc,gx+62,gy-50,6,50,'#c84a2a');box(nc,gx-6,gy-54,80,5,'#d8a030');box(nc,gx-2,gy-46,72,3,'#c84a2a')}
+ else if(k==='sea'){const by=gy-10;for(let r=0;r<4;r++){const y=by+r*4,o=((t/2+r*9)|0)%12;for(let x=-12+o;x<W;x+=12)box(nc,x,y,7,2,r%2?'#3a6aa0':'#5a8ac8',.85)}box(nc,0,by-2,W,2,'#8ab8e8',.5)}
+ else if(k==='lab'){box(nc,0,0,W,H,'#0a1a14',.35);for(const x of [cl(hx-80,0,W-14),cl(hx+60,0,W-14)]){box(nc,x,gy-44,12,44,'#2a3a3a');box(nc,x+2,gy-40,8,34,'#40c890',.45);const b=(t+x)%14;box(nc,x+4,gy-10-b*2,2,2,'#b0ffd8',.8)}box(nc,0,gy-50,W,1,'#3a5a50')}}
 // =====================================================================
 // ค. ร่องรอยสถานที่ · หลุมศพ
 // =====================================================================

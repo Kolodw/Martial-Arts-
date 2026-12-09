@@ -6,6 +6,11 @@
 // คำเปรียบเทียบ: ถ้าคำที่จับได้อยู่หลังคำพวกนี้ (ไม่เกิน 10 ตัวอักษร) ไม่นับ
 const CMP=/(ราวกับ|ราว|ดั่ง|ดุจ|ประดุจ|เหมือน|เสมือน|คล้าย|เปรียบ)[^\s]{0,10}$/,NEG=/(ไม่มี|ไร้|ไม่เจอ|ไม่พบ|ไม่ใช่|ปราศจาก|ไม่เคยมี|ไม่เห็น)[^\s]{0,6}$/;
 function hit(re,t){re.lastIndex=0;const g=new RegExp(re.source,'g');let m;while((m=g.exec(t))){{const pre=t.slice(Math.max(0,m.index-12),m.index);if(!CMP.test(pre)&&!NEG.test(pre))return m[0]};if(m[0]==='')g.lastIndex++}return null}
+// 📍 สถานที่ของเหตุการณ์ (sc.loc · วาดใน pxe.js locDraw) — เฉพาะคำที่บอกชัดว่าเรื่องเกิดที่นั่น
+const LOC=[['prison',/ห้องขัง|ลูกกรง|เรือนจำ|ในคุก|เข้าคุก|ติดคุก|ขังเดี่ยว|ห้องสอบสวน/],['cave',/ดันเจี้ยน|ในถ้ำ|ปากถ้ำ|ถ้ำลับ|อุโมงค์|ห้องใต้ดิน|ในเหมือง/],['court',/ท้องพระโรง|ราชสำนัก|พระราชวัง|ห้องพิจารณาคดี|ศาลสวรรค์|ขึ้นศาล|ศาลตัดสิน|ศาลยุติธรรม|บัลลังก์/],
+ ['ship',/ยานอวกาศ|ยานขนส่ง|สถานีอวกาศ|สะพานบังคับการ|บนยาน|ในยาน/],['alley',/ตรอก|ซอยมืด|หมอกหนา|หมอกลงหนัก/],['shelter',/ที่หลบภัย|หลุมหลบภัย|บังเกอร์|ค่ายผู้ลี้ภัย/],
+ ['heaven',/สวรรค์|แดนเทพ|ตำหนักเทพ|ประตูสวรรค์|วิหารเทพ/],['sea',/กลางทะเล|มหาสมุทร|บนเรือ|ทะเลลึก|เรือล่ม|ชายฝั่งทะเล/],['lab',/ห้องแล็บ|ห้องทดลอง|แล็บ/]];
+const LOCN={prison:'คุก',cave:'ถ้ำ/ดันเจี้ยน',court:'ราชสำนัก/ศาล',ship:'ยานอวกาศ',alley:'ตรอกหมอก',shelter:'ที่หลบภัย',heaven:'สวรรค์',sea:'ทะเล',lab:'ห้องทดลอง'};
 // บทบาทคนแปลกหน้า (ต้องเป็นคำนามชัดๆ ไม่ใช่คำกริยา)
 const ROLE=[
  ['beggar',/ขอทาน(?!ขอ)/],
@@ -56,6 +61,7 @@ function infer(t,K){K=K||{};t=String(t||'');const sc={},why=[],who=[];const add=
  one('mem','ความทรงจำ');one('back','กลับที่เดิม');one('past','ชาติก่อน');one('storm','ก่อนศึก');one('show','ได้อาวุธ');
  if(hit(R.bolts,t)&&!/เตรียม|ใกล้เข้ามา|อีก\s?\d+\s?ปี|ถ้าจะ|วางแผน/.test(t)){const m=t.match(/(\d+)\s*(สาย|ครั้ง|ระลอก|ลูก|ชั้น)/);sc.bolts=m?Math.min(9,+m[1]):3;why.push(`สายฟ้าทัณฑ์ ${sc.bolts} สาย${m?`: “${m[0]}”`:' (เนื้อเรื่องไม่บอกจำนวน)'}`)}
  if(hit(R.brew,t)){sc.brew=/ล้มเหลว|ระเบิด|ไหม้|เสียหาย|พัง/.test(t)?'bad':/ล้ำค่า|สูงสุด|ชั้นเลิศ|ระดับสูง|สมบูรณ์|ทองคำ/.test(t)?'gold':'good';why.push(`หลอมโอสถ (${{bad:'ล้มเหลว',gold:'ชั้นเลิศ',good:'ปกติ'}[sc.brew]})`)}
+ for(const [k,re] of LOC){const m=hit(re,t);if(m){sc.loc=k;why.push(`สถานที่ ${LOCN[k]}: “${m}”`);break}}
  {const b=hit(R.burn,t);if(b){sc.place='burn';why.push(`ป่าไหม้: “${b}”`)}else{const r=hit(R.raid,t);if(r){sc.place='raid';why.push(`หมู่บ้านถูกปล้น: “${r}”`)}}}
  return{sc,why}}
 function act(t){t=String(t||'');for(const [k,re] of ACT){const m=hit(re,t);if(m)return{k,w:m}}return null}
@@ -63,10 +69,11 @@ function act(t){t=String(t||'');for(const [k,re] of ACT){const m=hit(re,t);if(m)
 function supports(k,v,t){t=String(t||'');
  if(k==='who'){if(v==='npc')return/\{npc\}/.test(t);if(v==='nem')return NEM.test(t);if(v==='master')return MASTER_ANY.test(t);if(v==='parents')return PAR.test(t)||/พ่อ|แม่/.test(t);if(v==='spouse')return/ภรรยา|สามี|คู่ชีวิต|คนรัก|คู่ครอง/.test(t);if(v==='kid')return/ลูก|บุตร/.test(t);
   if(v==='xfoe')return/ชาติก่อน|ศัตรู/.test(t);if(v==='elder'&&MASTER_ANY.test(t))return true;if(v==='youth'&&/ศิษย์|เพื่อน|\{pv[A-Z]\}/.test(t))return true;const r=ROLE.find(x=>x[0]===v);return!!(r&&r[1].test(t))}
+ if(k==='loc'){const r=LOC.find(x=>x[0]===v);return!!(r&&r[1].test(t))}
  if(k==='crowd'){const r=CROWD.find(x=>x[0]===v);return!!(r&&r[1].test(t))}if(k==='wx'){const r=WXR.find(x=>x[0]===v);return!!(r&&(r[1].test(t)||(v==='snow'?/หิมะ|หนาว/:v==='rain'?/ฝน|พายุ/:v==='leaves'?/ใบไม้/:/ดอก/).test(t)))}
  if(k==='bolts')return R.bolts.test(t)||/สายฟ้า|ฟ้าผ่า/.test(t);if(k==='brew')return R.brew.test(t)||/โอสถ|ยา/.test(t);if(k==='place')return(v==='burn'?/ไฟ|ไหม้|เผา/:/ปล้น|เผา|บุก|พัง/).test(t);
  if(k==='mem')return/นึก|จำ|ความทรงจำ|อดีต|จดหมาย/.test(t);if(k==='back')return/กลับ|ที่เดิม|บ้านเก่า/.test(t);if(k==='past')return/ชาติ/.test(t);if(k==='storm')return/ศึก|ประลอง|พายุ|ฟ้า|รบ|ไฟ|ล่า|ภัย/.test(t);if(k==='show')return/ดาบ|กระบี่|ทวน|หอก|อาวุธ/.test(t);
  return true}
-G._pxi={infer,act,supports,ROLE,CROWD,WXR,RN,CN,WN,hit};
+G._pxi={infer,act,supports,ROLE,CROWD,WXR,RN,CN,WN,hit,LOC,LOCN};
 try{if(typeof wReady==='function')wReady('pxi')}catch(e){}
 })(typeof window!=='undefined'?window:globalThis);

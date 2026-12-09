@@ -32,7 +32,7 @@ function yearFx(){const r=R2();if(r.ad>=40){const t=eff({hp:-Math.round(r.ad/8),
  if(r.ad>0&&r.ad<40)r.ad=cl(r.ad-3);if(r.dg>0&&!r.kill)r.dg=cl(r.dg-1)}
 // ---------------------------------------------------------------- ⛓️ คุก · ⚖️ ตำรวจตามสืบ · 🕸️ ศัตรูที่จำได้ · 🧠 ฝันร้าย
 function jail(y){const r=R2();r.pr=Math.max(r.pr,y|0);r.jail++;r.ht=10;F().r20_in=1;F().r20_jail=1;lg(`⛓️ <b>ศาลตัดสินจำคุก ${r.pr} ปี</b> ประตูเหล็กปิดลงข้างหลังคุณ เสียงมันดังกว่าที่เคยได้ยินในหนัง`,'myth');try{M.isl&&M.isl({ic:'⛓️',h:'เข้าคุก',t:r.pr+' ปี'})}catch(e){}}
-function raid(){const r=R2();const lw=(()=>{try{return(window._story&&window._story.WN&&window._story.WN[M.W()]||{}).law}catch(e){}})()||'เจ้าหน้าที่';
+function raid(){const r=R2();try{window._pxe&&_pxe.cue({who:['police'],act:'flee'},15000)}catch(e){}const lw=(()=>{try{return(window._story&&window._story.WN&&window._story.WN[M.W()]||{}).law}catch(e){}})()||'เจ้าหน้าที่';
  choice('🚨 หลักฐานครบแล้ว',`ตีห้า ${lw}สิบนายล้อมบ้านคุณ แฟ้มหนาเท่าหมอนวางอยู่บนโต๊ะหัวหน้าทีม ทุกอย่างที่คุณทำถูกจดไว้ (ความร้อน ${r.ht})`,[
  {_my:1,t:'🏃 หนีไปให้ไกลที่สุด',s:'ทิ้งทุกอย่าง',f(){if(Math.random()<.5){r.ht=35;lg(`🏃 คุณหนีออกทางหลังคาพร้อมเสื้อผ้าหนึ่งชุด ชีวิตเดิมทั้งหมดถูกยึด${eff({mp:-.4,fame:-20})}`,'epic')}else{lg('🏃 ปลายซอยมีคนรออยู่แล้ว','');jail(4+Math.floor(r.dg/15))}}},
  {_my:1,t:'💰 ยัดเงินหัวหน้าทีม',s:'ถ้าเงินพอ',f(){if(Math.random()<.6){r.ht=25;lg(`💰 แฟ้มหายไปจากโต๊ะ คืนนั้นหัวหน้าทีมได้รถคันใหม่${eff({mp:-.35})}`,'epic')}else{lg('💰 หัวหน้าทีมคนนี้ไม่รับเงิน และจดเพิ่มอีกข้อหาหนึ่ง','');jail(6+Math.floor(r.dg/12))}}},

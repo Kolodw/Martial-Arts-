@@ -80,19 +80,23 @@ const PROP={
  flower:{w:7,h:8,f:[['.a...a.','aba.aba','.a.c.a.','..ac...','...c.a.','...caba','...c.a.','.ddddd.']],c:{a:'#ff7aa0',b:'#ffe06a',c:'#3a8a3a',d:'#6a4a2a'}},
  book:{w:8,h:6,f:[['aaaaaaa.','abbbbbba','acccccca','abbbbbba','acccccca','.aaaaaaa']],c:{a:'#4a2a5a',b:'#f0e6d0',c:'#d8c8a8'}},
  heart:{w:7,h:6,f:[['.aa.aa.','abbabba','abbbbba','.abbba.','..aba..','...a...']],c:{a:'#a01a3a',b:'#ff5a7a'}}};
-const PKW=[[/กองไฟ|ไฟไหม้|เผา|เพลิง|ลุกเป็นไฟ|คบเพลิง/,'fire'],[/หีบ|สมบัติ|ขุมทรัพย์/,'chest'],[/เหล้า|สุรา|โรงเตี๊ยม|ร่ำสุรา|ดื่ม/,'jar'],[/โอสถ|ยาวิเศษ|เตาหลอม|หลอมยา|ปรุงยา|ยาพิษ/,'cauldron'],[/ดาบ|กระบี่/,'sword'],[/สงคราม|กองทัพ|ทัพ|ธงรบ|สำนัก/,'banner'],[/โคม|เทศกาล|งานวัด|ตะเกียง/,'lantern'],[/ศพ|หลุมศพ|สิ้นใจ|เสียชีวิต|ไว้ทุกข์|งานศพ/,'grave'],[/ประกาศ|ค่าหัว|ใบประกาศ/,'notice'],[/เงิน|ตำลึง|ร่ำรวย|ทองคำ|ค่าจ้าง/,'coins'],[/กระดูก|ผี|อสุรกาย|วิญญาณร้าย/,'skull'],[/ดอกไม้|สวน|แต่งงาน|งานแต่ง/,'flower'],[/คัมภีร์|ตำรา|หนังสือ|บันทึก|เรียน/,'book'],[/รัก|หัวใจ|คนรัก|จีบ/,'heart']];
+const PKW=[[/กองไฟ|ไฟไหม้|เผาบ้าน|เผาทิ้ง|จุดไฟเผา|เพลิงไหม้|ลุกเป็นไฟ|คบเพลิง|กองเพลิง/,'fire'],[/หีบสมบัติ|หีบไม้|หีบเหล็ก|ขุมทรัพย์|สมบัติล้ำค่า|ห้องสมบัติ/,'chest'],[/ไหเหล้า|สุรา|โรงเตี๊ยม|ร่ำสุรา|ดื่มเหล้า|กินเหล้า|วงเหล้า/,'jar'],[/โอสถ|ยาวิเศษ|เตาหลอม|หลอมยา|ปรุงยา|ยาพิษ/,'cauldron'],[/ชักดาบ|ชักกระบี่|ดาบ(?!หัก)|กระบี่/,'sword'],[/สงคราม|กองทัพ|ยกทัพ|ธงรบ|ทัพหลวง/,'banner'],[/โคมไฟ|โคมแดง|เทศกาลโคม|งานวัด|ตะเกียง/,'lantern'],[/หลุมศพ|งานศพ|โลงศพ|ไว้ทุกข์|ศพ/,'grave'],[/ใบประกาศ|ประกาศจับ|ค่าหัว/,'notice'],[/ตำลึง|ถุงเงิน|เหรียญทอง|ทองคำ|ร่ำรวยขึ้น|ได้เงินก้อน/,'coins'],[/กระดูก|อสุรกาย|วิญญาณร้าย|ผี(?!เสื้อ|ซ้ำ|ปาก)/,'skull'],[/ช่อดอกไม้|ดอกไม้บาน|งานแต่ง|แต่งงาน/,'flower'],[/คัมภีร์|ตำรา|หนังสือ/,'book'],[/คนรัก|ตกหลุมรัก|สารภาพรัก|รักแรก|จีบ(?!จู)/,'heart']];
+// คำที่จับได้ต้องไม่อยู่หลังคำปฏิเสธ/คำเปรียบเทียบ (กฎเดียวกับ pxi.js)
+const PXN=/(ไม่มี|ไร้|ไม่เจอ|ไม่พบ|ไม่ใช่|ปราศจาก|ไม่เคย|ไม่ได้|ห้าม|ราวกับ|ดั่ง|ดุจ|ประดุจ|เหมือน|เสมือน|คล้าย|เปรียบ)[^\s]{0,8}$/;
+const pkHit=(re,t)=>{const g=new RegExp(re.source,'g');let m;while((m=g.exec(t))){if(!PXN.test(t.slice(Math.max(0,m.index-14),m.index)))return true;if(!m[0])g.lastIndex++}return false};
 const PROPS=[];
-const PW={mw:/coins|book|flower|heart|notice|chest|jar|grave/,sky:/coins|book|chest|heart|notice/,fog:/lantern|grave|notice|book|skull|coins|jar|cauldron|chest|heart/};
-function propAdd(k){const pw=PW[wk()];if(pw&&!pw.test(k))return;const now=performance.now();if(PROPS.some(p=>p.k===k&&now-p.t<15000))return;const side=PROPS.length&&PROPS[PROPS.length-1].s===0?1:0;PROPS.push({k,t:now,s:side});while(PROPS.length>2)PROPS.shift()}
+const PW={mw:/coins|book|flower|heart|notice|chest|jar|grave|fire/,sky:/coins|book|chest|heart|notice|fire/,fog:/lantern|grave|notice|book|skull|coins|jar|cauldron|chest|heart|fire/,beast:/fire|grave|flower|skull/,soul:/fire|chest|book|sword|banner|lantern|grave|coins|heart|flower|notice|skull/,god:/fire|lantern|book|flower|banner|skull|cauldron|grave|heart/,fan:/fire|chest|jar|cauldron|sword|banner|lantern|grave|notice|coins|skull|flower|book|heart/};
+const pwk=()=>{try{const M=S&&S.mw;if(M&&M.fan)return'fan'}catch(e){}return wk()};
+function propAdd(k){const pw=PW[pwk()];if(pw&&!pw.test(k))return;const now=performance.now();if(PROPS.some(p=>p.k===k&&now-p.t<15000))return;const side=PROPS.length&&PROPS[PROPS.length-1].s===0?1:0;PROPS.push({k,t:now,s:side});while(PROPS.length>2)PROPS.shift()}
 // ---------- จัดอารมณ์/พร็อพ/เอฟเฟกต์ จากบันทึก ----------
 const strip=h=>String(h||'').replace(/<[^>]+>/g,' ');
 let lastFx=0;
 function classify(txt,cls){const t=txt;let m='';
  if(/ทะลวง|บรรลุ|เลื่อนขั้น|ตื่นพลัง|ผ่านทัณฑ์/.test(t))m='joy';
  else if(/บาดเจ็บ|เจ็บ|เลือด|โดนฟัน|ถูกแทง|❤️ −|พลังชีวิต −/.test(t)&&cls==='bad')m='hurt';
- else if(/ดวล|ประลอง|ปะทะ|สู้|ต่อสู้|ฟาดฟัน|ฟัน/.test(t))m='fight';
+ else if(/ดวล|ประลอง|ปะทะ|ต่อสู้|ฟาดฟัน|ชักดาบ|ชักกระบี่|รับคำท้า|ลงมือสู้|สู้กับ|สู้จน/.test(t)&&!/ไม่สู้|ไม่ต่อสู้/.test(t))m='fight';
  else if(/สิ้นใจ|ไว้ทุกข์|ร้องไห้|เศร้า|จากไป|เสียชีวิต/.test(t))m='sad';
- else if(/ฝึก|บำเพ็ญ|ซ้อม|เดินลมปราณ|ฝึกฝน/.test(t))m='train';
+ else if(/ฝึกวิชา|ฝึกฝน|บำเพ็ญ|ซ้อมกระบี่|ซ้อมดาบ|เดินลมปราณ|ฝึกหนัก|ฝึกท่า|ฝึกลมปราณ|ฝึกพลัง/.test(t))m='train';
  else if(/ทันใด|ฉับพลัน|ตกใจ|ไม่คาดคิด|โผล่มา/.test(t))m='shock';
  else if(cls==='myth'||cls==='epic'||/ชนะ|สำเร็จ|ได้รับ|ยินดี/.test(t))m='joy';
  else if(cls==='bad')m='sad';
@@ -102,7 +106,7 @@ function pfxFor(m,t){try{if(!window.PFX||!PFX.fxAt||!(window.PFXON&&PFXON()))ret
  if(/ทะลวง|บรรลุ|ผ่านทัณฑ์|ตื่นพลัง/.test(t)){n='holyPillar';o.palette=PFX.ramp(['#ffd76a','#fff4c0'])}else if(m==='fight')n=rnd()<.5?'swordSlash':'hitSpark';else if(m==='hurt')n='bluntHit';else if(/สมบัติ|ขุมทรัพย์|ร่ำรวย/.test(t)){n='manaBurst';o.palette=PFX.ramp(['#ffb02a','#fff0b0'])}else if(/สิ้นใจ|วิญญาณ|คำสาป/.test(t)&&m==='sad'){n='shadowTendrils'}
  if(!n)return;lastFx=now;PFX.fxAt(v,n,Object.assign({x,y,seed:(now|0)%97},o),{life:1.6,extra:1})}catch(e){}}
 try{H.filter('feed','pxs',a=>{try{if(!ON||DEAD||!a||!S||!S.alive)return a;const t=strip(a.html);if(t.length<6)return a;const m=classify(t,a.cls);if(m)setMood(m,m==='train'?3600:2600);
-  for(const [re,k] of PKW)if(re.test(t)){propAdd(k);break}if(a.cls==='myth'||a.cls==='epic'||a.cls==='bad')pfxFor(m,t);cutTry(t,a.cls)}catch(e){}return a})}catch(e){}
+  if(t.length>=10)for(const [re,k] of PKW)if(pkHit(re,t)){propAdd(k);break}if(a.cls==='myth'||a.cls==='epic'||a.cls==='bad')pfxFor(m,t);cutTry(t,a.cls)}catch(e){}return a})}catch(e){}
 // ---------- ฟ้าประจำโลก (ส่วนต่อด้านบน) ----------
 function skyDecor(w,P,put,top,T,night){if(top<6)return;const sx=v=>Math.round(v);
  const hill=(c,amp,per,base,sp)=>{for(let x=0;x<BW;x+=2){const h=Math.round(base+amp*(Math.sin((x+T*sp)/per)+.5*Math.sin((x+T*sp)/(per*.37))));for(let y=top-h;y<top;y+=2)put(x,y,c)}};
@@ -185,7 +189,7 @@ function compose(host){const w=wk(),P=pal(w),D=PAL_DEF[w]||PAL_DEF.murim,td=tod(
  if(!lite||(frame|0)%2===0)partTick(w,(VIEW.type==='hall'||(typeof FX_IN!=='undefined'&&FX_IN.has(VIEW.type)))?'none':weather(w),night,Math.max(6,top),OH,OW);partDraw(nc,night);
  // พร็อพ บนพื้นระดับเท้าตัวละคร ซ้าย/ขวาของกรอบ
  const gy=cl(fy+oy,8,OH-2),now=performance.now();
- for(const p of PROPS){const D2=PROP[p.k];if(!D2)continue;const age=now-p.t;if(age>22000)continue;const fr=D2.f[D2.a?((T/2)|0)%D2.f.length:0],a=cl(age<500?age/500:age>20000?(22000-age)/2000:1,0,1);
+ for(const p of PROPS){const D2=PROP[p.k];if(!D2)continue;const age=now-p.t;if(age>12000)continue;const fr=D2.f[D2.a?((T/2)|0)%D2.f.length:0],a=cl(age<400?age/400:age>10500?(12000-age)/1500:1,0,1);
   const pw=D2.w*2,ph=D2.h*2,cx=fx-x0,pxl=p.s?Math.min(OW-10-pw,cx+44):Math.max(10,cx-44-pw),py=gy-ph;nc.globalAlpha=a;
   if(p.k==='fire'||p.k==='lantern'||p.k==='cauldron'){nc.globalAlpha=.16*a;nc.fillStyle=p.k==='cauldron'?'#5af0a0':'#ffb04a';nc.fillRect(pxl-6,py-4,pw+12,ph+6);nc.globalAlpha=a}
   for(let yy=0;yy<D2.h;yy++)for(let xx=0;xx<D2.w;xx++){const ch=fr[yy][xx];if(ch==='.')continue;const col=D2.c[ch];if(!col)continue;nc.fillStyle=col;nc.fillRect(pxl+xx*2,py+yy*2,2,2)}nc.globalAlpha=1}
@@ -205,7 +209,7 @@ function heroOver(nc,x0,oy,T){const o=POSE.o;if(!o||performance.now()-POSE.t>400
 const STG={toy:{w:6,h:6,f:['.aaaa.','abbaaa','aaabba','abaaba','aabbaa','.aaaa.'],c:{a:'#e84a4a',b:'#ffe06a'}},dummy:{w:7,h:14,f:['..aaa..','..aaa..','...b...','bbbbbbb','...b...','..cbc..','..cbc..','..cbc..','...b...','...b...','...b...','...b...','..ddd..','.ddddd.'],c:{a:'#c89a5a',b:'#7a5030',c:'#e8d0a0',d:'#4a3a2a'}},
  bag:{w:7,h:7,f:['..aaa..','.a...a.','bbbbbbb','bcccccb','bbbbbbb','bcccccb','bbbbbbb'],c:{a:'#3a3a5a',b:'#3a6ab8',c:'#2a4a8a'}},cane:{w:4,h:14,f:['aaa.','a.a.','..a.','..a.','..a.','..a.','..a.','..a.','..a.','..a.','..a.','..a.','..a.','.bbb'],c:{a:'#7a5030',b:'#4a3020'}}};
 function stageProp(nc,x0,oy,fx,fy){if(!CF.pose||!S||bst())return;const a=S.age|0,w=wk();let k=null,side=1;if(a>=3&&a<12)k='toy';else if(a>=12&&a<18)k=(w==='mw'||w==='sky'||w==='fog')?'bag':'dummy';else if(a>=62){k='cane';side=0}if(!k)return;
- if(PROPS.some(p=>performance.now()-p.t<22000&&p.s===side))side=1-side;const D=STG[k],gy=fy+oy,px=k==='cane'?fx-x0+18:(side?fx-x0+30:fx-x0-30-D.w*2),py=gy-D.h*2+(k==='cane'?0:0);
+ if(PROPS.some(p=>performance.now()-p.t<12000&&p.s===side))side=1-side;const D=STG[k],gy=fy+oy,px=k==='cane'?fx-x0+18:(side?fx-x0+30:fx-x0-30-D.w*2),py=gy-D.h*2+(k==='cane'?0:0);
  for(let y=0;y<D.h;y++)for(let x=0;x<D.w;x++){const ch=D.f[y][x];if(ch==='.')continue;nc.fillStyle=D.c[ch];nc.fillRect(px+x*2,py+y*2,2,2)}}
 // ---------- คัตซีนสั้น (ซูม + แถบดำ + ตัวหนังสือ) ----------
 const CUT={t0:0,dur:2600,n:0,last:0,el:null};
@@ -230,7 +234,7 @@ window.__pxSnap=function(){try{if(!ON||DEAD||VIEW.hidden!==true||!VIEW.nat)retur
  const c=document.createElement('canvas');c.width=960;c.height=336;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(VIEW.nat,Math.round(cx-w/2),Math.round(cy-h/2),w,h,0,0,960,336);return c}catch(e){return null}};
 // ---------- ภาพประกอบในตัวเลือกสำคัญ ----------
 const CHC=new Map();let chN=0;
-function chIllus(txt){const ks=[];for(const [re,k] of PKW)if(re.test(txt)&&!ks.includes(k))ks.push(k);const pw=PW[wk()];const K=ks.filter(k=>!pw||pw.test(k)).slice(0,2);if(!K.length)return null;
+function chIllus(txt){const ks=[];for(const [re,k] of PKW)if(pkHit(re,txt)&&!ks.includes(k))ks.push(k);const pw=PW[pwk()];const K=ks.filter(k=>!pw||pw.test(k)).slice(0,2);if(!K.length)return null;
  const w=wk(),key=w+tod()+K.join();if(CHC.has(key))return CHC.get(key);const D=PAL_DEF[w]||PAL_DEF.murim,night=tod()==='night'&&CF.light,W2=120,H2=40,c=document.createElement('canvas');c.width=W2;c.height=H2;const x=c.getContext('2d');
  const s1=hx((night?D.nsky:D.sky)[0]),s2=hx((night?D.nsky:D.sky)[1]),P=pal(w);for(let y=0;y<H2-10;y++){const t=y/(H2-10);for(let xx=0;xx<W2;xx+=2){const k2=cl(t+(BAY[y&1][(xx>>1)&1]+.5)/16-.06,0,1);const q=P.C[nq(P,(s1[0]+(s2[0]-s1[0])*k2)|0,(s1[1]+(s2[1]-s1[1])*k2)|0,(s1[2]+(s2[2]-s1[2])*k2)|0)];x.fillStyle=`rgb(${q[0]},${q[1]},${q[2]})`;x.fillRect(xx,y,2,1)}}
  const gc=P.C[nq(P,90,78,64)],gc2=P.C[nq(P,60,50,44)];x.fillStyle=`rgb(${gc})`;x.fillRect(0,H2-10,W2,10);x.fillStyle=`rgb(${gc2})`;for(let xx=0;xx<W2;xx+=6)x.fillRect(xx+((xx/6)%2?2:0),H2-8,2,2);

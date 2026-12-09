@@ -12,6 +12,7 @@ const {E,R,pk,lg,eff,cine,alive,busy}=M;
 const WD=()=>{try{return M.W()}catch(e){return''}};
 const F=()=>{S.edf=S.edf||{};return S.edf};
 const isl=(ic,h,t)=>{try{M.isl?M.isl({ic,h,t}):island({ic,h,t})}catch(e){}};
+const PXL=(k,ms)=>{try{window._pxe&&_pxe.loc(k,ms||25000)}catch(e){}},PXC=sc=>{try{window._pxe&&_pxe.cue(sc,20000)}catch(e){}};
 const mg=(id,o,cb)=>{try{if(window._mg2H&&window._mg2G&&window._mg2G[id]){window._mg2H.play(id,o,(sc,skip)=>cb(skip?.45:sc));return}}catch(e){}cb(Math.random()<.55?.7:.4)};
 const pw=()=>{try{return Math.max(0,Math.min(1,(typeof realmIdx==='function'?realmIdx():0)/8))}catch(e){return .3}};
 // ================================================================ 🌉 นครม่านหมอก
@@ -24,7 +25,7 @@ function fgJob(){const G=FG();choice('🌉 ชีวิตในนครที�
  Object.entries(JOB).map(([k,j])=>({_my:1,t:`${j[0]} ${j[1]}`,s:j[2],f(){G.job=k;F()['fg_job_'+k]=1;G.nx=(S.age|0)+R(1,3);lg(`${j[0]} คุณเริ่มชีวิตเป็น<b>${j[1]}</b> — ${j[2]}${eff({int:3})}`,'epic')}})))}
 function fgCase(){const G=FG();const sw=k=>{try{return window._pv3&&_pv3.swList(k)}catch(e){return null}},sV=sw('vic'),sP=sw('plc'),sM=sw('mth'),sS=sw('sus');const SU=sS&&sS.length>=3?sS.map(x=>[x[0],x[1]||'รองเท้าเปื้อนดินที่ไม่ควรมี']):SUS;const s=SU.slice().sort(()=>Math.random()-.5).slice(0,3);const c={v:pk(sV?sV.map(x=>x[0]):VIC),p:pk(sP?sP.map(x=>x[0]):PLC),m:pk(sM?sM.map(x=>x[0]):MTH),s,cu:R(0,2),cl:0,st:0};G.cs=c;
  choice(`🌉 คดีใหม่: ${c.v}`,`ศพของ<b>${c.v}</b>ถูกพบที่${c.p} ${c.m}<br>ผู้ต้องสงสัยสามคน: ${s.map(x=>x[0]).join(' · ')}`,[{_my:1,t:'🔍 รับคดี',s:'สืบสามขั้น',f(){fgStep()}},{_my:1,t:'🚪 ปล่อยให้คนอื่นทำ',s:'คดีอาจจบผิดคน',f(){G.cs=null;G.nx=(S.age|0)+R(4,7);lg(`🚪 คุณไม่รับคดีนี้ หนังสือพิมพ์เช้าวันต่อมาบอกว่าจับคนร้ายได้แล้ว คุณไม่แน่ใจว่าถูกคน${eff({int:1})}`,'sum')}}])}
-function fgStep(){const G=FG(),c=G.cs;if(!c)return;const j=G.job,cu=c.s[c.cu];
+function fgStep(){const G=FG(),c=G.cs;if(!c)return;PXL(c.st===1?'prison':'alley');const j=G.job,cu=c.s[c.cu];
  const ST=[['🔍 ที่เกิดเหตุ',`${c.p} ยังมีกลิ่นของเมื่อคืนติดอยู่`,[['👣 ดูรอยบนพื้น',.5],['🪟 ดูทางเข้าออกทั้งหมด',.45]],{det:['🕵️ อ่านสิ่งที่คนร้ายตั้งใจทิ้งไว้',.8],doc:['🩺 ตรวจศพก่อนใครแตะ',.8],news:['📰 ถามคนแถวนั้นว่าเห็นอะไร',.65],cop:['👮 ปิดที่เกิดเหตุ ค้นทุกซอก',.75]}],
   ['🗣️ สอบปากคำ','ผู้ต้องสงสัยทั้งสามนั่งเรียงในห้องเย็น ไม่มีใครมองหน้ากัน',[['🎭 สอบทีละคน',.5],['🍵 ชวนคุยเรื่องอื่นก่อน',.5]],{det:['🕵️ จับคำโกหกจากมือ',.75],doc:['🩺 สังเกตอาการคนกลัว',.65],news:['📰 ทำให้พวกเขาอยากเล่า',.8],cop:['👮 กดดันจนมีคนพลาด',.7]},'fgLie'],
   ['🏃 ตามเบาะแส','หมอกลงหนักคืนนี้ แต่เบาะแสสุดท้ายรออยู่ข้างนอก',[['🌫️ ตามรอยในหมอก',.5],['📜 ไปหอเก็บเอกสาร',.5]],{det:['🕵️ วางกับดักให้คนร้ายเผยตัว',.75],doc:['🩺 ตรวจสารในแก้วไวน์',.75],news:['📰 ลงข่าวปลอมล่อ',.7],cop:['👮 ขอหมายค้นบ้านทั้งสามหลัง',.8]},'fgTrack']][c.st];
@@ -67,7 +68,7 @@ function faQuest(p){const m=MEM.find(x=>x.k===p.k);if(!m)return;const st=p.st;p.
   if(st<2){p.bd=Math.max(0,p.bd+(ok?o.bd:-1));lg(ok?`${m.ic} ${o.ok}${eff(o.hp?{hp:o.hp,karma:4}:{karma:3})}`:`${m.ic} เรื่องไม่เป็นอย่างที่หวัง ${m.n}เงียบไปหลายวัน${eff({karma:1})}`,ok?'epic':'sum');return}
   const keep=o.fin==='all'?ok||p.bd>=3:o.fin==='stay'?(ok||p.bd>=4):false;p.done=keep?'stay':'left';
   lg(keep?`${m.ic} <b>${m.n}</b> เลือกอยู่กับปาร์ตี้ เรื่องของเขาจบลงแบบที่เขาเลือกเอง${eff({cha:5,karma:6,fame:20})}`:`${m.ic} <b>${m.n}</b> เดินไปตามทางของตัวเอง ก่อนไปทิ้งของสำคัญที่สุดไว้ให้คุณ${eff({int:5,karma:4})}`,'myth')}})))}
-function faDungeon(){const A=FA();A.dlY=S.age|0;const fl=A.dl+1,boss=fl%5===0,help=A.pt.filter(p=>p.done!=='left').reduce((s,p)=>s+p.bd,0)*.03;
+function faDungeon(){const A=FA();PXL('cave',40000);A.dlY=S.age|0;const fl=A.dl+1,boss=fl%5===0,help=A.pt.filter(p=>p.done!=='left').reduce((s,p)=>s+p.bd,0)*.03;
  choice(boss?`👹 ดันเจี้ยนชั้น ${fl} — ห้องบอส`:`🕳️ ดันเจี้ยนชั้น ${fl}`,boss?'ประตูหินบานใหญ่ ไม่มีใครเคยกลับขึ้นมาเล่าว่าข้างในมีอะไร':`ยิ่งลึกยิ่งมืด ของมีค่ามากขึ้น สิ่งที่ซ่อนอยู่ก็อันตรายขึ้น${A.pt.length?` · ปาร์ตี้ ${A.pt.filter(p=>p.done!=='left').length} คนอยู่ข้างคุณ`:''}`,[
   {_my:1,t:boss?'⚔️ บุกห้องบอส':'⬇️ ลงไปอีกชั้น',s:`โอกาสรอด ${Math.round(Math.min(.9,.62-fl*.015+help+pw()*.2)*100)}%`,f(){const go=sc=>{const ok=sc>=.6;if(ok){A.dl=fl;A.best=Math.max(A.best,fl);lg(`${boss?'👹':'🕳️'} ผ่านชั้น ${fl}${boss?' บอสล้มลง ห้องสมบัติเปิดออก':''}${eff(boss?{fame:60+fl*5,mp:.3,pw:.04}:{mp:.1+fl*.01,fame:5})}`,boss?'epic':'good')}else{A.dl=Math.max(0,fl-3);A.lost++;lg(`🕳️ ปาร์ตี้ถอยกลับขึ้นมาแบบสะบักสะบอม ตำแหน่งที่ลงไปได้ถอยหลังสามชั้น${eff({hp:-15-fl})}`,'')}};
    if(boss)mg('dungeon',{title:'ห้องบอสชั้น '+fl},go);else go(Math.random()<Math.min(.9,.62-fl*.015+help+pw()*.2)?.8:.3)}},
@@ -86,7 +87,7 @@ const SVN=['หลินเสวี่ย','ถังเฟิง','อวี�
 const SV=()=>{if(!S._w5s)S._w5s={tm:[],rk:0,best:0,ty:-9,fu:0,cnt:0};return S._w5s};
 function svTeam(){const T=SV(),L=SVN.slice().sort(()=>Math.random()-.5).slice(0,4);let pick=[];
  const ask=()=>choice('⭕ เลือกเพื่อนร่วมทีม',`ศึกจัดอันดับสถาบันแข่งเป็นทีมสามคน เลือกเพื่อนอีก ${2-pick.length} คน`,L.filter(n=>!pick.includes(n)).map(n=>({_my:1,t:`⭕ ${n}`,s:pk(['วิญญาณยุทธ์สายโจมตี','สายป้องกัน','สายควบคุม','สายสนับสนุน']),f(){pick.push(n);if(pick.length<2)setTimeout(ask,300);else{T.tm=pick;lg(`⭕ ทีมของคุณ: <b>${pick.join(' · ')}</b>${eff({cha:2})}`,'epic')}}})));ask()}
-function svCup(){const T=SV();T.ty=S.age|0;let won=0;const rounds=['รอบแรก','รอบรองชนะเลิศ','รอบชิงชนะเลิศ'],foe=ACA.slice().sort(()=>Math.random()-.5);
+function svCup(){const T=SV();PXC({crowd:'arena'});T.ty=S.age|0;let won=0;const rounds=['รอบแรก','รอบรองชนะเลิศ','รอบชิงชนะเลิศ'],foe=ACA.slice().sort(()=>Math.random()-.5);
  const next=i=>{if(i>=3)return fin();const f=foe[i];choice(`🏟️ ศึกจัดอันดับ — ${rounds[i]}`,`พบกับทีม<b>${f}</b>${T.fu?' · 🔗 คุณผสานวิญญาณยุทธ์กับเพื่อนได้แล้ว':''}`,[
   {_my:1,t:'⚔️ บุกนำทีม',s:'ใช้แรงตัวเอง',f(){const w=Math.random()<.45+pw()*.35+(T.fu?.15:0)-i*.05;res(w,i)}},
   {_my:1,t:'🧩 วางแผนให้ทีม',s:'มินิเกมดวลดวงจิต',f(){mg('svDuel',{title:rounds[i]},sc=>res(sc>=.6,i))}},
@@ -103,7 +104,7 @@ const PL={ice:['❄️','ดาวน้ำแข็งเงียบ','กล�
 const GN={wolf:'🐺 หมาป่าเงา',serp:'🐍 อสรพิษผลึก',hawk:'🦅 เหยี่ยวพายุ',bear:'🐻 หมีเหล็ก',moth:'🦋 ผีเสื้อดารา',crab:'🦀 ปูเกราะดำ'};
 const GC={'wolf+hawk':['🌪️','ร่างพายุล่า',{pw:.06}],'serp+moth':['🌌','ร่างดาราพิษ',{int:6}],'bear+crab':['🛡️','ร่างป้อมเหล็ก',{hp:40}],'wolf+serp':['🌑','ร่างเงาพิษ',{pw:.04,cha:3}],'hawk+moth':['✨','ร่างปีกแสง',{fame:40,cha:4}],'bear+wolf':['🔥','ร่างจ่าฝูงเหล็ก',{pw:.05,hp:20}],'crab+serp':['💠','ร่างผลึกหลอม',{hp:20,int:4}],'hawk+crab':['🌩️','ร่างสายฟ้าเกราะ',{pw:.04,hp:15}],'moth+bear':['🌸','ร่างผู้พิทักษ์ดอกไม้',{karma:10,hp:20}],'wolf+moth':['🌕','ร่างหอนใต้ดาว',{int:4,pw:.03}]};
 const SK=()=>{if(!S._w5k)S._w5k={pl:[],cur:'',lv:0,gn:[],fm:'',vy:-9};return S._w5k};
-function skVoy(){const K=SK();K.vy=S.age|0;try{const C=window._pv3&&_pv3.swList('pl');Object.keys(PL).forEach(k=>{if(/^c\d$/.test(k))delete PL[k]});if(C)C.forEach((x,i)=>{const k='c'+i;if(!PL[k])PL[k]=['🪐',x[0],x[1]||'ดาวที่ยังไม่มีใครเขียนแผนที่']})}catch(e){}const L=Object.keys(PL).filter(k=>!K.pl.includes(k)).sort((a,b)=>(b[0]==='c')-(a[0]==='c'));if(!L.length)return;
+function skVoy(){const K=SK();PXL('ship',40000);K.vy=S.age|0;try{const C=window._pv3&&_pv3.swList('pl');Object.keys(PL).forEach(k=>{if(/^c\d$/.test(k))delete PL[k]});if(C)C.forEach((x,i)=>{const k='c'+i;if(!PL[k])PL[k]=['🪐',x[0],x[1]||'ดาวที่ยังไม่มีใครเขียนแผนที่']})}catch(e){}const L=Object.keys(PL).filter(k=>!K.pl.includes(k)).sort((a,b)=>(b[0]==='c')-(a[0]==='c'));if(!L.length)return;
  choice('🚀 ยานขนส่งข้ามดวงดาว','ยานลำหนึ่งรับคนออกนอกกำแพงเมือง ปลายทางเลือกได้ ไปแล้วจะอยู่สามถึงห้าปี',L.slice(0,3).map(k=>({_my:1,t:`${PL[k][0]} ${PL[k][1]}`,s:PL[k][2],f(){K.cur=k;K.pl.push(k);K.lv=(S.age|0)+R(3,5);F()['sk_pl_'+k]=1;lg(`${PL[k][0]} คุณลงจอดที่<b>${PL[k][1]}</b> — ${PL[k][2]}`,'epic');isl(PL[k][0],'ดาวดวงใหม่',PL[k][1]);setTimeout(()=>mg('skAstro',{title:'ฝ่าแถบอุกกาบาตตอนเข้าวงโคจร'},sc=>{if(sc<.6)lg(`☄️ ยานโดนสะเก็ดอุกกาบาตระหว่างทาง${eff({hp:-10})}`,'sum')}),500)}})).concat([{_my:1,t:'🏙️ อยู่ในกำแพงต่อ',s:'ไม่ไปไหน',f(){lg('🏙️ ยานออกไปโดยไม่มีคุณ คืนนั้นคุณมองดาวดวงที่ยานมุ่งไปจนมันลับฟ้า','sum')}}]))}
 (window._evfx=window._evfx||{}).w5=(ctx,o)=>{try{const d=o&&o.w5;if(!d)return;
  if(d.gene){const K=SK();if(!K.gn.includes(d.gene)&&GN[d.gene]){K.gn.push(d.gene);lg(`🧬 ได้ยีน <b>${GN[d.gene]}</b> (${K.gn.length})`,'epic');skForm()}}
