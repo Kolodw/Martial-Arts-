@@ -389,3 +389,4 @@ LS `murim_cpn` {nm lv xp mem bond tr lives[] dead} · ในชีวิต `S._
 - แทนกฎ `body:has(...)` (ไล่หาทั้งหน้าใหม่ทุกครั้งที่ DOM เปลี่ยน) ด้วยคลาสบน body ที่สลับเฉพาะตอนสถานะเปลี่ยนจริง: `dtlOn` (#detail กาง · w/tink.css) · `evbOn` (#evBack.on · w/one.js) · `islBig` (#isl.on.big · w/one.js)
 - กฎ CSS ใหม่: ห้ามใช้ `body:has(...)`/`#mask:has(...)` แบบลูกหลาน → เพิ่มคลาสสถานะที่นี่แทน
 - `deja.js` 🔁 เดจาวูผู้ย้อนกาล (BLOCK 399) — เรื่องที่เคยเจอรอบก่อนขึ้น "รอบที่ n คุณเลือก X → ผล" · ☠️ 3 เรื่องสุดท้ายก่อนตาย · แต้มแก้ชะตา S.rg.djf ครบ 5 ปลดหมุดกาลเวลาก่อนรอบ 3 (rgLoopOk ใน app.js) · สถานะ S.rg.dj/djLast/djDie/djL0
+- `gmpts.js` 🎮 โลกระบบเกม แต้มสเตตัส/สกิลติดตัว (BLOCK 400) — ขึ้นเลเวล 1 = 2 แต้ม (M.GM.pts · lvS) · ลง 4 สาย · ทุก 10 เลเวลเลือกสกิล 1 จาก 3 (M.GM.psk/skQ/skN/offer) · ผลรายปี H.on year · ปุ่มในเมนู + แทน "แต้มว่าง" (ค่าผิด = G.free) ใน hud.js SUB.game

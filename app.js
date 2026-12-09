@@ -43181,3 +43181,8 @@ try{setTimeout(()=>wLoad('smooth').catch(()=>setTimeout(()=>wLoad('smooth').catc
 // BLOCK 399: 🔁 เดจาวูผู้ย้อนกาล (w/deja.js) — จำตัวเลือกรอบก่อน · ☠️ ทางที่พาไปตาย · แต้มแก้ชะตา
 // ============================================================
 try{setTimeout(()=>wLoad('deja').catch(()=>setTimeout(()=>wLoad('deja').catch(()=>{}),4000)),2200)}catch(e){console.error('block399',e)}
+
+// ============================================================
+// BLOCK 400: 🎮 โลกระบบเกม: แต้มสเตตัส + สกิลติดตัวทุก 10 เลเวล (w/gmpts.js) — แผงเคยโชว์ "แต้มว่าง" ผิดค่า
+// ============================================================
+try{setTimeout(()=>wLoad('gmpts').catch(()=>setTimeout(()=>wLoad('gmpts').catch(()=>{}),4000)),2400)}catch(e){console.error('block400',e)}
