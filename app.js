@@ -3467,7 +3467,7 @@ function ambUpdate(){if(!ambOn||!S||!$('game').classList.contains('on')||documen
  AMB.water.gain.setTargetAtTime(loc==='waterfall'?.2:S.region==='sea'?.12:0,t,.8);
  if(!inside&&wx!=='rain'){if(se===0&&Math.random()<.35)ambChirp('bird');if(se===1&&Math.random()<.3)ambChirp('bug');if(se===2&&Math.random()<.12)ambChirp('bird')}}
 setInterval(()=>{try{ambUpdate()}catch(e){}},1000);
-function setVol(k,v){VOL[k]=+v;LS.set('murim_v'+k,+v);if(k==='b'&&BGM.out&&BGM.on)BGM.out.gain.value=VOL.b*.55;if(k==='b'&&MIST)MIST.volume=Math.min(1,VOL.b*.8);if(k==='b'&&typeof LOTUS!=='undefined'&&LOTUS)LOTUS.volume=Math.min(1,VOL.b*.8);if(k==='a'&&AMB)AMB.master.gain.value=VOL.a*.9}
+function setVol(k,v){VOL[k]=+v;LS.set('murim_v'+k,+v);if(k==='b'&&BGM.out&&BGM.on)BGM.out.gain.value=VOL.b*.55;if(k==='b'&&MIST)MIST.volume=Math.min(1,VOL.b*.8);if(k==='a'&&AMB)AMB.master.gain.value=VOL.a*.9}
 function openSound(){modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>🔊 เสียง</h3>
  <div class="item auto"><input type="checkbox" ${bgmOn?'checked':''} onchange="toggleBgm();openSound()"><span><b>🎵 เพลง</b><input type="range" min="0" max="1" step=".05" value="${VOL.b}" oninput="setVol('b',this.value)"><span class="tabs" style="margin:6px 0 0"><button class="tabb ${bgmTrack()==='gen'?'on':''}" onclick="event.preventDefault();setTrack('gen')">🎐 เพลงบรรเลงในเกม</button><button class="tabb ${bgmTrack()==='mists'?'on':''}" onclick="event.preventDefault();setTrack('mists')">🏞️ mists</button></span></span></div>
  <div class="item auto"><input type="checkbox" ${sfxOn?'checked':''} onchange="toggleSfx();openSound()"><span><b>🔔 เสียงประกอบ</b><input type="range" min="0" max="1" step=".05" value="${VOL.s}" oninput="setVol('s',this.value)"></span></div>
@@ -3682,13 +3682,11 @@ function bgmBar(t0){const beat=60/(window._bgmT||70),a=ac(),bar=BGM.bar,ci=bar%8
  else zheng(G_PENTA[C[4]+2]||G_PENTA[12],t0+beat*3,.06,2);
  BGM.bar++;return beat*4}
 function bgmSched(){const a=ac();if(!a||!BGM.on)return;bgmNodes();while(BGM.next<a.currentTime+1.2){if(BGM.next<a.currentTime)BGM.next=a.currentTime+.08;BGM.next+=bgmBar(BGM.next)}}
-// 🪷 เพลง Night of the Lotus เป็นเพลงหลักช่วงอีเวนต์ลอยกระทง (17 พ.ย. – 17 ธ.ค. 2026 23:59) · ใครเลือกเพลงอื่นเองหลังเริ่มอีเวนต์ จะได้เพลงที่เลือก · หมดอีเวนต์กลับเพลงเดิมเอง
-const LOTUS_T0=Date.UTC(2026,10,17,14,40),LOTUS_T1=Date.UTC(2026,11,17,16,59,59),LOTUS_ON=()=>{const n=Date.now();return n>=LOTUS_T0&&n<LOTUS_T1};
-const bgmTrack=()=>{const t=LS.get('murim_track','gen'),pk=+LS.get('murim_trkpick',0)||0;return LOTUS_ON()&&(t==='lotus'||pk<LOTUS_T0)?'lotus':t==='lotus'?'gen':t};let MIST=null,LOTUS=null;
-function lotusEl(){if(!LOTUS){LOTUS=new Audio('lotus.mp3');LOTUS.loop=true;LOTUS.preload='metadata'}return LOTUS}
+// (เพลงอีเวนต์ลอยกระทงเอาออกแล้ว 9 ธ.ค. 2026 · ใครเคยเลือกไว้กลับเป็นเพลงปกติ)
+const bgmTrack=()=>{const t=LS.get('murim_track','gen');return t==='lotus'?'gen':t};let MIST=null;
 function mistEl(){if(!MIST){MIST=new Audio('mists.mp3');MIST.loop=true;MIST.preload='metadata'}return MIST}
-function startBgm(){if(!bgmOn)return;if(bgmTrack()==='lotus'){const a=lotusEl();a.volume=Math.min(1,VOL.b*.8);a.play().catch(()=>{});return}if(bgmTrack()==='mists'){const a=mistEl();a.volume=Math.min(1,VOL.b*.8);a.play().catch(()=>{});return}if(BGM.on||!ac())return;BGM.on=true;bgmNodes();BGM.next=ac().currentTime+.15;BGM.bar=0;BGM.out.gain.cancelScheduledValues(ac().currentTime);BGM.out.gain.setTargetAtTime(VOL.b*.55,ac().currentTime,.5);BGM.tid=setInterval(bgmSched,250);bgmSched()}
-function stopBgm(){if(MIST)MIST.pause();if(LOTUS)LOTUS.pause();BGM.on=false;clearInterval(BGM.tid);if(BGM.out&&AC)BGM.out.gain.setTargetAtTime(0,AC.currentTime,.3)}
+function startBgm(){if(!bgmOn)return;if(bgmTrack()==='mists'){const a=mistEl();a.volume=Math.min(1,VOL.b*.8);a.play().catch(()=>{});return}if(BGM.on||!ac())return;BGM.on=true;bgmNodes();BGM.next=ac().currentTime+.15;BGM.bar=0;BGM.out.gain.cancelScheduledValues(ac().currentTime);BGM.out.gain.setTargetAtTime(VOL.b*.55,ac().currentTime,.5);BGM.tid=setInterval(bgmSched,250);bgmSched()}
+function stopBgm(){if(MIST)MIST.pause();BGM.on=false;clearInterval(BGM.tid);if(BGM.out&&AC)BGM.out.gain.setTargetAtTime(0,AC.currentTime,.3)}
 
 // ---------- v4.5 กระดานแจ้งบั๊ก & ความคิดเห็นผู้เล่น ----------
 let RV={r:0},BUGK='bug';
@@ -19427,7 +19425,7 @@ function sndAmbT(){ambOn=!ambOn;LS.set('murim_amb',ambOn);try{if(!ambOn&&AMB&&AM
 openSound=function(){const tr=bgmTrack(),wx={clear:'☀️ แจ่มใส',rain:'🌧️ ฝนตก',wind:'🍃 ลมแรง',snow:'❄️ หิมะตก'}[wxNow()]||'';
  modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>🔊 เสียง</h3>
  <div class="sndC"><div class="sndH"><span class="sndI">🎵</span><div><b>เพลง</b><small>${bgmOn?'กำลังเล่น':'ปิดอยู่'}</small></div>${sndSw(bgmOn,'toggleBgm();openSound()')}</div>${sndRow('b',VOL.b,bgmOn)}
-  <div class="sndTr">${LOTUS_ON()?`<button class="${tr==='lotus'?'on':''}" onclick="setTrack('lotus')"><span>🪷</span><b>Night of the Lotus</b><small>เพลงอีเวนต์ลอยกระทง ถึง 17 ธ.ค.</small></button>`:''}<button class="${tr==='gen'?'on':''}" onclick="setTrack('gen')"><span>🎐</span><b>เพลงบรรเลงในเกม</b><small>เปลี่ยนทำนองตามฉากและโลก</small></button><button class="${tr==='mists'?'on':''}" onclick="setTrack('mists')"><span>🏞️</span><b>Mists</b><small>เพลงบรรเลงเงียบสงบ เล่นวนต่อเนื่อง</small></button></div></div>
+  <div class="sndTr"><button class="${tr==='gen'?'on':''}" onclick="setTrack('gen')"><span>🎐</span><b>เพลงบรรเลงในเกม</b><small>เปลี่ยนทำนองตามฉากและโลก</small></button><button class="${tr==='mists'?'on':''}" onclick="setTrack('mists')"><span>🏞️</span><b>Mists</b><small>เพลงบรรเลงเงียบสงบ เล่นวนต่อเนื่อง</small></button></div></div>
  <div class="sndC"><div class="sndH"><span class="sndI">🔔</span><div><b>เสียงประกอบ</b><small>กดปุ่ม ทะลวงขั้น ต่อสู้ แจ้งเตือน</small></div>${sndSw(sfxOn,'toggleSfx();openSound()')}</div>${sndRow('s',VOL.s,sfxOn)}<button class="sndTest" ${sfxOn?'':'disabled'} onclick="try{sfx('good')}catch(e){}">▶ ลองฟัง</button></div>
  <div class="sndC"><div class="sndH"><span class="sndI">🌧️</span><div><b>เสียงบรรยากาศ</b><small>ฝน ลม น้ำตก นกร้อง แมลง ตามฉาก ฤดู และอากาศ</small></div>${sndSw(ambOn,'sndAmbT()')}</div>${sndRow('a',VOL.a,ambOn)}<div class="sndWx">อากาศตอนนี้ <b>${wx}</b></div></div>`,'sound')};
 (()=>{const st=document.createElement('style');st.textContent=`
@@ -28829,7 +28827,7 @@ const evIO=typeof IntersectionObserver==='function'?new IntersectionObserver(es=
   if(/^c_e[1-5]$/.test(m.cc||'')){const n=+m.cc.slice(-1),bd=e.querySelector('.cmb');if(bd&&!/ccxT/.test(bd.className)){bd.classList.add('ccx','ccxT'+(8+n));if(!bd.querySelector(':scope>.zqc'))bd.insertAdjacentHTML('afterbegin',OVL)}hit=1}
   if(/^t_e[1-5]$/.test(m.ct||'')){if(!e.querySelector('.evt')){const b=e.querySelector('.cmh b');if(b)b.insertAdjacentHTML('afterend',' '+evChip(m.ct,m.cn))}e.querySelectorAll('.cmh .rkchip,.cmh .tchip,.cmh .ttl').forEach(x=>x.remove());hit=1}
   if(hit&&evIO&&!e._evw){e._evw=1;evIO.observe(e)}})}catch(e){}return r}}
-document.addEventListener('click',ev=>{try{const el=ev.target.closest&&ev.target.closest('#chatBox .evt[data-cs]');if(!el)return;ev.stopPropagation();evMenu()}catch(e){}},true);
+
 // ---------- หน้าร้าน ----------
 const bigShrink=f=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);let q=.88,d=cv.toDataURL('image/jpeg',q);while(d.length>2.8e6&&q>.4){q-=.1;d=cv.toDataURL('image/jpeg',q)}res(d)};im.onerror=()=>res('');im.src=fr.result};fr.onerror=()=>res('');fr.readAsDataURL(f)});
 const MSG={short_ok:'โอนยังไม่ครบ ดูยอดที่ต้องโอนเพิ่มในกล่องด้านล่าง',noslip:'อ่านสลิปไม่ได้ ลองแคปให้เห็นทั้งใบ (ต้องเห็น QR) แล้วลองใหม่',dup:'สลิปนี้เคยถูกใช้แล้ว',acct:'สลิปนี้ไม่ได้โอนเข้าบัญชีของเกม',amount:'ยอดในสลิปไม่ตรงกับราคาที่เลือก',old:'สลิปเก่าเกินไป (รับเฉพาะที่โอนภายใน 3 ชั่วโมง)',pending:'ธนาคารยังอัปเดตสลิปไม่เสร็จ รอ 2-3 นาทีแล้วกดส่งใหม่',rate:'ลองบ่อยเกินไป รอสักครู่',img:'ไฟล์รูปไม่ถูกต้อง',bad:'อีเวนต์นี้ปิดขายแล้ว'};
@@ -28881,10 +28879,7 @@ window.evPaid=async function(btn,pk){const fl=$('supImg')&&$('supImg').files&&$(
  try{const img=await bigShrink(fl);if(!img)throw 0;const r=await fetch('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:pid,pk,n:pname(),img})});j=await r.json().catch(()=>null)}catch(e){j=null}
  if(j&&j.ok){await evSync();try{window.cosSync&&cosSync()}catch(e){}btn.textContent='✅ ตรวจผ่านแล้ว ของเข้าแล้ว!';toast('✅ ได้ของแล้ว ขอบคุณที่สนับสนุนครับ 💛');try{sfx('good')}catch(e){}setTimeout(()=>evMenu(),1200);return}
  btn.disabled=false;btn.textContent='📨 ส่งสลิป';toast(j&&j.st==='amount'&&j.need?'ยอดในสลิปไม่ตรง ต้องโอน '+j.need+' บาทพอดี (ไม่ขาดไม่เกิน) แล้วส่งสลิปใบใหม่':j&&j.st==='grant'?'ชำระแล้วแต่ของหมด/มีปัญหา แจ้งผู้พัฒนาพร้อมสลิปนะ':j&&MSG[j.st]?MSG[j.st]:'ตรวจสลิปไม่สำเร็จ ลองใหม่อีกครั้ง หรือแจ้งผู้พัฒนาพร้อมสลิป')};
-// ---------- ทางเข้า ----------
-const banner=()=>`<button class="cosent ev" onclick="evMenu()"><span class="ic">🏮</span><span>อีเวนต์ลอยกระทง ถึง 17 ธ.ค.<small>กรอบนาค โคมลอย บัว · ซื้อด้วยเงิน หรือแลกด้วยกรรมดี/กรรมชั่ว</small></span></button>`;
-['openProfile','openFrameShop','vipMenu'].forEach(n=>{let o;try{o=eval(n)}catch(e){}if(typeof o!=='function')return;const w=function(){const r=o.apply(this,arguments);try{const m=$('modal');if(m&&!m.querySelector('.cosent.ev')&&!/^(cos|ev)/.test(m.dataset.k||'')&&Date.now()<END){const h=m.querySelector('h3');if(h)h.insertAdjacentHTML('afterend',banner())}}catch(e){}return r};window[n]=w;try{eval(n+'=w')}catch(e){}});
-setInterval(()=>{try{const Tt=$('title');if(Tt&&$('tSup')&&!$('tEv')&&Date.now()<END)Tt.insertAdjacentHTML('afterbegin','<button id="tEv" onclick="evMenu()">🏮 อีเวนต์ลอยกระทง</button>')}catch(e){}},1200);
+// ---------- ทางเข้า: เอาออกแล้ว (9 ธ.ค. 2026 · อีเวนต์ลอยกระทงปิด) — เหลือแค่ข้อมูลของแต่งให้คนที่มีอยู่แล้วยังแสดงผลได้ ----------
 setTimeout(evSync,3200);setInterval(evSync,300000);window.addEventListener('shop:paid',evSync);
 try{if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=2){document.documentElement.classList.add('evlite');const st=document.createElement('style');st.textContent='.evlite #chatBox .frsh .fx-evsmk,.evlite #chatBox .frsh .fx-evdrift,.evlite #chatBox .frsh .fx-evup2,.evlite #chatBox .frsh .fx-evmini,.evlite #chatBox .frsh .fx-evrip,.evlite #chatBox .frsh .fx-rise,.evlite #chatBox .frsh .fx-twk{display:none}.evlite #chatBox .frsh .fx-pulse{animation:none}';document.head.appendChild(st)}}catch(e){}
 
@@ -30730,7 +30725,7 @@ try{const g=window._guide2;if(g)g.add('base','🎮','โหมดทั้งห
 // ============================================================
 try{(()=>{
 const EV_END=Date.UTC(2026,11,17,16,59,59);
-const evOn=()=>Date.now()<EV_END&&typeof evMenu==='function';
+const evOn=()=>false;
 const st=document.createElement('style');st.textContent=`
 .tsP{position:fixed;top:212px;bottom:118px;width:clamp(250px,19vw,320px);z-index:5;display:none;flex-direction:column;gap:12px;overflow-y:auto;scrollbar-width:none;padding:2px 4px 8px}
 .tsP::-webkit-scrollbar{display:none}
@@ -39443,12 +39438,7 @@ let busy=0;window.krtFloat=async function(){if(busy)return;const G=graves();cons
   if(r&&r.ok){try{sfx('rare')}catch(e){}toast('🪷 ลอยกระทงแล้ว ขอให้สมหวังนะ');K.wish='';window._kW='';K.tab='river';await load(true);try{const M=(K.j&&K.j.L||[]).filter(y=>y.mine);K.newK=r.k||(M[0]&&M[0].k)||null}catch(e){}draw();const nk=K.newK;krtCine(nk,x);setTimeout(()=>{if(K.newK===nk)K.newK=null},6000)}else toast(r&&r.err==='day'?'วันนี้ลอยครบ 3 ใบแล้ว พรุ่งนี้มาใหม่นะ':r&&r.err==='ended'?'งานลอยกระทงจบแล้ว':'ลอยไม่สำเร็จ ลองใหม่อีกครั้ง')}catch(e){toast(e&&e.message==='muted'?'บัญชีนี้ถูกปิดการพิมพ์':'ต้องออนไลน์ก่อนนะ')}finally{busy=0}};
 window.krtPray=async function(kid){try{const r=await api('krtp',{kid});const L=K.j&&K.j.L||[];const x=L.find(y=>y.k===kid);if(r&&r.ok){if(x){x.p=r.n;x.me=1}if(K.j.mine)K.j.mine.pc=r.pc;toast('🙏 อธิษฐานร่วมแล้ว');try{sfx('good')}catch(e){}if(r.pc>=20)load(true);K.spark=L.indexOf(x)}else{if(x&&r&&r.err==='dup')x.me=1;toast(r&&r.err==='self'?'กระทงของตัวเอง':r&&r.err==='dup'?'อธิษฐานกระทงนี้แล้ว':'ไม่สำเร็จ')}krtSoft();if(K.spark!=null&&K.spark>=0){const si=K.spark;K.spark=null;requestAnimationFrame(()=>{const bt=document.querySelector(`#modal .kBoat[data-i="${si}"]`),el=bt&&bt.querySelector('.kIn');ksAt(el,'spark');ksAt(el,'ring');ksAt(el,'flies');if(bt){bt.classList.add('kFlare');setTimeout(()=>bt.classList.remove('kFlare'),1500)}if(window._kLucky===si){ksAt(el,'spark');ksAt(el,'flies');let n=(+LS.get('murim_krtMoon',0)||0)+1;LS.set('murim_krtMoon',n);const TT='ผู้ต้องแสงจันทร์';if(n>=3){const T=LS.get('murim_ttl',{})||{};if(!T[TT]){T[TT]={n:S&&S.name||'',t:Date.now(),c:1};LS.set('murim_ttl',T);setTimeout(()=>toast('🏷️ ได้ฉายา「'+TT+'」!'),900)}}toast(`🌕 อธิษฐานใต้แสงจันทร์! ได้พรพิเศษ (${Math.min(n,3)}/3)`)}})}}catch(e){toast('ต้องออนไลน์ก่อนนะ')}};
 // ---------- ทางเข้า: ปุ่มบนสุดในเมนู · ปุ่มหน้าแรก · แจ้งเตือนวันละครั้ง ----------
-const ent=()=>`<button class="kEnt" onclick="openKrt()"><span style="font-size:26px">🪷</span><span>ลอยกระทงข้ามภพ 2569<small>${live()?'ลอยชีวิตเก่าลงสายน้ำ · ถึง 30 พ.ย. · มีกรอบและฉายาจำกัดเวลา':'งานจบแล้ว · ดูกระทงแห่งปี'}</small></span></button>`;
-const showEnt=()=>Date.now()<KEND+7*86400e3;
-{const _m=openMenu;openMenu=function(){const r=_m.apply(this,arguments);try{if(!showEnt())return r;const m=$('modal'),h=m.querySelector('h3');if(h&&!m.querySelector('.kEnt'))h.insertAdjacentHTML('afterend',ent())}catch(e){}return r};window.openMenu=openMenu}
-setInterval(()=>{try{if(!showEnt())return;const t=$('title');if(t&&t.classList.contains('on')&&!t.querySelector('.kEnt')){const a=t.querySelector('.tGrid,#tGrid,.tBtns')||t.firstElementChild;if(a)a.insertAdjacentHTML('beforebegin',`<div style="max-width:440px;margin:8px auto 0;padding:0 12px">${ent()}</div>`)}}catch(e){}},1500);
-setTimeout(()=>{try{if(!live()||!S||!S.alive)return;const k='murim_krtNote',d=new Date().toDateString();if(LS.get(k,'')===d)return;LS.set(k,d);island({big:1,ic:'🪷',h:'อีเวนต์ลอยกระทงข้ามภพ',t:'ลอยชีวิตเก่าลงสายน้ำ รับกรอบ/ฉายาจำกัดเวลา',kind:'gold',ms:7000,key:'krtev',act:{t:'แตะเพื่อไปลอยกระทง',f:()=>{try{openKrt()}catch(e){}}}})}catch(e){}},9000);
-try{if(typeof SYS_GUIDE!=='undefined')SYS_GUIDE.push({s:'online',nw:1,ic:'🪷',t:'ลอยกระทงข้ามภพ 2569',go:'openKrt',d:'อีเวนต์ถึง 30 พ.ย. 2569 · เลือกชีวิตที่จบไปแล้ว ลอยเป็นกระทงลงสายน้ำที่ทุกคนเห็น (วันละ 3 ใบ) พร้อมคำอธิษฐาน · แตะกระทงคนอื่นเพื่อ 🙏 อธิษฐานร่วม · รางวัล: ฉายา「ผู้ส่งดวงใจไปกับสายน้ำ」ลอยครบ 5 · กรอบโคมยี่เป็ง ลอยครบ 10 · กรอบบัวบูชา อธิษฐานร่วม 20 · กรอบกระทงทองคำ อันดับ 1–3 กระทงแห่งปี · ครบ 3 กรอบได้กรอบครบชุด'})}catch(e){}
+// ทางเข้า/ป้ายแนะนำ/แจ้งเตือนของงานลอยกระทงข้ามภพ เอาออกแล้ว (9 ธ.ค. 2026) — เหลือกรอบที่ผู้เล่นได้ไปแล้ว
 })()}catch(e){console.error('block172',e)}
 
 
@@ -39949,8 +39939,8 @@ try{setTimeout(()=>{try{const go=()=>wLoad('hrt').then(()=>wLoad('wld2'));go().c
 // BLOCK 209: 📖 โหลด /w/xw.js — เส้นเรื่องแบบนิยายทุกโลก (คำสาบานผูกมัด · อีกคนในตัวฉัน · รู้วันตาย · คำทำนายกำกวม · ต้นเรื่องแบบนิยาย · ทำเนียบฟ้า · ร้านตอนวางมือ · หลายตัวตน) ต่อจาก wld2.js
 try{setTimeout(()=>{try{const go=()=>wLoad('hrt').then(()=>wLoad('wld2')).then(()=>wLoad('xw')).then(()=>wLoad('mx')).then(()=>wLoad('xl')).then(()=>wLoad('xp')).then(()=>wLoad('xt_data')).then(()=>wLoad('xt')).then(()=>wLoad('xa')).then(()=>wLoad('xs'));go().catch(()=>setTimeout(()=>go().catch(()=>{}),6000))}catch(e){}},4600)}catch(e){console.error('block209',e)}
 
-// BLOCK 210: 🌕 หน้าแรกคืนลอยกระทง 2569 (หมดช่วงแล้ว) — ย้ายไป /w/loy210.js โหลดเฉพาะ ?loy=1 / ?loy=cd
-try{if(/[?&]loy=/.test(location.search))wLoad('loy210').catch(()=>{})}catch(e){}
+// BLOCK 210: (เอาออกแล้ว 9 ธ.ค. 2026 — หน้าแรกคืนลอยกระทง 2569)
+
 // ===================== กันโหมดท้าทาย (นรก/อเวจี/ชีวิตสั้น/รากขยะ) หลุดเข้าโลกที่ไม่มีความท้าทาย =====================
 try{(()=>{const BAD={hell:1,short:1,junk:1};
  const fix=()=>{try{if(!S||!S.alive||!S.mw||!BAD[S.ch])return;S.ch='normal';if(S.flags){delete S.flags.abyss;delete S.flags.chHell;delete S.flags.chShort;delete S.flags.chJunk}if(S.hell)S.hell=null}catch(e){}};

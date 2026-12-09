@@ -2660,7 +2660,7 @@ window.openProfile=function(){
   let qh='';
   if(typeof hallOpen==='function')qh+=`<button class="hl" onclick="hallOpen('profile')"><b>🏛</b>หอผู้ก่อตั้ง</button>`;
   if(typeof cosMenu==='function')qh+=`<button onclick="cosMenu()"><b>🎨</b>ร้านตกแต่ง</button>`;
-  if(hasEv&&typeof evMenu==='function')qh+=`<button class="ev" onclick="evMenu()"><b>🏮</b>อีเวนต์</button>`;
+
   q.innerHTML=qh;row.insertAdjacentElement('afterend',q);
   const secs=[...m.querySelectorAll(':scope > .pfsec, :scope > #pfPush')];
   const tabs={info:[],fr:[],ttl:[],acc:[]};
