@@ -6,6 +6,7 @@
 //  3) เรื่องรอตัดสินบนเกาะ (ISL.cur.key==='ch'): เหลือบรรทัดเดียว + "เปิด ›" แตะทั้งเกาะ = เปิดหน้าต่าง (body.cln2ch)
 //  4) จุดปุ่มที่ยังไม่เคยกด (โหมดสอน body.tuOn) ซ่อนเมื่อเล่นมาแล้ว ≥1 ชีวิต (body.cln2nd)
 //  5) หน้าต่างเหตุการณ์: รูปประจำเหตุการณ์ (.pxsChI) เตี้ยลงเป็นแถบ 72px · ป้ายชะตา (.nvCtx) ย้ายลงท้ายหน้าต่าง
+//  6) สอนแตะฉากสลับขนาดครั้งเดียว (LS murim_clnScnTip) · ขนาดฉากมือถือ = w/fit.js
 //  ปิด: LS murim_clnOff=1 · ไม่ห่อฟังก์ชันกลาง · ไม่วนทุกเฟรม (ฟังการเปลี่ยนของ #mask/#modal + เช็คเกาะทุก 600ms)
 // ============================================================
 (function(){try{
@@ -42,6 +43,9 @@ if(mo)new MutationObserver(()=>{if(mask&&mask.classList.contains('on'))evTidy()}
 // ---- 3) เกาะเรื่องรอตัดสิน ----
 setInterval(()=>{try{const on=typeof ISL!=='undefined'&&!!(ISL.cur&&ISL.cur.key==='ch');if(B.classList.contains('cln2ch')!==on)B.classList.toggle('cln2ch',on)}catch(e){}},600);
 D.addEventListener('click',e=>{try{if(!B.classList.contains('cln2ch'))return;const isl=e.target.closest&&e.target.closest('#isl');if(!isl||e.target.closest('.islX'))return;if(typeof choice!=='undefined'&&choice._cur&&choice._min){e.stopPropagation();e.preventDefault();openPend()}}catch(x){}},true);
+// ---- 6) ป้ายสอน "แตะฉากสลับขนาด" ครั้งเดียว (ขนาดฉากจริงอยู่ที่ w/fit.js) ----
+const TIP='murim_clnScnTip';
+H.on('year','cleanTip',S=>{try{if(localStorage.getItem(TIP)||B.classList.contains('desk')||innerWidth>820||!S||S.age<2)return;const b=D.getElementById('sceneBox');if(!b||b.offsetHeight<40)return;localStorage.setItem(TIP,'1');if(typeof toast==='function')toast('🖼️ แตะภาพฉากเพื่อสลับเล็ก/ใหญ่ · เลื่อนอ่านบันทึกขึ้นไป ฉากจะหดให้เอง')}catch(e){}});
 H.on('death','clean',()=>{try{B.classList.add('cln2nd')}catch(e){}});
 window._cln2={evTidy};
 }catch(e){console.error('clean.js',e)}})();

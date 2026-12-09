@@ -14,7 +14,9 @@
 if(window._fit)return;
 const D=document,B=D.body,$i=id=>D.getElementById(id);
 const LSg=(k,d)=>{try{return window.LS?LS.get(k,d):d}catch(e){return d}},LSs=(k,v)=>{try{window.LS&&LS.set(k,v)}catch(e){}};
-const MAX=212,MIN=64,SMALL=110;
+const MAX0=212,MIN=64,SMALL=110;
+// ฉากปกติเตี้ยลงตามสัดส่วนจอ 2.3:1 (390px → 161) · แตะฉาก (scn-full ของ app.js) = ขยายได้ถึง 1.6:1 · เลื่อนอ่านฟีด (scn-mini) = เหลือแถบ
+const MAXW=()=>Math.round(Math.min(MAX0,(innerWidth-20)/2.3)),FULLW=()=>Math.round(Math.min(340,(innerWidth-20)/1.6));let MAX=MAX0;
 const st=D.createElement('style');st.id='fitCss';const P='html:root body.fitM.fitM.fitM.fitM.fitM.fitM';
 st.textContent=`
 ${P} #game>#sceneBox{transition:none}
@@ -52,7 +54,8 @@ function fit(){try{
  const sc=$i('sceneBox'),fd=$i('feed');if(!sc||!fd)return;
  if(m==='hide')return;
  if($i('game').classList.contains('uxS')){clearScene();return} // ผู้เล่นพับฉากเอง (ux2) ไม่ยุ่ง
- if(m==='full'){setScene(MAX);return}if(m==='small'){setScene(SMALL);return}
+ MAX=MAXW();if(m==='full'){setScene(FULLW());return}if(m==='small'){setScene(SMALL);return}
+ if(sc.classList.contains('scn-full')){setScene(FULLW());return}if(sc.classList.contains('scn-mini')){setScene(MIN);return}
  const S=sc.getBoundingClientRect().height,F=fd.getBoundingClientRect().height;
  const other=H-S-F;const want=Math.max(MIN,Math.min(MAX,H-other-Math.round(H*.40)));
  if(Math.abs(want-S)>=6)setScene(want);
@@ -60,10 +63,12 @@ function fit(){try{
  const ct=D.querySelector('#game .ctrl');if(ct){const top=ct.getBoundingClientRect().top;if(top>0){const b=Math.round(innerHeight-top+8)+'px';const q=$i('q5Bar');if(q&&q.style.bottom!==b)q.style.setProperty('bottom',b,'important')}}
 }catch(e){console.error('fit',e)}}
 // ตัวเช็ค: ขนาดจอ/แผงล่าง/แถบหัวเปลี่ยน → คำนวณใหม่ (เทียบค่าก่อนทำงาน)
-function key(){const c=D.querySelector('#game .ctrl'),t=D.querySelector('#game>.box.top'),q=$i('qTrk'),h=$i('hfRow'),w=$i('mwHud'),u=$i('hudW');return [vh(),innerWidth,c&&c.offsetHeight,t&&t.offsetHeight,q&&q.offsetHeight,h&&h.offsetHeight,w&&w.offsetHeight,u&&u.offsetHeight,live(),B.classList.contains('desk'),mode(),fz()].join(',')}
+function key(){const c=D.querySelector('#game .ctrl'),t=D.querySelector('#game>.box.top'),q=$i('qTrk'),h=$i('hfRow'),w=$i('mwHud'),u=$i('hudW');const dt=$i('detail'),sb=$i('sceneBox');return [dt&&dt.offsetHeight,sb&&sb.className,vh(),innerWidth,c&&c.offsetHeight,t&&t.offsetHeight,q&&q.offsetHeight,h&&h.offsetHeight,w&&w.offsetHeight,u&&u.offsetHeight,live(),B.classList.contains('desk'),mode(),fz()].join(',')}
 function tick(){const k=key();if(k!==lastKey){lastKey=k;fit();setTimeout(fit,80)}}
 setInterval(tick,1000);addEventListener('resize',()=>{lastKey='';tick()});try{visualViewport&&visualViewport.addEventListener('resize',()=>{lastKey='';tick()})}catch(e){}
 try{const ro=new ResizeObserver(()=>{lastKey='';tick()});const c=D.querySelector('#game .ctrl');if(c)ro.observe(c);const t=D.querySelector('#game>.box.top');if(t)ro.observe(t)}catch(e){}
+// แตะฉาก/เลื่อนฟีด (คลาส scn-*) หรือกาง/หุบแผงสถานะ → คำนวณทันที ไม่รอรอบ 1 วิ
+{let tries=0;const hook=()=>{const sb=$i('sceneBox'),dt=$i('detail');if(!sb){if(++tries<30)setTimeout(hook,1000);return}try{new MutationObserver(()=>{lastKey='';tick()}).observe(sb,{attributes:true,attributeFilter:['class']});if(dt)new MutationObserver(()=>{lastKey='';tick()}).observe(dt,{attributes:true,attributeFilter:['style','class']})}catch(e){}};hook()}
 // q5Bar เพิ่งโผล่ → วางตำแหน่งทันที
 try{new MutationObserver(()=>{const q=$i('q5Bar');if(q&&q.classList.contains('on'))fit()}).observe(B,{subtree:false,childList:true})}catch(e){}
 setInterval(()=>{const q=$i('q5Bar');if(q&&q.classList.contains('on')&&B.classList.contains('fitM')){const ct=D.querySelector('#game .ctrl');if(ct){const b=Math.round(innerHeight-ct.getBoundingClientRect().top+8)+'px';if(q.style.bottom!==b)q.style.setProperty('bottom',b,'important')}}},300);
