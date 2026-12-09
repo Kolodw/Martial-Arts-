@@ -12,6 +12,7 @@ if(window._sc)return;
 const LSg=(k,d)=>{try{return LS.get(k,d)}catch(e){return d}},LSs=(k,v)=>{try{LS.set(k,v)}catch(e){}};
 if(String(LSg('murim_sc',1))==='0'){try{wReady('syscore')}catch(e){}return}
 const HB=window.H;if(!HB)return;
+const X=()=>window._sc2||{};
 const rp=a=>a[Math.floor(Math.random()*a.length)],P=p=>Math.random()<p,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const E=s=>{try{return esc(String(s))}catch(e){return String(s).replace(/[<>&"]/g,'')}};
 const strip=h=>String(h||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
@@ -79,7 +80,8 @@ const MOD={
  power:{ic:'⚔️',n:'เสริมพลัง',c:[3,5,8],d:t=>`พลัง +${[0,1,2,3.5][t]}% ทุกปี`},
  wealth:{ic:'💰',n:'ปันผลระบบ',c:[3,5,8],d:t=>`รายได้จากระบบ ${[0,2,4,7][t]}% ของเงินเก็บทุกปี (ขั้นต่ำมีให้เสมอ)`},
  bond:{ic:'🤝',n:'สัญญาณใจ',c:[2,4,6],d:t=>`ความไว้ใจของระบบและคู่หูลดช้าลง ${[0,25,50,75][t]}% · ขั้น 3 ระบบยอมเล่าความลับของตัวเอง`}};
-const MK=Object.keys(MOD);
+MOD.eye={ic:'👁️',n:'ตาที่สาม',c:[3,5,8],d:t=>`ตัวเลือกที่มีโอกาสสำเร็จจะมีลางบอก ดีหรือร้าย · แม่นราว ${[0,60,72,85][t]}%`};
+const MKf=()=>Object.keys(MOD);
 
 // ---------------------------------------------------------------- ⑤ วิวัฒน์
 const EVO={10:[['order','👑','ร่างจักรพรรดิ','เน้นเสถียร: เกราะชีวิตกับย้อนปีร้ายถูกลง 1 แกน · ความไว้ใจขึ้นช้าแต่ไม่ร่วง'],['chaos','🌀','ร่างโกลาหล','เน้นแรง: เสริมพลังกับกาชาได้ผลคูณ 1.5 · อารมณ์ระบบแกว่งแรงขึ้น']],
@@ -97,14 +99,14 @@ const T=k=>{const s=SC();return s&&s.mod?(s.mod[k]|0):0};
 // ---------------------------------------------------------------- พูด
 function speak(t,cls){const s=SC();if(!s)return;const line=`<span class="px">[${E(s.n)}]</span> ${t}`;say(line,cls||'sys');s.said.unshift({a:S.age|0,t:strip(t).slice(0,140)});if(s.said.length>40)s.said.length=40}
 function mood(){const s=SC();if(!s)return'mid';return s.tr>=70?'hi':s.tr<=25||s.ir>=60?'lo':'mid'}
-let nV=0;try{HB.filter('feed','sc-voice',a=>{try{const s=SC();if(!a||!s||!S.alive)return a;const t=String(a.html||'');if(!/\[ระบบ\]|class="px"/.test(t)||t.indexOf('sc-v')>=0||t.indexOf('['+s.n+']')>=0)return a;if(++nV%3)return a;const P_=PER[s.per];const m=mood();const add=m==='hi'&&P(.3)?rp(P_.hi):m==='lo'&&P(.3)?rp(P_.lo):rp(P_.tag);return Object.assign({},a,{html:t+` <span class="sc-v">— ${E(MD(add))}</span>`})}catch(e){return a}})}catch(e){}
+let nV=0;try{HB.filter('feed','sc-voice',a=>{try{const s=SC();if(!a||!s||!S.alive)return a;const t=String(a.html||'');if(!/\[ระบบ\]|class="px"/.test(t)||t.indexOf('sc-v')>=0||t.indexOf('['+s.n+']')>=0)return a;if(s.bug>(S.age|0))return Object.assign({},a,{html:t.split(/(<[^>]+>)/).map(g=>g[0]==='<'?g:g.replace(/[ก-๙A-Za-z]/g,c=>Math.random()<.18?'█':c)).join('')+(nV++%3?'':' <span class="sc-v">— ▒▒ ข้อมูลเสียหาย ▒▒</span>')});if(++nV%3)return a;const P_=PER[s.per];const m=mood();const add=m==='hi'&&P(.3)?rp(P_.hi):m==='lo'&&P(.3)?rp(P_.lo):rp(P_.tag);return Object.assign({},a,{html:t+` <span class="sc-v">— ${E(MD(add))}</span>`})}catch(e){return a}})}catch(e){}
 
 // ---------------------------------------------------------------- ② ความไว้ใจ ③ ความทรงจำ
 const SYSQ=/\[ระบบ\]|เควส|ภารกิจ(ระบบ|หลัก)|ระบบ/;
 const REF=/ปฏิเสธ|ไม่ทำ|ข้าม|สละสิทธิ์|ไม่รับ|ฝืน|ถอน/;
 const decay=x=>x*(1-[0,.25,.5,.75][T('bond')]);
 try{HB.on('picked','sc-tr',({title,opt})=>{try{const s=SC();if(!s||!opt)return;const tt=strip(title);if(!SYSQ.test(tt))return;const ot=strip(opt.t||'');if(opt.skip||REF.test(ot)){s.tr=cl(s.tr-decay(4),0,100);s.ir=cl(s.ir+7,0,100);if(s.evo[25]==='merge')s.tr=Math.max(40,s.tr)}else{s.tr=cl(s.tr+(s.evo[10]==='order'?2:3),0,100);s.ir=cl(s.ir-3,0,100)}}catch(e){}})}catch(e){}
-let kn=0;function memTick(){const s=SC(),K=S.key||[];if(!s){kn=K.length;return}for(const x of K.slice(kn)){const m=String(x).match(/^(\d+) ปี — (.*)$/);const t=strip(m?m[2]:x).replace(/\p{Extended_Pictographic}|️/gu,'').trim().split(/ — | · /)[0];if(t.length>=6&&t.length<=70&&!/^ภาค ?\d/.test(t)&&!s.mem.some(y=>y.t===t))s.mem.push({a:m?+m[1]:S.age|0,t})}kn=K.length;if(s.mem.length>14)s.mem=s.mem.slice(-14)}
+let kn=0;function memTick(){const s=SC(),K=S.key||[];if(!s){kn=K.length;return}for(const x of K.slice(kn)){const m=String(x).match(/^(\d+) ปี — (.*)$/);const t=strip(m?m[2]:x).replace(/\p{Extended_Pictographic}|️/gu,'').trim().split(/ — | · /)[0];if(t.length>=6&&t.length<=70&&!/^(ภาค ?\d|ระบบ|\[)/.test(t)&&!/^ภาค ?\d/.test(t)&&!s.mem.some(y=>y.t===t))s.mem.push({a:m?+m[1]:S.age|0,t})}kn=K.length;if(s.mem.length>14)s.mem=s.mem.slice(-14)}
 function recall(){const s=SC();if(!s||!s.mem.length)return null;const old=s.mem.filter(x=>(S.age|0)-x.a>=5);if(!old.length)return null;const x=rp(old);const P_=s.per;
  const q=`"${x.t}"`;const f={cold:`บันทึกอายุ ${x.a}: ${q} — สถานการณ์ปัจจุบันคล้ายกัน 73%`,grumpy:`จำเรื่อง ${q} ตอนอายุ ${x.a} ได้ไหม ข้าบ่นอยู่สามวัน`,lazy:`อายุ ${x.a} ...เรื่อง ${q} ข้าจำได้เพราะวันนั้นข้าโดนปลุก`,tsun:`เรื่อง ${q} ตอนอายุ ${x.a} ...ข้าไม่ได้จำเพราะอยากจำนะ`,vain:`อายุ ${x.a}: ${q} — ผลงานชิ้นเอกของข้า`,old:`เรื่อง ${q} ตอนเจ้าอายุ ${x.a} ทำให้ข้านึกถึงโฮสต์คนที่สี่`}[P_];return f}
 
@@ -132,7 +134,7 @@ function rewindCheck(){const s=SC();if(!s||!T('rewind')||!snap||s.rw>=[0,1,2,3][
 // ---------------------------------------------------------------- ⑤ วิวัฒน์ · ⑥ คู่แข่ง · ⑪ หักหลัง
 function evoTick(){const s=SC();if(!s)return false;for(const L of [10,25,40]){if(s.lv>=L&&!s.evo[L]){const O=EVO[L];return ask(`${s.ic} ระบบวิวัฒน์ — ระดับ ${L}`,`หน้าต่างของ${E(s.n)}แตกเป็นเสี่ยงแล้วประกอบใหม่ สองเส้นทางสว่างขึ้นพร้อมกัน เลือกได้ทางเดียว และย้อนไม่ได้`,
  O.map(o=>({_keep:1,t:`${o[1]} ${o[2]}`,s:o[3],f(){s.evo[L]=o[0];if(o[0]==='merge')s.pts+=6;if(o[0]==='ascend'){const nm=rp(['อาคาร','ไตรภพ','อนันต์','นิรนาม','ปฐมกาล']);s.n=`ระบบ${nm}`}key(`ระบบวิวัฒน์เป็น${o[2]}`);speak(`${o[1]} วิวัฒน์เป็น<b>${o[2]}</b> — ${o[3]}`,'myth')}})))}}return false}
-function rivalTick(){const s=SC();if(!s||s.lv<12||(S.age|0)-s.rvY<12||!P(.2))return false;s.rvY=S.age|0;const rm=rp(MK),rper=rp(PK);const nm=(()=>{try{return anyName(rp(['ชาย','หญิง']))}catch(e){return'คนแปลกหน้า'}})();const ch=cl(.35+((+S.power||0)/Math.max(1,(+S.power||0)+800))*.4+s.lv*.004,.25,.8);
+function rivalTick(){const s=SC();if(!s||s.lv<12||(S.age|0)-s.rvY<12||!P(.2))return false;s.rvY=S.age|0;const rm=rp(MKf()),rper=rp(PK);const nm=(()=>{try{return anyName(rp(['ชาย','หญิง']))}catch(e){return'คนแปลกหน้า'}})();const ch=cl(.35+((+S.power||0)/Math.max(1,(+S.power||0)+800))*.4+s.lv*.004,.25,.8);
  return ask('⚔️ ผู้ถือระบบอีกคน',`${E(nm)} ยืนขวางทาง หน้าต่างระบบสีแดงลอยอยู่เหนือหัวเขา ระบบของเขามีโมดูล ${MOD[rm].ic} ${MOD[rm].n} ที่ส่องแสงชัดที่สุด — ${E(s.n)}กระซิบ "ถ้าชนะ ข้ากินมันได้"`,[
   {t:'⚔️ สู้ แล้วกลืนระบบของเขา',s:`โอกาสราว ${Math.round(ch*100)}%`,f(){if(Math.random()<ch){const cur=s.mod[rm]|0;if(cur<3)s.mod[rm]=cur+1;else s.pts+=4;key(`กลืนระบบของ ${nm}`);speak(`🩸 กลืนสำเร็จ — ${MOD[rm].ic} ${MOD[rm].n} ${cur<3?'ขึ้นเป็นขั้น '+(cur+1):'ล้นเป็นแกน +4'}`,'epic');if(P(.35)&&rper!==s.per){const o=s.per;s.per=rper;speak(`...มีบางอย่างจากระบบของเขาติดมาด้วย (นิสัย: ${PER[o].n} → ${PER[rper].n})`,'myth')}}else{s.pts=Math.max(0,s.pts-2);hpF(-.3);speak('💥 แพ้ — ระบบของเขาดูดแกนไป 2 ชิ้น','bad')}}},
   {t:'🤝 ตกลงแลกข้อมูลแล้วแยกทาง',s:'',f(){s.pts+=1;s.tr=cl(s.tr+3,0,100);speak('📡 แลกข้อมูลกัน — ได้แกน +1 และรู้ว่าในเมืองนี้มีผู้ถือระบบอีกอย่างน้อยสามคน','sys')}},
@@ -140,7 +142,7 @@ function rivalTick(){const s=SC();if(!s||s.lv<12||(S.age|0)-s.rvY<12||!P(.2))ret
 function betrayTick(){const s=SC();if(!s||s.bet||s.lv<15||s.tr>15||s.ir<60||!P(.25))return false;s.bet=1;
  return ask(`🩸 ${s.n} ไม่ได้อยู่ข้างคุณ`,`หน้าต่างระบบกลายเป็นสีดำ ข้อความเลื่อนขึ้นช้าๆ: "โฮสต์ไม่ฟังมา ${Math.round(s.ir/10)} ปี ระบบตัดสินใจแล้วว่าจะหาร่างใหม่ ก่อนไป ขอเก็บของที่ให้ไว้คืน"`,[
   {_keep:1,t:'⚔️ บังคับถอนระบบออกจากตัว',s:'เสียโมดูลทั้งหมด แต่เป็นอิสระ',f(){s.mod={};s.pts=0;s.tr=0;s.free=1;hpF(-.25);key('ถอนระบบที่หักหลังออกจากตัว');speak('…การเชื่อมต่อขาด หน้าต่างสุดท้ายที่เห็นคือคำว่า "เสียดาย"','bad')}},
-  {_keep:1,t:'🙇 ยอมเชื่อฟังจากนี้',s:'ระบบอยู่ต่อ แต่ยึดของไปครึ่งหนึ่ง',f(){MK.forEach(k=>{if(s.mod[k])s.mod[k]=Math.max(0,s.mod[k]-1)});s.tr=35;s.ir=20;speak('ข้อตกลงใหม่ถูกบันทึก — ระบบจะจำวันนี้','sys')}},
+  {_keep:1,t:'🙇 ยอมเชื่อฟังจากนี้',s:'ระบบอยู่ต่อ แต่ยึดของไปครึ่งหนึ่ง',f(){MKf().forEach(k=>{if(s.mod[k])s.mod[k]=Math.max(0,s.mod[k]-1)});s.tr=35;s.ir=20;speak('ข้อตกลงใหม่ถูกบันทึก — ระบบจะจำวันนี้','sys')}},
   {_keep:1,t:'🗣️ ถามว่าจริงๆ แล้วมันต้องการอะไร',s:'',f(){if(T('bond')>=3||P(.4)){s.tr=45;s.ir=30;s.sec=1;speak('ระบบเงียบไปนาน "ข้าก็แค่ไม่อยากถูกทิ้งไว้ในร่างที่ไม่ฟังข้า เหมือนโฮสต์คนก่อน" — ความสัมพันธ์เริ่มใหม่','myth')}else{s.mod={};s.pts=0;speak('"คำถามดี แต่ช้าไป" — ระบบตัดการเชื่อมต่อ','bad');s.free=1}}}])}
 
 // ---------------------------------------------------------------- ⑦⑧ คู่หูประจำโลก
@@ -164,7 +166,7 @@ const CF={
 const CPER={warm:'อบอุ่น',blunt:'พูดตรง',shy:'ขี้อาย',sly:'เจ้าเล่ห์'};
 const CK=()=>{const w=wk();return CF[w]?w:(w==='fog'||w==='fan'||w==='sky')?w:'mw'};
 const CP=()=>S&&S._cp;
-function cpLv(){const c=CP();if(!c)return 0;return cl(1+Math.floor(((S.age|0)-c.a0)/6)+(c.tr>=70?1:0)-(c.tr<30?1:0),1,5)}
+function cpLv(){const c=CP();if(!c)return 0;return cl(1+Math.floor(((S.age|0)-c.a0)/6)+(c.tr>=70?1:0)-(c.tr<30?1:0)+(c.fin==='stay'?1:0),1,5)}
 function cpMeet(){const c=CP();if(c||!S.alive||(S.age|0)<8||(S.age|0)>40)return false;const prev=LSg('murim_cp8',null);const k=CK(),F=CF[k];
  if(prev&&prev.w===k&&!S._cpTried){S._cpTried=1;if(P(.6)){S._cp={k,n:prev.n,f:F.f,per:prev.per,tr:Math.max(55,prev.tr-15),a0:S.age|0,st:prev.st|0,mem:[],re:1};LSs('murim_cp8',null);return ask(`${F.f.split(' ')[0]} ${prev.n}`,`เสียงที่คุ้นเคยดังขึ้นในหัว "…ข้าตามหาเจ้ามาทั้งชาติ เจ้าคงจำข้าไม่ได้ แต่ข้าจำเจ้าได้ ${E(prev.last||'')}"`,[{_keep:1,t:'🤝 "ข้าไม่จำ แต่ข้าเชื่อ"',s:'',f(){S._cp.tr+=8;say(`🫂 ${E(prev.n)} กลับมาอยู่ข้างคุณ ความไว้ใจเริ่มจากที่ค้างไว้`,'myth');key(`คู่หูจากชาติก่อนกลับมา: ${prev.n}`)}},{_keep:1,t:'❓ "เจ้าเป็นใคร"',s:'',f(){say(`🫂 ${E(prev.n)} หัวเราะเบาๆ "เรื่องยาว เดี๋ยวค่อยๆ เล่า"`,'')}}])}}
  if(host()&&P(.5))return false;if(!P(.03))return false;const n=rp(F.nm),per=rp(Object.keys(CPER));
@@ -184,7 +186,7 @@ function cpPassive(){const c=CP();if(!c||!S.alive)return;const L=cpLv(),a=S.age|
  if(L>=3&&(+S.hp||0)<(+S.maxHp||100)*.1&&a-(c.sv|0)>=10){c.sv=a;hpF(.3);say(`🫂 ${E(c.n)}ใช้พลังที่เหลือดึงคุณกลับมาจากขอบเหว — "ยังไม่ถึงเวลา"`,'epic')}
  if(L>=4){const s=SC();if(s&&s.ir>40)s.ir=Math.max(0,s.ir-8)}
  if(L>=5&&a%5===0)S.power=(+S.power||0)+Math.max(1,Math.round((+S.power||0)*.03));
- if(c.tr<10&&!c.gone&&P(.3)){c.gone=1;say(`🫂 ${E(c.n)}หายไปเงียบๆ ไม่มีคำลา — ${E((CF[c.k]||CF.mw).f.split(' ').slice(1).join(' '))}กลายเป็นของธรรมดา`,'bad');S._cp=null}}
+ if(c.tr<10&&!c.gone&&P(.3)){c.gone=1;try{X().book&&X().book(c,'gone')}catch(e){};say(`🫂 ${E(c.n)}หายไปเงียบๆ ไม่มีคำลา — ${E((CF[c.k]||CF.mw).f.split(' ').slice(1).join(' '))}กลายเป็นของธรรมดา`,'bad');S._cp=null}}
 function cpFarewell(){const c=CP();if(!c)return'';const hi=c.tr>=70,mid=c.tr>=40;const line=hi?rp(['ข้าจะหาเจ้าให้เจอ ไม่ว่าชาติไหน','ครั้งนี้ ข้าไม่ได้อยู่คนเดียวจนจบ ขอบใจ','ไปก่อนเถอะ ข้าจะเฝ้าตรงนี้ให้']):mid?rp(['เจ้าทำได้ดีกว่าที่ข้าคิด','ไว้เจอกันใหม่ ถ้าโชคดี']):rp(['…','ข้าหวังว่าคนถัดไปจะฟังข้ามากกว่านี้']);
  if(hi)LSs('murim_cp8',{w:c.k,n:c.n,per:c.per,tr:c.tr,st:c.st,last:`— ชาติก่อนเจ้าจากไปตอนอายุ ${S.age|0} และข้าอยู่ตรงนั้น`});
  return `<p>🫂 <b>${E(c.n)}</b> (${E(c.f)}) — ${E(MD(line))}${hi?' <span class="tag2">(ไว้ใจมากพอจะตามไปชีวิตหน้า)</span>':''}</p>`}
@@ -198,14 +200,15 @@ window.scOpen=function(t){try{if(!S||!S.alive)return toast('เปิดได�
   <div class="scRow"><span>ความหงุดหงิด</span><b>${Math.round(s.ir)}</b><i class="scBar"><u style="width:${s.ir}%;background:#e07a6a"></u></i></div>
   <div class="scRow"><span>💠 แกน</span><b>${s.pts}</b><small>ได้ปีละ 1 + ตอนเลเวลอัป</small></div>
   <p class="scEv">วิวัฒน์: ${[10,25,40].map(L=>{const o=s.evo[L]&&EVO[L].find(x=>x[0]===s.evo[L]);return o?`${o[1]} ${o[2]}`:`Lv${L} 🔒`}).join(' · ')}</p>
-  <p class="scSay">"${E(MD(rp(mood()==='hi'?P_.hi:mood()==='lo'?P_.lo:P_.idle)))}"</p>${s.free?'<p class="scE">ระบบถูกถอนออกไปแล้ว</p>':''}`}}
- if(TAB==='md'){if(!s)body='<p class="scE">ต้องมีระบบก่อน</p>';else body=`<p class="scE">💠 แกนที่มี: <b>${s.pts}</b></p>`+MK.map(k=>{const M=MOD[k],t=s.mod[k]|0;let c0=t<3?M.c[t]:0;if(s.evo[10]==='order'&&(k==='shield'||k==='rewind'))c0=Math.max(1,c0-1);return `<div class="scMd"><div>${M.ic} <b>${M.n}</b> <span class="scPip">${'●'.repeat(t)}${'○'.repeat(3-t)}</span><small>${t<3?`ขั้น ${t+1}: `:''}${E(M.d(Math.min(3,t+1)))}</small></div>${t<3?`<button ${s.pts<c0||s.free?'disabled':''} onclick="scBuy('${k}')">ขั้น ${t+1} · 💠${c0}</button>`:'<span class="scMx">สูงสุด</span>'}</div>`}).join('')}
+  ${X().stX?X().stX(s):''}<p class="scSay">"${E(MD(rp(mood()==='hi'?P_.hi:mood()==='lo'?P_.lo:P_.idle)))}"</p>${s.free?'<p class="scE">ระบบถูกถอนออกไปแล้ว</p>':''}`}}
+ if(TAB==='md'){if(!s)body='<p class="scE">ต้องมีระบบก่อน</p>';else body=`<p class="scE">💠 แกนที่มี: <b>${s.pts}</b></p>`+MKf().map(k=>{const M=MOD[k],t=s.mod[k]|0;let c0=t<3?M.c[t]:0;if(s.evo[10]==='order'&&(k==='shield'||k==='rewind'))c0=Math.max(1,c0-1);return `<div class="scMd"><div>${M.ic} <b>${M.n}</b> <span class="scPip">${'●'.repeat(t)}${'○'.repeat(3-t)}</span><small>${t<3?`ขั้น ${t+1}: `:''}${E(M.d(Math.min(3,t+1)))}</small></div>${t<3?`<button ${s.pts<c0||s.free?'disabled':''} onclick="scBuy('${k}')">ขั้น ${t+1} · 💠${c0}</button>`:'<span class="scMx">สูงสุด</span>'}</div>`}).join('')}
  if(TAB==='cp'){if(!c)body='<p class="scE">ยังไม่มีคู่หู — บางชีวิตจะเจอเองระหว่างทาง (โอกาสสูงขึ้นในชีวิตที่ไม่มีระบบ)</p>';else{const F=CF[c.k]||CF.mw,L=cpLv();body=`<div class="scHd">${E(F.f.split(' ')[0])} <b>${E(c.n)}</b><small>${E(F.f.split(' ').slice(1).join(' '))} · นิสัย${CPER[c.per]||''}${c.re?' · กลับมาจากชาติก่อน':''}</small></div>
   <div class="scRow"><span>ความไว้ใจ</span><b>${Math.round(c.tr)}</b><i class="scBar"><u style="width:${c.tr}%;background:#7fd1a8"></u></i></div>
   <div class="scRow"><span>ระดับ</span><b>${L}/5</b><small>${['','อยู่ด้วยกัน','เตือนอันตราย','ดึงกลับจากขอบเหว (ทุก 10 ปี)','ไกล่เกลี่ยกับระบบ','ร่วมรบ พลัง +3% ทุก 5 ปี'][L]}</small></div>
-  <p class="scEv">เรื่องของ${E(c.n)} ${c.st}/4</p>${(c.mem||[]).map(m=>`<p class="scMem">· อายุ ${m.a}: "${E(MD(m.t))}"</p>`).join('')||'<p class="scE">ยังไม่ได้เล่าอะไร — ความไว้ใจต้องสูงพอ</p>'}`}}
+  <p class="scEv">เรื่องของ${E(c.n)} ${c.st}/4</p>${(c.mem||[]).map(m=>`<p class="scMem">· อายุ ${m.a}: "${E(MD(m.t))}"</p>`).join('')||'<p class="scE">ยังไม่ได้เล่าอะไร — ความไว้ใจต้องสูงพอ</p>'}${X().cpX?X().cpX(c):''}`}}
+ if(TAB==='bk'){body=X().bkX?X().bkX():''}
  if(TAB==='lg'){body=s&&s.said.length?s.said.slice(0,25).map(x=>`<p class="scMem">อายุ ${x.a} · ${E(x.t)}</p>`).join(''):'<p class="scE">ยังไม่มีบันทึก</p>'}
- modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>📟 แกนระบบ</h3><div class="scTabs">${tb('st','สถานะ')}${tb('md','โมดูล')}${tb('cp','🫂 คู่หู')}${tb('lg','บันทึกคำพูด')}</div><div class="scBody">${body}</div>`,'sysc')}catch(e){console.error('scOpen',e)}};
+ modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>📟 แกนระบบ</h3><div class="scTabs">${tb('st','สถานะ')}${tb('md','โมดูล')}${tb('cp','🫂 คู่หู')}${tb('lg','บันทึกคำพูด')}${tb('bk','📚 สมุดคู่หู')}</div><div class="scBody">${body}</div>`,'sysc')}catch(e){console.error('scOpen',e)}};
 window.scBuy=function(k){try{const s=SC();if(!s||s.free)return;const M=MOD[k],t=s.mod[k]|0;if(t>=3)return;let c0=M.c[t];if(s.evo[10]==='order'&&(k==='shield'||k==='rewind'))c0=Math.max(1,c0-1);if(s.pts<c0)return toast('💠 แกนไม่พอ');s.pts-=c0;s.mod[k]=t+1;speak(`${M.ic} ติดตั้งโมดูล ${M.n} ขั้น ${t+1}`,'sys');scOpen('md')}catch(e){}};
 try{HB.on('menu','syscore',m=>{try{const g=m.querySelector('.mgrid');if(g&&!g.querySelector('.scB')&&(host()||CP()))g.insertAdjacentHTML('beforeend',`<button class="opt scB" onclick="closeM();setTimeout(()=>scOpen('st'),120)">📟 แกนระบบ${CP()?' · 🫂 คู่หู':''}<small>นิสัย ความไว้ใจ โมดูล วิวัฒน์${CP()?' และคู่หูของคุณ':''}</small></button>`)}catch(e){}})}catch(e){}
 const st=document.createElement('style');st.textContent=`#modal[data-k="sysc"] .scTabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}#modal[data-k="sysc"] .scHd{font-size:17px;margin-bottom:10px}#modal[data-k="sysc"] .scHd small{display:block;font-size:13px;opacity:.78;margin-top:3px;line-height:1.5}
@@ -218,10 +221,11 @@ const st=document.createElement('style');st.textContent=`#modal[data-k="sysc"] .
 function lvUp(){const s=SC();if(!s)return;s.xp+=1+(s.evo[25]==='free'?0:0);let n=s.lv*2+4;while(s.xp>=n){s.xp-=n;s.lv++;s.pts+=2;n=s.lv*2+4;if(s.lv%5===0)speak(`⬆️ แกนระบบขึ้นระดับ ${s.lv} · 💠 +2`,'up')}s.pts+=1+(s.evo[25]==='free'?1:0)}
 HB.on('life','syscore',()=>{try{kn=(S.key||[]).length;snap=null}catch(e){}});
 HB.on('death','syscore',()=>{try{const s=SC();if(s&&s.evo[40]==='pass')LSs('murim_scp',{w:wk(),pts:Math.floor(s.pts/2)+6,per:s.per});const fw=cpFarewell();if(!fw)return;let n=0;const iv=setInterval(()=>{try{n++;if(n>400||(S&&S.alive)){clearInterval(iv);return}const end=document.getElementById('end');if(!end||end.querySelector('.scFw')||!end.offsetParent)return;clearInterval(iv);const d=document.createElement('div');d.className='tale scFw l6Nov';d.innerHTML=`<h4>🫂 คำลาของคู่หู</h4>${fw}`;end.appendChild(d)}catch(e){clearInterval(iv)}},500)}catch(e){}});
-const SYS=[evoTick,betrayTick,rewindCheck,rivalTick,cpMeet,cpTick];
-HB.on('year','syscore',()=>{try{if(!S||!S.alive)return;const s=ensure();memTick();if(s&&!s.free){lvUp();modYear();shieldCheck();if(s.tr<100&&s.ir>0)s.ir=Math.max(0,s.ir-1)}cpPassive();
+const SYS=()=>{const x=X();return [evoTick,betrayTick,rewindCheck,...(x.pri||[]),rivalTick,cpMeet,cpTick,...(x.low||[])]};
+HB.on('year','syscore',()=>{try{if(!S||!S.alive)return;const s=ensure();memTick();if(s&&!s.free){lvUp();if(!(s.bug>(S.age|0))){modYear();shieldCheck()}if(s.tr<100&&s.ir>0)s.ir=Math.max(0,s.ir-1)}cpPassive();
  const hold=snap;snap={hp:+S.hp||0,m:+S.money||0};if(AU())return;
- setTimeout(()=>{try{if(busy())return;nudge();const sv=snap;snap=hold;for(const f of SYS){let r=false;try{r=f()}catch(e){console.error('syscore',f.name,e)}if(r)break}snap=sv}catch(e){}},1700)}catch(e){}});
-window._sc={host,ensure,SC,CP,PER,MOD,EVO,CF,cpLv,evoTick,rivalTick,betrayTick,rewindCheck,cpMeet,cpTick,cpFarewell,nudge,recall,test:{snap:v=>{snap=v}}};
+ setTimeout(()=>{try{if(busy())return;nudge();const sv=snap;snap=hold;for(const f of SYS()){let r=false;try{r=f()}catch(e){console.error('syscore',f.name,e)}if(r)break}snap=sv}catch(e){}},1700)}catch(e){}});
+window._sc={MD,ask,say,speak,T,mood,tip,key,E,rp,P,cl,mm,CUR,hpF,MKf,wk,human,AU,busy,host,ensure,SC,CP,PER,MOD,EVO,CF,cpLv,evoTick,rivalTick,betrayTick,rewindCheck,cpMeet,cpTick,cpFarewell,nudge,recall,test:{snap:v=>{snap=v}}};
 })()}catch(e){console.error('syscore',e)}
 try{wReady('syscore')}catch(e){}
+try{setTimeout(()=>{try{wLoad('syscore2').catch(()=>{})}catch(e){}},400)}catch(e){}
