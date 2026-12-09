@@ -29885,11 +29885,14 @@ wSlot('mw16',["mwYear"]);
 // ===================== 🗂️ จัดหมวดกรอบ/ฉายาตามที่มา (อีเวนต์แยกตามงาน · ร้านตกแต่งแยกตามหมวด) + 🪨 ระดับหลอมกายในหน้าตัวละคร =====================
 try{(function(){
 // ---- หมวดกรอบในโปรไฟล์ ----
-const EVL=[['loy','🏮 อีเวนต์ลอยกระทง',/^f_e\d+$/],['hw','🎃 อีเวนต์ฮาโลวีน',/^f_hw\d+$/],['sk','💦 อีเวนต์สงกรานต์',/^f_sk\d+$/],['ny','🎆 อีเวนต์ปีใหม่',/^f_ny\d+$/]];
+const EVL=[['loy','🏮 อีเวนต์ลอยกระทง',/^f_(e|kt)[a-z]?\d*$/],['hw','🎃 อีเวนต์ฮาโลวีน',/^f_hw\d+$/],['sk','💦 อีเวนต์สงกรานต์',/^f_sk\d+$/],['ny','🎆 อีเวนต์ปีใหม่',/^f_ny\d+$/]];
 const SHG=[['cs','🎨 ร้านตกแต่ง · ยุทธภพ',/^f_p\d+$/],['cm','🏙️ ร้านตกแต่ง · ยุคปัจจุบัน',/^f_m\d+$/],['cw','🌍 ร้านตกแต่ง · ชุดตามโลก',/^f_w\d+$/]];
-const grpOf=f=>{if(!f)return'';if(/^f_s\d+$/.test(f.id))return'sp';if(/^f_v(ip)?\d$/.test(f.id))return'vip';if(f.ev)return'ev'+f.ev;for(const [k,,re] of EVL)if(re.test(f.id))return'ev'+k;for(const [k,,re] of SHG)if(re.test(f.id))return k;return f.side};
+// ⚠️ ทุกกรอบต้องลงหมวดที่มีจริง (เคยมีกรอบ ev:1 กลายเป็นหมวด 'ev1' ที่ไม่มีหัวข้อ → ผู้เล่นเห็นจำนวนแต่หากรอบไม่เจอ) · ไม่รู้หมวด = 📦 อื่นๆ
+const grp0=f=>{if(!f)return'';if(/^f_s\d+$/.test(f.id))return'sp';if(/^f_v(ip)?\d$/.test(f.id))return'vip';if(f.ev&&typeof f.ev==='string')return'ev'+f.ev;for(const [k,,re] of EVL)if(re.test(f.id))return'ev'+k;for(const [k,,re] of SHG)if(re.test(f.id))return k;if(f.ev)return'ev';return f.side};
+const grpOf=f=>{const k=grp0(f);return !k||FRG.some(x=>x[0]===k)?k:'etc'};
 if(typeof FRG!=='undefined'&&Array.isArray(FRG)&&typeof frgItems==='function'){
  FRG.unshift(...EVL.map(([k,t])=>['ev'+k,t]),...SHG.map(([k,t])=>[k,t]));
+ FRG.push(['etc','📦 อื่นๆ']);
  frgItems=function(k){const d=frGet();return FRAMES.filter(f=>frOwnQ(d,f.id)&&grpOf(f)===k)};
  window.frGrpOf=grpOf}
 // ---- ฉายาตกแต่งในโปรไฟล์ (แท็บ 🎖️ ฉายา) ----
