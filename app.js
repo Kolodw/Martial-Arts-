@@ -13871,7 +13871,7 @@ var _fdU=0;function fdUser(){return Date.now()-_fdU<900}
   // online mini badge
   const hr=document.querySelector('#game .hudr');if(hr&&!$('onMini')){const m=document.createElement('button');m.id='onMini';m.innerHTML='<i></i><b id="onMiniN"></b>';m.onclick=e=>{e.stopPropagation();try{openOnline()}catch(x){}};hr.insertBefore(m,hr.firstChild);
    const sync=()=>{const n=$('onPillN');$('onMiniN').textContent=n?n.textContent.replace(/\s*คน/,''):''};sync();try{new MutationObserver(sync).observe($('onPillN'),{childList:true,characterData:true,subtree:true})}catch(e){}}
-  const ap=$('ascPill'),row=document.querySelector('#game .onrow');if(ap&&row){const s2=()=>row.classList.toggle('hasasc',ap.style.display!=='none');s2();try{new MutationObserver(s2).observe(ap,{attributes:true,attributeFilter:['style']})}catch(e){}}
+  const ap=$('ascPill'),row=document.querySelector('#game .onrow');if(ap&&row){const s2=()=>{const v=[...row.querySelectorAll('#ascPill,#godChkP,#brkPill')].some(b=>b.style.display!=='none');if(row.classList.contains('hasasc')!==v)row.classList.toggle('hasasc',v)};s2();try{new MutationObserver(s2).observe(row,{attributes:true,attributeFilter:['style'],subtree:true,childList:true})}catch(e){}}
   apply()};
  init();setTimeout(init,800);
  // กล่องเป้าหมาย: บนมือถือย่อเหลือบรรทัดเดียว แตะเพื่อกาง/ย่อ

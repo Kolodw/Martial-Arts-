@@ -15,6 +15,9 @@ if(off){window._bar2={off:1};try{wReady('bar2')}catch(e){}return}
 D.body.classList.add('bar2');
 const st=D.createElement('style');st.id='bar2Css';st.textContent=`
 body.bar2 #game .ctrl .crow{display:grid!important;align-items:center;justify-items:center;column-gap:0}
+/* ปุ่มข้ามโลก (⚡ เหาะสู่โลกเซียน/ขึ้นสู่โลกเทพ · 🔒 โลกเทพ · ⚡ ทะลวงขั้น) เคยเบียดมุมซ้ายบนชิดขอบแถบ (บอส: "อยู่ที่แปลกๆ") → กึ่งกลางแถว มีระยะจากขอบบน */
+html body.bar2 #game .ctrl .onrow.hasasc{justify-content:safe center!important;padding:10px 6px 14px!important}
+html body.bar2 #game .ctrl .onrow.hasasc>#ascPill{min-height:38px!important;padding:0 18px!important;font-size:14px!important}
 body.bar2 #game .ctrl .crow>button{width:100%!important;max-width:64px;min-width:0!important}
 body.bar2 #game .ctrl .crow>#pauseBtn{max-width:none;width:66px!important;justify-self:center}
 html body.bar2 #game #skipBtn#skipBtn{display:none!important}
