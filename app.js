@@ -40979,17 +40979,8 @@ try{(()=>{const ok=()=>typeof wIs==='function'&&wIs('late');
  ['goBirth','goBirthPick','startLife','qStart','rebirthSame','loadGame','chStart'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;const g=window[n]=function(){if(ok())return f.apply(this,arguments);const a=arguments,t=this;return wNeed('late',()=>f.apply(t,a),()=>f.apply(t,a))};try{Object.assign(g,f)}catch(e){}});
 })()}catch(e){console.error('lateGate',e)}
 // ===================== ⚡ ลดอาการค้าง + ป้ายแจ้งเตือนไม่บังหน้าต่างที่กำลังอ่าน =====================
-// 1) บันทึกเกมทุกปีเขียน+อ่านเซฟทั้งก้อนซ้ำหลายรอบ (100–200ms ต่อครั้งบนมือถือ) → ระหว่างผ่านปีรวบให้บันทึกไม่ถี่กว่า 2.5 วิ (ครั้งสุดท้ายยังบันทึกตามมาเสมอ)
-//    การบันทึกจากที่อื่น (ปิดแท็บ ซ่อนแอป กดเอง) ยังบันทึกทันทีเหมือนเดิม
-// 2) ระหว่างเปิดหน้าต่างเหตุการณ์/เมนู: การ์ดแจ้งเตือนใหญ่พักไว้ก่อนแล้วค่อยแสดงตอนปิด · ป้ายเล็กย้ายไปขอบบน · การ์ดแนะนำซ่อนไว้
+// ระหว่างเปิดหน้าต่างเหตุการณ์/เมนู: การ์ดแจ้งเตือนใหญ่พักไว้ก่อนแล้วค่อยแสดงตอนปิด · ป้ายเล็กย้ายไปขอบบน · การ์ดแนะนำซ่อนไว้
 try{(()=>{
- let inPY=0,last=0,tm=0;const GAP=2500;
- const _sg=saveGame;saveGame=function(){
-  if(inPY&&!document.hidden&&Date.now()-last<GAP){if(!tm)tm=setTimeout(()=>{tm=0;try{saveGame()}catch(e){}},Math.max(200,GAP-(Date.now()-last)));return}
-  if(tm){clearTimeout(tm);tm=0}last=Date.now();return _sg.apply(this,arguments)};
- try{Object.assign(saveGame,_sg)}catch(e){}
- const _py=passYear;passYear=function(){inPY++;try{return _py.apply(this,arguments)}finally{inPY--}};
- try{Object.assign(passYear,_py)}catch(e){}
  const HOLD=[];const mOn=()=>{try{if(modalOpen&&document.getElementById('mask').classList.contains('on'))return true;const c=document.getElementById('ctOv');if(!c)return false;const r=c.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(c).visibility!=='hidden'}catch(e){return false}};
  const _is=island;island=function(n){try{if(n&&n.big&&!n.sticky&&!n.act&&!n.btns&&n.key!=='ch'&&mOn()){const k=n.key||(n.ic||'')+n.t;if(!HOLD.some(x=>(x.key||(x.ic||'')+x.t)===k)){HOLD.push(n);if(HOLD.length>5)HOLD.splice(HOLD.findIndex(x=>!x.pri),1)}return}}catch(e){}return _is.apply(this,arguments)};
  setInterval(()=>{const on=mOn();document.body.classList.toggle('islUp',on);if(!HOLD.length||on)return;const a=HOLD.splice(0);a.forEach(n=>{try{_is(n)}catch(e){}})},250);
@@ -43222,7 +43213,6 @@ try{wLoad('ui2').catch(()=>setTimeout(()=>wLoad('ui2').catch(()=>{}),3000))}catc
 // ผู้เล่นแจ้ง (คลิป): ผ่านระลอกที่ 3 แล้วไม่มีอะไรเกิดขึ้น ขึ้นโลกเทพไม่ได้ — เรื่องจรที่ค้างคิวถูกดึงขึ้นมาระหว่างมินิเกมทัณฑ์
 // แล้วถูกพักไว้ตอนหยุดเวลา (มองไม่เห็น) ทำให้ "ระลอกถัดไป/ขึ้นสู่โลกเทพ" ไปต่อท้ายคิว → ทัณฑ์แซงเรื่องจรที่ยังไม่ได้แสดงเสมอ
 try{(()=>{const TR=/^⚡ ทัณฑ์สวรรค์/;const shown=()=>{try{return modalOpen&&$('modal').dataset.k==='choice'}catch(e){return false}};
- const _ch=choice;const nc=function(title){try{if(TR.test(String(title))&&S&&S.alive){const c=choice._cur;if(c&&c.title!==title&&!TR.test(String(c.title))&&!shown()){if(!choice._q)choice._q=[];if(!choice._q.some(x=>x[0]===c.title))choice._q.unshift([c.title,c.text,c.opts,S]);choice._cur=null;choice._min=false;try{pendBar()}catch(e){}}}}catch(e){}return _ch.apply(this,arguments)};
- for(const k in _ch)try{nc[k]=_ch[k]}catch(e){}choice=nc;
+ H.filter('choice','tribQ',a=>{try{const title=a&&a.title;if(TR.test(String(title))&&S&&S.alive){const c=choice._cur;if(c&&c.title!==title&&!TR.test(String(c.title))&&!shown()){if(!choice._q)choice._q=[];if(!choice._q.some(x=>x[0]===c.title))choice._q.unshift([c.title,c.text,c.opts,S]);choice._cur=null;choice._min=false;try{pendBar()}catch(e){}}}}catch(e){}return a},{p:98});
  const _dq=chDeq;chDeq=function(){try{const q=choice._q;if(q&&q.length>1){const i=q.findIndex(x=>x&&TR.test(String(x[0])));if(i>0)q.unshift(q.splice(i,1)[0])}}catch(e){}return _dq.apply(this,arguments)};
 })()}catch(e){console.error('tribQ',e)}
