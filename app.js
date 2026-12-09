@@ -37223,7 +37223,7 @@ const SN={'โลกปกติ':'mn','โลกฮันเตอร์':'n','
 // ============================================================
 try{(()=>{
 const R={},P={};
-window.wReady=n=>{R[n]=1;try{(P[n]&&P[n].ok)&&P[n].ok()}catch(e){}};
+window.wReady=n=>{R[n]=1;try{(P[n]&&P[n].ok)&&P[n].ok()}catch(e){}};window.wState=n=>R[n]?2:P[n]?1:0;
 window.wIs=n=>!!R[n];
 const DEP={sky:['mw'],mw:['mwb','mwx'],ghr:['mw'],wld2:['hrt'],wld3:['hrt'],wld4:['hrt'],soul2:['soul']};
 // ⚡ เน็ตช้า: ไฟล์ที่โหลดเบื้องหลังเข้าคิวทีละ 2 ไฟล์ · ไฟล์ที่ผู้เล่นรออยู่ (wNeed) แซงคิวทันที
@@ -38867,7 +38867,7 @@ async function send(){try{if(LS.get(LSP,0)||P.play<180||document.hidden)return;i
  const d={c:hc,m:dm,w:screen.width,h:screen.height,dpr:+(devicePixelRatio||1).toFixed(2),mob:mob?1:0,os:u.os,br:u.br,md:u.md,lite:liteOn()?1:0,lm:mode(),gfx:fxQ,boot:Math.round(window.__bootMs||0),dl:nav?Math.round(nav.responseEnd):0,pg,play:Math.round(P.play)};
  LS.set('murim_perfT',Date.now());await api('perf',{d:JSON.stringify(d)})}catch(e){window.__perfErr=String(e&&e.message||e)}}
 setInterval(send,60e3);addEventListener('visibilitychange',()=>{if(document.hidden)send()});
-window.__perf=P;window.__perfSend=send;{const bt=setInterval(()=>{const b=document.getElementById('bootL');if(!b||b.classList.contains('out')){if(!window.__bootMs)window.__bootMs=performance.now();clearInterval(bt)}},100)}
+window.__perf=P;window.__perfSend=send;{const bt=setInterval(()=>{const b=document.getElementById('bootL');if(!b||b.classList.contains('out')){if(!window.__bootMs)window.__bootMs=performance.now();try{document.documentElement.classList.remove('bootBg')}catch(e){}clearInterval(bt)}},100)}
 // ---------- หน้าแอดมิน ----------
 window.openPerfAdm=async function(days){days=days||3;modal('<button class="xbtn" onclick="openAdmTools()">←</button><h3>📈 ความลื่นของผู้เล่น</h3><p class="tag2">กำลังโหลด…</p>','perfadm');
  let j;try{j=await (await fetch(API+'?a=perfsum&d='+days+'&key='+encodeURIComponent(admK()))).json()}catch(e){j=null}
@@ -40984,7 +40984,7 @@ try{(function(){
 try{(()=>{const ok=()=>typeof wIs==='function'&&wIs('late');
  const ld=()=>wLoad('late').catch(()=>setTimeout(()=>wLoad('late').catch(()=>setTimeout(ld,8000)),3000));
  // รันหลังหน้าแรกขึ้นแล้ว (ไฟล์ดาวน์โหลดล่วงหน้าไว้แล้วจาก index.html) จะได้ไม่แย่งเวลาวาดหน้าแรก
- let n0=0;const w8=()=>{if(!document.getElementById('bootL')||++n0>30)return setTimeout(ld,150);setTimeout(w8,100)};setTimeout(w8,50);
+ let n0=0;const w8=()=>{if(!document.getElementById('bootL')||window.__bootUIWait||++n0>30)return setTimeout(ld,window.__bootUIWait?0:150);setTimeout(w8,100)};setTimeout(w8,50);
  ['goBirth','goBirthPick','startLife','qStart','rebirthSame','loadGame','chStart'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;const g=window[n]=function(){if(ok())return f.apply(this,arguments);const a=arguments,t=this;return wNeed('late',()=>f.apply(t,a),()=>f.apply(t,a))};try{Object.assign(g,f)}catch(e){}});
 })()}catch(e){console.error('lateGate',e)}
 // ===================== ⚡ ลดอาการค้าง + ป้ายแจ้งเตือนไม่บังหน้าต่างที่กำลังอ่าน =====================
