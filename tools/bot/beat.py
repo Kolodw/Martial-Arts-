@@ -2,6 +2,7 @@
 """🌬️ ตัววัดความรัวที่ ×1 (gate.sh เรียก · ปิดได้ด้วย BEAT=0)
 ผู้เล่นรีวิว: "×1 เหตุการณ์/ตัวเลือกขึ้นรัวจนเลิกเล่น" → วัดแบบคนจริง: ×1 ไม่ออโต้ อ่าน 2.5 วิแล้วกดข้อแรก
 ผ่าน = หน้าต่างตัวเลือก (ที่ไม่ใช่ตอนต่อ 🔗) เด้งหลังหน้าต่างก่อนปิดไม่ต่ำกว่า 1 วิ · ไม่เกิน 10 หน้าต่าง/นาที · ไม่มี error JS
+· หัวเรื่องมี undefined/NaN (ค่าในเรื่องหาย เช่น ชื่อ S ชนกันระหว่างระบบ) = ไม่ผ่าน
 · หน้าต่างอื่นหัวเรื่องเดิมเด้งซ้ำ ≥3 ครั้ง (ปิดแล้วเด้งกลับ เช่น คำแนะนำโลกทะลุฟ้าเคยวนทุก 3 วิ) = ไม่ผ่าน
 ใช้: python3 tools/bot/beat.py <โลก> <วินาที> [out.json]   (โลก: murim xian mw soul sky fog)
 ไฟล์ผล: {"w","sec","n","per_min","min_gap","fast":[...],"err":[...],"ok"}"""
@@ -15,7 +16,7 @@ SJ={'mw':"wpSel('mw');mwBornPage();setTimeout(()=>{try{mwBRand();mwBStart()}catc
 PROBE=r"""()=>{window.__B={ev:[],t0:Date.now()};let lm=false,lc='';
  setInterval(()=>{try{const mo=modalOpen&&document.getElementById('mask').classList.contains('on');const m=document.getElementById('modal');const k=mo?m.dataset.k:'';
   const ct=k==='choice'?String((choice._cur||{}).title||'').replace(/<[^>]+>/g,'').slice(0,30):(k?String((m.querySelector('h3')||{}).textContent||'').slice(0,30):'');
-  if(mo!==lm||ct!==lc){__B.ev.push([Date.now()-__B.t0,mo?'open':'close',k,ct,m.querySelector('.btChip')?1:0]);lm=mo;lc=ct}}catch(e){}},50)}"""
+  if(mo!==lm||ct!==lc){__B.ev.push([Date.now()-__B.t0,mo?'open':'close',k,ct,(m.querySelector('.btChip')||m.dataset.bt==='u')?1:0]);lm=mo;lc=ct}}catch(e){}},50)}"""
 res={'w':W,'sec':SEC,'err':[]}
 with sync_playwright() as p:
     try: b=p.chromium.launch(channel='chrome')
@@ -56,7 +57,8 @@ pops=[1 for t,kind,k,ct,cont in ev if kind=='open' and k and k!='choice'];res['p
 res['n']=len(opens);res['per_min']=round(len(opens)/(SEC/60),1);res['fast']=fast
 import collections as _c
 rep=_c.Counter(k+'|'+ct for _,k,ct in res['popk'] if ct and not re.match(r'^(lgin|duel|play|mg|mg2|c2mg|mhmg|qigame|rlm|fogmg|skymg|chmg|fanmg)$',k));res['loop']=[[k,n] for k,n in rep.items() if n>=3]
-res['ok']=(not fast) and res['per_min']<=10 and not res['err'] and not res['loop']
+bad=[x for x in (res.get('cl') or [])+res['popk'] if re.search(r'undefined|NaN|\[object',str(x))];res['bad']=bad
+res['ok']=(not bad) and (not fast) and res['per_min']<=10 and not res['err'] and not res['loop']
 json.dump(res,open(OUT,'w'),ensure_ascii=False)
-print(('✅' if res['ok'] else '❌'),f"{W:6} {res['yrs']} ปี · ตัวเลือก {res['n']} ครั้ง · {res['per_min']}/นาที · หน้าต่างอื่น {res['pops_min']}/นาที · เด้งต่อกันเร็วเกิน {len(fast)} ครั้ง"+(f" {fast[:3]}" if fast else '')+(f" · error {len(res['err'])}" if res['err'] else '')+(f" · หน้าต่างวนเด้งซ้ำ {res['loop']}" if res['loop'] else ''))
+print(('✅' if res['ok'] else '❌'),f"{W:6} {res['yrs']} ปี · ตัวเลือก {res['n']} ครั้ง · {res['per_min']}/นาที · หน้าต่างอื่น {res['pops_min']}/นาที · เด้งต่อกันเร็วเกิน {len(fast)} ครั้ง"+(f" {fast[:3]}" if fast else '')+(f" · error {len(res['err'])}" if res['err'] else '')+(f" · หน้าต่างวนเด้งซ้ำ {res['loop']}" if res['loop'] else '')+(f" · หัวเรื่องพัง (undefined/NaN) {bad[:3]}" if bad else ''))
 sys.exit(0 if res['ok'] else 1)

@@ -62,7 +62,7 @@ const setMark=()=>{try{const f=$i('feed');mark=f?f.lastElementChild:null}catch(e
 function prevLines(){const f=$i('feed');if(!f||!mark||!mark.isConnected)return'';const L=[];let e=mark.nextElementSibling;while(e){if(e.classList&&e.classList.contains('bub'))L.push(strip(e.textContent).slice(0,140));e=e.nextElementSibling}
  return L.slice(-2).map(t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))).join('<br>')}
 if(typeof choiceShow==='function'){const _cs=choiceShow;
- const go=()=>{clearTimeout(tm);tm=0;t0=0;window._bRv=0;const m=$i('modal');try{_cs()}finally{setMark()}};
+ const go=()=>{clearTimeout(tm);tm=0;t0=0;window._bRv=0;try{_cs()}finally{setMark();try{const m=$i('modal');if(m)delete m.dataset.bt}catch(e){}}};
  choiceShow=function(){try{const c=choice._cur;const C=cfg();if(!c||!C||!live()){lastK='';return _cs.apply(this,arguments)}
   const k=classify(c);lastK=k;
   // D) ตอนต่อ: ขึ้นทันที แบบไม่กระพริบ
@@ -70,7 +70,7 @@ if(typeof choiceShow==='function'){const _cs=choiceShow;
   contN=0;
   // C) โควตาเรื่องจร
   if((k==='rand'||k==='fate')&&!userAct()&&C.quota){if(k==='fate'||Date.now()-lastRand<C.quota){fateIt(c);return}}
-  if(userAct())return go();
+  if(userAct()){const r=go();try{const m=$i('modal');if(m&&m.dataset.k==='choice')m.dataset.bt='u'}catch(e){}return r}
   // A+B) รอช่วงหายใจ + ให้บันทึกที่ค้างเล่าจบก่อน
   const now=Date.now();if(!t0)t0=now;const need=Math.max(0,lastClose+C.gap-now),busy=visQ()>0;
   if((need>0||busy)&&now-t0<C.wait){window._bRv=C.rv;clearTimeout(tm);tm=setTimeout(()=>{try{if(choice._cur===c)choiceShow();else{t0=0;window._bRv=0}}catch(e){}},Math.max(200,Math.min(need||400,800)));return}

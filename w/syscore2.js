@@ -164,8 +164,8 @@ const FIN={
   ['🕊️ ปล่อยให้บรรพบุรุษไปหาลูก','ปล่อยวาง',c=>{const g=pw(.06);free(c,`เสียงในเลือดเงียบลง พลัง +${g}`)}],
   ['🩸 ยึดอาณาเขตนั้น','พลัง',c=>{const g=pw(.12);c.fin='dark';c.tr=cl(c.tr-25,0,100);say(`🫂 ได้อาณาเขตใหม่ พลัง +${g} — เสียงบรรพบุรุษหายไปหลายฤดู`,'bad')}]]]};
 function stay(c,t){c.fin='stay';c.tr=100;key(`${c.n}เลือกอยู่ต่อ`);say(`🫂 ${t}`,'myth')}
-function free(c,t){say(`🫂 ${t}`,'myth');key(`ปล่อย${c.n}ไปอย่างสงบ`);book(c,'freed');S._cp=null}
-function gone(c,end,t){say(`🫂 ${t}`,'myth');key(`${c.n}จากไป`);book(c,end);S._cp=null}
+function free(c,t){say(`🫂 ${t}`,'myth');key(`ปล่อย${c.n}ไปอย่างสงบ`);book(c,'freed');S._scp=null}
+function gone(c,end,t){say(`🫂 ${t}`,'myth');key(`${c.n}จากไป`);book(c,end);S._scp=null}
 function finTick(){const c=CP();if(!c||c.fin||c.st<4||c.tr<70||A()-(c.ty|0)<3||!P(.4))return false;const F=FIN[c.k]||FIN.mw;c.ty=A();
  return ask(`🫂 ${c.n} — บทสุดท้าย`,F[0],F[1].map(o=>pick(0,o[0],o[1],()=>o[2](c))))}
 

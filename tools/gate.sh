@@ -25,6 +25,8 @@ if [ "${MG:-1}" != "0" ]; then
   wait
   for w in ${MGW:-murim sky fog mw}; do grep -v agent-proxy "/tmp/gate_mg_$w.txt" | tail -2; grep -q "FAIL\|Traceback\|ถูกทับ [1-9]\|error [1-9]" "/tmp/gate_mg_$w.txt" && MGFAIL=1; done
 fi
+# บอตโลกไหนไม่มีไฟล์ผล (หมดเวลา/พัง) = ไม่ผ่าน (เดิมหายเงียบ สรุปขึ้น ✅ ทั้งที่ไม่ได้เล่นโลกนั้น)
+for w in ${WORLDS:-murim xian mw soul beast sky}; do [ -f "/tmp/gate_$w.json" ] || { echo "❌ $w ไม่มีผลบอต (หมดเวลา/เปิดเกมไม่ขึ้น) · รันซ้ำ: WORLDS=$w bash tools/gate.sh"; BOTMISS=1; }; done
 # 🌬️ ความรัวที่ ×1 (tools/bot/beat.py · ผู้เล่นรีวิวว่าตัวเลือกเด้งรัวจนเลิกเล่น) · BEAT=0 ข้าม
 if [ "${BEAT:-1}" != "0" ]; then
   echo "== ความรัวที่ ×1 (หน้าต่างตัวเลือกต้องเว้นช่วง ≥1 วิ · ≤10 ครั้ง/นาที)"
@@ -32,4 +34,4 @@ if [ "${BEAT:-1}" != "0" ]; then
   wait
   for w in ${BEATW:-murim mw sky beast}; do grep -v agent-proxy "/tmp/gate_beat_$w.txt" | grep -v "^FAIL$" | tail -1; grep -q "FAIL\|Traceback" "/tmp/gate_beat_$w.txt" && BEATFAIL=1; done
 fi
-node tools/gate-sum.mjs /tmp/gate_*.json && [ -z "${MGFAIL:-}" ] && [ -z "${BEATFAIL:-}" ]
+node tools/gate-sum.mjs /tmp/gate_*.json && [ -z "${MGFAIL:-}" ] && [ -z "${BEATFAIL:-}" ] && [ -z "${BOTMISS:-}" ]

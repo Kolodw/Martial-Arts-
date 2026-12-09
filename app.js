@@ -41724,16 +41724,16 @@ function foeEv(){const X=LS.get('murim_ldx',[])||[];if(!X.length||!S||S._fx)retu
 const CPT={mw:{ic:'🐈',k:'แมวจร',names:['ส้มหยุด','ข้าวตัง','มะขาม','ทองหยอด','ซาลาเปา','ถั่วแดง'],st:['ลูกแมวขี้กลัว','แมวประจำบ้าน','เจ้านายตัวจริงของบ้าน','แมวแก่ใจดี','ตำนานแมวแห่งซอย'],life:16,meet:'ลูกแมวตัวผอมนั่งตากฝนหน้าบ้าน มองคุณเหมือนรู้จักกันมานาน',x:{ic:'🐈',n:'แมวกระโจนใส่หน้า',s:'ศัตรูตกใจเสียจังหวะ',f:(D,e,md)=>({en:md*.7,t:'🐈 เจ้าแมวพุ่งออกจากเป้ ข่วนหน้าศัตรูสามแผลแล้ววิ่งหนี',good:true})}},
  fog:{ic:'🌑',k:'เงาพูดได้',names:['นอกซ์','อัมบรา','เกรย์','เวสเปอร์','มิสต์','แอช'],st:['เงาที่กระซิบ','เงาที่ตอบคำถาม','เงาที่เดินนำ','เงาที่ตัดสินใจแทน','เงาที่เป็นคุณ'],life:99,meet:'คืนหนึ่งเงาของคุณบนกำแพงไม่ยอมขยับตามคุณ แล้วมันก็พูดขึ้นมา "ในที่สุดเจ้าก็เห็นข้า"',x:{ic:'🌑',n:'เงาโจมตีแทน',s:'เงาของคุณตีจากข้างหลังศัตรู',f:(D,e,md)=>({en:md*1.5,t:'🌑 เงาของคุณยืดยาวไปถึงตัวศัตรู แล้วรัดคอเขาจากข้างหลัง',good:true,fx:'poof'})}},
  sky:{ic:'🤖',k:'โดรน AI',names:['ไพ','โนวา','บิต','ลูมิ','เคโอ','ไซฟ์'],st:['โดรนตอบคำสั่ง','โดรนที่ถามว่า "ทำไม"','โดรนที่รู้จักเหงา','โดรนที่ฝันได้','เพื่อนที่เป็นโลหะ'],life:99,meet:'โดรนสอดแนมพังๆ ตกลงมาข้างตัวคุณ คุณซ่อมมัน และมันเรียกคุณว่า "ผู้ดูแล"',x:{ic:'🤖',n:'โดรนยิงเลเซอร์สนับสนุน',s:'ยิงแม่น + เห็นท่าศัตรู',f:(D,e,md)=>{D._eye=1;return {en:md*.9,t:'🤖 "วิเคราะห์รูปแบบการโจมตีเสร็จสิ้น" โดรนยิงเลเซอร์แล้วฉายภาพท่าต่อไปของศัตรูให้คุณดู',keep:1}}}}};
-function cpOf(){const P=S&&S._cp;return P&&P.alive&&P.w===WK()?P:null}
-function cpMeet(){const w=WK(),T=CPT[w];if(!T||S._cp)return false;const n=pk(T.names);choice(`${T.ic} ${T.k}`,T.meet,[
- {t:`🤝 รับไว้ ตั้งชื่อว่า "${n}"`,s:'เป็นคู่หูกันไปตลอดชีวิต',f(){S._cp={w,n,lv:0,bond:50,a0:S.age,t:-1,alive:1};try{log(`${T.ic} ${n}กลายเป็นคู่หูของคุณ · ดูได้ที่เมนู · ตอนดวลมีปุ่ม "${T.x.n}"`,'epic')}catch(e){}tut('cp')}},
- {t:'🙅 ปล่อยไป',s:'',f(){S._cp={w,alive:0,no:1};try{log(`${T.ic} คุณเดินจากมา ${w==='fog'?'เงาของคุณกลับมาขยับตามปกติ… เกือบปกติ':'มันมองตามคุณจนลับตา'}`,'')}catch(e){}}}]);return true}
+function cpOf(){const P=S&&S._wcp;return P&&P.alive&&P.w===WK()?P:null}
+function cpMeet(){const w=WK(),T=CPT[w];if(!T||S._wcp)return false;const n=pk(T.names);choice(`${T.ic} ${T.k}`,T.meet,[
+ {t:`🤝 รับไว้ ตั้งชื่อว่า "${n}"`,s:'เป็นคู่หูกันไปตลอดชีวิต',f(){S._wcp={w,n,lv:0,bond:50,a0:S.age,t:-1,alive:1};try{log(`${T.ic} ${n}กลายเป็นคู่หูของคุณ · ดูได้ที่เมนู · ตอนดวลมีปุ่ม "${T.x.n}"`,'epic')}catch(e){}tut('cp')}},
+ {t:'🙅 ปล่อยไป',s:'',f(){S._wcp={w,alive:0,no:1};try{log(`${T.ic} คุณเดินจากมา ${w==='fog'?'เงาของคุณกลับมาขยับตามปกติ… เกือบปกติ':'มันมองตามคุณจนลับตา'}`,'')}catch(e){}}}]);return true}
 window.cpOpen=function(){const P=cpOf();if(!P){toast('ยังไม่มีคู่หู');return}const T=CPT[P.w],can=P.t!==S.age;
  modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>${T.ic} ${E(P.n)} <span class="tag2">${T.st[P.lv]}</span></h3><div>💞 ${Math.round(P.bond)}/100<div class="hpbar" style="height:8px"><i style="width:${P.bond}%;background:#ff8ab0"></i></div></div><p style="font-style:italic">"${cpLine(P)}"</p>
  ${can?`<div class="mgrid"><button class="opt" onclick="cpDo('talk')">💬 ใช้เวลาด้วยกัน<small>ผูกพัน +</small></button><button class="opt" onclick="cpDo('gift')">🎁 ของขวัญ<small>เงินนิดหน่อย</small></button></div>`:'<p class="tag2">ปีนี้ใช้เวลาด้วยกันแล้ว</p>'}`,'cp')};
 function cpLine(P){const L={mw:['เมี้ยว (แปลว่า: ข้าวเย็นช้าไปห้านาที)','*นอนทับคีย์บอร์ดคุณ*','*เอาหัวมาถูขาคุณตอนคุณร้องไห้*','เมี้ยว… (มันแก่แล้ว แต่ยังมานอนข้างคุณทุกคืน)'],fog:['เจ้ากลัวอะไรอยู่? ข้ารู้ เพราะข้าคือเจ้า','คืนนี้อย่าเดินตรอกที่สาม','บางทีข้าก็สงสัยว่าใครเป็นเงาของใคร','ถ้าวันหนึ่งข้าเดินนำ เจ้าจะตามมาไหม'],sky:['ผู้ดูแล วันนี้ท่านยิ้มน้อยกว่าเมื่อวาน 12%','ทำไมมนุษย์ต้องนอน? ข้าเฝ้าท่านทั้งคืนได้','ข้าบันทึกเสียงหัวเราะของท่านไว้ 341 ไฟล์','ถ้าข้าดับไป ท่านจะจำข้าได้ไหม']}[P.w];return L[Math.min(L.length-1,P.lv)]}
 window.cpDo=function(a){const P=cpOf();if(!P||P.t===S.age)return;P.t=S.age;closeM();if(a==='gift'){S.money=Math.max(0,(S.money||0)-Math.round(30+(S.money||0)*.01))}P.bond=Math.min(100,P.bond+(a==='gift'?10:7));if(P.bond>=40+P.lv*15&&P.lv<4){P.lv++;try{log(`${CPT[P.w].ic} ${P.n}เปลี่ยนไป — ตอนนี้เป็น「${CPT[P.w].st[P.lv]}」`,'epic')}catch(e){}}try{joy(4)}catch(e){}try{render()}catch(e){}};
-function cpYear(){const P=cpOf();if(!P)return;const T=CPT[P.w];if(S.age-P.a0>=T.life&&!P.dead){P.alive=0;P.dead=1;choice(`${T.ic} ลาก่อน ${P.n}`,`${P.n}อยู่กับคุณมา ${S.age-P.a0} ปี เช้านี้มันไม่ตื่นขึ้นมากินข้าว นอนขดอยู่ที่เดิมที่มันชอบที่สุด ตรงที่แดดส่องถึง`,[{t:'🌸 ฝังไว้ใต้ต้นไม้หลังบ้าน',s:'',f(){try{log(`🌸 ปีต่อมา มีลูกแมวสีเดียวกับ${P.n}มานั่งรอหน้าบ้าน`,'good');S._cp=null;joy(-10)}catch(e){}}}]);return}
+function cpYear(){const P=cpOf();if(!P)return;const T=CPT[P.w];if(S.age-P.a0>=T.life&&!P.dead){P.alive=0;P.dead=1;choice(`${T.ic} ลาก่อน ${P.n}`,`${P.n}อยู่กับคุณมา ${S.age-P.a0} ปี เช้านี้มันไม่ตื่นขึ้นมากินข้าว นอนขดอยู่ที่เดิมที่มันชอบที่สุด ตรงที่แดดส่องถึง`,[{t:'🌸 ฝังไว้ใต้ต้นไม้หลังบ้าน',s:'',f(){try{log(`🌸 ปีต่อมา มีลูกแมวสีเดียวกับ${P.n}มานั่งรอหน้าบ้าน`,'good');S._wcp=null;joy(-10)}catch(e){}}}]);return}
  if(P.w==='fog'&&P.lv>=4&&P.bond<50&&rnd()<.15){choice('🌑 เงาเดินนำ',`${P.n}ไม่ตามคุณอีกแล้ว มันเดินนำ และร่างของคุณเริ่มตามมัน`,[{t:'✋ ดึงตัวเองกลับมา',s:'',f(){P.bond=60;try{log('🌑 คุณยืนนิ่งจนเงาหดกลับมาใต้เท้า มันพึมพำว่า "ครั้งนี้เท่านั้น"','')}catch(e){}}},{t:'🚶 ปล่อยให้มันนำ',s:'',f(){try{S.power=(S.power||0)*1.15;log('🌑 คุณรู้สึกแข็งแกร่งขึ้น… และไม่แน่ใจว่าความคิดเมื่อกี้เป็นของใคร','epic')}catch(e){}}}])}}
 (window._duPost=window._duPost||[]).push(F=>{const P=cpOf();if(P&&!F.x2){const T=CPT[P.w];F.x2=Object.assign({c:'#ff8ab0'},T.x,{n:`${P.n}: ${T.x.n}`})}});
 // ---------- 🏆 ความสำเร็จของระบบใหม่ ----------
@@ -41747,7 +41747,7 @@ try{const fk=()=>S&&S.mw&&S.mw.fan,x9=()=>(fk()&&fk().x9)||{};const L=[
  {id:'nx_ledger',n:'อดีตไม่เคยหายไปไหน',d:'มีคนจากอดีตกลับมาหาคุณ 3 คนในชาติเดียว',r:2,c:()=>(S._ld||[]).filter(x=>x.bk).length>=3},
  {id:'nx_foe',n:'หนี้ข้ามภพ',d:'เจอศัตรูจากชาติก่อน',r:2,c:()=>!!S._fx},
  {id:'nx_mon',n:'ไม่ใช่คนก็มีชีวิตได้',d:'วิวัฒนาการครบ 3 ร่างในชีวิตสัตว์อสูรแฟนตาซี',r:3,c:()=>!!(fk()&&fk().ms&&(fk().ms.st|0)>=2)},
- {id:'nx_cp',n:'คู่หูตลอดกาล',d:'คู่หูประจำโลกเติบโตถึงขั้นสุดท้าย',r:2,c:()=>!!(S._cp&&(S._cp.lv|0)>=4)},
+ {id:'nx_cp',n:'คู่หูตลอดกาล',d:'คู่หูประจำโลกเติบโตถึงขั้นสุดท้าย',r:2,c:()=>!!(S._wcp&&(S._wcp.lv|0)>=4)},
  {id:'nx_novel',n:'นักเขียนล้านวิว',d:'มีนิยายชีวิตยอดวิวทะลุ 1,000,000',r:3,c:()=>(LS.get('murim_novels',[])||[]).some(n=>n.views>=1e6)}];
  ACH.push(['📖 ตำนานบทใหม่',L]);L.forEach(a=>ACH_ALL.push(a))}catch(e){console.error('nx ach',e)}
 // นับชนะวาทะแบบซื่อสัตย์/โกหก: ห่อ talkDuel cb
@@ -41772,9 +41772,9 @@ window._tut=tut;
 ['fanTower','fanLab','fanSpirit','fanGuildCard','fanMonBirth','novelShelf','fanLedger'].forEach(k=>{const iv=setInterval(()=>{if(typeof window[k]==='function'){if(!window[k]._t){const f0=window[k];window[k]=function(){tut({fanTower:'tw',fanLab:'lab',fanSpirit:'spr',fanGuildCard:'gr',fanMonBirth:'mon',novelShelf:'nv',fanLedger:'ld'}[k]);return f0.apply(this,arguments)};window[k]._t=1}clearInterval(iv)}},4000)});
 // ---------- ลงทะเบียนกับตัวจัดคิวปีใหม่กลาง (BLOCK 320) ----------
 (window._yrH=window._yrH||[]).push(
- {k:'cpy',pr:9,p:1,every:1,can:()=>!!cpOf(),run:()=>cpYear(),auto:()=>{const P=cpOf();if(P&&S.age-P.a0>=CPT[P.w].life){P.alive=0;P.dead=1;S._cp=null;try{log(`${CPT[P.w].ic} ${P.n}จากไปอย่างสงบในวัย ${S.age-P.a0} ปี`,'bad')}catch(e){}}}},
+ {k:'cpy',pr:9,p:1,every:1,can:()=>!!cpOf(),run:()=>cpYear(),auto:()=>{const P=cpOf();if(P&&S.age-P.a0>=CPT[P.w].life){P.alive=0;P.dead=1;S._wcp=null;try{log(`${CPT[P.w].ic} ${P.n}จากไปอย่างสงบในวัย ${S.age-P.a0} ปี`,'bad')}catch(e){}}}},
  {k:'foe',pr:5,p:.05,can:()=>!S._fx&&S.age>=18&&WK()!=='beast'&&(LS.get('murim_ldx',[])||[]).length>0,run:()=>foeEv()},
- {k:'cp',pr:1,p:.06,can:()=>{const w=WK();return !!CPT[w]&&!S._cp&&S.age>=8},run:()=>cpMeet()});
+ {k:'cp',pr:1,p:.06,can:()=>{const w=WK();return !!CPT[w]&&!S._wcp&&S.age>=8},run:()=>cpMeet()});
 {const _om=openMenu;openMenu=function(){const r=_om.apply(this,arguments);try{const P=cpOf(),m=$('modal'),d=m&&m.querySelector('[data-tale]');if(P&&d&&!d.querySelector('[data-cp]')){const b=document.createElement('button');b.className='opt';b.style.flex='1';b.setAttribute('data-cp',1);b.innerHTML=`${CPT[P.w].ic} ${E(P.n)}<small>${CPT[P.w].st[P.lv]}</small>`;b.onclick=()=>cpOpen();d.appendChild(b)}}catch(e){}return r}}
 })()}catch(e){console.error('block319',e)}
 
@@ -41822,7 +41822,7 @@ try{const _cc=window.cxCats||cxCats;const f=function(){const L=_cc.apply(this,ar
  add({g:'other',ic:'💞',t:'คู่หูประจำโลก',te:'Companions',cat:'cmp',L:[['mw','🐈 แมวจร'],['fog','🌑 เงาพูดได้'],['sky','🤖 โดรน AI']]})}catch(e){console.error('cx320',e)}return L};window.cxCats=f;cxCats=f}catch(e){console.error('cx320 wrap',e)}
 // บันทึกลงสารานุกรมเมื่อเจอ
 {const _td=window.talkDuel;window.talkDuel=function(o,cb){const w0=o.win;o.win=function(){try{cdxAdd('talkw',o.t)}catch(e){}return w0?w0.apply(this,arguments):''};return _td(o,cb)}}
-setInterval(()=>{try{if(!S||!S.alive)return;if(S._cp&&S._cp.alive&&S._cp.w)cdxAdd('cmp',S._cp.w);const K=S.mw&&S.mw.fan;if(!K)return;const X=K.x9||{};
+setInterval(()=>{try{if(!S||!S.alive)return;if(S._wcp&&S._wcp.alive&&S._wcp.w)cdxAdd('cmp',S._wcp.w);const K=S.mw&&S.mw.fan;if(!K)return;const X=K.x9||{};
  if(X.sp)X.sp.L.forEach(s=>{if(s.leg)cdxAdd('fanspell',s.k)});if(X.spr&&X.spr.n)cdxAdd('fanspr',X.spr.n);if(X.gr)for(let i=0;i<=X.gr.r;i++)cdxAdd('fanrank',''+i);
  if(K.w==='mon'&&window._fanMsp!=null)cdxAdd('fanmon',''+window._fanMsp);if(X.twb)X.twb.forEach(n=>cdxAdd('fantwb',n))}catch(e){}},6000);
 })()}catch(e){console.error('block320',e)}
