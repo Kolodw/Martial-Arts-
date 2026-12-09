@@ -72,6 +72,8 @@ function paceYear(){try{if(typeof CFG==='undefined')return;if(setV!==null&&CFG.l
  const p=P(),use=on()&&p.pace&&speed===1&&!(typeof auto!=='undefined'&&auto);let want=base;
  if(use){let ch=0;try{(revealQ||[]).forEach(e=>{if(e&&!e.classList.contains('pcMin'))ch+=strip(e.textContent).length})}catch(e){}
   want=Math.round(Math.max(base,Math.min(Math.max(base,p.max),base*.6+ch*22*p.pace)));if(base===5000)want=Math.max(want,lvl()==='easy'||+((LSg('murim_stats',{})||{}).lives||0)<1?8000:7000)}
+ // วัยเด็ก (0–4 ขวบ) ของชีวิตแรกเดินเร็ว: ช่วงนี้แทบไม่มีอะไรให้ทำ คนใหม่หลุดก่อนอายุ 5 ราว 1 ใน 3 (กราฟคนใหม่หลุด)
+ try{if(base===5000&&speed===1&&!(typeof auto!=='undefined'&&auto)&&+((LSg('murim_stats',{})||{}).lives||0)<1&&S&&S.alive&&(S.age|0)<5)want=2600}catch(e){}
  if(CFG.len!==want){CFG.len=want}setV=want}catch(e){}}
 // 2b) แจ้งเตือนปฏิทิน/ภารกิจ/เช็คอินที่ค้างคิวจากหน้าแรก ไม่ไหลเข้ามาเด้งต่อกันตอนเริ่มชีวิต → เข้ากระดิ่ง + สรุปเกาะเดียว "🔔 วันนี้มี 🛒 🎁 …" (sumAdd)
 const STALE=new RegExp(NAG.source+'|'+CALN.source);

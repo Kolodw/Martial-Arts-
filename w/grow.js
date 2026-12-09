@@ -23,8 +23,22 @@ if(!C||typeof C!=='object'){let f=+LSg('murim_firstv',0)||0;let fresh=false;
  try{const st=LSg('murim_stats',{})||{},gl=LSg('murim_gl',{})||{};fresh=!(st.lives>0)&&!((gl.s||{}).lives>0)&&!(LSg('murim_graves',[])||[]).length}catch(e){}
  if(!f&&fresh)f=Date.now();C=(f&&Date.now()-f<6*36e5&&fresh)?{d:TD(f),s:{},n:0}:{d:'old'};LSs('murim_coh',C)}
 const live=()=>C&&C.d!=='old'&&(Date.parse(TD())-Date.parse(C.d))/864e5<=20;
-function step(k){if(!live()||C.s[k])return;C.s[k]=1;LSs('murim_coh',C);let t=0;const go=()=>{if(OK())api('coh',{d:C.d,s:k}).catch(()=>{delete C.s[k];LSs('murim_coh',C)});else if(++t<24)setTimeout(go,5000);else{delete C.s[k];LSs('murim_coh',C)}};go()}
+// ส่งแบบรวบ (ประหยัดโควตา): ขั้นที่เกิดใกล้กันรวมเป็นคำขอเดียว · ปิดแท็บ/สลับแอป = ส่งทันทีด้วย keepalive · ค้างส่งเก็บใน C.q ส่งรอบหน้า
+const REV='nu1'; // ป้ายรุ่นของหน้าแรก/ชีวิตแรก (เปลี่ยนเมื่อแก้ระบบดึงคนใหม่ → การ์ดผู้ดูแลแยกวันที่ใช้รุ่นไหน)
+let fT=0;
+function flush(ka){clearTimeout(fT);fT=0;if(!live())return;const q=(C.q||[]).slice(0,10);if(!q.length)return;if(!OK()&&!ka){fT=setTimeout(flush,8000);return}
+ C.q=(C.q||[]).filter(x=>!q.includes(x));LSs('murim_coh',C);const body={d:C.d,s:q};if(q.includes('v'))body.r=REV;
+ const back=()=>{C.q=[...new Set([...(C.q||[]),...q])];LSs('murim_coh',C)};
+ if(ka){try{let tk='';try{tk=String(LS.get('murim_ctok','')||'')}catch(x){}fetch(API+'?a=coh',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','x-tk':tk},body:JSON.stringify(Object.assign({id:pid},body))}).catch(back)}catch(e){back()}return}
+ api('coh',body).catch(back)}
+function step(k){if(!live()||C.s[k])return;C.s[k]=1;C.q=[...(C.q||[]),k];LSs('murim_coh',C);if(!fT)fT=setTimeout(flush,15000)}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&(C.q||[]).length)flush(1)});addEventListener('pagehide',()=>{if((C.q||[]).length)flush(1)});
+setTimeout(()=>{if((C.q||[]).length&&!fT)fT=setTimeout(flush,4000)},3000);
+window._grStep=step;
 setTimeout(()=>{step('v');if(!live())return;const dd=(Date.parse(TD())-Date.parse(C.d))/864e5;if(dd>=1&&dd<=2)step('r1');if(dd>=6&&dd<=13)step('r7')},2500);
+// ขั้นย่อยหน้าแรก (คนใหม่หลุดก่อนเกิด 41%): ui = แตะอะไรก็ได้ครั้งแรก · go = กดปุ่มเกิด/สร้างตัวละคร · c1 = ตอบตัวเลือกแรกในชีวิตแรก
+addEventListener('pointerdown',e=>{try{if(!live()||(C.n|0)>0)return;step('ui');const t=e.target&&e.target.closest&&e.target.closest('.uxBorn,#nuGo,#tGo,#startBtn,[onclick*="goBirth"],[onclick*="goCreate"],[onclick*="beastChooser"],[onclick*="goDaily"],[onclick*="QuickStart"],[onclick*="wpBorn"]');if(t)step('go')}catch(x){}},{capture:true,passive:true});
+H.on('picked','gr-coh',()=>{if(live()&&(C.n|0)===1)step('c1')});
 H.on('life','gr-coh',()=>{if(!live())return;C.n=(C.n|0)+1;LSs('murim_coh',C);if(C.n===1)step('born');if(C.n===2)step('l2');if(C.n>=5)step('l5')});
 H.on('year','gr-coh',S=>{if(!live()||(C.n|0)>1)return;const a=S.age|0;if(a>=5)step('y5');if(a>=16)step('y16')});
 H.on('death','gr-coh',()=>{if(live()&&(C.n|0)<=1)step('d1')});

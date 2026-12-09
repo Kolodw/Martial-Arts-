@@ -24,6 +24,8 @@ const isAuto=()=>{try{return !!auto}catch(e){return false}};
 const spd=()=>{try{return speed}catch(e){return 1}};
 // ระยะตามระดับ (ms ที่ ×1)
 function cfg(){const L=lvl(),first=lives()<1;const sp=spd();if(isAuto())return null;
+ // ⏩ ข้ามไปเรื่องสำคัญ (w/newu.js): เรื่องจรให้ชะตาเลือกทั้งหมด · เจอเรื่องสำคัญ/ตอนต่อ → หยุดเร่งเอง
+ if(window._btFF)return{gap:600,quota:1e13,wait:800,rv:6};
  // ×4 ขึ้นไป/⚡: ไม่มีโควตา (ผู้เล่นอยากไว) แต่เว้น 1.2 วิหลังปิดหน้าต่าง (เดิมไม่ยุ่งเลย → ×4 ยุคปัจจุบันเด้งต่อกันภายใน 0.6–0.9 วิ 5 ครั้งใน 90 วิ) + ตอนต่อขึ้นในหน้าต่างเดิม
  if(sp===0||sp>=4)return{gap:1200,quota:0,wait:1500,rv:6};const k=sp>=2?.5:1;
  if(L==='full')return{gap:1200*k,quota:0,wait:3000*k,rv:4};
@@ -65,6 +67,7 @@ if(typeof choiceShow==='function'){const _cs=choiceShow;
  const go=()=>{clearTimeout(tm);tm=0;t0=0;window._bRv=0;try{_cs()}finally{setMark();try{const m=$i('modal');if(m)delete m.dataset.bt}catch(e){}}};
  choiceShow=function(){try{const c=choice._cur;const C=cfg();if(!c||!C||!live()){lastK='';return _cs.apply(this,arguments)}
   const k=classify(c);lastK=k;
+  if(window._btFF){if(k==='keep'){try{window._btFFstop&&_btFFstop('เจอเรื่องสำคัญ')}catch(e){}}else if(k==='cont'&&!userAct()){fateIt(c);return}}
   // D) ตอนต่อ: ขึ้นทันที แบบไม่กระพริบ
   if(k==='cont'){contN++;const r=_cs.apply(this,arguments);try{const m=$i('modal');if(m&&m.dataset.k==='choice'){try{if(pendModal&&typeof flushReveal==='function')flushReveal()}catch(e){}m.classList.add('btCont');const h=m.querySelector('h3');if(h&&!m.querySelector('.btChip'))h.insertAdjacentHTML('beforebegin',`<div class="btChip">🔗 ต่อเนื่อง · ตอน ${contN+1}</div>`);try{const pv=prevLines();if(pv&&h&&!m.querySelector('.btPrev'))h.insertAdjacentHTML('beforebegin',`<div class="btPrev">${pv}</div>`)}catch(e){}setTimeout(()=>{try{m.classList.remove('btCont')}catch(e){}},400)}}catch(e){}setMark();return r}
   contN=0;

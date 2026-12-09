@@ -266,6 +266,11 @@ r = await call('admin', null, { key: 'admk' }); ok(r.t && /🔥 error 10 อั�
   ok((await call('cv', P(A, { t: 'x', o: ['a'], p: 0 }))).j.err === 'bad', 'cv: ตัวเลือกเดียวไม่นับ');
   { const rb = (await call('bug', P(A, { n: 'ทดสอบ', k: 'bug', x: 'ตัวเลือกค้างตอนทะลวง', v: '1', g: ['murim', 'hell', 'xxx', 'murim', 'sky', 'fog'] }))).j; ok(rb.ok, 'bug: ส่งพร้อมแท็กได้');
     const lb = (await call('bugs', P(A, {}))).j; const it = (lb.m || []).find(m => m.i === rb.i); ok(it && JSON.stringify(it.g) === JSON.stringify(['murim', 'hell', 'sky']), 'bug: แท็กกรองเฉพาะที่มีจริง ไม่ซ้ำ ไม่เกิน 3 ' + JSON.stringify(it && it.g)) }
+  { const td = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+    r = (await call('coh', P(A, { d: td, s: ['v', 'ui', 'go', 'xx', 'ui'], r: 'nu1' }))).j; ok(r.ok, 'coh: รวบหลายขั้นในคำขอเดียว');
+    r = (await call('coh', P(B, { d: td, s: 'v' }))).j; ok(r.ok, 'coh: ขั้นเดียวแบบเดิมยังใช้ได้');
+    ok((await call('coh', P(A, { d: td, s: ['zz'] }))).j.ok === 0, 'coh: ขั้นที่ไม่รู้จักถูกปฏิเสธ');
+    ok((await call('coh', P(A, { d: '2001-01-01', s: ['v'] }))).j.ok === 0, 'coh: วันเก่าเกิน 20 วันถูกปฏิเสธ'); }
   r = (await call('cv', P(A, { t: 'เจอโจรกลางทาง', o: ['หนี', 'ช่วย', 'รอ'], p: 0, peek: 1 }))).j; ok(Array.isArray(r.c) && r.c[0] === 0 && r.c[1] === 2, 'cv peek: อ่านยอดได้ ' + JSON.stringify(r));
   r = (await call('cv', P(A, { t: 'เจอโจรกลางทาง', o: ['หนี', 'ช่วย', 'รอ'], p: 0, peek: 1 }))).j; ok(r.c[1] === 2 && r.c[0] === 0, 'cv peek: ไม่นับเสียงเพิ่ม');
   r = (await call('wv', P(A, { op: 'vote', w: 'murim', o: 1 }))).j; ok(r.w && r.w.murim.now[1] === 1 && r.mine === 1, 'wv: โหวตได้ ' + JSON.stringify(r.w && r.w.murim));

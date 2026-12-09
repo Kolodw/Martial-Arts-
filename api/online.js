@@ -629,7 +629,7 @@ const annPoll = async (ann, id) => {
   } catch { return ann }
 };
 const okId = id => typeof id === 'string' && /^[a-z0-9]{6,24}$/.test(id);
-const COH_S = ['v', 'born', 'y5', 'y16', 'd1', 'l2', 'l5', 'r1', 'r7'];
+const COH_S = ['v', 'ui', 'go', 'born', 'c1', 'y5', 'y16', 'd1', 'l2', 'l5', 'r1', 'r7'];
 // 💠 หยก: เงินเติมล่วงหน้า (1 หยก = 1 บาท) · ยอดอยู่ที่เซิร์ฟเวอร์ที่เดียว (jd:<id>) · ราคาอยู่ที่นี่ที่เดียว ฝั่งเกมส่งแค่รหัสของ
 const JD_PK = { jd50: [50, 50], jd100: [100, 110], jd300: [300, 345] }; // แพ็กเติม: [บาท, หยกที่ได้]
 const JD_IT = { rr12: { p: 10, n: 12, t: '🎲 ตั๋วสุ่มเกิด 12 ใบ' }, rr40: { p: 29, n: 40, t: '🎲 ตั๋วสุ่มเกิด 40 ใบ' }, lk1: { p: 5, n: 1, ty: 'lk', t: '🔒 ตั๋วล็อกชะตา 1 ใบ' }, lk10: { p: 45, n: 10, ty: 'lk', t: '🔒 ตั๋วล็อกชะตา 10 ใบ' }, cc30: { p: 39, t: '✍️ ฝากตัวละครไว้ในนิยายคนอื่น 30 วัน' }, evq: { p: 99, t: '🖋️ เหตุการณ์ตามสั่ง 1 เรื่อง' } };
@@ -1750,11 +1750,14 @@ module.exports = async (req, res) => {
     if (a === 'evmine') { if (!okId(id)) return res.json({ l: [] }); const L = ((await cmd('LRANGE', 'evqs', 0, 299)) || []).map(jp).filter(x => x && x.u === id).map(({ u, ...r }) => r); return res.json({ ok: 1, l: L.slice(0, 20) }) }
     // 📉 กลุ่มคนใหม่ตามวันที่เข้ามาครั้งแรก (นับเครื่องไม่ซ้ำ · HyperLogLog coh:<วัน>:<ขั้น> · เก็บ 50 วัน) → การ์ด "คนใหม่หลุดตรงไหน" ในภาพรวม
     if (a === 'coh') {
-      const s0 = String(b.s || ''), d0 = String(b.d || '');
-      if (!okId(id) || !COH_S.includes(s0) || !/^\d{4}-\d{2}-\d{2}$/.test(d0)) return res.json({ ok: 0 });
+      // s = ขั้นเดียว หรือรวบหลายขั้นในคำขอเดียว (≤10 · ประหยัดโควตา) · r = ป้ายรุ่น ส่งมากับขั้น v
+      const sl = [...new Set((Array.isArray(b.s) ? b.s : [b.s]).map(x => String(x || '')))].filter(x => COH_S.includes(x)).slice(0, 10), d0 = String(b.d || '');
+      if (!okId(id) || !sl.length || !/^\d{4}-\d{2}-\d{2}$/.test(d0)) return res.json({ ok: 0 });
       const age = (Date.parse(new Date(now + 7 * 3600e3).toISOString().slice(0, 10)) - Date.parse(d0)) / 86400e3;
       if (!(age >= 0 && age <= 20)) return res.json({ ok: 0 });
-      try { await pipe([['PFADD', 'coh:' + d0 + ':' + s0, id], ['EXPIRE', 'coh:' + d0 + ':' + s0, 86400 * 50]]) } catch (e) {}
+      const ops = sl.flatMap(s0 => [['PFADD', 'coh:' + d0 + ':' + s0, id], ['EXPIRE', 'coh:' + d0 + ':' + s0, 86400 * 50]]);
+      const rv = String(b.r || ''); if (sl.includes('v') && /^[a-z0-9]{1,8}$/.test(rv)) ops.push(['SADD', 'cohr:' + d0, rv], ['EXPIRE', 'cohr:' + d0, 86400 * 50]);
+      try { await pipe(ops) } catch (e) {}
       return res.json({ ok: 1 });
     }
     // ⚔️ ท้าเพื่อนเกิดดวงเดียวกัน (ยุทธภพ/เซียน · เลขดวง sd ทำให้เกิดมาเหมือนกัน) · chl:<code> คำท้า · chr:<code> ผลของคนรับคำท้า · เก็บ 60 วัน
@@ -2424,7 +2427,7 @@ const pub = (P, s) => ({ c: P.c, n: P.n, d: P.d, b: P.b, f: P.f, r: P.r, st: P.s
       } finally { global._preB = 0 }
     }
     if (a === 'pdset' || a === 'pushdue') { // ⏰ แจ้งเตือนส่วนตัวตามเวลา (w/idle.js): เดินทางกลับ · คลังบ้านเต็ม · เวลาสะสมเต็ม · ปิดด่านครบ — ข้อความกำหนดที่เซิร์ฟเวอร์เท่านั้น
-      const PDM = { ex: ['🧭 คนในตระกูลกลับจากการเดินทางแล้ว', 'มีเรื่องเล่าและของฝากรออยู่ที่บ้านตระกูล แตะเพื่อรับ'], home: ['🏡 คลังบ้านตระกูลเต็มแล้ว', 'ทรัพย์ผลิตครบ 12 ชั่วโมง เก็บก่อนจะเสียของ'], bank: ['⏳ เวลาสะสมเต็มแล้ว', 'ชีวิตของคุณรอเดินต่อเองอยู่ แตะเพื่อดูว่าเกิดอะไรขึ้น'], cd: ['☁️ ปิดด่านครบกำหนดแล้ว', 'ออกจากด่านมารับผลการบำเพ็ญได้เลย'] };
+      const PDM = { d2: ['🎁 ของล็อกอินวันที่ 2 รอคุณอยู่', 'ชาติใหม่รออยู่ด้วย แตะเพื่อกลับไปเกิดอีกครั้ง'], ex: ['🧭 คนในตระกูลกลับจากการเดินทางแล้ว', 'มีเรื่องเล่าและของฝากรออยู่ที่บ้านตระกูล แตะเพื่อรับ'], home: ['🏡 คลังบ้านตระกูลเต็มแล้ว', 'ทรัพย์ผลิตครบ 12 ชั่วโมง เก็บก่อนจะเสียของ'], bank: ['⏳ เวลาสะสมเต็มแล้ว', 'ชีวิตของคุณรอเดินต่อเองอยู่ แตะเพื่อดูว่าเกิดอะไรขึ้น'], cd: ['☁️ ปิดด่านครบกำหนดแล้ว', 'ออกจากด่านมารับผลการบำเพ็ญได้เลย'] };
       if (a === 'pdset') {
         if (req.method !== 'POST' || !okId(id)) return res.json({ err: 'id' });
         const rl = 'pdr:' + id, [c] = await pipe([['INCR', rl], ['EXPIRE', rl, 3600]]); if (+c > 40) return res.json({ err: 'rate' });
@@ -2556,16 +2559,16 @@ const pub = (P, s) => ({ c: P.c, n: P.n, d: P.d, b: P.b, f: P.f, r: P.r, st: P.s
       } catch (e) { jdHtml = '' }
       let cohHtml = '';
       try {
-        const CL = { v: 'เปิดเว็บ', born: 'เริ่มชีวิตแรก', y5: 'อายุ 5', y16: 'อายุ 16', d1: 'จบชีวิตแรก', l2: 'เริ่มชีวิต 2', l5: 'ครบ 5 ชีวิต', r1: 'กลับมาวันถัดไป', r7: 'กลับมาหลัง 7 วัน' };
+        const CL = { v: 'เปิดเว็บ', ui: 'แตะหน้าแรก', go: 'กดเกิด', born: 'เริ่มชีวิตแรก', c1: 'ตอบตัวเลือกแรก', y5: 'อายุ 5', y16: 'อายุ 16', d1: 'จบชีวิตแรก', l2: 'เริ่มชีวิต 2', l5: 'ครบ 5 ชีวิต', r1: 'กลับมาวันถัดไป', r7: 'กลับมาหลัง 7 วัน' };
         const cd = []; for (let i = 0; i < 10; i++) cd.push(new Date(now + 7 * 3600e3 - i * 86400e3).toISOString().slice(0, 10));
-        const cr = await pipe(cd.flatMap(d => COH_S.map(k => ['PFCOUNT', 'coh:' + d + ':' + k])));
-        const G = cd.map((d, i) => { const o = { d }; COH_S.forEach((k, j) => o[k] = +(cr[i * COH_S.length + j] || 0)); return o });
+        const cr = await pipe(cd.flatMap(d => COH_S.map(k => ['PFCOUNT', 'coh:' + d + ':' + k]))), crv = await pipe(cd.map(d => ['SMEMBERS', 'cohr:' + d])).catch(() => []);
+        const G = cd.map((d, i) => { const o = { d, rv: (crv && crv[i]) || [] }; COH_S.forEach((k, j) => o[k] = +(cr[i * COH_S.length + j] || 0)); return o });
         const tot = {}; COH_S.forEach(k => tot[k] = G.slice(1, 8).reduce((x, o) => x + o[k], 0));
         const pc = (x, y) => y ? Math.round(x / y * 100) : 0, cell = (o, k) => `<td style="padding:3px 5px;white-space:nowrap">${o[k]}${k !== 'v' && o.v ? `<small style="color:${pc(o[k], o.v) < 30 ? '#ff7a7a' : pc(o[k], o.v) < 60 ? '#ffd56a' : '#7ad08a'}"> ${pc(o[k], o.v)}%</small>` : ''}</td>`;
-        let worst = null; for (let j = 1; j < 7; j++) { const a0 = tot[COH_S[j - 1]], b0 = tot[COH_S[j]]; if (a0 >= 5) { const lost = 1 - b0 / a0; if (!worst || lost > worst.l) worst = { l: lost, f: COH_S[j - 1], t: COH_S[j] } } }
-        cohHtml = `<h2>📉 คนใหม่หลุดตรงไหน <small style="font-weight:normal;color:#aaa">· แบ่งตามวันที่เข้ามาครั้งแรก · นับเครื่องไม่ซ้ำ · % เทียบกับคนที่เปิดเว็บวันนั้น</small></h2>
+        let worst = null; { const ST = COH_S.slice(0, COH_S.indexOf('l5') + 1).filter(k => tot[k] > 0); for (let j = 1; j < ST.length; j++) { const a0 = tot[ST[j - 1]], b0 = tot[ST[j]]; if (a0 >= 5) { const lost = 1 - b0 / a0; if (!worst || lost > worst.l) worst = { l: lost, f: ST[j - 1], t: ST[j] } } } }
+        cohHtml = `<h2>📉 คนใหม่หลุดตรงไหน <small style="font-weight:normal;color:#aaa">· แบ่งตามวันที่เข้ามาครั้งแรก · นับเครื่องไม่ซ้ำ · % เทียบกับคนที่เปิดเว็บวันนั้น · 🏷️ = รุ่นที่คนกลุ่มนั้นเจอ (nu1 = หน้าแรกคนใหม่+ชีวิตแรกแบบใหม่ 12-09) · ช่องที่เป็น 0 ในวันเก่า = ยังไม่ได้วัดขั้นนั้น</small></h2>
 ${tot.v ? `<p>7 วันล่าสุด (ไม่นับวันนี้): คนใหม่ <b>${tot.v}</b> · เริ่มชีวิตแรก <b>${pc(tot.born, tot.v)}%</b> · จบชีวิตแรก <b>${pc(tot.d1, tot.v)}%</b> · เล่นต่อชีวิตที่ 2 <b>${pc(tot.l2, tot.v)}%</b> · กลับมาวันถัดไป <b>${pc(tot.r1, tot.v)}%</b>${worst ? `<br>🔻 หลุดมากที่สุดช่วง <b>${CL[worst.f]} → ${CL[worst.t]}</b> (หาย ${Math.round(worst.l * 100)}%)` : ''}</p>` : '<p><small>เริ่มเก็บข้อมูลแล้ว · ตัวเลขจะขึ้นเมื่อมีคนใหม่เข้ามา (ครบ 1 วันจะเห็นภาพชัดขึ้น · "กลับมาหลัง 7 วัน" ต้องรอ 7 วัน)</small></p>'}
-<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:12.5px;min-width:640px"><tr style="color:#aaa"><td style="padding:3px 5px">วันที่เข้า</td>${COH_S.map(k => `<td style="padding:3px 5px">${CL[k]}</td>`).join('')}</tr>${G.filter(o => o.v).map(o => `<tr style="border-top:1px solid #333"><td style="padding:3px 5px;color:#aaa">${o.d.slice(5)}</td>${COH_S.map(k => cell(o, k)).join('')}</tr>`).join('') || '<tr><td colspan="10" style="padding:6px;color:#888">ยังไม่มีข้อมูล</td></tr>'}</table></div>`;
+<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:12.5px;min-width:640px"><tr style="color:#aaa"><td style="padding:3px 5px">วันที่เข้า</td>${COH_S.map(k => `<td style="padding:3px 5px">${CL[k]}</td>`).join('')}</tr>${G.filter(o => o.v).map(o => `<tr style="border-top:1px solid #333"><td style="padding:3px 5px;color:#aaa;white-space:nowrap">${o.d.slice(5)}${o.rv && o.rv.length ? `<br><small style="color:#7ad08a">🏷️ ${o.rv.map(EH).join(' ')}</small>` : ''}</td>${COH_S.map(k => cell(o, k)).join('')}</tr>`).join('') || '<tr><td colspan="10" style="padding:6px;color:#888">ยังไม่มีข้อมูล</td></tr>'}</table></div>`;
       } catch (e) { cohHtml = '' }
       let x4Html = ''; // 🧩 x4: เหตุการณ์ที่คนข้าม/ตัวเลือกที่ไม่มีใครเลือก · ชีวิตทิ้งค้างช่วงไหน · A/B · บั๊กพร้อมเซฟ
       try {

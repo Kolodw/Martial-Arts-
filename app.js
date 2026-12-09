@@ -42939,7 +42939,9 @@ try{setTimeout(()=>{try{wLoad('idle').catch(()=>setTimeout(()=>wLoad('idle').cat
 // ============================================================
 // BLOCK 340: 📈 ดึงคนใหม่ (w/grow.js · ใช้จุดเกาะ H) — กราฟคนใหม่หลุดตรงไหน (cohort) · ⚔️ ท้าเพื่อนเกิดดวงเดียวกัน (/?c=รหัส)
 // ============================================================
-try{setTimeout(()=>{try{wLoad('grow').catch(()=>setTimeout(()=>wLoad('grow').catch(()=>{}),5000))}catch(e){}},700)}catch(e){console.error('block340',e)}
+// 🌱 เครื่องใหม่ที่ยังไม่เคยเกิด: หน้าแรกเหลือปุ่ม "เกิดเลย" (w/newu.js) · ใส่คลาส+ซ่อนทันทีกันหน้าเต็มโผล่ก่อนไฟล์โหลด
+try{const c=LS.get('murim_coh',null),st=LS.get('murim_stats',{})||{};if((!c&&!(st.lives>0)&&!(LS.get('murim_graves',[])||[]).length)||(c&&c.d!=='old'&&!(c.n>0))){document.body.classList.add('nuNew');const st2=document.createElement('style');st2.id='nuEarly';st2.textContent='body.nuNew #title>:not(canvas):not(.big):not(#nuBox):not(#frTopR):not(#frTint){display:none!important}';document.head.appendChild(st2);setTimeout(()=>{if(!document.getElementById('nuBox'))document.body.classList.remove('nuNew')},4500)}}catch(e){}
+try{setTimeout(()=>{try{wLoad('grow').then(()=>wLoad('newu')).catch(()=>setTimeout(()=>wLoad('grow').then(()=>wLoad('newu')).catch(()=>{}),5000))}catch(e){}},700)}catch(e){console.error('block340',e)}
 // ============================================================
 // BLOCK 341: 💤 พักแอนิเมชันตกแต่งหน้าแรกเมื่อไม่แตะจอ 10 วิ (w/calm.js) — ทางเข้าเท่านั้น
 // ============================================================
