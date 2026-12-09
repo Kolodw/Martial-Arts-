@@ -237,13 +237,14 @@ EXT.hero=(o2,x,y,pose,arm)=>{const t=now(),el=t-C.aT,r={x,y};
   if(el<4500){if(C.act==='flee'){const d=(meX|0)<80?-1:1;r.x=x+d*Math.min(34,el/60);r.pose='walk'}else if(C.act==='bow'){r.y=y+1;o2.stance='cross'}else if(C.act==='refuse')o2.stance='cross';else if(C.act==='take')o2.stance='hilt';else if(C.act==='help')o2.stance='behind'}}catch(e){}
  return r};
 // ฤดูตามเนื้อเรื่อง (ปีนี้เท่านั้น)
-EXT.wx=w=>{try{const z=S.pxeWx;if(z&&z.a===(S.age|0)&&w!=='sky')return z.k}catch(e){}return null};
+EXT.wx=w=>{try{if(C.full)return'none';const z=S.pxeWx;if(z&&z.a===(S.age|0)&&w!=='sky')return z.k}catch(e){}return null};
 
 // =====================================================================
 // ค2. สถานที่ของเหตุการณ์ (sc.loc หรือ _pxe.loc(k,ms)) — วาดทับฉากประจำโลกแบบโปร่ง ไม่แทนฉากเดิม · ติดคุก (S._r20.pr) = คุกตลอดปี
 // =====================================================================
-function locNow(){try{if(S&&S._r20&&S._r20.pr>0)return'prison';const pc=S&&S._w5k&&S._w5k.cur;if(pc)return({ice:'p_ice',sea:'sea',cry:'p_cry',mech:'p_mech',gar:'p_gar'})[pc]||'';if(C.loc&&now()<C.loc.u)return C.loc.k}catch(e){}return''}
+function locNow(){try{if(S&&S._r20&&S._r20.pr>0)return'prison';const pc=S&&S._w5k&&S._w5k.cur;if(pc)return({ice:'p_ice',sea:'p_sea',cry:'p_cry',mech:'p_mech',gar:'p_gar'})[pc]||'';if(C.loc&&now()<C.loc.u)return C.loc.k}catch(e){}return''}
 function locDraw(nc,I,hx,gy,T){const k=locNow();if(!k)return;const W=I.OW,H=I.OH,t=(T|0);
+ if(C.full&&C.full===k){fullTop(nc,I,k,t);return}
  if(k==='prison'){box(nc,0,0,W,H,'#0c0c14',.45);for(let x=6;x<W;x+=16)box(nc,x,0,3,gy,'#3a3a46');box(nc,0,18,W,3,'#4a4a56');box(nc,0,gy-22,W,3,'#4a4a56');box(nc,cl(hx+40,4,W-30),gy-56,22,14,'#8a9ab8',.35);for(let x=0;x<3;x++)box(nc,cl(hx+44,4,W-30)+x*6,gy-56,2,14,'#3a3a46')}
  else if(k==='cave'){box(nc,0,0,W,H,'#08060a',.55);for(let i=0;i<W;i+=10){const h=8+((i*37)%17);box(nc,i,0,10,h,'#241c1a');box(nc,i,h,10,3,'#30262a')}[[cl(hx-60,4,W-8),gy-40],[cl(hx+56,4,W-8),gy-40]].forEach(([x,y])=>{box(nc,x,y,3,12,'#4a3420');const f=(t+x)%6<3;box(nc,x-1,y-5,5,5,f?'#ffb040':'#ff7a20');box(nc,x,y-8,3,3,'#ffd070',f?.9:.5);box(nc,x-10,y-14,23,22,'#ff9a30',.08)})}
  else if(k==='court'){box(nc,0,0,W,gy,'#1a0e0e',.3);for(const x of [cl(hx-90,0,W),cl(hx-50,0,W),cl(hx+44,0,W),cl(hx+84,0,W)]){if(x>W-10)continue;box(nc,x,14,8,gy-14,'#7a2a22');box(nc,x-2,12,12,4,'#c8a040');box(nc,x-2,gy-4,12,4,'#c8a040')}box(nc,cl(hx-30,0,W),gy-2,60,3,'#8a1a1a');box(nc,0,8,W,4,'#5a1a14')}
@@ -251,7 +252,7 @@ function locDraw(nc,I,hx,gy,T){const k=locNow();if(!k)return;const W=I.OW,H=I.OH
  else if(k==='alley'){for(let i=0;i<4;i++){const y=gy-14-i*14,o=((t/3+i*40)|0)%(W+80)-80;box(nc,o,y,120,8,'#c8ccd0',.16);box(nc,o-W/2,y+4,90,6,'#c8ccd0',.12)}const lx=cl(hx+58,4,W-10);box(nc,lx,gy-46,2,46,'#2a2a30');box(nc,lx-3,gy-50,8,5,'#3a3a40');box(nc,lx-1,gy-46,4,3,'#ffd890');box(nc,lx-14,gy-56,30,30,'#ffd890',.07)}
  else if(k==='shelter'){for(let y=gy-48;y<gy;y+=8){box(nc,0,y,W,6,'#4a3a2a',.55);box(nc,0,y+6,W,2,'#2a1e14',.55)}for(const x of [cl(hx-70,0,W-20),cl(hx+50,0,W-20)]){box(nc,x,gy-14,18,14,'#6a5032');box(nc,x,gy-14,18,2,'#8a6a42');box(nc,x+8,gy-14,2,14,'#4a3420')}}
  else if(k==='heaven'){box(nc,0,0,W,gy,'#fff2c8',.12);for(let i=0;i<6;i++){const cx=((i*71+t/4)|0)%(W+40)-20,cy=10+((i*23)%30);box(nc,cx,cy,26,5,'#ffffff',.55);box(nc,cx+5,cy-3,14,4,'#ffffff',.55)}const gx=cl(hx-34,4,W-72);box(nc,gx,gy-50,6,50,'#c84a2a');box(nc,gx+62,gy-50,6,50,'#c84a2a');box(nc,gx-6,gy-54,80,5,'#d8a030');box(nc,gx-2,gy-46,72,3,'#c84a2a')}
- else if(k==='sea'){const by=gy-10;for(let r=0;r<4;r++){const y=by+r*4,o=((t/2+r*9)|0)%12;for(let x=-12+o;x<W;x+=12)box(nc,x,y,7,2,r%2?'#3a6aa0':'#5a8ac8',.85)}box(nc,0,by-2,W,2,'#8ab8e8',.5)}
+ else if(k==='sea'||k==='p_sea'){const by=gy-10;for(let r=0;r<4;r++){const y=by+r*4,o=((t/2+r*9)|0)%12;for(let x=-12+o;x<W;x+=12)box(nc,x,y,7,2,r%2?'#3a6aa0':'#5a8ac8',.85)}box(nc,0,by-2,W,2,'#8ab8e8',.5)}
  else if(k==='space'){box(nc,0,0,W,H,'#02030a',.78);for(let i=0;i<40;i++){const sx=(i*67)%W,sy=(i*41)%(gy-4);box(nc,sx,sy,1,1,((t>>2)+i)%9?'#c8d4ff':'#ffffff')}const px=cl(hx-120,4,W-60),py=gy-34;for(let r=0;r<12;r++){const w2=Math.round(Math.sqrt(144-(r-6)*(r-6))*3);box(nc,px+30-w2,py+r*3,w2*2,3,r<4?'#3a7ac8':r<9?'#2a5a9a':'#1a3a6a')}box(nc,px+18,py+8,14,5,'#4aa05a',.8);box(nc,0,gy-1,W,2,'#1a2030')}
  else if(k==='waste'){box(nc,0,0,W,gy,'#a0502a',.22);for(let x=0;x<W;x+=14){const h=6+((x*31)%22);box(nc,x,gy-h-6,10,h,'#3a2a24',.8);if((x*7)%3===0)box(nc,x+3,gy-h-10,3,4,'#3a2a24',.8)}for(let i=0;i<10;i++){const dx=((i*53+t)%(W+20))-10,dy=gy-8-((i*13)%40);box(nc,dx,dy,2,1,'#d8a070',.6)}box(nc,0,gy-4,W,4,'#6a4028',.5)}
  else if(k==='p_ice'){box(nc,0,0,W,gy,'#a8d0f0',.22);for(let x=0;x<W;x+=22){const h=5+((x*17)%9);box(nc,x,gy-h,18,h,'#e8f4ff',.85)}for(let x=8;x<W;x+=30)box(nc,x,0,3,6+((x*11)%8),'#d8ecff',.8);const lx=cl(hx+60,4,W-10);box(nc,lx,gy-30,2,30,'#5a6a7a');box(nc,lx-2,gy-34,6,4,(t%10<5)?'#fff8a0':'#506070')}
@@ -259,6 +260,123 @@ function locDraw(nc,I,hx,gy,T){const k=locNow();if(!k)return;const W=I.OW,H=I.OH
  else if(k==='p_mech'){box(nc,0,0,W,H,'#2a2e34',.35);for(let x=0;x<W;x+=34){box(nc,x,gy-40,14,40,'#3a4048',.85);box(nc,x+3,gy-34,8,4,((t>>3)+x)%5?'#1a2028':'#ff5040',.9);box(nc,x+14,gy-22,20,3,'#4a5058',.85)}box(nc,0,gy-44,W,2,'#4a5058',.6)}
  else if(k==='p_gar'){box(nc,0,0,W,gy,'#3aa050',.14);for(const sx of [0,W-18]){for(let y=0;y<gy;y+=6)box(nc,sx+((y*7)%6),y,12,5,(y/6)%2?'#2a7a3a':'#3a9a4a',.85)}for(let i=0;i<12;i++){const fx=(i*47)%W,fy=gy-10-((i*29+(t>>1))%60);box(nc,fx,fy,2,2,'#d0ffa0',.7)}}
  else if(k==='lab'){box(nc,0,0,W,H,'#0a1a14',.35);for(const x of [cl(hx-80,0,W-14),cl(hx+60,0,W-14)]){box(nc,x,gy-44,12,44,'#2a3a3a');box(nc,x+2,gy-40,8,34,'#40c890',.45);const b=(t+x)%14;box(nc,x+4,gy-10-b*2,2,2,'#b0ffd8',.8)}box(nc,0,gy-50,W,1,'#3a5a50')}}
+// =====================================================================
+// ค3. ฉากเต็มจอของสถานที่นอกโลก (ทะลุฟ้า: อวกาศ · ยาน · นอกกำแพง · ดาว 5 ดวง)
+//     วาดแทนฉากเมืองทั้งฉากลงผืนต้นฉบับ (หน่วยฉาก 160×56 · พื้น y=47) แล้ววาดตัวละครกลับเข้าไป
+//     ชั้นบน (locDraw) เติมแค่ส่วนฟ้าที่ยื่นเกินผืน + ประกายที่ไม่ผ่านชุดสี
+// =====================================================================
+const FULL={space:1,ship:1,waste:1,p_ice:1,p_sea:1,p_cry:1,p_mech:1,p_gar:1};
+const FULL_NO={death:1,cradle:1,birth:1,wedding:1};
+const FTOP={space:'#04041a',ship:'#141a28',waste:'#3a1c14',p_ice:'#0a1a3a',p_sea:'#1a1040',p_cry:'#120824',p_mech:'#2a1a14',p_gar:'#0a2a2a'};
+const fA=(a,fn)=>{const o=g.globalAlpha;g.globalAlpha=a;try{fn()}finally{g.globalAlpha=o}};
+// ไล่สีเป็นแถบ + แถวรอยต่อแบบดิเธอร์
+function fBand(y0,y1,cs){const n=cs.length,h=(y1-y0)/n;for(let i=0;i<n;i++)P(0,y0+i*h,SW,h+1,cs[i]);for(let i=1;i<n;i++){const y=Math.round(y0+i*h)-1;for(let x=i&1;x<SW;x+=2)P(x,y,1,1,cs[i])}}
+// วงกลมแบบแถว (cf(dy) คืนสีของแถว) · clipY = ไม่วาดต่ำกว่าเส้นนี้
+function fDisc(cx,cy,r,cf,clipY){for(let dy=-r;dy<=r;dy++){const y=cy+dy;if(clipY!=null&&y>=clipY)break;const w=Math.round(Math.sqrt(r*r-dy*dy));if(w<=0)continue;P(cx-w,y,w*2,1,typeof cf==='function'?cf(dy,w):cf)}}
+function fStars(n,seed,ymax,f,cols){for(let i=0;i<n;i++){const x=(srand(seed+i)*SW)|0,y=(srand(seed+i*3+1)*ymax)|0,tw=((f>>1)+i*5)%23;if(tw===0)continue;P(x,y,i%11===0?1.5:.5,i%11===0?1.5:.5,(cols||['#c8d4ff','#ffffff','#ffe8c0'])[i%3])}}
+// ผลึกทรงแหลม: ซีกซ้ายสว่าง ซีกขวาเงา ขอบไฮไลต์
+function fCrys(x,base,h,w,c1,c2,c3){for(let i=0;i<h;i++){const ww=Math.max(.5,w*Math.min(1,(i+1)/(h*.45)));const y=base-h+i;P(x-ww,y,ww,1,c1);P(x,y,ww,1,c2)}P(x-.5,base-h,.5,h*.6,c3)}
+// เนบิวลา: จุดดิเธอร์หนาแน่นตรงกลาง จางออกขอบ (ไม่ใช้ alpha เพราะผ่านชุดสีแล้วเป็นวงทึบ)
+function fNeb(cx,cy,r,c,sd){for(let y=-r;y<=r;y++)for(let x=-r*1.6;x<=r*1.6;x++){const d=Math.sqrt((x/1.6)*(x/1.6)+y*y)/r;if(d>1)continue;const n=srand(sd*97+(cx+x)*13+(cy+y)*7);if(n>1.1-d*1.05&&((x+y)&1)===0)continue;if(n<d*.9)continue;P(cx+x,cy+y,1,1,c)}}
+const FSC={
+ space(f){fBand(0,48,['#04041a','#080828','#100e38','#1a1244','#24164e']);
+  fNeb(42,18,16,'#2e1c5a',3);fNeb(58,12,10,'#1c2e66',5);fNeb(30,24,8,'#4a1c4e',7);fNeb(44,17,6,'#5a3a8a',9);
+  fStars(80,11,46,f);
+  // ดาวเคราะห์มีวงแหวน
+  const cx=124,cy=16,r=11;P(cx-19,cy+1,38,1,'#a88a5a');fDisc(cx,cy,r,(dy,w)=>dy<-6?'#f0c890':dy<-2?'#d8a060':dy<3?'#e8b878':dy<7?'#b87a48':'#8a5a38');
+  for(let dy=-r;dy<=r;dy++){const w=Math.round(Math.sqrt(r*r-dy*dy));P(cx+w-3,cy+dy,3,1,'#5a3a2a')}P(cx-19,cy+2,38,1,'#d8c098');P(cx-21,cy+3,6,1,'#a88a5a');P(cx+15,cy+3,6,1,'#a88a5a');
+  fDisc(26,9,3,(dy)=>dy<0?'#c8c8d8':'#8a8a9a');P(26,8,1,1,'#6a6a7a');
+  if(f%70<8){const k=f%70;for(let i=0;i<6;i++)P(70+k*6-i*2,6+k*2-i*.7,1,.5,i?'#a8c8ff':'#ffffff')}
+  // ดาดฟ้าสถานี
+  P(0,47,SW,9,'#262c40');P(0,47,SW,1,'#6a7a9a');P(0,48,SW,.5,'#3a4460');for(let x=8;x<SW;x+=18)P(x,48,.5,8,'#1a1e2e');
+  const gl=(f>>2)%2?'#40d8ff':'#2aa0d0';P(0,51,SW,.5,gl);
+  for(let x=6;x<SW;x+=22){P(x,38,1,9,'#5a6a88');P(x,38,1,.5,'#a8b8d8')}P(0,38,SW,1,'#6a7898');P(0,41,SW,.5,'#4a5670')},
+ ship(f){P(0,0,SW,56,'#141a28');P(0,0,SW,6,'#1e2638');for(let x=10;x<SW;x+=24)P(x,4,10,1,(f>>3)%2&&x===58?'#6a8ab0':'#a8d8ff');
+  P(12,8,136,31,'#3a4660');P(14,10,132,27,'#02040e');
+  // ดาวพุ่ง (ยานกำลังแล่น)
+  for(let i=0;i<34;i++){const sp=.6+srand(i+7)*2.4,len=2+sp*2.5,y=10+((srand(i+3)*26)|0),x=14+(((srand(i)*132-f*sp)%132)+132)%132;P(x,y,Math.min(len,146-x),.5,i%6?'#c8d8ff':'#ffe8a0')}
+  fDisc(80,58,26,(dy)=>dy<-23?'#8ac8ff':dy<-20?'#3a7ac8':'#2a5aa8',37);fA(.8,()=>{P(64,33,10,2,'#4aa05a');P(90,34,8,2,'#4aa05a')});
+  P(58,10,2,27,'#3a4660');P(102,10,2,27,'#3a4660');P(14,10,132,.5,'#5a6a88');
+  // คอนโซล
+  P(2,38,30,9,'#2a3448');P(2,38,30,1,'#4a5a78');for(let i=0;i<4;i++)P(5+i*6,41,4,2,['#40d8a0','#2a6a8a','#40d8a0','#2a6a8a'][(i+(f>>3))%4]);P(5,44,2,1,(f>>2)%2?'#ff5040':'#5a2020');P(9,44,2,1,'#ffd040');
+  P(128,38,30,9,'#2a3448');P(128,38,30,1,'#4a5a78');fDisc(143,42,3,'#0a2a20');const a=f*.25;P(143+Math.cos(a)*2.5,42+Math.sin(a)*2.5,1,1,'#40ff90');P(143,42,.5,.5,'#40ff90');
+  P(0,47,SW,9,'#1a2030');P(0,47,SW,.5,'#3a4a68');for(let x=0;x<SW;x+=12)P(x,47,.5,9,'#242c40');P(0,52,SW,.5,'#242c40');P(40,49,80,.5,(f>>2)%2?'#2a8ac8':'#1a5a88')},
+ waste(f){fBand(0,40,['#3a1c14','#552818','#743620','#94482a','#b06436']);
+  fDisc(40,15,7,'#b8683c');fDisc(40,15,5,'#f4d0a0');P(37,13,2,1,'#fff0d0');
+  const sk=(x0,c,hs,seed)=>{for(let x=x0,i=0;x<SW+10;i++){const w=7+((srand(seed+i)*9)|0),h=hs[0]+((srand(seed+i*2)*hs[1])|0);P(x,40-h,w,h,c);if(srand(seed+i*5)>.5)P(x+w-3,40-h-2,2,2,c);if(srand(seed+i*7)>.6)P(x+2,40-h,2,3,'#b06436');x+=w+1+((srand(seed+i*3)*4)|0)}};
+  sk(-4,'#5a3024',[10,14],31);sk(2,'#3a1e18',[6,10],57);
+  for(let i=0;i<3;i++){const y=26+i*6,o=((f*.6+i*50)%(SW+60))-60;fA(.18,()=>P(o,y,70,3,'#d8a070'))}
+  P(0,40,SW,16,'#6a3e24');fBand(42,56,['#6a3e24','#5a3420','#4a2a1a']);P(0,40,SW,.5,'#8a5432');
+  [[18,44,10],[60,50,14],[104,45,8],[140,52,12]].forEach(([x,y,w])=>{P(x,y,w,.5,'#3a2214');P(x+w,y,.5,2,'#3a2214')});
+  [[8,46],[34,45],[148,46]].forEach(([x,y])=>{P(x,y-2,5,3,'#4a3028');P(x+1,y-3,3,1,'#5a3a2e')});
+  P(116,41,18,5,'#5a3a2a');P(119,38,10,3,'#4a2e22');P(121,39,6,2,'#2a1a14');P(118,46,3,2,'#1a1210');P(129,46,3,2,'#1a1210');P(116,43,18,.5,'#8a5432');
+  P(96,30,1,17,'#4a3028');P(92,30,9,4,'#4a6a5a');P(93,31,7,1,'#7a9a8a');
+  for(let i=0;i<16;i++){const x=(srand(i+90)*SW+f*(.8+srand(i)*.8))%SW,y=20+srand(i+40)*28;P(x,y,1,.5,'#e8b080')}},
+ p_ice(f){fBand(0,42,['#070c2c','#0c1646','#142262','#20327e','#34489a','#5a70b8']);fStars(30,21,18,f,['#e8f4ff','#ffffff','#c8e0ff']);
+  const ay=x=>7+Math.sin(x*.06+f*.12)*3+Math.sin(x*.15)*1.2;fA(.32,()=>{for(let x=0;x<SW;x+=2)P(x,ay(x),2,5,'#40f0a0')});fA(.22,()=>{for(let x=0;x<SW;x+=2)P(x,ay(x)+5,2,3,'#a070ff')});
+  fDisc(132,8,4,(dy)=>dy<-1?'#ffffff':'#d8e4f8');P(133,7,1,1,'#b8c8e0');fDisc(114,5,2,'#c8d8f0');
+  const mt=(x,w,h,c,s)=>{for(let i=0;i<h;i++){const ww=w*(i+1)/h;P(x-ww/2,42-h+i,ww,1,c);if(i<h*.35)P(x-ww/2,42-h+i,ww*.55,1,s)}};
+  mt(20,46,18,'#5a6cb0','#e8f4ff');mt(64,60,24,'#43549c','#f4faff');mt(112,50,20,'#5a6cb0','#e8f4ff');mt(150,40,15,'#43549c','#e8f4ff');
+  P(0,42,SW,14,'#cfe4f6');P(0,42,SW,1,'#f4faff');P(0,47,SW,.5,'#b8d4ec');[[10,50,20],[70,53,30],[120,49,24]].forEach(([x,y,w])=>P(x,y,w,1,'#a8c8e4'));
+  [[16,9],[22,13],[28,8],[134,11],[141,15],[147,9]].forEach(([x,h])=>fCrys(x,47,h,2,'#bfe8ff','#7ab8e0','#ffffff'));
+  P(104,30,1,17,'#5a6a7a');P(102,28,5,2,'#3a4a5a');const on=f%10<5;P(103,27,3,1,on?'#fff8a0':'#506070');if(on)fA(.25,()=>fDisc(104.5,27.5,4,'#fff8a0'));
+  for(let i=0;i<34;i++){const x=(srand(i+200)*SW+f*.25+Math.sin(f*.1+i)*2)%SW,y=(srand(i+300)*56+f*(.4+srand(i)*.5))%47;P(x,y,.5,.5,'#ffffff')}},
+ p_sea(f){fBand(0,32,['#140c36','#2a1450','#4a1c62','#7a2a6a','#b04460','#e07850']);fStars(18,41,12,f);
+  fDisc(50,32,20,(dy)=>dy<-16?'#f8dcb8':dy<-11?'#f0c8a0':dy<-6?'#d8a888':'#e8bc98',32);fA(.3,()=>fDisc(50,32,23,'#ffb080',32));fA(.35,()=>{P(36,20,28,1,'#c8907a');P(32,25,36,1,'#c8907a')});
+  fDisc(130,8,2,'#f0e0ff');fDisc(140,13,1.5,'#d8c8f0');
+  fBand(32,56,['#24306a','#1e3c78','#1a4a86','#1a5490']);P(0,32,SW,.5,'#f0a070');
+  for(let r=0;r<8;r++){const y=33+r*3,sp=.4+r*.15,o=(f*sp+r*7)%14;for(let x=-14+o;x<SW;x+=14)P(x,y,4+r*.6,.5,r%2?'#5a8ac8':'#8ab8f0')}
+  for(let y=33;y<46;y+=2)if((y+(f>>1))%3)P(46+Math.sin(y+f*.3)*2,y,8-(y-33)*.3,.5,'#f0b080');
+  const fx=((f*.5)%240)-40;if(fx>0&&fx<SW){P(fx,38,6,2,'#1a2440');P(fx+2,36,2,2,'#1a2440');P(fx+6,39,3,.5,'#8ab8f0')}
+  P(36,47,88,3,'#4a5468');P(36,47,88,.5,'#8a98b0');P(36,50,88,.5,'#2a3040');for(const x of [42,80,116]){P(x,50,2,6,'#3a4254');P(x,52+((f>>2)%2)*.5,4,.5,'#8ab8f0')}
+  for(let x=40;x<124;x+=14)P(x,48,1,.5,(f>>2)%2?'#40d8ff':'#2a8ac8')},
+ p_cry(f){fBand(0,44,['#0e061e','#180a30','#241044','#341858','#4a2470']);fStars(36,61,26,f,['#f4e0ff','#ffffff','#d8b8ff']);
+  fA(.3,()=>fDisc(30,11,9,'#f0a0e0'));fDisc(30,11,6,(dy)=>dy<0?'#f8d0f4':'#e0b0e8');P(28,10,2,1,'#c890d0');
+  for(let i=0;i<10;i++){const x=8+i*16+((srand(i+5)*6)|0);fCrys(x,44,6+((srand(i)*10)|0),2.5,'#3a2060','#2a1648','#5a3a88')}
+  P(0,44,SW,12,'#3a1e58');P(0,44,SW,1,'#6a3a98');P(0,47,SW,9,'#2e1848');
+  [[14,30,6],[128,34,7],[100,18,4],[44,14,3.5],[148,12,3],[30,9,2.5],[84,8,2.5]].forEach(([x,h,w],i)=>{fCrys(x,47,h,w,'#c890f0','#8a50c8','#f4e0ff');const tw=((f>>1)+i*4)%12;if(tw<3){P(x-1,47-h-2,2,.5,'#ffffff');P(x-.25,47-h-3,.5,2,'#ffffff')}});
+  fA(.25,()=>{P(6,47,22,1,'#e0a8ff');P(118,47,22,1,'#e0a8ff')});
+  [[60,52],[70,50],[90,53],[108,51]].forEach(([x,y])=>{P(x,y,1.5,1,'#b07ae0');P(x+.5,y-1,.5,1,'#e0c0ff')});
+  for(let i=0;i<14;i++){const x=srand(i+500)*SW,y=46-((srand(i+520)*44+f*(.3+srand(i)*.3))%44);P(x,y,.5,.5,i%2?'#f4e0ff':'#c890f0')}},
+ p_mech(f){fBand(0,36,['#24160f','#3a2214','#56301a','#78421e','#9a5626']);
+  fA(.35,()=>fDisc(118,12,7,'#ffb050'));fDisc(118,12,4,'#ffd090');
+  const fac=[[0,18,20],[22,26,12],[40,14,28],[70,22,18],[96,30,10],[110,18,22],[138,22,16]];
+  fac.forEach(([x,w,h])=>{P(x,36-h,w,h,'#1e1a1e');for(let i=2;i<w-2;i+=5)P(x+i,38-h+2,2,1,((f>>3)+i+x)%7?'#3a2a22':'#ffb040')});
+  [[10,34],[52,30],[116,32]].forEach(([x,h],i)=>{P(x,36-h,3,h,'#2a2428');P(x-.5,36-h,4,1,'#3a3438');P(x+1,36-h-1,1,1,(f+i*3)%8<4?'#ff3a30':'#5a1a18');for(let k=0;k<4;k++){const t=((f*.5+k*9+i*5)%36),r=1+t*.12;fA(.45-t*.011,()=>fDisc(x+1.5+t*.5,36-h-2-t*.5,r,'#6a5a58'))}});
+  const gx=136,gy=22,gr=9,a0=f*.05;fA(.9,()=>{fDisc(gx,gy,gr,'#3a3438');for(let i=0;i<10;i++){const a=a0+i*Math.PI/5;P(gx+Math.cos(a)*(gr+1)-1,gy+Math.sin(a)*(gr+1)-1,2,2,'#3a3438')}fDisc(gx,gy,3,'#1e1a1e');P(gx-.5,gy-.5,1,1,'#5a5458')});
+  P(0,30,SW,2,'#5a5048');P(0,30,SW,.5,'#8a7a68');for(let x=12;x<SW;x+=26)P(x,29.5,2,3,'#6a5e52');
+  P(0,36,SW,11,'#2a2428');for(let x=4;x<SW;x+=20){P(x,38,12,8,'#34302e');P(x+2,40,8,1,'#4a4440');P(x+5,42,2,2,((f>>2)+x)%6?'#3a3a40':'#40ff90')}
+  P(0,47,SW,4,'#2a2a30');for(let x=-((f*1.5)%8);x<SW;x+=8)P(x,47,4,4,'#3e3e46');P(0,47,SW,.5,'#6a6a72');P(0,51,SW,5,'#1a1a20');
+  for(let x=-((f*.5)%8);x<SW;x+=8){P(x,52,4,1.5,'#e8c020');P(x+4,52,4,1.5,'#1a1a1a')}
+  if(f%30<3){const sx=70+(f%30)*6;for(let i=0;i<4;i++)P(sx+i,40-i*1.5,.5,.5,'#ffe060')}},
+ p_gar(f){fBand(0,44,['#06201e','#0c302a','#144236','#1e5842','#2e6e4e']);fStars(14,71,14,f,['#e8fff0','#ffffff','#d0ffd8']);
+  fDisc(124,10,5,(dy)=>dy<0?'#f0ffd8':'#d0e8b8');fDisc(110,6,2,'#c8f0e0');
+  for(let x=0;x<SW;x+=3){const h=4+((srand(x+700)*6)|0);P(x,44-h,3,h,'#1e4e36')}
+  const mush=(x,h,r,cap,dot,glow)=>{P(x-1.5,47-h,3,h,'#d8ccb0');P(x-1.5,47-h,1,h,'#f0e8d0');fDisc(x,47-h,r,(dy)=>dy<-r*.4?cap[0]:cap[1],47-h+1);fA(.35,()=>P(x-r+1,47-h+1,r*2-2,1.5,glow));P(x-r*.5,47-h-r*.6,1.5,1,dot);P(x+r*.3,47-h-r*.4,1,1,dot)};
+  mush(18,22,9,['#e05a9a','#b03a7a'],'#ffe0f0','#ff8ad0');mush(138,28,11,['#3ac8b8','#2a9a8a'],'#e0fff8','#80ffe8');mush(44,10,5,['#f0a040','#c07a2a'],'#fff0c8','#ffd080');mush(112,13,6,['#a070e0','#7a4ac0'],'#f0e0ff','#d0a8ff');
+  for(const vx of [4,30,70,96,154]){const L=8+((srand(vx)*14)|0);for(let y=0;y<L;y++)P(vx+Math.sin(y*.5+f*.08)*.8,y,1,1,y%3?'#2a8a4a':'#3aa05a');P(vx-.5,L,2,1.5,vx%2?'#ff8ad0':'#f0e060')}
+  P(0,47,SW,9,'#1e6a32');P(0,47,SW,1,'#3a9a4a');P(0,51,SW,5,'#18582a');
+  for(let x=2;x<SW;x+=5){const h=1+((srand(x+40)*2.5)|0);P(x,47-h,1,h,'#4ab05a')}
+  [[8,'#f0e060'],[56,'#ff8ad0'],[76,'#80ffe8'],[100,'#f0e060'],[150,'#ff8ad0']].forEach(([x,c])=>{P(x,45,.5,2,'#3a9a4a');P(x-.5,44.5,1.5,1,c)});
+  for(let i=0;i<20;i++){const x=(srand(i+800)*SW+Math.sin(f*.07+i)*3)%SW,y=46-((srand(i+820)*44+f*(.2+srand(i)*.3))%44);P(x,y,.5,.5,i%3?'#d0ffa0':'#ffe0f8')}}
+};
+function fullHost(ctx,type){C.full='';const k=locNow();if(!FULL[k]||FULL_NO[type]||!FSC[k])return false;
+ const ps=ctx.canvas.width/SW,f=frame|0,me=curMe,mx=cl(Math.round(meX||76),18,142),Y=47;
+ ctx.setTransform(ps,0,0,ps,0,0);g=ctx;PS=ps;ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;
+ FSC[k](f);C.full=k;
+ if(!me)return false;
+ if(type==='fight'){person(56,Y,me,'stand');const d=sceneEvt&&sceneEvt.data;
+  if(d&&d.beast){const eb=d.beast,es=eb.k==='bird'||eb.k==='bug'?1.05:1.2;try{bFlip(()=>drawBeast(g,eb,Math.round(98-16*es),Math.round(Y-22*es),es,frame),98)}catch(e){}}
+  else person(96,Y,(d&&d.en)||{age:30,g:'ชาย',skin:'#c8a888',hair:'#111',robe:'#2a2a2a',belt:'#a01020',sword:true},'stand')}
+ else{person(mx,Y,me,type==='road'&&f%8<4?'walk':'stand');try{if(typeof petSprite==='function')petSprite(mx+12,Y)}catch(e){}}
+ return false}
+EXT.host.unshift(fullHost);
+// ส่วนฟ้าที่ยื่นเกินผืนต้นฉบับ (จอสูง) + ประกายสว่างที่ไม่ผ่านชุดสี
+function fullTop(nc,I,k,t){const W=I.OW,top=Math.max(0,Math.round(I.top||0));if(top>0){box(nc,0,0,W,top,FTOP[k]||'#000');if(k!=='ship'&&k!=='waste'&&k!=='p_mech')for(let i=0;i<Math.min(60,top);i++){const x=(i*67+13)%W,y=(i*29)%top;if(((t>>2)+i)%9)box(nc,x,y,1,1,'#c8d4ff',.8)}}
+ const sx=x=>x*2-I.x0,sy=y=>y*2+I.oy;
+ if(k==='space'&&((t>>2)%5)===0)box(nc,sx(26)-1,sy(9)-1,2,2,'#ffffff',.6);
+ if(k==='p_ice'){const on=(t%10)<5;if(on)box(nc,sx(103)-3,sy(27)-3,12,8,'#fff8a0',.12)}
+ if(k==='p_cry')for(const [x,h] of [[14,30],[128,34]])if(((t>>1)+x)%12<3)box(nc,sx(x)-1,sy(47-h)-4,2,2,'#ffffff',.9)}
 // =====================================================================
 // ค. ร่องรอยสถานที่ · หลุมศพ
 // =====================================================================

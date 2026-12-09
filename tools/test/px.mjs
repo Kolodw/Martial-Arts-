@@ -19,4 +19,14 @@ for (const [t, k] of [['ห้องขังสี่สิบคน', 'prison'
   ok((P._pxi.infer(t, {}).sc.loc || '') === k, `สถานที่ "${t}" ควรเป็น ${k || 'ไม่มี'}`);
 const pxe = fs.readFileSync(path.join(root, 'w/pxe.js'), 'utf8');
 for (const k of ['prison', 'cave', 'court', 'ship', 'alley', 'shelter', 'heaven', 'sea', 'lab', 'space', 'waste', 'p_ice', 'p_cry', 'p_mech', 'p_gar']) ok(pxe.includes(`k==='${k}'`), `pxe.js ต้องวาดสถานที่ ${k}`);
+// ฉากเต็มจอ: ทุกสถานที่ใน FULL ต้องมีตัววาด · ดาวที่เดินทางไปได้ต้องชี้ไปฉากเต็มจอ · ตัววาดต้องเกาะก่อนตัววาดคนรอบตัว
+{const full = (pxe.match(/const FULL=\{([^}]*)\}/) || [, ''])[1].split(',').map(x => x.split(':')[0].trim()).filter(Boolean);
+ const fsc = pxe.slice(pxe.indexOf('const FSC={'), pxe.indexOf('function fullHost'));
+ ok(full.length >= 8, 'ต้องมีฉากเต็มจออย่างน้อย 8 แบบ');
+ for (const k of full) ok(new RegExp(`\\n ${k}\\(f\\)\\{`).test(fsc), `ฉากเต็มจอ ${k} ต้องมีตัววาดใน FSC`);
+ const m = pxe.match(/\(\{ice:'([^']+)',sea:'([^']+)',cry:'([^']+)',mech:'([^']+)',gar:'([^']+)'\}\)/);
+ ok(m && m.slice(1).every(k => full.includes(k)), 'ดาวทั้ง 5 ดวงต้องเป็นฉากเต็มจอ');
+ ok(/EXT\.host\.unshift\(fullHost\)/.test(pxe), 'ฉากเต็มจอต้องวาดก่อนคนรอบตัว (unshift)');
+ ok(/if\(C\.full\)return'none'/.test(pxe), 'ฉากเต็มจอต้องปิดหิมะ/ฝนของโลก');
+ ok(!/requestAnimationFrame/.test(fsc), 'ฉากเต็มจอห้ามวนเฟรมเอง');}
 console.log(fail ? `❌ ตัวเดาภาพไม่ผ่าน ${fail}/${n}` : `✅ ตัวเดาภาพ ${n} ข้อผ่าน`); process.exit(fail ? 1 : 0);
