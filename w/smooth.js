@@ -25,7 +25,7 @@ try{const dW=Object.getOwnPropertyDescriptor(window,'innerWidth')||Object.getOwn
  if(dW&&dW.get&&dH&&dH.get&&String(localStorage.getItem('murim_vpc'))!=='0'){let w=dW.get.call(window),h=dH.get.call(window);const re=()=>{w=dW.get.call(window);h=dH.get.call(window)};
   Object.defineProperty(window,'innerWidth',{configurable:true,enumerable:true,get(){return w},set(v){}});Object.defineProperty(window,'innerHeight',{configurable:true,enumerable:true,get(){return h},set(v){}});
   addEventListener('resize',re,{capture:true,passive:true});addEventListener('orientationchange',re,{passive:true});
-  try{visualViewport&&visualViewport.addEventListener('resize',re,{passive:true})}catch(e){}addEventListener('pageshow',re);document.addEventListener('visibilitychange',re);setInterval(re,1000);window._vpRe=re}}catch(e){}
+  try{visualViewport&&visualViewport.addEventListener('resize',re,{passive:true})}catch(e){}addEventListener('pageshow',re);document.addEventListener("visibilitychange",re);window._vpRe=re}}catch(e){}
 window._smooth={attach,W};
 })()}catch(e){console.error('smooth',e)}
 try{wReady('smooth')}catch(e){}
