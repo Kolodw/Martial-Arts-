@@ -6,7 +6,7 @@
 // ============================================================
 try{(()=>{
 const css=document.createElement('style');css.id='stNewCss';css.textContent=`
-#modal:has(>.stWrap){background:#0e0b14!important;border-color:#6a5420!important}
+#modal.mkSt{background:#0e0b14!important;border-color:#6a5420!important}
 #modal .stWrap{background:radial-gradient(100% 55% at 50% 0%,#2a1c10,#0e0b14 62%);color:#f6efe2}
 #modal.mbHas>.stWrap{padding-top:44px}
 #modal .stWrap .stTop{display:flex;flex-direction:column;gap:0}

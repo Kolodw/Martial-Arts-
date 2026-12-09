@@ -33257,7 +33257,7 @@ try{const _hv=hvOk;hvOk=function(){try{if(S&&S.alive&&!(S.beastMode&&!S.beastMod
 // ============================================================
 try{(()=>{
 const css=document.createElement('style');css.textContent=`
-#modal:has(>.stWrap){background:#10121c!important;border-color:#c98a10!important;padding:5px!important}
+#modal.mkSt{background:#10121c!important;border-color:#c98a10!important;padding:5px!important}
 .stWrap{position:relative;border-radius:18px;padding:12px 12px 10px;background:radial-gradient(120% 55% at 50% -8%,#4a3208 0%,#1a1626 52%,#10121c 100%);color:#efe6d2;font-size:13px}
 .stWrap .xbtn{color:#ffe7a8}.stWrap .tag2{color:#c9bfa8}
 .stHd{position:relative;overflow:hidden;display:flex;align-items:center;gap:11px;margin:0 30px 10px 0}
@@ -34631,7 +34631,7 @@ try{(()=>{
 // - หน้าต่างตัวเลือกชิดล่าง สูงไม่เกิน ~52% ของจอ พื้นหลังไม่มืดทั้งจอ → อ่านบันทึกด้านบนได้ระหว่างเลือก
 // - แผงปุ่มควบคุมด้านล่างสูงไม่เกิน 38% ของจอ (เลื่อนในแผงได้) และบันทึกมีพื้นที่อย่างน้อย 30% ของจอเสมอ
 const st=document.createElement('style');st.textContent=`
-body.desk #mask.on:has(>#modal[data-k="choice"]){align-items:flex-end;padding-bottom:10px;background:linear-gradient(180deg,transparent 0,transparent 38%,rgba(0,0,0,.5) 100%)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.desk #mask#mask.on.mkChoice{align-items:flex-end;padding-bottom:10px;background:linear-gradient(180deg,transparent 0,transparent 38%,rgba(0,0,0,.5) 100%)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 body.desk #modal[data-k="choice"]{max-height:52vh!important;overflow-y:auto!important;width:min(760px,46vw)!important;box-shadow:0 -6px 40px rgba(0,0,0,.55)!important}
 body.desk #modal[data-k="choice"] .sumBox,body.desk #modal[data-k="choice"] [class*="ysum"]{max-height:12vh;overflow:auto}
 body.desk #deskC .ctrl{max-height:38vh;overflow-y:auto;overscroll-behavior:contain}
@@ -38572,7 +38572,7 @@ try{const s2=document.createElement('style');s2.textContent='@media (prefers-red
 try{(()=>{
 const st=document.createElement('style');st.textContent=`
 @media (min-width:1100px) and (max-width:1499px){body.desk #game.on{grid-template-columns:clamp(268px,22vw,340px) minmax(0,1fr) clamp(276px,22vw,320px);gap:14px}}
-body.desk.evDock #mask.on:has(>#modal[data-k="choice"]){pointer-events:none;background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0;display:block}
+body.desk.evDock #mask#mask.on.mkChoice{pointer-events:none;background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0;display:block}
 body.desk.evDock #modal[data-k="choice"]{pointer-events:auto;position:fixed!important;left:var(--evL)!important;top:var(--evT)!important;width:var(--evW)!important;max-width:none!important;max-height:var(--evH)!important;margin:0!important;overflow-y:auto!important;overscroll-behavior:contain;box-shadow:0 8px 34px rgba(0,0,0,.6),0 0 0 2px #e8b83a88!important;transform:none!important;animation:evIn .22s ease-out}
 body.desk.evDock #modal[data-k="choice"] h3{font-size:1.15em;line-height:1.35}
 body.desk.evDock #modal[data-k="choice"] .chtop{flex-wrap:wrap;gap:4px 10px}
@@ -40582,8 +40582,8 @@ html body.desk #focus>.fc small{display:none}
 html body.desk #islCards,html body.desk.dkG #islCards,html body.desk.tsOn #islCards{left:auto!important;bottom:auto!important;right:24px!important;top:72px!important;transform:none!important;align-items:flex-end;max-width:320px}
 html body.desk #islCards>.islCard:nth-child(n+4){display:none}
 /* ---------- ตัวเลือกเหตุการณ์: กลางจอ · ตัวเลือก 2 คอลัมน์ ---------- */
-html body.desk #mask.on:has(>#modal[data-k="choice"]),html body.desk.evDock #mask.on:has(>#modal[data-k="choice"]){display:flex!important;align-items:center!important;justify-content:center!important;padding:24px!important;background:rgba(7,6,13,.55)!important}
-html body.desk.evDock #mask.on:has(>#modal[data-k="choice"]){pointer-events:none}
+html body.desk #mask#mask.on.mkChoice,html body.desk.evDock #mask#mask.on.mkChoice{display:flex!important;align-items:center!important;justify-content:center!important;padding:24px!important;background:rgba(7,6,13,.55)!important}
+html body.desk.evDock #mask#mask.on.mkChoice{pointer-events:none}
 html body.desk #modal[data-k="choice"],html body.desk.evDock #modal[data-k="choice"]{position:relative!important;left:auto!important;top:auto!important;width:min(760px,calc(100vw - 80px))!important;max-width:none!important;max-height:86vh!important;margin:0!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;align-content:start;animation:pop .2s!important}
 html body.desk #modal[data-k="choice"]>*:not(.opt){grid-column:1/-1}
 html body.desk #modal[data-k="choice"]>.opt{margin:5px 0!important;min-height:64px;text-align:left}
@@ -41029,7 +41029,7 @@ try{(()=>{
 const mq=matchMedia('(max-width:700px)');
 const want=()=>mq.matches&&!LS.get('murim_uxold',0);
 const css=document.createElement('style');css.textContent=`
-html body.ux2.ux2.ux2.ux2 #game>.box.top{position:relative!important;padding-bottom:30px!important}html body.ux2.ux2.ux2.ux2 #game.uxS>.box.top{padding-bottom:6px!important}html body.ux2.ux2.ux2.ux2 #game.uxS>.box.top:has(#uxRw.on){padding-bottom:28px!important}
+html body.ux2.ux2.ux2.ux2 #game>.box.top{position:relative!important;padding-bottom:30px!important}html body.ux2.ux2.ux2.ux2 #game.uxS>.box.top{padding-bottom:6px!important}html body.ux2.ux2.ux2.ux2 #game#game.uxS.mkUxRw>.box.top{padding-bottom:28px!important}
 body.ux2 #islDock{display:none!important}
 html body.ux2.ux2.ux2 #game>#goalBox,html body.ux2.ux2.ux2 #game>#rvBar,html body.ux2.ux2.ux2 #game>#goalBox~#rvBar,html body.ux2.ux2.ux2 #game>#goalBox+#rvBar{display:none!important}
 body.ux2 #uxGoal{position:absolute;left:10px;right:100px;bottom:5px;font-size:11.5px;line-height:22px;color:var(--mut,#cbb895);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1}body.ux2 #uxGoal span{cursor:pointer}

@@ -22,7 +22,7 @@ html:root body #mask #modal#modal.nvP[data-nw=soul],#nvRes[data-nw=soul]{--pg:#1
 html:root body #mask #modal#modal.nvP[data-nw=beast],#nvRes[data-nw=beast]{--pg:#121a12;--pg2:#1b2619;--tx:#eaf2e2;--mu:#a3b896;--ac:#a7d36a;--ac2:#d88a3a;--rule:#a7d36a40}
 html:root body #mask #modal#modal.nvP[data-nw=hell],#nvRes[data-nw=hell]{--pg:#1a0d0d;--pg2:#2a1212;--tx:#f6e3dc;--mu:#c09a8f;--ac:#ff7a52;--ac2:#ff3f3f;--rule:#ff7a5240}
 html:root body #mask #modal#modal.nvP[data-nw=fan],#nvRes[data-nw=fan]{--pg:#12141f;--pg2:#1c2033;--tx:#ecebff;--mu:#a3a6cc;--ac:#f2c66b;--ac2:#8fd0ff;--rule:#f2c66b40}
-html:root body #mask#mask.on:has(>#modal.nvP){background:linear-gradient(transparent 0,#0000 26%,#00000066 60%)!important;align-items:flex-end!important;padding:0!important}
+html:root body #mask#mask#mask.on.mkNvP{background:linear-gradient(transparent 0,#0000 26%,#00000066 60%)!important;align-items:flex-end!important;padding:0!important}
 html:root body #mask #modal#modal.nvP{width:100%!important;max-width:560px!important;margin:0 auto!important;border-radius:22px 22px 0 0!important;border:0!important;border-top:1px solid var(--rule)!important;
  background:linear-gradient(var(--pg2),var(--pg) 120px)!important;color:var(--tx)!important;box-shadow:0 -14px 40px #0009!important;max-height:68vh!important;
  padding:18px 18px calc(14px + env(safe-area-inset-bottom))!important;font-family:var(--fb)!important}
