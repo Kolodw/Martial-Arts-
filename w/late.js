@@ -5026,10 +5026,16 @@ function bgOf(el){const stack=[];let e=el;while(e&&e.nodeType===1){const cs=getC
  let base=bgBase();
  for(let i=stack.length-1;i>=0;i--)base=over(stack[i],base);return base}
 const SKIP=/^(SCRIPT|STYLE|CANVAS|SVG|IMG|VIDEO|INPUT|TEXTAREA|SELECT|OPTION|BR)$/;
-function fix(el,W,C){if(!el||el.nodeType!==1||SKIP.test(el.tagName)||el.closest('svg'))return;let txt=false;for(const n of el.childNodes)if(n.nodeType===3&&n.nodeValue.trim()){txt=true;break}if(!txt)return;
- const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<.15)return;const fg=P(cs.color);if(!fg||fg[3]<.15)return;if(/text/.test(cs.webkitBackgroundClip||cs.backgroundClip||''))return;
- const bg=C?bgOfM(el,C):bgOf(el);if(!bg)return;const f=over(fg,bg),r=CR(f,bg),big=parseFloat(cs.fontSize)>=18||(parseFloat(cs.fontSize)>=14&&+cs.fontWeight>=700),need=big?3:4.2;
- if(r>=need)return;const light=L(bg)>.4;const wr=()=>{el.style.setProperty('color',light?'#1c1408':'#f6efe2','important');el.style.setProperty('-webkit-text-fill-color',light?'#1c1408':'#f6efe2','important');el.dataset.cfix=light?'d':'l'};if(W)W.push([el,wr]);else wr()}
+// ⚡ perf: จำผลตามโครงสร้าง (แท็ก+คลาส+สไตล์ของตัวเองและพ่อแม่ขึ้นไปถึง body) — รายการซ้ำๆ ในเมนู/ฟีดไม่ต้องอ่าน getComputedStyle ทีละตัว (การอ่านแต่ละครั้งบังคับให้คำนวณสไตล์ใหม่ทั้งหน้า)
+let GK=new Map();const sty=v=>v.indexOf(';')<0&&!/colou?r|backg|opac|filter|var\(|display|visib/.test(v)?'':v.split(';').filter(d=>/colou?r|backg|opac|filter|var\(|display|visib/.test(d)).join(';');const gkey=el=>{let k='',e=el,d=0;while(e&&e!==document.body&&d<14){k+=e.localName+'.'+(e.getAttribute('class')||'')+(e.hasAttribute('style')?'{'+sty(e.getAttribute('style'))+'}':'')+(e.id?'#'+e.id:'')+'<';e=e.parentElement;d++}return k};
+function fix(el,W,C){if(!el||el.nodeType!==1||SKIP.test(el.tagName)||el.localName==='px-f'||el.classList.contains('pxi')||el.closest('svg,.mlGhost'))return;let txt=false;for(const n of el.childNodes)if(n.nodeType===3&&n.nodeValue.trim()){txt=true;break}if(!txt)return;
+ if(el.checkVisibility&&!el.checkVisibility())return 'h';
+ const gk=el.dataset.cfix?null:gkey(el);if(gk!==null&&GK.has(gk)){const v=GK.get(gk);if(v){const wr=()=>{el.style.setProperty('color',v==='d'?'#1c1408':'#f6efe2','important');el.style.setProperty('-webkit-text-fill-color',v==='d'?'#1c1408':'#f6efe2','important');el.dataset.cfix=v};if(W)W.push([el,wr]);else wr()}return}
+ const res=fix0(el,W,C);if(gk!==null&&res!=='x'){if(GK.size>6000)GK.clear();GK.set(gk,res||0)}}
+function fix0(el,W,C){
+ const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<.15)return 'x';const fg=P(cs.color);if(!fg||fg[3]<.15)return;if(/text/.test(cs.webkitBackgroundClip||cs.backgroundClip||''))return;
+ const bg=C?bgOfM(el,C):bgOf(el);if(!bg)return 'x';const f=over(fg,bg),r=CR(f,bg),big=parseFloat(cs.fontSize)>=18||(parseFloat(cs.fontSize)>=14&&+cs.fontWeight>=700),need=big?3:4.2;
+ if(r>=need)return 0;const light=L(bg)>.4;const wr=()=>{el.style.setProperty('color',light?'#1c1408':'#f6efe2','important');el.style.setProperty('-webkit-text-fill-color',light?'#1c1408':'#f6efe2','important');el.dataset.cfix=light?'d':'l'};if(W)W.push([el,wr]);else wr();return light?'d':'l'}
 function unfix(root){for(const e of (root||document).querySelectorAll('[data-cfix]')){e.style.removeProperty('color');e.style.removeProperty('-webkit-text-fill-color');delete e.dataset.cfix}}
 // แคช: ตรวจแล้วจำไว้ต่อองค์ประกอบ (คลาส+สไตล์+คลาสของพ่อ) ตรวจซ้ำเฉพาะเมื่อเปลี่ยน — เดิมเรียก getComputedStyle ไล่ทั้งสายทุกครั้งที่ข้อความเปลี่ยน
 let FCK=new WeakMap();const fsig=e=>{const p=e.parentElement;return(e.getAttribute('class')||'')+'|'+(e.getAttribute('style')||'')+'|'+(p?(p.getAttribute('class')||''):'')};
@@ -5037,23 +5043,23 @@ let FCK=new WeakMap();const fsig=e=>{const p=e.parentElement;return(e.getAttribu
 // ⚡ แบ่งตรวจทีละช่วงสั้นๆ (≤6ms ต่อเฟรม) — เดิมตรวจรวดเดียวทั้งหน้าต่าง ทำให้เมนูเปิดช้าเกือบ 1 วิบนมือถือ
 const JOBS=[];let jRun=0;
 function pumpJ(){jRun=0;const t0=performance.now();while(JOBS.length&&performance.now()-t0<6){const j=JOBS[0];const W=[],done=[];
-  while(j.i<j.all.length&&performance.now()-t0<6){const e=j.all[j.i++];if(!e.isConnected)continue;try{if(FCK.get(e)===fsig(e))continue;fix(e,W,j.C);done.push(e)}catch(x){}}
+  while(j.i<j.all.length&&performance.now()-t0<6){const e=j.all[j.i++];if(!e.isConnected)continue;try{if(FCK.get(e)===fsig(e))continue;if(fix(e,W,j.C)!=='h')done.push(e)}catch(x){}}
   for(const [el,wr] of W){try{wr()}catch(x){}}for(const e of done){try{FCK.set(e,fsig(e))}catch(x){}}
   if(j.i>=j.all.length)JOBS.shift()}
  if(JOBS.length){jRun=1;requestAnimationFrame(pumpJ)}}
 function scan(root,max){if(!root||root.nodeType!==1)return;const all=[root,...root.querySelectorAll('*')].slice(0,max||1500);
  for(let k=JOBS.length-1;k>=0;k--)if(JOBS[k].root===root)JOBS.splice(k,1);JOBS.push({root,all,i:0,C:new Map()});if(!jRun){jRun=1;requestAnimationFrame(pumpJ)}}
-window.cfixScan=scan;
+window.cfixScan=scan;document.addEventListener('click',ev=>{try{const m=document.getElementById('modal');if(m&&m.contains(ev.target))setTimeout(()=>{if(m.isConnected)scan(m,900)},60)}catch(e){}},true);
 // ของใหม่ในหน้า
 const Q=new Set();let tm=0;
 const run=()=>{tm=0;const L2=[...Q];Q.clear();for(const r of L2)if(r.isConnected)scan(r,600)};
 new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList'){for(const n of m.addedNodes){if(n.nodeType===1)Q.add(n);else if(n.nodeType===3&&n.parentElement)Q.add(n.parentElement)}}else if(m.type==='characterData'&&m.target.parentElement)Q.add(m.target.parentElement)}if(Q.size>300){Q.clear();Q.add(document.body)}if(!tm)tm=(window.requestIdleCallback?requestIdleCallback(run,{timeout:600}):setTimeout(run,120))}).observe(document.body,{childList:true,subtree:true,characterData:true});
 // เปลี่ยนธีม → ล้างแล้วตรวจใหม่ทั้งหน้า
-{const _at=applyTheme;applyTheme=function(){const r=_at.apply(this,arguments);try{FCK=new WeakMap();_bb=null;unfix(document);setTimeout(()=>scan(document.body,5000),60)}catch(e){}return r};window.applyTheme=applyTheme}
+{const _at=applyTheme;applyTheme=function(){const r=_at.apply(this,arguments);try{FCK=new WeakMap();GK=new Map();_bb=null;unfix(document);setTimeout(()=>scan(document.body,5000),60)}catch(e){}return r};window.applyTheme=applyTheme}
 setTimeout(()=>scan(document.body,5000),1500);
 // สกินโลก/ธีมเปลี่ยนแบบหน่วงเวลา (เช่น data-hud ของแต่ละโลก) → ล้างสีที่บังคับไว้แล้วตรวจใหม่ทั้งหน้า (เดิมค้างสีจากธีมก่อน: ตัวหนังสือดำบนพื้นดำ / ขาวบนพื้นขาว)
 {let sig='',rt=0;const bs=()=>{const b=document.body;return ((b.className.match(/\b(dark|royal|mono|jade|ember|gold|lite|mwOn)\b/g)||[]).sort().join(' '))+'|'+(b.dataset.hud||'')};
- const re=()=>{rt=0;try{const n=bs();if(n===sig)return;sig=n;FCK=new WeakMap();_bb=null;unfix(document);scan(document.body,5000)}catch(e){}};
+ const re=()=>{rt=0;try{const n=bs();if(n===sig)return;sig=n;FCK=new WeakMap();GK=new Map();_bb=null;unfix(document);scan(document.body,5000)}catch(e){}};
  new MutationObserver(()=>{const n=bs();if(n===sig)return;clearTimeout(rt);rt=setTimeout(re,350)}).observe(document.body,{attributes:true,attributeFilter:['class','data-hud']});setTimeout(()=>{sig=bs()},1600)}
 // หน้าต่างที่เปิดอยู่: ตรวจซ้ำเบาๆ (กรณีสลับคลาส/สีโดยไม่เพิ่มโหนด)
 setInterval(()=>{const go=()=>{try{const m=document.getElementById('modal');if(m&&m.offsetParent!==null)scan(m,800);const c=document.getElementById('choice');if(c&&c.offsetParent!==null)scan(c,300)}catch(e){}};window.requestIdleCallback?requestIdleCallback(go,{timeout:1000}):go()},1500);
@@ -6250,7 +6256,7 @@ const css=document.createElement('style');css.textContent=`
 #mvRz{position:fixed;z-index:100060;display:none;width:22px;height:22px;touch-action:none;cursor:nwse-resize;opacity:.75;background:linear-gradient(135deg,transparent 52%,#c9a24a 53% 61%,transparent 62%,transparent 72%,#c9a24a 73% 81%,transparent 82%);transform:translate(-100%,-100%)}
 #mvRz.on{display:block}
 #modal.mvAn{transition:translate .28s ease,width .28s ease,height .28s ease}
-#mask.on #modal.mvNo,body.mUI #mask.on #modal.mvNo,body.mUI #mask.on:not(.mSh) #modal.mvNo{animation:none!important}#mask.on:has(#modal.mvNo){animation:none!important}
+#mask.on #modal.mvNo,body.mUI #mask.on #modal.mvNo,body.mUI #mask.on:not(.mSh) #modal.mvNo{animation:none!important}#mask.on:has(>#modal.mvNo){animation:none!important}
 @media (pointer:coarse){#mvBar .mvG{width:84px;height:30px}#mvBar .mvG::before{top:10px}#mvBar .mvM button{width:36px;height:30px;font-size:17px}#mvRz{width:30px;height:30px}}`;
 document.head.appendChild(css);
 const bar=document.createElement('div');bar.id='mvBar';bar.innerHTML='<div class="mvG" title="ลากเพื่อย้ายหน้าต่าง · แตะเพื่อเปิดปุ่มย่อ/ขยาย · แตะสองครั้งเพื่อคืนค่า"></div><span class="mvM"><button type="button" class="mvS" aria-label="ย่อ">−</button><button type="button" class="mvL" aria-label="ขยาย">+</button><button type="button" class="mvR" aria-label="คืนค่า">↺</button><button type="button" class="mvX" aria-label="ปิดเมนู">✕</button></span>';document.body.appendChild(bar);

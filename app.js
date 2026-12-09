@@ -53,7 +53,11 @@ o.del=k=>{if(!o.db)return;o.q=o.q.then(()=>tx('readwrite',st=>st.delete(k))).cat
 o.init=()=>{try{if(off()||typeof indexedDB==='undefined')return;const rq=indexedDB.open('murim_kv',1);rq.onupgradeneeded=()=>{try{rq.result.createObjectStore('kv')}catch(e){}};rq.onerror=()=>{};rq.onsuccess=()=>{try{o.db=rq.result;const t=o.db.transaction('kv','readonly'),st=t.objectStore('kv'),kr=st.getAllKeys(),vr=st.getAll();t.oncomplete=()=>{try{const ks=kr.result||[],vs=vr.result||[];ks.forEach((k,i)=>{try{if(typeof k!=='string'||typeof vs[i]!=='string')return;if(localStorage.getItem(k)==null){try{localStorage.setItem(k,vs[i])}catch(e){o.ov.set(k,vs[i])}}}catch(e){}});o.ok=true;try{if(o.ov.size||ks.length){if(typeof renderLegends==='function'&&!S)renderLegends()}}catch(e){}}catch(e){o.ok=true}}}catch(e){}}}catch(e){}};
 return o})();
 try{const _rm=Storage.prototype.removeItem;ID.rm=k=>{try{_rm.call(localStorage,k)}catch(e){}};Storage.prototype.removeItem=function(k){try{if(this===localStorage&&ZK.test(k)){ID.ov.delete(k);ID.del(k)}}catch(e){}return _rm.apply(this,arguments)}}catch(e){}
-const LS={raw(k){try{let v=ID.ov.has(k)?ID.ov.get(k):localStorage.getItem(k);return v!=null&&v.startsWith(ZQ.P)?ZQ.dec(v):v}catch(e){return null}},get(k,d){try{let v=ID.ov.has(k)?ID.ov.get(k):localStorage.getItem(k);if(v==null)return d;if(v.startsWith(ZQ.P))v=ZQ.dec(v);return JSON.parse(v)}catch(e){return d}},set(k,v){try{let s=JSON.stringify(v);const z=ZK.test(k);if(s.length>3000&&z){try{const c=ZQ.enc(s);if(c&&c.length<s.length*.8&&ZQ.dec(c)===s)s=c}catch(e){}}try{localStorage.setItem(k,s);if(z){ID.ov.delete(k);ID.put(k,s)}return true}catch(e){if(z&&ID.ok&&ID.db){ID.ov.set(k,s);ID.put(k,s);ID.rm(k);return true}return false}}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}try{ID.ov.delete(k);if(ZK.test(k))ID.del(k)}catch(e){}}};
+// ⚡ เซฟเกม (คีย์ ZK) ไม่บีบอัด+เขียนลงเครื่องทันทีทุกปีอีกแล้ว → เก็บค่าล่าสุดไว้ในหน่วยความจำ (อ่านได้ทันที) แล้วค่อยบีบอัดและเขียนตอนเครื่องว่าง (≤1.2 วิ)
+//   เขียนทันทีเมื่อ: สลับแอป/ปิดแท็บ (visibilitychange/pagehide) · ครั้งก่อนเขียนไม่สำเร็จ (พื้นที่เต็ม → กลับไปเขียนแบบเดิมเพื่อให้ saveGame จัดการต่อได้)
+const LSQ={p:new Map(),t:0,sync:new Set(),run(){LSQ.t=0;for(const [k,s] of [...LSQ.p]){LSQ.p.delete(k);if(!LS._w(k,s))LSQ.sync.add(k)}},kick(){if(LSQ.t)return;const f=()=>LSQ.run();LSQ.t=window.requestIdleCallback?requestIdleCallback(f,{timeout:1200}):setTimeout(f,600)},flush(){if(LSQ.t){try{(window.cancelIdleCallback||clearTimeout)(LSQ.t)}catch(e){}LSQ.t=0}LSQ.run()}};
+try{addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')LSQ.flush()});addEventListener('pagehide',()=>LSQ.flush());addEventListener('beforeunload',()=>LSQ.flush())}catch(e){}
+const LS={raw(k){try{if(LSQ.p.has(k))return LSQ.p.get(k);let v=ID.ov.has(k)?ID.ov.get(k):localStorage.getItem(k);return v!=null&&v.startsWith(ZQ.P)?ZQ.dec(v):v}catch(e){return null}},get(k,d){try{let v=LSQ.p.has(k)?LSQ.p.get(k):ID.ov.has(k)?ID.ov.get(k):localStorage.getItem(k);if(v==null)return d;if(v.startsWith(ZQ.P))v=ZQ.dec(v);return JSON.parse(v)}catch(e){return d}},set(k,v){try{let s=JSON.stringify(v);const z=ZK.test(k);if(z&&s.length>3000&&!LSQ.sync.has(k)){LSQ.p.set(k,s);LSQ.kick();return true}if(z)LSQ.sync.delete(k);return LS._w(k,s)}catch(e){return false}},_w(k,s){try{const z=ZK.test(k);if(s.length>3000&&z){try{const c=ZQ.enc(s);if(c&&c.length<s.length*.8&&ZQ.dec(c)===s)s=c}catch(e){}}try{localStorage.setItem(k,s);if(z){ID.ov.delete(k);ID.put(k,s)}return true}catch(e){if(z&&ID.ok&&ID.db){ID.ov.set(k,s);ID.put(k,s);ID.rm(k);return true}return false}}catch(e){return false}},del(k){try{LSQ.p.delete(k);localStorage.removeItem(k)}catch(e){}try{ID.ov.delete(k);if(ZK.test(k))ID.del(k)}catch(e){}}};
 setTimeout(()=>{try{ID.init()}catch(e){}},0);
 
 // ============ THEME ============
@@ -8175,7 +8179,7 @@ setTimeout(fastTick,6000);{let ftL=0;setInterval(()=>{const busy=!!(PA.sum&&PA.s
 
 // ---- ย้ายทั้งโปรไฟล์ข้ามเครื่อง (รหัสสั้น): รวมทุกคีย์เกม บีบอัด → นำเข้าแทนที่ข้อมูลเครื่องปลายทาง (สำรองของเดิมไว้ก่อน) ----
 const PROF_SKIP=/^murim_(admk|pid|vid|migin|migempty|migpress|migrated|prebak|cloudT|gpull)$/;
-function profKeys(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^murim_/.test(k)&&!PROF_SKIP.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return o}
+function profKeys(){const o={};try{LSQ.flush()}catch(e){}try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^murim_/.test(k)&&!PROF_SKIP.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return o}
 async function pzip(str){if(typeof CompressionStream==='undefined')return'P0.'+btoa(unescape(encodeURIComponent(str)));const b=await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer(),u=new Uint8Array(b);let x='';for(let i=0;i<u.length;i+=32768)x+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return'P1.'+btoa(x)}
 async function punzip(d){if(d.startsWith('P0.'))return decodeURIComponent(escape(atob(d.slice(3))));const bin=atob(d.slice(3)),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
 cloudPut=async function(){try{try{if(S)saveGame()}catch(e){}const ks=profKeys();if(!Object.keys(ks).length)return toast('เครื่องนี้ยังไม่มีข้อมูลให้ย้าย');let d=await pzip(pfPack(ks));
@@ -34625,7 +34629,7 @@ try{(()=>{
 // - หน้าต่างตัวเลือกชิดล่าง สูงไม่เกิน ~52% ของจอ พื้นหลังไม่มืดทั้งจอ → อ่านบันทึกด้านบนได้ระหว่างเลือก
 // - แผงปุ่มควบคุมด้านล่างสูงไม่เกิน 38% ของจอ (เลื่อนในแผงได้) และบันทึกมีพื้นที่อย่างน้อย 30% ของจอเสมอ
 const st=document.createElement('style');st.textContent=`
-body.desk #mask.on:has(#modal[data-k="choice"]){align-items:flex-end;padding-bottom:10px;background:linear-gradient(180deg,transparent 0,transparent 38%,rgba(0,0,0,.5) 100%)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.desk #mask.on:has(>#modal[data-k="choice"]){align-items:flex-end;padding-bottom:10px;background:linear-gradient(180deg,transparent 0,transparent 38%,rgba(0,0,0,.5) 100%)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 body.desk #modal[data-k="choice"]{max-height:52vh!important;overflow-y:auto!important;width:min(760px,46vw)!important;box-shadow:0 -6px 40px rgba(0,0,0,.55)!important}
 body.desk #modal[data-k="choice"] .sumBox,body.desk #modal[data-k="choice"] [class*="ysum"]{max-height:12vh;overflow:auto}
 body.desk #deskC .ctrl{max-height:38vh;overflow-y:auto;overscroll-behavior:contain}
@@ -38566,7 +38570,7 @@ try{const s2=document.createElement('style');s2.textContent='@media (prefers-red
 try{(()=>{
 const st=document.createElement('style');st.textContent=`
 @media (min-width:1100px) and (max-width:1499px){body.desk #game.on{grid-template-columns:clamp(268px,22vw,340px) minmax(0,1fr) clamp(276px,22vw,320px);gap:14px}}
-body.desk.evDock #mask.on:has(#modal[data-k="choice"]){pointer-events:none;background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0;display:block}
+body.desk.evDock #mask.on:has(>#modal[data-k="choice"]){pointer-events:none;background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0;display:block}
 body.desk.evDock #modal[data-k="choice"]{pointer-events:auto;position:fixed!important;left:var(--evL)!important;top:var(--evT)!important;width:var(--evW)!important;max-width:none!important;max-height:var(--evH)!important;margin:0!important;overflow-y:auto!important;overscroll-behavior:contain;box-shadow:0 8px 34px rgba(0,0,0,.6),0 0 0 2px #e8b83a88!important;transform:none!important;animation:evIn .22s ease-out}
 body.desk.evDock #modal[data-k="choice"] h3{font-size:1.15em;line-height:1.35}
 body.desk.evDock #modal[data-k="choice"] .chtop{flex-wrap:wrap;gap:4px 10px}
@@ -40576,8 +40580,8 @@ html body.desk #focus>.fc small{display:none}
 html body.desk #islCards,html body.desk.dkG #islCards,html body.desk.tsOn #islCards{left:auto!important;bottom:auto!important;right:24px!important;top:72px!important;transform:none!important;align-items:flex-end;max-width:320px}
 html body.desk #islCards>.islCard:nth-child(n+4){display:none}
 /* ---------- ตัวเลือกเหตุการณ์: กลางจอ · ตัวเลือก 2 คอลัมน์ ---------- */
-html body.desk #mask.on:has(#modal[data-k="choice"]),html body.desk.evDock #mask.on:has(#modal[data-k="choice"]){display:flex!important;align-items:center!important;justify-content:center!important;padding:24px!important;background:rgba(7,6,13,.55)!important}
-html body.desk.evDock #mask.on:has(#modal[data-k="choice"]){pointer-events:none}
+html body.desk #mask.on:has(>#modal[data-k="choice"]),html body.desk.evDock #mask.on:has(>#modal[data-k="choice"]){display:flex!important;align-items:center!important;justify-content:center!important;padding:24px!important;background:rgba(7,6,13,.55)!important}
+html body.desk.evDock #mask.on:has(>#modal[data-k="choice"]){pointer-events:none}
 html body.desk #modal[data-k="choice"],html body.desk.evDock #modal[data-k="choice"]{position:relative!important;left:auto!important;top:auto!important;width:min(760px,calc(100vw - 80px))!important;max-width:none!important;max-height:86vh!important;margin:0!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;align-content:start;animation:pop .2s!important}
 html body.desk #modal[data-k="choice"]>*:not(.opt){grid-column:1/-1}
 html body.desk #modal[data-k="choice"]>.opt{margin:5px 0!important;min-height:64px;text-align:left}
@@ -43165,3 +43169,8 @@ try{setTimeout(()=>wLoad('syscore').catch(()=>setTimeout(()=>wLoad('syscore').ca
 // BLOCK 397: ⏳ ชีวิตสั้น: สิ่งที่อยากทำก่อนตาย 3 ข้อ (w/bucket.js · H ล้วน)
 // ============================================================
 try{setTimeout(()=>wLoad('bucket').catch(()=>{}),1600)}catch(e){console.error('block397',e)}
+
+// ============================================================
+// BLOCK 398: ⚡ ลื่นทั้งเว็บ (w/smooth.js) — แทนกฎ CSS body:has(...) ด้วยคลาสบน body (#detail/#evBack/#isl)
+// ============================================================
+try{setTimeout(()=>wLoad('smooth').catch(()=>setTimeout(()=>wLoad('smooth').catch(()=>{}),3000)),300)}catch(e){console.error('block398',e)}

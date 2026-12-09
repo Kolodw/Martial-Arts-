@@ -29,8 +29,8 @@ html body.cln #mwHud.sky.sky .skT{cursor:pointer}
 html body.cln #mwHud.sky.sky .skT::after{content:'▾ ค่าทั้งหมด';margin-left:auto;font-size:11px;opacity:.75;white-space:nowrap}
 html body.cln #mwHud.sky.sky:not(.oneC) .skT::after{content:'▴ พับ'}
 html body.cln.mdl #isl,html body.cln.hs-mask #isl{opacity:0!important;pointer-events:none!important}
-html body.cln:has(#evBack.on) #pendBar{display:none!important}
-html body.cln:has(#isl.on.big) #evBack{opacity:0!important;pointer-events:none!important}
+html body.cln.evbOn #pendBar{display:none!important}
+html body.cln.islBig #evBack{opacity:0!important;pointer-events:none!important}
 html body.cln.mdl #rdChip,html body.cln.mdl #evBack,html body.cln.hs-mask #rdChip,html body.cln.hs-mask #evBack{display:none!important}
 `;D.head.appendChild(st);
 let open=false;
