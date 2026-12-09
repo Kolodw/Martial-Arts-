@@ -21,7 +21,7 @@ const SK=[['loot','💰','เก็บของเก่ง','ทุกปีไ
  ['tank','🛡️','ร่างแทงก์','พลังชีวิตสูงสุด +20 ทันที',()=>{S.maxHp=(+S.maxHp||100)+20;S.hp=Math.min(S.maxHp,(+S.hp||0)+20)}],['sage','📚','อ่านคู่มือขาด','ปัญญา +8 ทันที',()=>{S.int=(+S.int||0)+8}],
  ['xp','📈','เกิดมาเพื่อเลเวล','ทุก 3 ปีเลเวล +1 เอง']];
 const SKM=Object.fromEntries(SK.map(x=>[x[0],x]));
-function init(G){if(G.pts==null)G.pts=0;if(G.lvS==null)G.lvS=1;G.psk=G.psk||[];if(G.skN==null)G.skN=0;// ชีวิตที่เลเวลสูงอยู่แล้ว: ได้แต้ม/สกิลย้อนหลังครบreturn G}
+function init(G){if(G.pts==null)G.pts=0;if(G.lvS==null)G.lvS=1;G.psk=G.psk||[];if(G.skN==null)G.skN=0;/* ชีวิตที่เลเวลสูงอยู่แล้ว: ได้แต้ม/สกิลย้อนหลังครบ */return G}
 function isl(t,act){try{island({ic:'🎮',t,kind:'info',ms:4200,act})}catch(e){}}
 // ---------- รายปี: แต้มจากเลเวลที่ขึ้น + ผลสกิล ----------
 function yearly(){const G=GM();if(!G)return;init(G);
