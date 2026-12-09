@@ -28,15 +28,27 @@ body.bar2 #game .ctrl .crow>#autoBtn.on{color:#f3c878!important}
 body.bar2 #game .ctrl>#rdChip,body.bar2 #game .ctrl #rdChip{position:static!important;left:auto!important;bottom:auto!important;transform:none!important;display:flex!important;align-items:center;justify-content:center;width:100%!important;box-sizing:border-box;min-height:36px;margin:0 0 12px!important;border-radius:14px!important;z-index:auto!important}
 body.bar2.b2rd #game #ctlTog{display:none!important}
 @media (prefers-reduced-motion:no-preference){body.bar2 #game .ctrl #rdChip{animation:b2rdIn var(--tx-s,120ms) var(--tx-ez,ease) both}}
+/* รอบ 2 (บอส 9 ธ.ค. แคปจอ): ป้ายใต้ปุ่มสีเดียวกันหมด · ปุ่มเปิดอยู่ = ทอง · ปุ่มหยุดขอบบาง โผล่พ้นกรอบน้อยลง · โหมดเต็ม+ย่อแผงโฟกัส = โชว์ปุ่ม 🎯 ฝึก แทนแท็บ "เปิดแผงโฟกัส" ที่ลอยทับปุ่มหยุด */
+html body.bar2 #game .ctrl .crow>button:not(#pauseBtn):not(#b2x):not(#b2y) .cbL{font-weight:400!important;color:#a8a0bc!important}
+html body.bar2 #game .ctrl .crow>button:not(#pauseBtn):not(#b2x):not(#b2y).on .cbL{color:#f3c878!important}
+html body.bar2 #game .ctrl .crow>#spdBtn{color:#c9c0da!important}
+html body.bar2 #game #pauseBtn#pauseBtn{border-width:2px!important;transform:translateY(-8px)!important}
+html body.bar2 #game #pauseBtn#pauseBtn:active{transform:translateY(-8px) scale(.96)!important}
+html body.bar2.mUI.mF.ctlMin #game #mFoc#mFoc{display:flex!important}
+html body.bar2.mUI.mF.ctlMin #game #ctlTog#ctlTog{display:none!important}
+html body.bar2 #game #ctlTog#ctlTog{max-width:calc(50% - 46px)!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
 @keyframes b2rdIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}`;D.head.appendChild(st);
 const vis=b=>{const s=getComputedStyle(b);return s.display!=='none'&&s.position!=='absolute'&&s.position!=='fixed'&&b.tagName==='BUTTON'};
 function sync(){const row=D.querySelector('#game .ctrl .crow'),pb=row&&row.querySelector(':scope > #pauseBtn');if(!row||!pb)return;
  const items=[...row.children].filter(vis);const ord=b=>(parseFloat(getComputedStyle(b).order)||0)*1000+[...row.children].indexOf(b);
- items.sort((a,b)=>ord(a)-ord(b));const i=items.indexOf(pb);if(i<0)return;const L=i,R=items.length-i-1;
- const cols=`${L?`repeat(${L}, minmax(0, ${R||1}fr)) `:''}auto${R?` repeat(${R}, minmax(0, ${L||1}fr))`:''}`;
+ items.sort((a,b)=>ord(a)-ord(b));const i=items.indexOf(pb);if(i<0)return;const L=i,R=items.length-i-1,M=Math.max(L,R,1);
+ // ทุกปุ่มช่องกว้างเท่ากัน (1fr) · ฝั่งที่ปุ่มน้อยกว่าเติมช่องว่างครึ่งๆ ซ้ายขวา → ระยะห่างเท่ากันทั้งแถบ ไม่ใช่ฝั่งหนึ่งห่าง อีกฝั่งเบียด
+ const sp=n=>n>0?`minmax(0, ${n/2}fr) `:'';const side=n=>`${sp(M-n)}${n?`repeat(${n}, minmax(0, 1fr)) `:''}${sp(M-n)}`;
+ const cols=(side(L)+'auto '+side(R)).replace(/\s+/g,' ').trim();
  if(row.style.gridTemplateColumns!==cols)row.style.gridTemplateColumns=cols;
- // ปุ่มต้องอยู่ช่องตามลำดับที่เห็นจริง (บางปุ่มตั้ง order ไว้)
- items.forEach((b,k)=>{const v=String(k+1);if(b.style.gridColumn!==v)b.style.gridColumn=v;if(b.style.gridRow!=='1')b.style.gridRow='1'})}
+ // ปุ่มต้องอยู่ช่องตามลำดับที่เห็นจริง (บางปุ่มตั้ง order ไว้) · ข้ามช่องว่าง
+ const offL=M>L?1:0,offR=M>R?1:0;
+ items.forEach((b,k)=>{const c=k<L?k+1+offL:k===L?L+offL*2+1:k+1+offL*2+offR;const v=String(c);if(b.style.gridColumn!==v)b.style.gridColumn=v;if(b.style.gridRow!=='1')b.style.gridRow='1'})}
 let qd=0;const q=()=>{if(qd)return;qd=1;setTimeout(()=>{qd=0;try{sync()}catch(e){}},60)};
 // ป้ายกำลังอ่าน: app.js สร้างที่ body → ย้ายมาเกาะบนแถบ
 function chip(){const c=D.getElementById('rdChip'),ctrl=D.querySelector('#game .ctrl'),row=ctrl&&ctrl.querySelector(':scope > .crow');
