@@ -5158,7 +5158,7 @@ const SKT=[['🌠','ทะลุฟ้าดารา คืออะไร','�
  ['💡','ติดตรงไหนดูตรงนี้','แถบ <b>💡 คำใบ้</b> ใต้เป้าหมายจะบอกสิ่งที่ควรทำต่อ พร้อมปุ่มพาไปเลย<br>แตะแถบเพื่อดู <b>ทำอะไรดี?</b> ทั้งหมด']];
 window.skyTut=function(i){i=i||0;const p=SKT[i];if(!p){LS.set('murim_skytut',1);return closeM()}
  modal(`<div class="nbWel"><div class="ic">${p[0]}</div><h3>${p[1]}</h3><p style="font-size:14.5px">${p[2]}</p><div class="nbDots">${SKT.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><button class="go" onclick="skyTut(${i+1})">${i===SKT.length-1?'▶ เริ่มเล่น':'ต่อไป ›'}</button><button class="sk" onclick="LS.set('murim_skytut',1);closeM()">ข้าม</button></div>`,'skytut')};
-setInterval(()=>{try{if(!S||!S.alive||wk()!=='sky'||LS.get('murim_skytut',0)||modalOpen||choice._cur||window._skyOrgRun)return;skyTut(0)}catch(e){}},3000);
+setInterval(()=>{try{if(!S||!S.alive||wk()!=='sky'||LS.get('murim_skytut',0)||modalOpen||choice._cur||window._skyOrgRun)return;LS.set('murim_skytut',1);skyTut(0)}catch(e){}},3000); // ขึ้นครั้งเดียว: ปิดด้วย ✕/ปัดลง/แตะนอกกรอบ ก็ไม่เด้งซ้ำทุก 3 วิ (เดิมจำค่าเฉพาะตอนกด ข้าม/เริ่มเล่น)
 })()}catch(e){console.error('block109',e)}
 SL.impl.goalInfo=goalInfo;goalInfo=function(){return globalThis.goalInfo.apply(this,arguments)};SL.impl.render=render;render=function(){return globalThis.render.apply(this,arguments)};SL.impl.adviceList=adviceList;adviceList=function(){return globalThis.adviceList.apply(this,arguments)};})();
 
