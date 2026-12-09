@@ -89,13 +89,18 @@ H.filter('choice','qol5wrap',a=>{const raw=pendRaw;pendRaw=null;if(!a||!Array.is
 const HK='murim_q5h';let HI=LSg(HK,{})||{};
 function hSave(){try{const ks=Object.keys(HI);if(ks.length>900){ks.sort((a,b)=>(HI[a].t|0)-(HI[b].t|0)).slice(0,ks.length-700).forEach(k=>delete HI[k])}LSs(HK,HI)}catch(e){}}
 H.on('picked','qol5',({title,opt})=>{try{if(!opt||!alive())return;const k=nt(title);if(!k)return;const h=HI[k]=HI[k]||{n:0};h.n=(h.n|0)+1;h.p=strip(opt.t);h.t=Date.now();hSave();S.q5r=S.q5r||{};S.q5r[k]=(S.q5r[k]|0)+1}catch(e){}});
+// ⚠️ ไม่เลือกแทนในเรื่องที่ผู้เล่นกดเรียกเอง (เช่น ปุ่ม ⚡ ทัณฑ์สวรรค์) และเรื่องสำคัญ (คำสำคัญเดียวกับ w/beat.js: ทัณฑ์ ทะลวง พิธี …)
+// เดิม: ครั้งที่ 3 ของทัณฑ์สวรรค์ถูกเลือกแทน แต่ตัวกันเลือกแทน (_chAllow) บล็อกไว้ → บันทึกบอกว่าเลือกให้แล้ว แต่ไม่มีอะไรเกิดขึ้น (ผู้เล่นแจ้ง)
+const userNow=()=>{try{const e=window.event;return !!(e&&e.isTrusted)}catch(x){return false}};
+const impT=t=>{try{return !!(window._beat&&_beat.IMP&&_beat.IMP.test(t))||/ทัณฑ์|ทะลวง|เหาะ|ข้ามโลก|ขึ้นสู่/.test(t)}catch(x){return false}};
 H.filter('choice','qol5rep',a=>{try{if(!a||!alive()||isAuto()||off('q5au')||!Array.isArray(a.opts)||a.opts.length<2)return a;
+  if(userNow()||impT(strip(a.title))||a.opts.some(o=>o&&(o.noFate||o._l7||o._l6)))return a;
   const y=S.q5y&&S.q5y.a===(S.age|0)?S.q5y:(S.q5y={a:S.age|0,n:0});y.n++;
   const k=nt(a.title),h=HI[k];if(!h||!h.p)return a;const life=(S.q5r&&S.q5r[k])|0;
   if(!(life>=2||(y.n>3&&(h.n|0)>=1)))return a;
   // เลือกผ่านทางปกติ (choiceRun) ไม่เรียก f เอง: บางตัวเลือกพึ่งสถานะของหน้าต่าง (เคยพังใน gate: reading 'score' of null)
   const want=h.p,tt=strip(a.title);let n=0;
-  const go=()=>{try{if(!alive())return;const c=choice._cur;if(c&&strip(c.title)===tt){const k=c.opts.findIndex(x=>x&&strip(x.t)===want);if(k<0)return;const o=c.opts[k];if(o.noFate||/มินิเกม/.test(strip(o.s))||typeof o.f!=='function')return;addFeed('ev',`🫧 เรื่องเดิม「${E(tt)}」 — เลือกแบบครั้งก่อนให้: <b>${E(want)}</b> <small style="opacity:.6">(ปิดได้ใน ☰ → 🧩 ระบบเสริม)</small>`,'sum');choiceRun(k);return}if(++n<50)setTimeout(go,300)}catch(e){console.error('q5 rep',e)}};
+  const go=()=>{try{if(!alive())return;const c=choice._cur;if(c&&strip(c.title)===tt){const k=c.opts.findIndex(x=>x&&strip(x.t)===want);if(k<0)return;const o=c.opts[k];if(o.noFate||/มินิเกม/.test(strip(o.s))||typeof o.f!=='function')return;const pf=window._pzForce;window._pzForce=1;try{choiceRun(k)}finally{window._pzForce=pf}if(choice._cur!==c)addFeed('ev',`🫧 เรื่องเดิม「${E(tt)}」 — เลือกแบบครั้งก่อนให้: <b>${E(want)}</b> <small style="opacity:.6">(ปิดได้ใน ☰ → 🧩 ระบบเสริม)</small>`,'sum');return}if(++n<50)setTimeout(go,300)}catch(e){console.error('q5 rep',e)}};
   setTimeout(go,80);
   return a}catch(e){return a}},{p:95});
 

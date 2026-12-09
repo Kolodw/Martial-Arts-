@@ -84,7 +84,7 @@ H.on('year','beat-sync',()=>{try{const q=revealQ;if(q&&q.length&&q[0]&&q[0].clas
 setInterval(()=>{try{const v=lvl()!=='full'&&spd()===1&&!isAuto()?1.6:0;if(window._btQ!==v)window._btQ=v}catch(e){}},1000);
 H.on('life','beat-reset',()=>{lastRand=0;lastClose=0;contN=0;window._bRv=0});
 
-window._beat={get lastK(){return lastK},cfg,log:LOG,cl:CL,classify,st:()=>({t0,tm:!!tm,lastClose,lastRand,vis:visQ(),rq:(typeof revealQ!=='undefined'?revealQ.length:-1)})};
+window._beat={get lastK(){return lastK},IMP,cfg,log:LOG,cl:CL,classify,st:()=>({t0,tm:!!tm,lastClose,lastRand,vis:visQ(),rq:(typeof revealQ!=='undefined'?revealQ.length:-1)})};
 const css=D.createElement('style');css.textContent=`
 #mask.on #modal.btCont{animation:none!important}
 #modal .btChip{display:inline-block;margin:0 0 4px;padding:2px 9px;border-radius:999px;font-size:11.5px;background:#e0a0301f;border:1px solid #e0a03055;color:#f2c14e}
