@@ -93,10 +93,11 @@ H.filter('choice','qol5rep',a=>{try{if(!a||!alive()||isAuto()||off('q5au')||!Arr
   const y=S.q5y&&S.q5y.a===(S.age|0)?S.q5y:(S.q5y={a:S.age|0,n:0});y.n++;
   const k=nt(a.title),h=HI[k];if(!h||!h.p)return a;const life=(S.q5r&&S.q5r[k])|0;
   if(!(life>=2||(y.n>3&&(h.n|0)>=1)))return a;
-  const i=a.opts.findIndex(o=>o&&strip(o.t)===h.p);if(i<0)return a;const o=a.opts[i];
-  if(o.noFate||/มินิเกม/.test(strip(o.s))||typeof o.f!=='function')return a;
-  setTimeout(()=>{try{if(!alive())return;addFeed('ev',`🫧 เรื่องเดิม「${E(strip(a.title))}」 — เลือกแบบครั้งก่อนให้: <b>${E(h.p)}</b> <small style="opacity:.6">(ปิดได้ใน ☰ → 🧩 ระบบเสริม)</small>`,'sum');o.f();try{H.emit('picked',{title:a.title,opt:o,i})}catch(e){}try{render();checkDeath()}catch(e){}}catch(e){console.error('q5 rep',e)}},0);
-  return false}catch(e){return a}},{p:95});
+  // เลือกผ่านทางปกติ (choiceRun) ไม่เรียก f เอง: บางตัวเลือกพึ่งสถานะของหน้าต่าง (เคยพังใน gate: reading 'score' of null)
+  const want=h.p,tt=strip(a.title);let n=0;
+  const go=()=>{try{if(!alive())return;const c=choice._cur;if(c&&strip(c.title)===tt){const k=c.opts.findIndex(x=>x&&strip(x.t)===want);if(k<0)return;const o=c.opts[k];if(o.noFate||/มินิเกม/.test(strip(o.s))||typeof o.f!=='function')return;addFeed('ev',`🫧 เรื่องเดิม「${E(tt)}」 — เลือกแบบครั้งก่อนให้: <b>${E(want)}</b> <small style="opacity:.6">(ปิดได้ใน ☰ → 🧩 ระบบเสริม)</small>`,'sum');choiceRun(k);return}if(++n<50)setTimeout(go,300)}catch(e){console.error('q5 rep',e)}};
+  setTimeout(go,80);
+  return a}catch(e){return a}},{p:95});
 
 // ---------- 🎮 มินิเกม: ข้ามด้วยคะแนนเฉลี่ย ----------
 const MK='murim_q5mg';
