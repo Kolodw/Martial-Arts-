@@ -16,7 +16,7 @@ const KEEP=/ด่านที่\s?\d|เทิร์น\s?\d|ตอน(ที�
 // เรื่องที่เคยขึ้นแล้วในชีวิตนี้ ("ครั้งที่ 2") เป็นเรื่องจรเสมอ ถึงจะมีคำสำคัญ
 const REPEAT=/ครั้งที่\s?\d/;
 const STACK_KEEP=/\/w\/(story|dir|hrt|wdstory|godx3|ghr|mgx|mg2|fanb|skyb|fogb|mhw)\.js/;
-const isKeep=(a)=>{try{const t=strip(a.title);if(REPEAT.test(t))return false;if(window._evdChain)return true;if(KEEP.test(t))return true;if(Array.isArray(a.opts)&&a.opts.some(o=>o&&(o._l7||o._l6)))return true;const st=String(new Error().stack||'');return STACK_KEEP.test(st)}catch(e){return true}};
+const isKeep=(a)=>{try{const t=strip(a.title);if(REPEAT.test(t))return false;if(window._evdChain)return true;if(KEEP.test(t))return true;if(Array.isArray(a.opts)&&a.opts.some(o=>o&&(o._l7||o._l6||o._keep)))return true;const st=String(new Error().stack||'');return STACK_KEEP.test(st)}catch(e){return true}};
 const Y={a:-1,n:0,skip:0,seen:{}};let told=+LSg('murim_paceT',0);const LOG=[];
 function reg(){if(!window.H||!window._wg)return setTimeout(reg,600);
  H.filter('choice','zz-pace',a=>{try{
