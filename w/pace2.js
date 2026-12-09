@@ -47,9 +47,15 @@ const NAG=/เช็คอิน|ภารกิจ|ตลาดนัด|ภั
 const TIP=/💡|^👴$|^⏩$/;let tipAt=0;const tipQ=[];
 const LOW=/เซฟแล้ว|เก็บเข้ากระเป๋า|บันทึกสัตว์ใหม่|อีกนิดเดียว|ดวงขึ้นต่อเนื่อง|คอมโบ|ค้นพบความลับ|ปลดล็อกชุด|ได้ของ|ตลาด/;
 const GAP={easy:6000,normal:4000,full:0};let lastAt=0;const recent=new Map();
+const CALN=/เช็คอิน|ภารกิจประจำ|ตลาดนัด|ภัยประจำสัปดาห์|ฤดูกาลใหม่|โปรโมชัน|ของขวัญรายวัน|บอสโลก|ประกาศิตฟ้า|ปฏิทิน|เทศกาลวัน|สุดสัปดาห์|ทัวร์ประจำวัน|งานวันนี้|งานประจำวัน/;
+let sumL=[],sumT=0;function sumAdd(n){try{const ic=n.ic||'🔔';if(!sumL.includes(ic))sumL.push(ic);clearTimeout(sumT);sumT=setTimeout(function fire(){try{if(sumL.length&&!inGame()){if(live())sumT=setTimeout(fire,3000);return}const L=sumL;sumL=[];if(!L.length)return;
+ island({ic:'🔔',t:`วันนี้มี ${L.join(' ')} รออยู่ในกระดิ่ง`,kind:'info',ms:3200,_pcOk:1,act:{t:'🔔 เปิดดู',f:()=>{try{openBell()}catch(e){}}}})}catch(e){}},9000)}catch(e){}}
 function toBell(n){try{ISL.hist.push({ic:n.ic,h:n.h,t:n.t,d:n.d,kind:n.kind,act:n.act,at:Date.now(),pc:1});if(ISL.hist.length>40)ISL.hist.shift();const b=$i('mBell');if(b&&!b.classList.contains('pcDot'))b.classList.add('pcDot')}catch(e){}}
-if(typeof island==='function'){const _is=island;island=function(n){try{if(n&&n.t&&on()&&inGame()&&!n.upd&&n.key!=='fate'&&!n._pcOk){const h=strip((n.ic||'')+' '+(n.h||'')),t=strip(n.t),hi=/rainbow|gold/.test(n.kind||'');
+if(typeof island==='function'){const _is=island;island=function(n){try{if(n&&n.t&&on()&&live()&&!n.upd&&!n._pcOk&&(n.ic||'')!=='🏆'&&CALN.test(strip((n.ic||'')+' '+(n.h||'')+' '+n.t))){toBell(n);sumAdd(n);return}
+  if(n&&n.t&&on()&&inGame()&&!n.upd&&n.key!=='fate'&&!n._pcOk){const h=strip((n.ic||'')+' '+(n.h||'')),t=strip(n.t),hi=/rainbow|gold/.test(n.kind||'');
   // แจ้งเตือนระบบ / ความคืบหน้า x/y → กระดิ่ง (แม้จะตั้ง big/pri มา)
+  // ปฏิทิน/ภารกิจ/เช็คอินที่ตั้ง kind:'rainbow' มา (w/cal.js) ก็รวมเข้าสรุปเดียว (เดิมหลุดเด้งต่อกันตอนเริ่มชีวิต)
+  if(CALN.test(h+' '+t)&&(n.ic||'')!=='🏆'){toBell(n);sumAdd(n);return}
   if(/^\d+\s*\/\s*\d+$/.test(t)||!hi&&(NAG.test(h+' '+t)||/\d+\s*\/\s*\d+/.test(h))||n.kind!=='rainbow'&&LOW.test(h+' '+t)){toBell(n);return}
   if(!(n.big&&n.pri)){const now=Date.now(),k=h+'|'+t;
    // ข้อความเดิมซ้ำภายใน 60 วิ → ไม่เด้ง
@@ -67,6 +73,14 @@ function paceYear(){try{if(typeof CFG==='undefined')return;if(setV!==null&&CFG.l
  if(use){let ch=0;try{(revealQ||[]).forEach(e=>{if(e&&!e.classList.contains('pcMin'))ch+=strip(e.textContent).length})}catch(e){}
   want=Math.round(Math.max(base,Math.min(Math.max(base,p.max),base*.6+ch*22*p.pace)));if(base===5000)want=Math.max(want,lvl()==='easy'||+((LSg('murim_stats',{})||{}).lives||0)<1?8000:7000)}
  if(CFG.len!==want){CFG.len=want}setV=want}catch(e){}}
+// 2b) แจ้งเตือนปฏิทิน/ภารกิจ/เช็คอินที่ค้างคิวจากหน้าแรก ไม่ไหลเข้ามาเด้งต่อกันตอนเริ่มชีวิต → เข้ากระดิ่ง + สรุปเกาะเดียว "🔔 วันนี้มี 🛒 🎁 …" (sumAdd)
+const STALE=new RegExp(NAG.source+'|'+CALN.source);
+function flushTitleQ(){try{if(!on()||typeof ISL==='undefined')return;const keep=[];let n=0;for(const x of ISL.q){const k=strip((x.ic||'')+' '+(x.h||'')+' '+(x.t||''));if(!x.upd&&!x.sticky&&(x.ic||'')!=='🏆'&&x.kind!=='bad'&&STALE.test(k)){toBell(x);sumAdd(x);n++}else keep.push(x)}
+ ISL.q.length=0;keep.forEach(x=>ISL.q.push(x));
+ const c=ISL.cur;if(c&&!c.live&&!c.upd&&!c.sticky&&(c.ic||'')!=='🏆'&&STALE.test(strip((c.ic||'')+' '+(c.h||'')+' '+(c.t||'')))){toBell(c);sumAdd(c);n++;try{islNext()}catch(e){}}}catch(e){}}
+// 2c) ทางลัดที่เลี่ยงตัวห่อ island (เช่น คิวระหว่างมีหน้าต่างของ app.js เล่นซ้ำด้วยตัวเก่า) → กรองที่ islNext ก่อนขึ้นจอจริง
+if(typeof islNext==='function'){const _in=islNext;islNext=function(){try{if(on()&&live()&&typeof ISL!=='undefined'){for(let i=ISL.q.length-1;i>=0;i--){const x=ISL.q[i];if(x&&!x._pcOk&&!x.upd&&!x.sticky&&(x.ic||'')!=='🏆'&&CALN.test(strip((x.ic||'')+' '+(x.h||'')+' '+(x.t||'')))){ISL.q.splice(i,1);toBell(x);sumAdd(x)}}}}catch(e){}return _in.apply(this,arguments)}}
+H.on('life','pace-titleq',()=>{flushTitleQ();setTimeout(flushTitleQ,1200)});
 H.on('year','pace-len',paceYear);H.on('life','pace-len',()=>{try{if(base!==null&&setV!==null&&CFG.len===setV)CFG.len=base;setV=null}catch(e){}});
 
 // ---------- 5) ไม่แน่นเกิน ----------

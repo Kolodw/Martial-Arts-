@@ -9,6 +9,7 @@
 //     ที่เกิน → ชะตาเลือกให้ (fateChoice ทางเดียวกับออโต้ · เลี่ยงข้อเสี่ยงตาม help.js) + บรรทัด "🎲 ชะตาเลือกให้"
 //  D) เรื่องหลายด่าน: ตอนต่อที่เกิดจากการเลือก ขึ้นทันทีในหน้าต่างเดิม (ไม่เล่นแอนิเมชันเปิดใหม่) + ป้าย "🔗 ต่อเนื่อง · ตอน n"
 //  E) สถานะตามเรื่อง: ขึ้นปีใหม่ → หัวปีในบันทึกขึ้นพร้อมอายุบนหัวจอทันที
+//  G) ตอนต่อ: ขึ้นในหน้าต่างเดิมทันที (flushReveal แทนการรอบันทึกเล่าจบ = ไม่กระพริบ) + ผลของตอนก่อน 2 บรรทัดหัวหน้าต่าง (.btPrev)
 //  F) ×1 ช้าจริง: ปีเงียบเร่งได้ไม่เกิน ×1.6 (window._btQ) · ความยาวปีขั้นต่ำ 7 วิ อยู่ใน pace2.js
 //  ×2 ระยะทั้งหมดหารครึ่ง · ×4 ขึ้นไป/ออโต้ = ไม่ยุ่ง · full = เว้นจังหวะ 1.2 วิอย่างเดียว (ไม่มีโควตา) · ดูสิ่งที่ชะตาเลือกให้ `_beat.log`
 // ============================================================
@@ -35,7 +36,7 @@ const userAct=()=>{try{const ev=window.event;return !!(ev&&ev.isTrusted&&/click|
 function classify(c){if(c.__bk)return c.__bk;let k='rand';
  const t=strip(c.title);
  const cont=!fating&&stackHas(/choiceRun|fateChoice/);
- if(cont)k='cont';
+ if(cont||/ด่านที่\s*[2-9]|ตอนที่\s*[2-9]/.test(t))k='cont';
  else{try{if(window._pace&&_pace.isKeep&&_pace.isKeep({title:c.title,opts:c.opts}))k='keep'}catch(e){}
   if(k==='rand'&&(IMP.test(t)||window._evdChain||c.fac||(c.opts||[]).some(o=>o&&(o.noFate||o._l7||o._l6))))k='keep';
   try{const X=window._pxe&&_pxe.C;if(k==='rand'&&X&&X.evRare&&Date.now()-X.evT<1500)k='keep'}catch(e){}
@@ -53,13 +54,17 @@ H.on('picked','beat-close',()=>{lastClose=Date.now()});
 H.on('picked','beat-fatelog',({title,opt})=>{try{if(!window._btFate)return;const t=strip(title).slice(0,40),o=strip(opt&&opt.t).slice(0,50);LOG.push([S.age|0,t,o]);if(LOG.length>60)LOG.shift();
  addFeed('ev',`🎲 <b>ชะตาเลือกให้</b> · ${t} → ${o}`,'sum pcFate')}catch(e){}});
 // ห่อ choiceShow (ชั้นนอกสุด · ไม่อยู่ในรายการห้าม)
-let tm=0,t0=0;
+let tm=0,t0=0,mark=null,lastK='';
+// G) หลายด่านเป็นหน้าเดียว: ตอนต่อขึ้นในหน้าต่างเดิมทันที (ไม่รอบันทึกเล่าจบ = ไม่กระพริบปิด-เปิด) + ผลของตอนก่อนอยู่หัวหน้าต่าง
+const setMark=()=>{try{const f=$i('feed');mark=f?f.lastElementChild:null}catch(e){mark=null}};
+function prevLines(){const f=$i('feed');if(!f||!mark||!mark.isConnected)return'';const L=[];let e=mark.nextElementSibling;while(e){if(e.classList&&e.classList.contains('bub'))L.push(strip(e.textContent).slice(0,140));e=e.nextElementSibling}
+ return L.slice(-2).map(t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))).join('<br>')}
 if(typeof choiceShow==='function'){const _cs=choiceShow;
- const go=()=>{clearTimeout(tm);tm=0;t0=0;window._bRv=0;const m=$i('modal');try{_cs()}finally{}};
- choiceShow=function(){try{const c=choice._cur;const C=cfg();if(!c||!C||!live())return _cs.apply(this,arguments);
-  const k=classify(c);
+ const go=()=>{clearTimeout(tm);tm=0;t0=0;window._bRv=0;const m=$i('modal');try{_cs()}finally{setMark()}};
+ choiceShow=function(){try{const c=choice._cur;const C=cfg();if(!c||!C||!live()){lastK='';return _cs.apply(this,arguments)}
+  const k=classify(c);lastK=k;
   // D) ตอนต่อ: ขึ้นทันที แบบไม่กระพริบ
-  if(k==='cont'){contN++;const r=_cs.apply(this,arguments);try{const m=$i('modal');if(m&&m.dataset.k==='choice'){m.classList.add('btCont');const h=m.querySelector('h3');if(h&&!m.querySelector('.btChip'))h.insertAdjacentHTML('beforebegin',`<div class="btChip">🔗 ต่อเนื่อง · ตอน ${contN+1}</div>`);setTimeout(()=>{try{m.classList.remove('btCont')}catch(e){}},400)}}catch(e){}return r}
+  if(k==='cont'){contN++;const r=_cs.apply(this,arguments);try{const m=$i('modal');if(m&&m.dataset.k==='choice'){try{if(pendModal&&typeof flushReveal==='function')flushReveal()}catch(e){}m.classList.add('btCont');const h=m.querySelector('h3');if(h&&!m.querySelector('.btChip'))h.insertAdjacentHTML('beforebegin',`<div class="btChip">🔗 ต่อเนื่อง · ตอน ${contN+1}</div>`);try{const pv=prevLines();if(pv&&h&&!m.querySelector('.btPrev'))h.insertAdjacentHTML('beforebegin',`<div class="btPrev">${pv}</div>`)}catch(e){}setTimeout(()=>{try{m.classList.remove('btCont')}catch(e){}},400)}}catch(e){}setMark();return r}
   contN=0;
   // C) โควตาเรื่องจร
   if((k==='rand'||k==='fate')&&!userAct()&&C.quota){if(k==='fate'||Date.now()-lastRand<C.quota){fateIt(c);return}}
@@ -74,11 +79,12 @@ H.on('year','beat-sync',()=>{try{const q=revealQ;if(q&&q.length&&q[0]&&q[0].clas
 setInterval(()=>{try{const v=lvl()!=='full'&&spd()===1&&!isAuto()?1.6:0;if(window._btQ!==v)window._btQ=v}catch(e){}},1000);
 H.on('life','beat-reset',()=>{lastRand=0;lastClose=0;contN=0;window._bRv=0});
 
-window._beat={cfg,log:LOG,cl:CL,classify,st:()=>({t0,tm:!!tm,lastClose,lastRand,vis:visQ(),rq:(typeof revealQ!=='undefined'?revealQ.length:-1)})};
+window._beat={get lastK(){return lastK},cfg,log:LOG,cl:CL,classify,st:()=>({t0,tm:!!tm,lastClose,lastRand,vis:visQ(),rq:(typeof revealQ!=='undefined'?revealQ.length:-1)})};
 const css=D.createElement('style');css.textContent=`
 #mask.on #modal.btCont{animation:none!important}
 #modal .btChip{display:inline-block;margin:0 0 4px;padding:2px 9px;border-radius:999px;font-size:11.5px;background:#e0a0301f;border:1px solid #e0a03055;color:#f2c14e}
-#feed .bub.pcFate{opacity:.85}`;
+#feed .bub.pcFate{opacity:.85}
+#modal .btPrev{margin:0 0 6px;padding:6px 10px;border-radius:10px;background:#ffffff0d;border-left:3px solid #e0a03088;font-size:13px;line-height:1.45;opacity:.9}`;
 D.head.appendChild(css);
 })()}catch(e){console.error('beat',e)}
 try{wReady('beat')}catch(e){}

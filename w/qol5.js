@@ -75,13 +75,15 @@ function q5choiceRunReshow(r){try{choice(r.title,r.text,r.opts)}catch(e){}}
 function showPend(label){hideBar();const d=bar.querySelector('.q5D'),t=bar.querySelector('.q5T');d.textContent=`⏳ เลือก「${label}」`;const b=D.createElement('button');b.type='button';b.textContent='✋ ยกเลิก';b.onclick=cancel;bar.insertBefore(b,t);
  let n=WAIT;t.textContent=n;barIv=setInterval(()=>{n--;t.textContent=n>0?n:'';if(n<=0)clearInterval(barIv)},1000);bar.classList.add('on');barT=setTimeout(q5choiceRunCommit,WAIT*1000)}
 // ตัวเลือกที่เปิดมินิเกม/ต่อสู้/หน้าต่างต่อ หรือห้ามชะตาเลือก → ทำงานทันที (รอแล้วเสียจังหวะ และไม่ใช่ผลสุ่มที่ซ่อนอยู่)
+// เรื่องหลายด่าน (หน้าต่างนี้เป็นตอนต่อ 🔗 ตาม w/beat.js) → ทำงานทันที ไม่รอ 2 วิทุกด่าน (เดิมด่านสอบเข้าสำนัก 3 ด่าน เว้นด่านละ 2 วิ)
+const inChain=r=>{try{return !!(window._beat&&_beat.lastK==='cont')||/ด่านที่\s*\d|ตอนที่\s*\d|^📝/.test(strip(r&&r.title))}catch(e){return false}};
 const NOW=o=>o.noFate||/มินิเกม|ต่อสู้|ประลอง|ดวล/.test(strip(o.s)+strip(o.t));
 H.filter('choice','qol5raw',a=>{try{pendRaw={title:a.title,text:a.text,opts:(a.opts||[]).map(o=>o&&o._q5o||o)}}catch(e){pendRaw=null}return a},{p:-99});
 H.filter('choice','qol5wrap',a=>{const raw=pendRaw;pendRaw=null;if(!a||!Array.isArray(a.opts)||isAuto())return a;
  a.opts=a.opts.map(o=>{if(!o||typeof o.f!=='function'||o._q5w)return o;const of=o.f,src=o._q5o||o;
   return Object.assign({},o,{_q5w:1,_q5o:src,f:function(){
    if(pend)q5choiceRunCommit();
-   if(!alive()||off('q5u')||!raw||NOW(o)||isAuto()){const before=alive()?stat0():null;const r=of.apply(this,arguments);if(before)chipAfter(before);return r}
+   if(!alive()||off('q5u')||!raw||NOW(o)||isAuto()||inChain(raw)){const before=alive()?stat0():null;const r=of.apply(this,arguments);if(before)chipAfter(before);return r}
    pend={of,self:this,args:arguments,raw};showPend(strip(o.t).slice(0,28))}})});return a},{p:100});
 // ---------- 🔁 เรื่องซ้ำ / ปีที่เรื่องเยอะ ----------
 const HK='murim_q5h';let HI=LSg(HK,{})||{};
