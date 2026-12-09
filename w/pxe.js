@@ -242,7 +242,7 @@ EXT.wx=w=>{try{const z=S.pxeWx;if(z&&z.a===(S.age|0)&&w!=='sky')return z.k}catch
 // =====================================================================
 // ค2. สถานที่ของเหตุการณ์ (sc.loc หรือ _pxe.loc(k,ms)) — วาดทับฉากประจำโลกแบบโปร่ง ไม่แทนฉากเดิม · ติดคุก (S._r20.pr) = คุกตลอดปี
 // =====================================================================
-function locNow(){try{if(S&&S._r20&&S._r20.pr>0)return'prison';if(C.loc&&now()<C.loc.u)return C.loc.k}catch(e){}return''}
+function locNow(){try{if(S&&S._r20&&S._r20.pr>0)return'prison';const pc=S&&S._w5k&&S._w5k.cur;if(pc)return({ice:'p_ice',sea:'sea',cry:'p_cry',mech:'p_mech',gar:'p_gar'})[pc]||'';if(C.loc&&now()<C.loc.u)return C.loc.k}catch(e){}return''}
 function locDraw(nc,I,hx,gy,T){const k=locNow();if(!k)return;const W=I.OW,H=I.OH,t=(T|0);
  if(k==='prison'){box(nc,0,0,W,H,'#0c0c14',.45);for(let x=6;x<W;x+=16)box(nc,x,0,3,gy,'#3a3a46');box(nc,0,18,W,3,'#4a4a56');box(nc,0,gy-22,W,3,'#4a4a56');box(nc,cl(hx+40,4,W-30),gy-56,22,14,'#8a9ab8',.35);for(let x=0;x<3;x++)box(nc,cl(hx+44,4,W-30)+x*6,gy-56,2,14,'#3a3a46')}
  else if(k==='cave'){box(nc,0,0,W,H,'#08060a',.55);for(let i=0;i<W;i+=10){const h=8+((i*37)%17);box(nc,i,0,10,h,'#241c1a');box(nc,i,h,10,3,'#30262a')}[[cl(hx-60,4,W-8),gy-40],[cl(hx+56,4,W-8),gy-40]].forEach(([x,y])=>{box(nc,x,y,3,12,'#4a3420');const f=(t+x)%6<3;box(nc,x-1,y-5,5,5,f?'#ffb040':'#ff7a20');box(nc,x,y-8,3,3,'#ffd070',f?.9:.5);box(nc,x-10,y-14,23,22,'#ff9a30',.08)})}
@@ -252,6 +252,12 @@ function locDraw(nc,I,hx,gy,T){const k=locNow();if(!k)return;const W=I.OW,H=I.OH
  else if(k==='shelter'){for(let y=gy-48;y<gy;y+=8){box(nc,0,y,W,6,'#4a3a2a',.55);box(nc,0,y+6,W,2,'#2a1e14',.55)}for(const x of [cl(hx-70,0,W-20),cl(hx+50,0,W-20)]){box(nc,x,gy-14,18,14,'#6a5032');box(nc,x,gy-14,18,2,'#8a6a42');box(nc,x+8,gy-14,2,14,'#4a3420')}}
  else if(k==='heaven'){box(nc,0,0,W,gy,'#fff2c8',.12);for(let i=0;i<6;i++){const cx=((i*71+t/4)|0)%(W+40)-20,cy=10+((i*23)%30);box(nc,cx,cy,26,5,'#ffffff',.55);box(nc,cx+5,cy-3,14,4,'#ffffff',.55)}const gx=cl(hx-34,4,W-72);box(nc,gx,gy-50,6,50,'#c84a2a');box(nc,gx+62,gy-50,6,50,'#c84a2a');box(nc,gx-6,gy-54,80,5,'#d8a030');box(nc,gx-2,gy-46,72,3,'#c84a2a')}
  else if(k==='sea'){const by=gy-10;for(let r=0;r<4;r++){const y=by+r*4,o=((t/2+r*9)|0)%12;for(let x=-12+o;x<W;x+=12)box(nc,x,y,7,2,r%2?'#3a6aa0':'#5a8ac8',.85)}box(nc,0,by-2,W,2,'#8ab8e8',.5)}
+ else if(k==='space'){box(nc,0,0,W,H,'#02030a',.78);for(let i=0;i<40;i++){const sx=(i*67)%W,sy=(i*41)%(gy-4);box(nc,sx,sy,1,1,((t>>2)+i)%9?'#c8d4ff':'#ffffff')}const px=cl(hx-120,4,W-60),py=gy-34;for(let r=0;r<12;r++){const w2=Math.round(Math.sqrt(144-(r-6)*(r-6))*3);box(nc,px+30-w2,py+r*3,w2*2,3,r<4?'#3a7ac8':r<9?'#2a5a9a':'#1a3a6a')}box(nc,px+18,py+8,14,5,'#4aa05a',.8);box(nc,0,gy-1,W,2,'#1a2030')}
+ else if(k==='waste'){box(nc,0,0,W,gy,'#a0502a',.22);for(let x=0;x<W;x+=14){const h=6+((x*31)%22);box(nc,x,gy-h-6,10,h,'#3a2a24',.8);if((x*7)%3===0)box(nc,x+3,gy-h-10,3,4,'#3a2a24',.8)}for(let i=0;i<10;i++){const dx=((i*53+t)%(W+20))-10,dy=gy-8-((i*13)%40);box(nc,dx,dy,2,1,'#d8a070',.6)}box(nc,0,gy-4,W,4,'#6a4028',.5)}
+ else if(k==='p_ice'){box(nc,0,0,W,gy,'#a8d0f0',.22);for(let x=0;x<W;x+=22){const h=5+((x*17)%9);box(nc,x,gy-h,18,h,'#e8f4ff',.85)}for(let x=8;x<W;x+=30)box(nc,x,0,3,6+((x*11)%8),'#d8ecff',.8);const lx=cl(hx+60,4,W-10);box(nc,lx,gy-30,2,30,'#5a6a7a');box(nc,lx-2,gy-34,6,4,(t%10<5)?'#fff8a0':'#506070')}
+ else if(k==='p_cry'){box(nc,0,0,W,gy,'#c890e8',.14);for(let x=4;x<W;x+=26){const h=10+((x*23)%18);box(nc,x,gy-h,4,h,'#b07ae0',.85);box(nc,x+4,gy-h+4,3,h-4,'#e0b8ff',.85);box(nc,x+1,gy-h-3,2,3,'#f4e0ff',((t>>2)+x)%7?.5:1)}box(nc,0,gy-3,W,3,'#d8b0a0',.5)}
+ else if(k==='p_mech'){box(nc,0,0,W,H,'#2a2e34',.35);for(let x=0;x<W;x+=34){box(nc,x,gy-40,14,40,'#3a4048',.85);box(nc,x+3,gy-34,8,4,((t>>3)+x)%5?'#1a2028':'#ff5040',.9);box(nc,x+14,gy-22,20,3,'#4a5058',.85)}box(nc,0,gy-44,W,2,'#4a5058',.6)}
+ else if(k==='p_gar'){box(nc,0,0,W,gy,'#3aa050',.14);for(const sx of [0,W-18]){for(let y=0;y<gy;y+=6)box(nc,sx+((y*7)%6),y,12,5,(y/6)%2?'#2a7a3a':'#3a9a4a',.85)}for(let i=0;i<12;i++){const fx=(i*47)%W,fy=gy-10-((i*29+(t>>1))%60);box(nc,fx,fy,2,2,'#d0ffa0',.7)}}
  else if(k==='lab'){box(nc,0,0,W,H,'#0a1a14',.35);for(const x of [cl(hx-80,0,W-14),cl(hx+60,0,W-14)]){box(nc,x,gy-44,12,44,'#2a3a3a');box(nc,x+2,gy-40,8,34,'#40c890',.45);const b=(t+x)%14;box(nc,x+4,gy-10-b*2,2,2,'#b0ffd8',.8)}box(nc,0,gy-50,W,1,'#3a5a50')}}
 // =====================================================================
 // ค. ร่องรอยสถานที่ · หลุมศพ
@@ -325,7 +331,7 @@ try{H.on('picked','pxe',x=>{try{if(!on()||!x)return;const opt=x.opt||{},ot=strip
   else if(C.arc&&C.arc.i>=C.arc.tot)setTimeout(()=>snapEvent('จบเส้นเรื่อง '+C.arc.n,1,'arc'),1100)}catch(e){}})}catch(e){}
 const DIE=/สิ้นใจ|เสียชีวิต|จากไปอย่างสงบ|ตายจาก|ลาโลก|สิ้นลม|ถึงแก่กรรม/;
 try{H.filter('feed','pxe',a=>{try{if(!a||!on())return a;const t=strip(a.html);if(t.length<6)return a;
-  if(now()>C.ex){const g2=guess(t),sc=g2.sc,big=a.cls==='myth'||a.cls==='epic'||a.cls==='bad';if(!big){delete sc.who;delete sc.crowd}if(Object.keys(sc).length)cue(sc,9000,'เดาจากบันทึก “'+t.trim().slice(0,30)+'”',big?g2.why:null)}
+  if(now()>C.ex){const g2=guess(t),sc=g2.sc,big=a.cls==='myth'||a.cls==='epic'||a.cls==='bad';if(!big){delete sc.who;delete sc.crowd;delete sc.loc}if(Object.keys(sc).length)cue(sc,9000,'เดาจากบันทึก “'+t.trim().slice(0,30)+'”',big?g2.why:null)}
   if(DIE.test(t)){for(const [n,r] of known())if(t.includes(n))graveAdd(n,r);try{const sp=S.spouse?(typeof S.spouse==='string'?S.spouse:S.spouse.n):S.pxeSp;if(sp&&t.includes(sp))graveAdd(sp,'คู่ชีวิต')}catch(e){}try{if(S.smaster&&S.smaster.n&&t.includes(S.smaster.n))graveAdd(S.smaster.n,'อาจารย์')}catch(e){}}
  }catch(e){}return a})}catch(e){}
 // คนที่หายไปจากสถานะ (คู่ชีวิต/อาจารย์) → ดูบันทึกชีวิตจริง (S.key) ว่าจากไปเพราะเสียชีวิตไหม · ถ้าแค่เลิกรา/แยกทางจะไม่มีหลุม

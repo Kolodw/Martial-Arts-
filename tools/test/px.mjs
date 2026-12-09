@@ -15,8 +15,8 @@ for (const [t, k] of [['เขาชักดาบออกจากฝัก',
 ok(ctx.PW.beast && !ctx.PW.beast.test('sword') && !ctx.PW.beast.test('book') && !ctx.PW.beast.test('coins'), 'โลกสัตว์ต้องไม่มีดาบ หนังสือ เหรียญ');
 ok(ctx.PW.mw && !ctx.PW.mw.test('sword') && !ctx.PW.mw.test('banner'), 'ยุคปัจจุบันต้องไม่มีดาบ/ธงรบ');
 const P = { console }; P.globalThis = P; vm.createContext(P); vm.runInContext(fs.readFileSync(path.join(root, 'w/pxi.js'), 'utf8'), P);
-for (const [t, k] of [['ห้องขังสี่สิบคน', 'prison'], ['ดันเจี้ยนชั้นสาม', 'cave'], ['บนยานอวกาศ', 'ship'], ['ไปศาลเจ้าหน้าหมู่บ้าน', ''], ['ศาลาริมน้ำ', ''], ['เหมือนติดคุก', '']])
+for (const [t, k] of [['ห้องขังสี่สิบคน', 'prison'], ['ดันเจี้ยนชั้นสาม', 'cave'], ['บนยานอวกาศ', 'ship'], ['ไปศาลเจ้าหน้าหมู่บ้าน', ''], ['ศาลาริมน้ำ', ''], ['เหมือนติดคุก', ''], ['ออกไปนอกกำแพงตอนพายุฝุ่น', 'waste'], ['คนนอกกำแพงอดอยาก', ''], ['ลอยเคว้งกลางอวกาศ', 'space']])
   ok((P._pxi.infer(t, {}).sc.loc || '') === k, `สถานที่ "${t}" ควรเป็น ${k || 'ไม่มี'}`);
 const pxe = fs.readFileSync(path.join(root, 'w/pxe.js'), 'utf8');
-for (const k of ['prison', 'cave', 'court', 'ship', 'alley', 'shelter', 'heaven', 'sea', 'lab']) ok(pxe.includes(`k==='${k}'`), `pxe.js ต้องวาดสถานที่ ${k}`);
+for (const k of ['prison', 'cave', 'court', 'ship', 'alley', 'shelter', 'heaven', 'sea', 'lab', 'space', 'waste', 'p_ice', 'p_cry', 'p_mech', 'p_gar']) ok(pxe.includes(`k==='${k}'`), `pxe.js ต้องวาดสถานที่ ${k}`);
 console.log(fail ? `❌ ตัวเดาภาพไม่ผ่าน ${fail}/${n}` : `✅ ตัวเดาภาพ ${n} ข้อผ่าน`); process.exit(fail ? 1 : 0);
