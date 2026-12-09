@@ -25,7 +25,7 @@ const spd=()=>{try{return speed}catch(e){return 1}};
 function cfg(){const L=lvl(),first=lives()<1;const sp=spd();if(sp===0||sp>=4||isAuto())return null;const k=sp>=2?.5:1;
  if(L==='full')return{gap:1200*k,quota:0,wait:3000*k,rv:4};
  const easy=L==='easy'||first;return{gap:(easy?4000:2500)*k,quota:(easy?20000:12000)*k,wait:7000*k,rv:sp>=2?4:8}}
-const IMP=/พิธี|ปลุก|ดวงจิต|วงแหวน|พรสวรรค์|ตื่นรู้|เลือกสาย|แต่งงาน|ขอแต่ง|ทะลวง|ทัณฑ์|ฉากจบ|สืบทอด|ภารกิจชาตินี้|ประตู|รอยแยก|เลือกโลก|ทางแยก|ทายาท|หลงยุค|ข้ามโลก|เกิดใหม่|มีลูก|ลูกเกิด|ตั้งชื่อ|ยังไม่จบ|ต่อจาก|ทวง|ด่านที่|บทที่|ตอนที่|ตอน\s?\d|ภาค|ความตาย|ใกล้ตาย|สงคราม|🧵|ครึ่งชีวิต|บทสุดท้าย|เลือกเส้นทาง/;
+const IMP=/พิธี|ปลุก|ดวงจิต|วงแหวน|พรสวรรค์|ตื่นรู้|เลือกสาย|วิวัฒนาการ|ทางเดิน|เลือกทาง|ภารกิจ|สอบเข้า|เรียนต่อ|มหาวิทยาลัย|อาชีพ|คลาส|เลเวลอัป|ยีน|ธรณี|สังกัด|ทะลุมิติ|แต่งงาน|ขอแต่ง|ทะลวง|ทัณฑ์|ฉากจบ|สืบทอด|ภารกิจชาตินี้|ประตู|รอยแยก|เลือกโลก|ทางแยก|ทายาท|หลงยุค|ข้ามโลก|เกิดใหม่|มีลูก|ลูกเกิด|ตั้งชื่อ|ยังไม่จบ|ต่อจาก|ทวง|ด่านที่|บทที่|ตอนที่|ตอน\s?\d|ภาค|ความตาย|ใกล้ตาย|สงคราม|🧵|ครึ่งชีวิต|บทสุดท้าย|เลือกเส้นทาง/;
 const stackHas=re=>{try{const o=Error.stackTraceLimit;Error.stackTraceLimit=80;const s=new Error().stack||'';Error.stackTraceLimit=o;return re.test(s)}catch(e){return false}};
 let lastClose=0,lastRand=0,contN=0,fating=0;const LOG=[],CL=[];
 // เวลาปิดหน้าต่างล่าสุด (ทุกหน้าต่าง)
@@ -48,6 +48,8 @@ function fateIt(c){setTimeout(()=>{try{if(choice._cur!==c)return;const was=auto;
  // ชะตาเลือกไม่ได้ (เรื่องที่ห้ามให้ชะตาเลือก ฯลฯ) → ให้ผู้เล่นเลือกเองตามปกติ
  if(choice._cur===c){c.__bk='keep';choice._min=false;choiceShow()}
  try{render()}catch(e){}}catch(e){console.error('beat fate',e)}},60)}
+// ตอบตัวเลือกแล้ว = นับเป็นการปิดหน้าต่าง (บางทีหน้าต่างใหม่เปิดก่อนแอนิเมชันปิดจะจบ ตัวเฝ้า #mask เลยไม่เห็น)
+H.on('picked','beat-close',()=>{lastClose=Date.now()});
 H.on('picked','beat-fatelog',({title,opt})=>{try{if(!window._btFate)return;const t=strip(title).slice(0,40),o=strip(opt&&opt.t).slice(0,50);LOG.push([S.age|0,t,o]);if(LOG.length>60)LOG.shift();
  addFeed('ev',`🎲 <b>ชะตาเลือกให้</b> · ${t} → ${o}`,'sum pcFate')}catch(e){}});
 // ห่อ choiceShow (ชั้นนอกสุด · ไม่อยู่ในรายการห้าม)
