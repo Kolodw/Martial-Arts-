@@ -401,3 +401,4 @@ LS `murim_cpn` {nm lv xp mem bond tr lives[] dead} · ในชีวิต `S._
 - `wayLine()` บรรทัดความคืบหน้าในแผงสถานะ (#arcs · render เรียก) แตะแล้ว `gwOpen()` → เช็คลิสต์/ฝ่าทัณฑ์ · `_m2Top()` การ์ด 🧭 เป้าหมายถัดไป บนสุดของหน้าแรกเมนู (w/mnu2.js เรียก)
 - ครอบ `window.godReady`: ขั้นเหนือขีดจำกัดที่เกิน 9 ลดเวลารอโลกเทพขั้นละ 40 ปี (ตามสัดส่วนโหมดสั้น/นรก · ไม่เกิน 75%) · godCheck เติมบรรทัดอธิบาย
 - ปีละครั้ง: เหลือ ≤50 ปีบอกล่วงหน้า (S._gw50) · ครบแจ้งทันที (S._gwOK) · ascendNo≥2 ปลดใน 30 ปี (S.flags.ascNoY) พร้อมบอกให้กดเอง
+- `fit.js` 📐 ปรับหน้าเล่นตามความสูงจอ (BLOCK 404 · มือถือ body.fitM) — ย่อฉาก 212→64px ให้ฟีดได้ ≥40% ของจอ (inline height !important บน #sceneBox · ไม่ยุ่งเมื่อ #game.uxS) · จอ<700 body.fitC กระชับแถบหัว/แถวปุ่มข้ามโลก/ปุ่มล่าง · #q5Bar วางเหนือ .ctrl · ☰ 📐 การแสดงผล ฉาก auto/full/small/hide (LS murim_fitSc · body.fitH) ตัวอักษร (murim_fitFz · body.fitF0/fitF2)
