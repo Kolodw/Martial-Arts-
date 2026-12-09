@@ -5,7 +5,7 @@
 //     + "เลือกโลกเอง ›" เปิดหน้าเต็ม · ป๊อปอัปของล็อกอินไม่เด้งเองจนกว่าจะเกิดครั้งแรก (กดปุ่ม 🎁 เองได้)
 //  2) 🎎 พิธีจับของเสี่ยงทาย อายุ 1 ขวบ (3 ชีวิตแรก · ยุทธภพ/เซียน/เทพ/โหมดท้าทาย/ยุคปัจจุบัน) = ตัวเลือกแรกที่เห็นผลทันที
 //     (วัยเด็ก 0–4 ขวบของชีวิตแรกเดินเร็วอยู่ที่ w/pace2.js)
-//  3) ⏩ ข้ามไปเรื่องสำคัญ (3 ชีวิตแรก อายุ 20+ ที่ ×1): ปุ่มเหนือแถบล่าง → เร่ง ×4 เรื่องจรให้ชะตาเลือก หยุดเองเมื่อเจอเรื่องสำคัญ (w/beat.js) หรือครบ 15 ปี
+//  3) ⏩ ข้ามไปเรื่องสำคัญ (3 ชีวิตแรก อายุ 20+ ที่ ×1): ปุ่มมุมขวาในฉาก → เร่ง ×4 เรื่องจรให้ชะตาเลือก หยุดเองเมื่อเจอเรื่องสำคัญ (w/beat.js) หรือครบ 15 ปี
 //  4) การ์ด 🌱 เส้นทางผู้มาใหม่ ในหน้าสรุปชีวิต (5 ชีวิตแรก): ความคืบหน้า 3/5 ชีวิต + รางวัล (ฉายา + สุ่มเกิดเพิ่มชาติหน้า)
 //     · ชาติหน้าได้อะไรติดตัว · แนะนำโลกที่ยังไม่เคยลอง · 🔔 เตือนพรุ่งนี้ (เปิดแจ้งเตือน + api pdset d2 ครั้งเดียว)
 //  LS: murim_nuD (ชีวิตที่จบ) murim_nuW (โลกที่เคยเกิด) murim_nuRR (สุ่มเกิดเพิ่มรอใช้) murim_nuQ (รางวัลที่รับแล้ว) murim_nuP (ถามแจ้งเตือนแล้ว)
@@ -56,10 +56,10 @@ function ffStop(why){const F=window._btFF;if(!F)return;window._btFF=null;try{spe
 window._btFFstop=ffStop;
 function ffGo(){if(!live()||window._btFF)return;window._btFF={sp:(typeof speed!=='undefined'?speed:1),y:S.age|0};try{speed=4;_pzRes('ผู้เล่นกดข้ามไปเรื่องสำคัญ',1)}catch(e){}
  chipSet(2);tst('⏩ เร่งเวลา · เรื่องเล็กให้ชะตาเลือกให้ · หยุดเองเมื่อมีเรื่องสำคัญ')}
-// ปุ่มอยู่ในแถบล่าง (เหนือแถวปุ่ม) ไม่ใช้ชิปเกาะ เพราะหน้าจอแบบใหม่ (ux2) ซ่อนชิปไว้ในรายการ "ติดตาม"
-let chip=0;const chipSet=v=>{if(chip===v)return;chip=v;try{let b=$i('nuFF');const row=D.querySelector('#game .ctrl .crow');
- if(!v){if(b)b.remove();return}if(!row)return;if(!b){b=D.createElement('button');b.id='nuFF';b.type='button';row.parentNode.insertBefore(b,row)}
- b.textContent=v===1?'⏩ ข้ามไปเรื่องสำคัญถัดไป':'⏹️ หยุดเร่ง (กำลังข้ามเรื่องเล็ก)';b.classList.toggle('on',v===2);b.onclick=e=>{e.stopPropagation();if(window._btFF)ffStop('กลับความเร็วปกติ');else ffGo()}}catch(e){}};
+// ปุ่มลอยมุมขวาในฉาก (#sceneBox เหนือปุ่มถ่ายภาพ 📸) ไม่ใช้ชิปเกาะ เพราะหน้าจอแบบใหม่ (ux2) ซ่อนชิปไว้ในรายการ "ติดตาม" · แถบล่างโดนการ์ดผลเลือก/เกาะทับ · แถบหัวเป็นแถวเดียวบีบชื่อ
+let chip=0;const chipSet=v=>{if(chip===v)return;chip=v;try{let b=$i('nuFF');const top=$i('sceneBox');
+ if(!v){if(b)b.remove();return}if(!top)return;if(!b){b=D.createElement('button');b.id='nuFF';b.type='button';top.appendChild(b)}
+ b.textContent=v===1?'⏩ ข้ามไปเรื่องสำคัญ':'⏹️ หยุดเร่ง';b.classList.toggle('on',v===2);b.onclick=e=>{e.stopPropagation();if(window._btFF)ffStop('กลับความเร็วปกติ');else ffGo()}}catch(e){}};
 setInterval(()=>{try{const F=window._btFF;
  if(F){if(!live())return ffStop('');if((S.age|0)-F.y>=15)return ffStop('ครบ 15 ปี');try{if(auto)return ffStop('')}catch(e){}try{if(choice._cur){if(!F.c0)F.c0=Date.now();else if(Date.now()-F.c0>1500)return ffStop('มีเรื่องให้ตัดสินใจ')}else F.c0=0}catch(e){}return chipSet(2)}
  const ok=live()&&lives()<3&&(S.age|0)>=20&&speed===1&&!auto;chipSet(ok?1:0)}catch(e){}},1000);
@@ -94,7 +94,7 @@ body.nuNew #title>:not(canvas):not(.big):not(#nuBox):not(#frTopR):not(#frTint),b
 #title #nuBox p{margin:12px 2px 6px;font-size:14px;line-height:1.55;color:#e8e0f0}
 #title #nuBox #nuAll{margin-top:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #ffffff2a;background:transparent;color:#cfc6dd;font-size:14px;cursor:pointer}
 #title #nuBox button:focus-visible{outline:2px solid #ffd77a;outline-offset:2px}
-#game #nuFF{display:block;width:100%;min-height:40px;margin:0 0 6px;border-radius:12px;border:1px solid #ffd77a55;background:#ffd77a14;color:#ffe2a0;font-size:14px;font-family:inherit;cursor:pointer}#game #nuFF.on{background:#ffd77a2e;border-color:#ffd77a}#game #nuFF:focus-visible{outline:2px solid #ffd77a;outline-offset:2px}
+#sceneBox #nuFF{position:absolute;right:8px;bottom:46px;z-index:4;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid #ffd77a88;background:rgba(20,15,32,.82);color:#ffe2a0;font-size:13px;font-family:inherit;cursor:pointer;white-space:nowrap}#sceneBox #nuFF.on{background:#4a3510;border-color:#ffd77a}#sceneBox #nuFF:focus-visible{outline:2px solid #ffd77a;outline-offset:2px}
 #end #nuEnd{margin:10px 0;padding:12px 14px;border-radius:14px;border:1px solid rgba(122,208,138,.4);background:rgba(30,48,36,.55);font-size:14px;line-height:1.5}
 #end #nuEnd ul{margin:6px 0 0;padding-left:18px}#end #nuEnd li{margin:2px 0}
 #end #nuEnd .nuRw{margin:6px 0;color:#ffd77a;font-weight:700}
