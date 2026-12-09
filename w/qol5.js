@@ -1,0 +1,136 @@
+// ============================================================
+// /w/qol5.js 🧰 ความสะดวกรอบ 5 (BLOCK 394 · H ล้วน + ตะขอเล็กใน mg2 play)
+//  ทุกโลก
+//   ↩️ แตะผิด ย้อนได้ 3 วิ: ห่อ f ของตัวเลือก (filter choice p:100) → เก็บ S + บันทึกก่อนเลือก → แถบ "ย้อน"
+//      ไม่ขึ้นถ้าตัวเลือกเปิดหน้าต่างอื่นต่อ (มินิเกม ต่อสู้) / ข้ามปี / มีเรื่องอื่นรอ / ออโต้ · สวิตช์ q5u
+//   📊 ชิปผลลัพธ์หลังเลือก (❤️ 💰 ⭐ ☯️ 🧠 💗 ⚔️) อยู่ในแถบเดียวกับปุ่มย้อน · สวิตช์ q5rc
+//   🔁 เรื่องซ้ำ: เจอเรื่องเดิมครั้งที่ 3 ในชีวิตนี้ หรือปีนั้นมีเรื่องเกิน 3 เรื่องและเรื่องนี้เคยตัดสินมาแล้ว
+//      → เลือกแบบครั้งก่อนให้เลย แล้วลงบันทึก 🫧 (ไม่แตะเรื่องที่ยังไม่เคยเจอ · ไม่แตะตัวเลือกมินิเกม/noFate) · สวิตช์ q5au
+//   🎮 มินิเกมที่ชนะมาแล้ว 3 ครั้ง: ปุ่มข้ามใช้คะแนนเฉลี่ย ×0.9 (window._mgSkip/_mgSkipL/_mgDone ใน play ของ app.js)
+//   🔠 ขนาดตัวหนังสือหน้าต่างเหตุการณ์ 3 ระดับ (ปุ่มในเมนู ☰ · LS murim_q5fs)
+//   📱 ข้อความเหตุการณ์ยาว เลื่อนในกรอบ ปุ่มตัวเลือกอยู่ในระยะนิ้วเสมอ · 🏝️ เกาะแจ้งเตือนหลบตอนกำลังเลือก
+//  แยกโลก (แถบชิป #q5W ใต้แถบบน · แสดงเฉพาะที่มีข้อมูล)
+//   👁️ คนตามล่า (S.hunts) + ปีที่อาจมา · 📕 บัญชีแค้น · 😈 ใจมาร / 🧪 พิษยา (เตือนก่อนถึงขีด 1 ครั้ง/ชีวิต)
+//   ☀️🌙✨ สามราชวัง + ⛩️ ผู้ศรัทธา (แดนเทพ) · 🌠 ทะลุฟ้า: ปุ่มที่กดบ่อยขึ้นหน้าแถว · 🌉 หมอก: ตารางเบาะแสในหน้าคดี
+// ============================================================
+(function(){try{
+if(window._q5)return;
+const D=document,$i=id=>D.getElementById(id);
+const LSg=(k,d)=>{try{return LS.get(k,d)}catch(e){return d}},LSs=(k,v)=>{try{LS.set(k,v)}catch(e){}};
+const off=k=>{try{return window._sxOff?!!window._sxOff(k):false}catch(e){return false}};
+const isAuto=()=>{try{return typeof auto!=='undefined'&&!!auto}catch(e){return false}};
+const strip=t=>String(t||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+const nt=t=>strip(t).replace(/[0-9๐-๙,]+/g,'#').slice(0,80);
+const E=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const alive=()=>{try{return !!(S&&S.alive)}catch(e){return false}};
+
+// ---------- CSS ----------
+const st=D.createElement('style');st.id='q5Css';st.textContent=`
+#q5Bar{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateY(8px);z-index:2147480000;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 24px);padding:6px 6px 6px 12px;border-radius:14px;background:rgba(20,17,13,.94);border:1px solid rgba(255,255,255,.14);color:#f1e6d1;font-size:13px;box-shadow:0 6px 18px #0008;opacity:0;pointer-events:none;transition:opacity var(--tx-s,120ms),transform var(--tx-m,200ms) var(--tx-ez,ease)}
+#q5Bar.on{opacity:1;transform:none;pointer-events:auto}
+#q5Bar .q5D{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#q5Bar button{flex-shrink:0;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid #e0ad52;background:rgba(224,173,82,.14);color:#f3c878;font:inherit;cursor:pointer}
+#q5Bar .q5T{flex-shrink:0;width:18px;font-size:11px;opacity:.6;text-align:center}
+#q5W{display:flex;flex-wrap:wrap;gap:4px;margin:4px 8px 0;font-size:11px;line-height:1}
+#q5W:empty{display:none}
+
+#q5W span{padding:4px 7px;border-radius:999px;border:1px solid var(--line,rgba(255,255,255,.14));white-space:nowrap}
+#q5W span.w{border-color:#e0ad52;color:#f3c878}#q5W span.d{border-color:#e0503c;color:#ff9a8a}
+#modal .q5Fg{margin:8px 0 2px;padding:7px 9px;border-radius:10px;border:1px dashed var(--line,rgba(255,255,255,.2));font-size:12px;line-height:1.5}
+body.q5f1 #modal[data-k="choice"]{font-size:110%}body.q5f1 #modal[data-k="choice"] .opt{font-size:105%}
+body.q5f2 #modal[data-k="choice"]{font-size:122%}body.q5f2 #modal[data-k="choice"] .opt{font-size:112%}
+@media (max-width:640px){#modal[data-k="choice"] .q5Tx{max-height:34vh;overflow-y:auto;overscroll-behavior:contain}}
+body.q5ch #isl{visibility:hidden!important}
+@media (prefers-reduced-motion:reduce){#q5Bar{transition:none}}`;D.head.appendChild(st);
+
+// ---------- 🔠 ขนาดตัวหนังสือ ----------
+const FSN=['ปกติ','ใหญ่','ใหญ่มาก'];
+function fsApply(){const v=+LSg('murim_q5fs',0)||0;['q5f1','q5f2'].forEach((c,i)=>{const on=v===i+1;if(D.body.classList.contains(c)!==on)D.body.classList.toggle(c,on)})}
+fsApply();
+H.on('menu','qol5',m=>{try{const g=m.querySelector('.mgrid');if(!g||g.querySelector('.q5FsB'))return;const b=D.createElement('button');b.type='button';b.className='opt q5FsB';const lab=()=>`🔠 ตัวหนังสือเหตุการณ์: ${FSN[+LSg('murim_q5fs',0)||0]}`;b.innerHTML=lab();b.onclick=e=>{e.stopPropagation();LSs('murim_q5fs',((+LSg('murim_q5fs',0)||0)+1)%3);fsApply();b.innerHTML=lab()};g.appendChild(b)}catch(e){}});
+
+// ---------- 🏝️ เกาะหลบตอนกำลังเลือก + กรอบข้อความเลื่อนได้ ----------
+const mask=$i('mask'),modalEl=$i('modal');
+function chSync(){const on=!!(mask&&mask.classList.contains('on')&&modalEl&&modalEl.dataset.k==='choice');try{if(mask&&mask.classList.contains('on')&&bar.classList.contains('on')&&bar.querySelector('button'))hideBar()}catch(e){}if(D.body.classList.contains('q5ch')!==on)D.body.classList.toggle('q5ch',on);
+ if(on){const p=modalEl.querySelector(':scope > p');if(p&&!p.classList.contains('q5Tx')&&p.scrollHeight>0)p.classList.add('q5Tx')}}
+if(mask){new MutationObserver(chSync).observe(mask,{attributes:true,attributeFilter:['class']})}
+if(modalEl){new MutationObserver(()=>{if(mask&&mask.classList.contains('on'))chSync()}).observe(modalEl,{attributes:true,attributeFilter:['data-k']})}
+
+// ---------- ↩️ ย้อน + 📊 ชิปผลลัพธ์ ----------
+const bar=D.createElement('div');bar.id='q5Bar';bar.setAttribute('role','status');bar.innerHTML='<span class="q5D"></span><span class="q5T"></span>';D.body.appendChild(bar);
+let barT=0,barIv=0,snap=null,pendRaw=null;
+const KS=[['hp','❤️',1],['money','💰',1],['fame','⭐',1],['karma','☯️',1],['int','🧠',1],['cha','💗',1]];
+function stat0(){const o={};KS.forEach(([k])=>o[k]=+S[k]||0);o.power=+S.power||0;return o}
+function delta(a){if(!a)return'';const b=stat0(),out=[];for(const [k,ic,min] of KS){const d=Math.round(b[k]-a[k]);if(Math.abs(d)>=min)out.push(`${ic} ${d>0?'+':'−'}${typeof fmtM==='function'&&k==='money'?fmtM(Math.abs(d)):Math.abs(d)}`)}
+ if(a.power>0){const p=(b.power-a.power)/a.power*100;if(Math.abs(p)>=.5)out.push(`⚔️ ${p>0?'+':'−'}${Math.abs(p).toFixed(p>=10||p<=-10?0:1)}%`)}return out.slice(0,4).join(' · ')}
+function hideBar(){clearTimeout(barT);clearInterval(barIv);bar.classList.remove('on');const b=bar.querySelector('button');if(b)b.remove();snap=null}
+function showBar(txt,undoOk){clearTimeout(barT);clearInterval(barIv);const d=bar.querySelector('.q5D'),t=bar.querySelector('.q5T');d.textContent=txt||'เลือกแล้ว';let b=bar.querySelector('button');
+ if(undoOk){if(!b){b=D.createElement('button');b.type='button';b.textContent='↩️ ย้อน';bar.insertBefore(b,t)}b.onclick=doUndo;let n=3;t.textContent=n;barIv=setInterval(()=>{n--;t.textContent=n>0?n:'';if(n<=0)clearInterval(barIv)},1000)}
+ else{if(b)b.remove();t.textContent=''}
+ bar.classList.add('on');barT=setTimeout(hideBar,undoOk?3100:1800)}
+function doUndo(){const s=snap;hideBar();if(!s||!alive()||(S.age|0)!==s.age||choice._cur)return;
+ try{const o=JSON.parse(s.S);for(const k of Object.keys(S))delete S[k];Object.assign(S,o);const f=$i('feed');if(f&&s.feed!=null)f.innerHTML=s.feed;try{render()}catch(e){}
+  setTimeout(()=>{try{choice(s.raw.title,s.raw.text,s.raw.opts)}catch(e){}},60)}catch(e){console.error('q5 undo',e);try{toast('ย้อนไม่สำเร็จ')}catch(x){}}}
+H.filter('choice','qol5raw',a=>{try{pendRaw={title:a.title,text:a.text,opts:(a.opts||[]).map(o=>o&&o._q5o||o)}}catch(e){pendRaw=null}return a},{p:-99});
+H.filter('choice','qol5wrap',a=>{const raw=pendRaw;pendRaw=null;if(!a||!Array.isArray(a.opts)||isAuto())return a;
+ a.opts=a.opts.map(o=>{if(!o||typeof o.f!=='function'||o._q5w)return o;const of=o.f,src=o._q5o||o;
+  return Object.assign({},o,{_q5w:1,_q5o:src,f:function(){let sp=null;const before=alive()?stat0():null;
+   if(alive()&&raw&&!off('q5u')){try{const js=JSON.stringify(S);if(js.length<1.8e6)sp={S:js,feed:($i('feed')||{}).innerHTML,age:S.age|0,raw}}catch(e){}}
+   const r=of.apply(this,arguments);
+   setTimeout(()=>{try{if(!alive())return;const dl=off('q5rc')?'':delta(before);const ok=!!(sp&&!modalOpen&&!choice._cur&&(S.age|0)===sp.age);snap=ok?sp:null;if(ok||dl)showBar(dl||'เลือกแล้ว',ok)}catch(e){}},600);
+   return r}})});return a},{p:100});
+
+// ---------- 🔁 เรื่องซ้ำ / ปีที่เรื่องเยอะ ----------
+const HK='murim_q5h';let HI=LSg(HK,{})||{};
+function hSave(){try{const ks=Object.keys(HI);if(ks.length>900){ks.sort((a,b)=>(HI[a].t|0)-(HI[b].t|0)).slice(0,ks.length-700).forEach(k=>delete HI[k])}LSs(HK,HI)}catch(e){}}
+H.on('picked','qol5',({title,opt})=>{try{if(!opt||!alive())return;const k=nt(title);if(!k)return;const h=HI[k]=HI[k]||{n:0};h.n=(h.n|0)+1;h.p=strip(opt.t);h.t=Date.now();hSave();S.q5r=S.q5r||{};S.q5r[k]=(S.q5r[k]|0)+1}catch(e){}});
+H.filter('choice','qol5rep',a=>{try{if(!a||!alive()||isAuto()||off('q5au')||!Array.isArray(a.opts)||a.opts.length<2)return a;
+  const y=S.q5y&&S.q5y.a===(S.age|0)?S.q5y:(S.q5y={a:S.age|0,n:0});y.n++;
+  const k=nt(a.title),h=HI[k];if(!h||!h.p)return a;const life=(S.q5r&&S.q5r[k])|0;
+  if(!(life>=2||(y.n>3&&(h.n|0)>=1)))return a;
+  const i=a.opts.findIndex(o=>o&&strip(o.t)===h.p);if(i<0)return a;const o=a.opts[i];
+  if(o.noFate||/มินิเกม/.test(strip(o.s))||typeof o.f!=='function')return a;
+  setTimeout(()=>{try{if(!alive())return;addFeed('ev',`🫧 เรื่องเดิม「${E(strip(a.title))}」 — เลือกแบบครั้งก่อนให้: <b>${E(h.p)}</b> <small style="opacity:.6">(ปิดได้ใน ☰ → 🧩 ระบบเสริม)</small>`,'sum');o.f();try{H.emit('picked',{title:a.title,opt:o,i})}catch(e){}try{render();checkDeath()}catch(e){}}catch(e){console.error('q5 rep',e)}},0);
+  return false}catch(e){return a}},{p:95});
+
+// ---------- 🎮 มินิเกม: ข้ามด้วยคะแนนเฉลี่ย ----------
+const MK='murim_q5mg';
+window._mgDone=(id,sc,skip)=>{if(skip)return;const M=LSg(MK,{})||{};const a=(M[id]=M[id]||[]);a.push(Math.round(sc*100)/100);if(a.length>6)a.shift();LSs(MK,M)};
+const avgOf=id=>{const a=(LSg(MK,{})||{})[id]||[];if(a.filter(v=>v>=.6).length<3)return null;return a.reduce((x,y)=>x+y,0)/a.length};
+window._mgSkip=id=>{const v=avgOf(id);return v==null?null:Math.max(.45,Math.min(.95,v*.9))};
+window._mgSkipL=id=>{const v=window._mgSkip(id);return v==null?null:`⏭️ ข้าม · ใช้คะแนนเฉลี่ย ${Math.round(v*100)}%`};
+
+// ---------- แถบชิปประจำโลก ----------
+function chips(){const c=[];try{
+ const hu=S.hunts||[];if(hu.length){const nx=Math.min(...hu.map(h=>h.at|0))-(S.age|0);c.push(['d',`👁️ ตามล่า ${hu.length} ราย · ${nx<=0?'อาจมาปีนี้':`อีก ~${nx} ปี`}`])}
+ const gr=Array.isArray(S.grudge)?S.grudge.length:0;if(gr)c.push(['',`📕 บัญชีแค้น ${gr}`]);
+ if(S.xian){const hd=Math.round(+S.hd||0),tx=Math.round(+S.tox||0);if(hd>=10)c.push([hd>=40?'d':hd>=30?'w':'',`😈 ใจมาร ${hd}/100`]);if(tx>=10)c.push([tx>=50?'d':tx>=35?'w':'',`🧪 พิษยา ${tx}/100`])}
+ if(S.edf&&S.edf.gd_on&&S._gd){const p=S._gd.pf||{};const t=k=>`${p[k]>0?'+':''}${p[k]|0}`;c.push(['',`☀️ ${t('sun')} 🌙 ${t('moon')} ✨ ${t('star')}`]);const f=S._gx&&S._gx.fol;if(f!=null)c.push(['',`⛩️ ${typeof fmt==='function'?fmt(f|0):f|0}`])}
+}catch(e){}return c}
+function warn(){try{if(!S.xian)return;S.q5w=S.q5w||{};const hd=+S.hd||0,tx=+S.tox||0;
+ if(hd>=30&&hd<40&&!S.q5w.hd){S.q5w.hd=1;log('⚠️ ใจมาร 30/100 แล้ว — ถึง 40 มารในใจจะเริ่มกำเริบ ถึง 60 จะสู้ใครก็ยากขึ้น ลองนั่งสมาธิหรือเลือกทางที่ใจสงบ','bad')}
+ if(tx>=35&&tx<50&&!S.q5w.tx){S.q5w.tx=1;log('⚠️ พิษยา 35/100 แล้ว — ถึง 50 ทัณฑ์สวรรค์จะยากขึ้น ลองพักยาสักระยะ','bad')}}catch(e){}}
+let lastW='';
+function drawW(){try{const top=D.querySelector('#game .box.top');if(!top||!alive())return;let w=$i('q5W');if(!w||w.previousElementSibling!==top){if(!w){w=D.createElement('div');w.id='q5W'}top.insertAdjacentElement('afterend',w)}
+ const h=chips().map(([c,t])=>`<span class="${c}">${E(t)}</span>`).join('');if(h!==lastW||w.innerHTML!==h){lastW=h;w.innerHTML=h}}catch(e){}}
+H.on('year','qol5',()=>{warn();drawW()});H.on('life','qol5',()=>{lastW='';setTimeout(drawW,400)});H.on('picked','qol5w',()=>setTimeout(drawW,700));setTimeout(drawW,1500);
+
+// ---------- 🌠 ทะลุฟ้า: ปุ่มที่กดบ่อยขึ้นหน้าแถว ----------
+const SK='murim_q5sky';let SKC=LSg(SK,{})||{};
+const skKey=b=>strip(b.textContent).replace(/[0-9๐-๙.,%+\-−]+/g,'').slice(0,24);
+function skOrder(){try{const row=D.querySelector('#mwHud.sky>.skShB');if(!row)return;const bs=[...row.children];const sc=bs.map(b=>SKC[skKey(b)]|0);const top=sc.slice().sort((a,b)=>b-a)[2]|0;
+ bs.forEach((b,i)=>{const v=sc[i]>=Math.max(3,top)?String(-sc[i]):'';if(b.style.order!==v)b.style.order=v})}catch(e){}}
+D.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('#mwHud.sky>.skShB>*');if(!b)return;const k=skKey(b);if(!k)return;SKC[k]=(SKC[k]|0)+1;LSs(SK,SKC);setTimeout(skOrder,50)}catch(x){}},true);
+H.on('year','qol5sky',skOrder);setTimeout(skOrder,2000);
+
+// ---------- 🌉 หมอก: ตารางเบาะแสย่อในหน้าคดี ----------
+const TCI={hand:'✋',smell:'👃',shoe:'👞',mark:'🩹',tall:'📏'};
+H.filter('choice','qol5fog',a=>{try{const K=S&&S.mw&&S.mw.fog,c=K&&K.cur;if(!c||!c.v2||!Array.isArray(c.cl)||!c.cl.length||!Array.isArray(c.sus)||/กระดานคดี/.test(strip(a.title)))return a;
+  const act=c.cl.filter(k=>!k.x);if(!act.length)return a;
+  const cl=act.map(k=>`${TCI[k.c]||'🧩'} ${E(k.v)}`).join(' · ');
+  const su=c.sus.map(s=>{const n=act.filter(k=>s.p&&s.p[k.c]===k.v).length;return`${n===act.length?'<b>':''}${E(s.n)} ${n}/${act.length}${n===act.length?'</b>':''}`}).join(' · ');
+  a.text=String(a.text||'')+`<div class="q5Fg">🧩 เบาะแสตอนนี้: ${cl}<br>👥 ตรงกับ: ${su}<br><small style="opacity:.65">บางชิ้นอาจเป็นของหลอก · ขีดฆ่าได้ในกระดานคดี</small></div>`}catch(e){}return a},{p:60});
+
+window._q5={drawW,hideBar,avgOf};
+}catch(e){console.error('qol5.js',e)}})();
+try{wReady('qol5')}catch(e){}

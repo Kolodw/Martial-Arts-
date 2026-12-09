@@ -37,6 +37,9 @@ const WX={fan:{cur:'เหรียญทอง',law:'อัศวินรั�
 const sub=()=>{try{const f=(S&&S.edf)||{};return f.wk_fan?'fan':f.wk_fog?'fog':''}catch(e){return''}};
 function tx(s,ctx){const w=W(),u=w==='mw'?sub():'';const N=(u&&WX[u])||(X.WN&&X.WN[w])||{};return String(s||'').replace(/\{(\w+)\}/g,(m,k)=>ctx[k]!=null?E(ctx[k]):N[k]!=null?N[k]:m)}
 function fx(){S.edf=S.edf||{};return S.edf}
+// 🏛️ ป้ายราชวังแดนเทพบนตัวเลือก (fx:'gd' / gdmg ok) → ผู้เล่นรู้ก่อนเลือกว่าใครชอบ
+const GDP={sun:'☀️',moon:'🌙',star:'✨'};
+function gdTag(o,s){try{const g=o.fx==='gd'?o.gd:o.fx==='gdmg'?(o.ok&&o.ok.gd):null;if(!g)return s;const t=Object.keys(GDP).filter(k=>g[k]).map(k=>`${GDP[k]}${g[k]>0?'+':'−'}${Math.abs(g[k])}`).join(' ');if(!t)return s;const lb=o.fx==='gdmg'?`ถ้าผ่าน ${t}`:t;return s?`${s} · ${lb}`:lb}catch(e){return s}}
 function cond(c){if(!c)return true;try{const f=fx(),a=S.age|0;for(const k in c){const v=c[k];
   if(k==='age'){if(a<v[0]||a>v[1])return false}else if(k==='flag'){if(!f[v])return false}else if(k==='no'){if(f[v])return false}
   else if(k==='realm'){if((typeof realmIdx==='function'?realmIdx():0)<v)return false}else if(k==='sect'){if(!!S.faction!==!!v)return false}
@@ -51,7 +54,7 @@ function fire(e,force,ctx){if(!e||!S||!S.alive)return false;try{if(!force&&(choi
  ctx=Object.assign({},ctx||{});if(ctx.r0==null){try{ctx.r0=realmIdx()}catch(x){ctx.r0=0}}if(!ctx.npc){const u=W()==='mw'?sub():'';const nm=(u&&NX[u])||(X.NAMES&&X.NAMES[W()])||['คนแปลกหน้า'];ctx.npc=rp(nm)}
  S.edcd=S.edcd||{};S.edcd[e.id]=S.age|0;
  if(e.o.some(o=>o.pay))ctx.pay=(typeof fmtM==='function'?fmtM:String)(e.o.find(o=>o.pay).pay);
- const opts=e.o.filter(o=>cond(o.if)&&(!o.pay||(+S.money||0)>=o.pay)).map(o=>({t:tx(o.t,ctx),s:o.s?tx(o.s,ctx):undefined,sc:o.sc,_pc:o.chance?o.chance[0]:null,f(){let fxT='',lg=o.log;if(o.sc){try{window._pxe&&window._pxe.cue(o.sc,9000)}catch(x){}}
+ const opts=e.o.filter(o=>cond(o.if)&&(!o.pay||(+S.money||0)>=o.pay)).map(o=>({t:tx(o.t,ctx),s:gdTag(o,o.s?tx(o.s,ctx):undefined),sc:o.sc,_pc:o.chance?o.chance[0]:null,f(){let fxT='',lg=o.log;if(o.sc){try{window._pxe&&window._pxe.cue(o.sc,9000)}catch(x){}}
    if(o.pay)S.money=(+S.money||0)-o.pay;
    if(o.fight){let won=false;try{const P=o.fight.p||[50,10];won=!!fight(tx(o.fight.n,ctx),P[0]+(S.age|0)*(P[1]||0))}catch(x){won=Math.random()<.5}ctx.ok=won?1:0;if(o.e)fxT=eff(o.e);if(o.log)log(`${tx(o.log,ctx)}${fxT}`,'sum');branch(won?o.win:o.lose,ctx,e);if(o.set){const f=fx();String(o.set).split(',').forEach(k=>f[k.trim()]=1)}return}
    if(o.chance){let pc=o.chance[0];if(o.grow){try{const r0=ctx.r0!=null?ctx.r0:realmIdx();pc=Math.max(.12,Math.min(.95,pc+(realmIdx()-r0)*.22+(X.grow?X.grow():0)))}catch(x){}}const okk=Math.random()<pc;fxT=eff(okk?o.chance[1]:o.chance[2]);fxT+=` <small style="opacity:.6">🎲 ${typeof LANG!=='undefined'&&LANG==='en'?'odds':'โอกาส'} ${Math.round(pc*100)}%</small>`;lg=(okk?o.chance[3]:o.chance[4])||lg;ctx.ok=okk?1:0}else fxT=eff(o.e);

@@ -92,8 +92,10 @@ function svYear(){const G=svInit();if(!G.aw){if(S.age>=6)G.wa=1;return}if(G.aw==
  if(G.lv>=cap&&cap<100&&S.age>=8&&S.age-G.hy>=1&&!G.retired)G.wh=1}
 setInterval(()=>{try{if(!on()||!free()||(typeof DU!=='undefined'&&DU))return;const G=svInit();if((G.wa||S.age>=6)&&!G.aw){G.wa=0;awaken();return}if(G.wh){G.wh=0;G.hy=S.age;hunt()}}catch(e){}},700);
 // ---------- ล่าวงแหวน ----------
+// 📊 บอกผลที่จะได้ก่อนเลือก (สูตรเดียวกับ absorb) · พลัง/ชื่อเสียง/เลือด + โอกาสพัง
+function ringGain(G,t,over){try{const pw=[.03,.06,.1,.16,.25,.4,.6,.85,1.2][t]*(over>0?1.5:1),hp=[0,0,15,30,60,120,200,320,500][t];let p='';if(over>0){const best=Math.max(...G.sp.map(s=>spNow(s).r));const pb=cl((over===1?.38:.72)-best*.04-(S.hp/S.maxHp-.5)*.2-(window._svRisk?window._svRisk(G,t,over):0),.08,.9);p=` · โอกาสพัง ~${Math.round(pb*100)}%`}return` · พลัง +${Math.round(pw*100)}%${hp?` · ❤️ +${hp}`:''}${p}`}catch(e){return''}}
 function hunt(){const G=V(),i=G.rings.length,safe=SAFE[i],maxT=Math.min(3,safe+1);
- const opts=[];for(let t=0;t<=maxT;t++){const over=t-safe,b=ch(BEAST[t]);const risk=over<=0?'ปลอดภัย':over===1?'⚠️ เกินขีดร่างกาย เสี่ยงบาดเจ็บหนัก':'☠️ เสี่ยงตาย';
+ const opts=[];for(let t=0;t<=maxT;t++){const over=t-safe,b=ch(BEAST[t]);const risk=(over<=0?'ปลอดภัย':over===1?'⚠️ เกินขีดร่างกาย เสี่ยงบาดเจ็บหนัก':'☠️ เสี่ยงตาย')+ringGain(G,t,over);
   opts.push({t:`${TIER[t][1]} ${b[0]} · ${TIER[t][0]}`,s:risk,f(){goHunt(t,b)}})}
  try{if(window._svHuntX)window._svHuntX(G,i,safe,opts)}catch(e){console.error(e)}
  opts.push({t:'⏳ ยังไม่ออกล่า',s:'ฝึกรากฐานรอไปก่อน',skip:true,f(){S.hp=Math.min(S.maxHp,S.hp+Math.round(S.maxHp*.1));log('⏳ คุณเลือกรอ ระดับจิตยังติดอยู่ที่คอขวด','')}});
