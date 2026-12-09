@@ -120,6 +120,10 @@ function chips(){const c=[];try{
  // ☁️ เป้าขึ้นโลกเทพเห็นตลอด (ผู้เล่นผ่านเหนือขีดจำกัด 20 ขั้นแล้วไม่รู้ว่ายังขาดเวลาในโลกเซียน) · แตะเปิดเช็คลิสต์ godCheck
  try{if(S.xian&&!S.xt&&!(S.beastMode&&!S.beastMode.human)&&S.ch!=='soul'&&typeof godReady==='function'&&rawRealm()>=7){const g=godReady(),pl=postLv();
   const t1=g.pOK?'✅':`★${pl<0?0:Math.min(pl,8)+1}/9`,t2=g.tOK?'✅':`อีก ${fmt(Math.ceil(g.left))} ปี`;c.push([g.ok&&realmIdx()>=7?'w g':'g',g.ok&&realmIdx()>=7?'☁️ พร้อมขึ้นโลกเทพ':`☁️ โลกเทพ · ขีดจำกัด ${t1} · รากฐาน ${t2} ›`])}}catch(e){}
+ // 🎯 เป้าถัดไปทุกโลก (goalInfo เดิมที่แต่ละโลกห่อไว้แล้ว) · ไม่ซ้ำกับชิปโลกเทพ · แตะเปิด 🧭 ทำไมไปต่อไม่ได้
+ try{if(!c.some(x=>/\bg\b/.test(x[0]))&&typeof goalInfo==='function'){const g=goalInfo();if(g&&g.t&&!/ถึงจุดสูงสุด|ฝึกต่อไป/.test(g.t)){const T=String(g.t).replace(/<[^>]+>/g,'').slice(0,26);const L=(g.L||[]).filter(x=>x.n>0);
+  let tail='';if(L.length){const w=L.slice().sort((a,b)=>a.c/a.n-b.c/b.n)[0];const pc=Math.max(0,Math.min(99,Math.floor(w.c/w.n*100)));tail=` · ${w.ic} ${pc}%`}else if(g.note&&/พลังถึงแล้ว/.test(g.note))tail=' · ⚡ รอทะลวง';
+  c.push(['g gq',`🎯 ${T}${tail} ›`])}}}catch(e){}
  if(S.edf&&S.edf.gd_on&&S._gd){const p=S._gd.pf||{};const t=k=>`${p[k]>0?'+':''}${p[k]|0}`;c.push(['',`☀️ ${t('sun')} 🌙 ${t('moon')} ✨ ${t('star')}`]);const f=S._gx&&S._gx.fol;if(f!=null)c.push(['',`⛩️ ${typeof fmt==='function'?fmt(f|0):f|0}`])}
 }catch(e){}return c}
 function warn(){try{if(!S.xian)return;S.q5w=S.q5w||{};const hd=+S.hd||0,tx=+S.tox||0;
@@ -128,7 +132,7 @@ function warn(){try{if(!S.xian)return;S.q5w=S.q5w||{};const hd=+S.hd||0,tx=+S.to
 let lastW='';
 function drawW(){try{const top=D.querySelector('#game .box.top');if(!top||!alive())return;let w=$i('q5W');if(!w||w.previousElementSibling!==top){if(!w){w=D.createElement('div');w.id='q5W'}top.insertAdjacentElement('afterend',w)}
  const h=chips().map(([c,t])=>`<span class="${c}">${E(t)}</span>`).join('');if(h!==lastW||w.innerHTML!==h){lastW=h;w.innerHTML=h}}catch(e){}}
-D.addEventListener('click',e=>{try{if(e.target.closest&&e.target.closest('#q5W span.g')&&typeof godCheck==='function')godCheck()}catch(x){}});
+D.addEventListener('click',e=>{try{const sp=e.target.closest&&e.target.closest('#q5W span.g');if(sp){if(sp.classList.contains('gq')){if(typeof whyStuck==='function')whyStuck()}else if(typeof godCheck==='function')godCheck()}}catch(x){}});
 H.on('year','qol5',()=>{warn();drawW()});H.on('life','qol5',()=>{lastW='';setTimeout(drawW,400)});H.on('picked','qol5w',()=>setTimeout(drawW,700));setTimeout(drawW,1500);
 
 // ---------- 🌠 ทะลุฟ้า: ปุ่มที่กดบ่อยขึ้นหน้าแถว ----------
