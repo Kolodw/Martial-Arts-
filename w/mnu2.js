@@ -52,6 +52,7 @@ function view(){const it=ITEMS;let h='';
    h+=`<div class="m2b"><div class="m2l">เจอ ${R.length} อย่าง</div>${R.map(x=>row({...x,sub:cn(x.cat)+(x.sub?' · '+x.sub:'')})).join('')||'<p class="m2e">ไม่เจอ ลองคำอื่นดูนะ</p>'}</div>`}
   else{const T=it.filter(x=>x.today),Q=QUICK.map((_,i)=>i).map(i=>it.find(x=>x.quick===i)).filter(Boolean),PN=pinList();
    h+='<div class="m2b">';
+   try{if(window._m2Top)h+=window._m2Top()}catch(e){}
    if(T.length)h+=`<div class="m2chips">${T.map(x=>`<button type="button" class="m2chip ${/claimAll/.test(x.key)?'gold':''}" data-k="${esc(x.key)}">${icon(x,22)}<span>${esc(x.lab)}</span>${badge(x)}</button>`).join('')}</div>`;
    if(Q.length)h+=`<div class="m2l">ชีวิตนี้</div><div class="m2q">${Q.map(x=>`<button type="button" class="m2qb" data-k="${esc(x.key)}">${icon(x,46)}<span>${esc(x.lab.replace(/\?$/,''))}</span></button>`).join('')}</div>`;
    {const FR=it.filter(x=>x.fresh&&!['set','foot'].includes(x.cat));if(FR.length)h+=`<div class="m2l"><span>🔓 เพิ่งปลดล็อกในชีวิตนี้</span></div><div class="m2g">${FR.slice(0,6).map(x=>row(x)).join('')}</div>`}

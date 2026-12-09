@@ -612,6 +612,7 @@ function render(){
  const A=S.arc,ar=[];
  if(S.sys)ar.push(`🟦 ${sysName()} Lv.${S.sys.lv} · เควส ${S.sys.quests.length} · SP ${S.sys.sp}`);
  if(S.goal){const gg=goalOf(S.goal);ar.push(`🎯 ปณิธาน: ${gg.n} — ${S.goalDone?'✅ สำเร็จแล้ว':gg.p()}`)}
+ try{if(window.wayLine){const wl=wayLine();if(wl)ar.push(wl)}}catch(e){}
  if(A.master&&A.master.alive)ar.push(`🧓 อาจารย์ผู้เร้นกาย: ${A.master.n}`);
  if(S.smaster)ar.push(`👴 อาจารย์ในสำนัก: ${S.smaster.n} (${S.smaster.line} · ${REALMS[S.smaster.ri].n} · ${S.smaster.mood})${S.smaster.surpass?' — ศิษย์เหนือครูแล้ว':' · '+mEff(S.smaster)}`);
  if(A.rival!=null&&peers[A.rival])ar.push(`⚔️ คู่ปรับ: ${peers[A.rival].name} (ดวล ${A.rivalN} · ชนะ ${A.rivalW})`);
@@ -43211,3 +43212,8 @@ try{wLoad('bar2').catch(()=>{})}catch(e){console.error('block401',e)}
 // BLOCK 402: ✨ หน้าจอระหว่างเล่นแบบคลีน: แถบหัวไม่ทับฉาก · บันทึกแบบเดียว · เกาะเรื่องรอตัดสินบรรทัดเดียว · หน้าต่างเหตุการณ์รูปเตี้ย (w/clean.js)
 // ============================================================
 try{wLoad('clean').catch(()=>{})}catch(e){console.error('block402',e)}
+
+// ============================================================
+// BLOCK 403: 🧭 ทางขึ้นโลกถัดไป (w/godway.js) — บรรทัดความคืบหน้าในแผงสถานะ · ขั้นเหนือขีดจำกัดที่เกิน 9 ลดเวลารอโลกเทพ · แจ้งล่วงหน้า · ปลดล็อกทัณฑ์หลังปฏิเสธ 2 ครั้ง · การ์ดเป้าหมายในเมนู
+// ============================================================
+try{setTimeout(()=>wLoad('godway').catch(()=>setTimeout(()=>wLoad('godway').catch(()=>{}),4000)),1500)}catch(e){console.error('block403',e)}
