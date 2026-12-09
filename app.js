@@ -18090,9 +18090,11 @@ const RG_VAR={normal:['🔁 ปกติ','ตายแล้วกลับไ�
 function rgSnapAt(age){return'murim_rgsnap_'+S.rg.id+'_a'+age}
 // ---------- 4) หมุดกาลเวลา + จุดบันทึกของโหมด ⏪ ----------
 function rgSaveSnapAge(age){try{const d={S:{...S,faction:S.faction?S.faction.n:null,rg:null},peers:peers.map(p=>({...p,fac:p.fac?p.fac.n:null})),cs:S.rg.comp.map(c=>({met:c.met,saved:c.saved,dead:c.dead})),seen:Object.assign({},S.rg.seen)};if(LS.set(rgSnapAt(age),d)){S.rg.snaps=S.rg.snaps||[];if(!S.rg.snaps.includes(age))S.rg.snaps.push(age);if(S.rg.snaps.length>4){const o=S.rg.snaps.shift();if(o!==30)try{LS.del(rgSnapAt(o))}catch(e){}else S.rg.snaps.unshift(o)}}}catch(e){}}
+// 📍 หมุดกาลเวลา: ปลดที่รอบที่ 3 หรือแต้มแก้ชะตาครบ 5 (w/deja.js)
+function rgLoopOk(G){return !!G&&((G.loop|0)>=3||(G.djf|0)>=5)}
 function rgAnchorSet(a){S.rg.anchor=a;toast(a===30?'📍 ตายครั้งหน้าจะกลับไปอายุ 30 (จิตล้า +15)':'📍 ตายครั้งหน้าจะกลับไปอายุ 15');openRegress()}
 {const _rrA=rgRegress;rgRegress=function(cause){const G=S.rg;let tgt=0;try{if(G&&G.v===2){const da=S.age;if(G.var==='lim10'&&G.loop>=10){log('🔟 สิบรอบหมดแล้ว วงจรไม่ให้โอกาสอีก','bad',true);G.free=1;S.flags.rgBroken=1;return false}
-   if(G.var==='r5'){const c=(G.snaps||[]).filter(a=>a<=da-5).sort((a,b)=>b-a)[0];if(c)tgt=c}else if(G.anchor===30&&G.loop>=3&&(G.snaps||[]).includes(30)&&da>30)tgt=30}}catch(e){}
+   if(G.var==='r5'){const c=(G.snaps||[]).filter(a=>a<=da-5).sort((a,b)=>b-a)[0];if(c)tgt=c}else if(G.anchor===30&&rgLoopOk(G)&&(G.snaps||[]).includes(30)&&da>30)tgt=30}}catch(e){}
   const keepArts=G&&G.var==='nomem';const ws=G&&G.words;
   let r;if(tgt){const k0=rgSnapKey;rgSnapKey=()=>rgSnapAt(tgt);try{r=_rrA.apply(this,arguments)}finally{rgSnapKey=k0}}else r=_rrA.apply(this,arguments);
   try{if(r&&S.rg){const H=S.rg;if(tgt){let d=null;try{d=LS.get(rgSnapAt(tgt),null)}catch(e){}if(d&&d.cs){d.cs.forEach((s,i)=>{if(H.comp[i])Object.assign(H.comp[i],s)})}if(d&&d.seen)H.seen=Object.assign({},d.seen);H.awake=1;H.fat=Math.min(100,H.fat+(tgt===30?15:4));log(`📍 ความตายดึงคุณกลับไปที่ <b>อายุ ${tgt} ปี</b> ทุกอย่างก่อนหน้านั้นเปลี่ยนไม่ได้แล้ว`,'myth',true)}
@@ -18133,12 +18135,12 @@ rgBreaker=function(){const G=S.rg;G.brk=1;const al=G.rvAlly;choice('🔓 ใจ�
 {const _rvO=rgRvOn;rgRvOn=function(){const G=S.rg;if(G&&G.rv&&G.rv.end)return false;return _rvO.apply(this,arguments)}}
 // ---------- เชื่อมรายปี ----------
 {const _ry4=rgYear;rgYear=function(){if(!rgOn()||!S.alive)return false;const G=S.rg;try{if(G.v===2){if(!G.v4)rg4Init();if(G.awake){G.seen=G.seen||{};
-  if((G.var==='r5'||G.loop>=3)&&S.age>=15&&S.age%5===0&&!G.seen['sn'+S.age]){G.seen['sn'+S.age]=1;if(G.var==='r5'||S.age===30)rgSaveSnapAge(S.age)}
+  if((G.var==='r5'||rgLoopOk(G))&&S.age>=15&&S.age%5===0&&!G.seen['sn'+S.age]){G.seen['sn'+S.age]=1;if(G.var==='r5'||S.age===30)rgSaveSnapAge(S.age)}
   if(rgClashYear())return true;if(rgRipple())return true;if(rgKeys())return true;if(rgArc())return true;if(rgRvStory())return true}}}catch(e){console.error(e)}return _ry4.apply(this,arguments)}}
 // ---------- หน้าวงจร ----------
 {const _orY=openRegress;openRegress=function(){const r=_orY.apply(this,arguments);try{const G=S.rg,m=$('modal');if(!m||m.dataset.k!=='regress'||G.free)return r;if(!G.v4)rg4Init();
   const its=m.querySelectorAll('.item');G.comp.filter(c=>c.found).forEach((c,j)=>{const el=its[j+(m.querySelector('.item[style*="8ad0ff"]')?1:0)];if(el)el.insertAdjacentHTML('beforeend',`<div class="tag2">📖 เรื่องของเขา ${c.arc||0}/3${c.perm?' · 💫 พันธมิตรถาวร':''}${c.arc?` · โลกเดิม: ${esc(c.earth)}`:''}${G.clash&&G.clashKn&&G.comp.indexOf(c)===G.clash[1]?' · ⚖️ ชะตาชนกับอีกคน':''}</div>`)});
-  const anc=G.loop>=3&&G.var!=='r5'?`<div class="item"><b>📍 หมุดกาลเวลา</b> <span class="tag2">ตายครั้งหน้ากลับไปที่</span><div class="brow"><button class="${G.anchor===30?'gbtn':'pbtn'}" onclick="rgAnchorSet(15)">อายุ 15</button><button class="${G.anchor===30?'pbtn':'gbtn'}" onclick="rgAnchorSet(30)" ${(G.snaps||[]).includes(30)?'':'disabled'}>อายุ 30 ${(G.snaps||[]).includes(30)?'(จิตล้า +15)':'(ต้องผ่านอายุ 30 ในรอบนี้ก่อน)'}</button></div></div>`:'';
+  const anc=rgLoopOk(G)&&G.var!=='r5'?`<div class="item"><b>📍 หมุดกาลเวลา</b> <span class="tag2">ตายครั้งหน้ากลับไปที่</span><div class="brow"><button class="${G.anchor===30?'gbtn':'pbtn'}" onclick="rgAnchorSet(15)">อายุ 15</button><button class="${G.anchor===30?'pbtn':'gbtn'}" onclick="rgAnchorSet(30)" ${(G.snaps||[]).includes(30)?'':'disabled'}>อายุ 30 ${(G.snaps||[]).includes(30)?'(จิตล้า +15)':'(ต้องผ่านอายุ 30 ในรอบนี้ก่อน)'}</button></div></div>`:'';
   m.insertAdjacentHTML('beforeend',`${anc}<h4 style="margin:8px 0 4px">🔑 คำกระซิบก่อนตาย</h4>${(G.words||[]).length?G.words.map(x=>`<div class="tag2">รอบ ${x.loop}: 「${esc(x.w)}」</div>`).join(''):'<p class="tag2">ยังไม่มี</p>'}<p class="tag2">กฎเสริม: ${RG_VAR[G.var||'normal'][0]}${G.rv&&G.rv.end?` · 😈 ${esc(G.rv.n)}: ${{kill:'ปิดฉากแล้ว',redeem:'เป็นพันธมิตร',join:'ร่วมมือ (ทางมืด)'}[G.rv.end]}`:''}</p>`)}catch(e){console.error(e)}return r}}
 {const _ldV=lifeDetail;lifeDetail=function(){const o=_ldV.apply(this,arguments);try{if(o&&o.rg&&S.rg)o.rg.var=S.rg.var||'normal'}catch(e){}return o}}
 try{SYS_GUIDE.push({s:'life',nw:1,ic:'⚖️',t:'ผู้ย้อนกาล 4.0',go:'openRegress',d:'<b>⚖️ ชะตาชนกัน</b>: เพื่อนสองคนเจอเหตุร้ายปีเดียวกัน ช่วยด้วยตัวเองได้คนเดียว แก้ด้วยการบอกความจริงให้อีกคนเอาตัวรอดเอง หรือส่งจดหมายเตือนล่วงหน้า 1 ปี · <b>🌊 ผลกระทบลูกโซ่</b>: เพื่อนที่รอดจะเปลี่ยนโลกช่วงหลัง (เป็นเจ้าสำนัก พ่อค้า หมอ หรือทำให้มีศัตรูใหม่) · <b>🔑 กุญแจความทรงจำ</b>: ตายแล้วได้ยิน "คำกระซิบ" ฤๅษีจะสอนวิชาลับถ้าตอบถูก · เศษปริศนาบางชิ้นเปิดดินแดนลับ · <b>📍 หมุดกาลเวลา</b> (รอบ 5+): เลือกให้ตายแล้วกลับไปอายุ 30 ได้ (จิตล้า +15) · <b>📖 เรื่องของเพื่อน</b> 3 บท ปลดทีละบทเมื่อช่วยเขารอด บทสุดท้ายได้วิชาคู่ใจ และเขาจะเป็นพันธมิตรทุกรอบ · <b>😈 เรื่องของผู้ย้อนกาลอีกคน</b>: ชนะครบ 3 ครั้งเลือกได้ว่าจะปิดฉาก ไถ่บาป (ผู้เฝ้ากาลอ่อนลง) หรือร่วมมือ (ปริศนา +2 ทางมืด +2) · <b>🎯 กฎเสริม</b> เลือกตอนเริ่ม: ปกติ · ⏪ ย้อนแค่ 5 ปี · 🧠 ไร้ความทรงจำวิชา · 🔟 สิบรอบสุดท้าย'})}catch(e){}
@@ -43174,3 +43176,8 @@ try{setTimeout(()=>wLoad('bucket').catch(()=>{}),1600)}catch(e){console.error('b
 // BLOCK 398: ⚡ ลื่นทั้งเว็บ (w/smooth.js) — แทนกฎ CSS body:has(...) ด้วยคลาสบน body (#detail/#evBack/#isl)
 // ============================================================
 try{setTimeout(()=>wLoad('smooth').catch(()=>setTimeout(()=>wLoad('smooth').catch(()=>{}),3000)),300)}catch(e){console.error('block398',e)}
+
+// ============================================================
+// BLOCK 399: 🔁 เดจาวูผู้ย้อนกาล (w/deja.js) — จำตัวเลือกรอบก่อน · ☠️ ทางที่พาไปตาย · แต้มแก้ชะตา
+// ============================================================
+try{setTimeout(()=>wLoad('deja').catch(()=>setTimeout(()=>wLoad('deja').catch(()=>{}),4000)),2200)}catch(e){console.error('block399',e)}
