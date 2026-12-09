@@ -110,6 +110,7 @@ function chips(){const c=[];try{
  const hu=S.hunts||[];if(hu.length){const nx=Math.min(...hu.map(h=>h.at|0))-(S.age|0);c.push(['d',`👁️ ตามล่า ${hu.length} ราย · ${nx<=0?'อาจมาปีนี้':`อีก ~${nx} ปี`}`])}
  const gr=Array.isArray(S.grudge)?S.grudge.length:0;if(gr)c.push(['',`📕 บัญชีแค้น ${gr}`]);
  if(S.xian){const hd=Math.round(+S.hd||0),tx=Math.round(+S.tox||0);if(hd>=10)c.push([hd>=40?'d':hd>=30?'w':'',`😈 ใจมาร ${hd}/100`]);if(tx>=10)c.push([tx>=50?'d':tx>=35?'w':'',`🧪 พิษยา ${tx}/100`])}
+ try{const bt=window._bk&&_bk.txt();if(bt)c.push(['w',bt])}catch(e){}
  if(S.edf&&S.edf.gd_on&&S._gd){const p=S._gd.pf||{};const t=k=>`${p[k]>0?'+':''}${p[k]|0}`;c.push(['',`☀️ ${t('sun')} 🌙 ${t('moon')} ✨ ${t('star')}`]);const f=S._gx&&S._gx.fol;if(f!=null)c.push(['',`⛩️ ${typeof fmt==='function'?fmt(f|0):f|0}`])}
 }catch(e){}return c}
 function warn(){try{if(!S.xian)return;S.q5w=S.q5w||{};const hd=+S.hd||0,tx=+S.tox||0;
