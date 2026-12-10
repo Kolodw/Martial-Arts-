@@ -105,14 +105,14 @@ function hunt(){const G=V(),i=G.rings.length,safe=SAFE[i],maxT=Math.min(3,safe+1
  choice(`⭕ ออกล่าวงแหวนวงที่ ${i+1}`,`ระดับจิตคุณถึง ${G.lv} แล้ว ต้องหลอมวงแหวนจากสัตว์อสูรจึงจะไปต่อได้<br><span class="tag2">วงแหวนวงที่ ${i+1} ร่างกายรับได้อย่างปลอดภัยถึง ${TIER[safe][0]} · วงแหวนแก่กว่าแรงกว่าและให้ท่าที่ดีกว่า แต่ถ้าเกินขีด ร่างกายอาจแตกสลาย</span>`,opts)}
 function goHunt(t,b){const mult=[.35,.65,.95,1.25][t];const nm=`${b[0]} (${TIER[t][0]})`;
  duel(nm,Math.max(5,Math.round(total()*mult)),w=>{try{if(!S||!S.alive)return;if(!w){S.hp=Math.max(1,S.hp-Math.round(S.maxHp*.15*(window._svHurt?window._svHurt():1)));log(`🩸 ${b[0]}หนีไปพร้อมรอยแผลบนตัวคุณ ลองใหม่ปีหน้า`,'bad');return}if(window._svWin)window._svWin(t,b,()=>absorb(t,b));else absorb(t,b)}catch(e){console.error('sv hunt',e)}})}
-function absorb(t,b){const G=V(),i=G.rings.length,over=t-SAFE[i],best=Math.max(...G.sp.map(s=>spNow(s).r));
+function absorb(t,b){const G=V(),i=G.rings.length,over=t-SAFE[i],best=Math.max(0,...(G.sp||[]).map(s=>spNow(s).r));
  const pBad=over<=0?0:cl((over===1?.38:.72)-best*.04-(S.hp/S.maxHp-.5)*.2-(window._svRisk?window._svRisk(G,t,over):0),.08,.9);
  if(Math.random()<pBad){if(over>=2&&Math.random()<.45&&!(window._svDodge&&window._svDodge(G))){S.deathCause=`หลอมวงแหวน${TIER[t][0]}ของ${b[0]}เกินขีดร่างกาย ดวงจิตแตกสลาย`;log(`💥 พลังของวงแหวน${TIER[t][0]}ทะลักเกินกว่าร่างกายจะรับไหว…`,'bad',true);setTimeout(()=>{try{checkDeath()}catch(e){}},200);return}
   S.maxHp=Math.max(30,Math.round(S.maxHp*.85));S.hp=Math.max(1,Math.round(S.hp*.4));G.lv=Math.max(1,G.lv-3);log(`💥 วงแหวนแตกกลางทางหลอม คุณรอดมาได้ แต่เส้นจิตฉีกขาด (พลังชีวิตสูงสุด −15% · ระดับจิต −3)`,'bad',true);return}
  const ring={t,b:b[0],sk:b[1]};G.rings.push(ring);G.lv=Math.min(100,G.lv+1+(over>0?2:0));
  const pw=[.03,.06,.1,.16,.25,.4,.6,.85,1.2][t]*(over>0?1.5:1);S.power+=pctPow(pw);S.fame+=[2,6,15,40,100,300,800,2000,5000][t];if(t>=2)S.maxHp+=[0,0,15,30,60,120,200,320,500][t];
  try{const B=LS.get('murim_svring',{})||{};B[b[0]]=Math.max(B[b[0]]||0,t+1);LS.set('murim_svring',B)}catch(e){}
- const sp=spNow(G.sp[0]);
+ const sp=G.sp&&G.sp[0]?spNow(G.sp[0]):{n:'ดวงจิต'};
  log(`${TIER[t][1]} <b>หลอมวงแหวนวงที่ ${G.rings.length} สำเร็จ</b> — ${TIER[t][0]}ของ${b[0]} · ได้ท่า <b>「${sp.n}·${b[1]}」</b>${over>0?' · <b>หลอมเกินขีดสำเร็จ!</b>':''}`,over>0||t>=3?'myth':'epic',true)}
 // ---------- หน้าดวงจิต ----------
 window.openSoul=function(){if(!S||S.ch!=='soul')return toast('ใช้ได้เฉพาะชีวิตในทวีปจิตวิญญาณยุทธ์');const G=svInit();

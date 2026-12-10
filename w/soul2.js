@@ -25,6 +25,7 @@ const fmt=n=>isFinite(n)?Math.round(n).toLocaleString('en-US'):'ไร้ขี�
 const TR=[[10,99],[100,999],[1000,9999],[1e4,99999],[1e5,999999],[1e6,9999999],[1e7,99999999],[1e8,999999999],[1e9,9999999999]];
 const rollY=t=>{const r=TR[cl(t|0,0,8)],a=Math.log(r[0]),b=Math.log(r[1]);return Math.round(Math.exp(a+Math.random()*(b-a)))};
 const tierOf=y=>{for(let i=8;i>=0;i--)if(y>=TR[i][0])return i;return 0};
+const SAFE=[1,1,2,2,2,3,3,3,3,4]; // ตรงกับ soul.js
 const CAP=[423,764,1760,5000,12000,20000,50000,100000,Infinity];
 const capAt=i=>{const y=Y(),b=CAP[cl(i,0,8)];if(!isFinite(b))return Infinity;return Math.round(b*(1+y.cb)*(1+y.tb))};
 const tagAll=()=>{try{const g=S.sv;(g.rings||[]).forEach(r=>{if(r&&r.y==null)r.y=rollY(r.t)})}catch(e){}};
@@ -48,8 +49,11 @@ function overCap(t,b,y,cap,go,i){const g=S.sv,x=Y(),r=y/cap,bond=g.bond==null?50
  if(pet)opts.push(O(`🩸 ให้${E(pet.n)}สังเวยพลังประคอง`,`สัตว์คู่ใจสลายตัวเข้าเส้นจิตคุณ · หลอมข้ามขีดได้แน่นอน`,()=>{g.pet=null;S.karma+=3;g._ovSafe=1;const rg=doGo(go,y,1);g._ovSafe=0;if(rg){rg.sac=1;log(`🩸 <b>${E(pet.n)}</b> ส่งเสียงครางเบาๆ แล้วสลายเป็นแสงไหลเข้าเส้นจิตคุณ ประคองวงแหวน ${fmt(y)} ปีไว้จนนิ่ง <b>วงแหวนข้ามขีด</b> วงนี้มีกลิ่นของมันติดอยู่ตลอดไป`,'myth',true)}}));
  opts.push({t:'🚶 ปล่อยวงแหวนไป',s:'ไม่เสี่ยง · ยังติดคอขวด',skip:true,f(){log(`🚶 คุณปล่อยวงแหวน ${fmt(y)} ปีลอยหายไปในป่า มันแก่เกินที่ร่างนี้จะรับไหว`,'')}});
  choice(`⚠️ วงแหวน ${fmt(y)} ปี เกินขีดจำกัด`,`วงที่ ${i+1} ร่างกายคุณรับได้ไม่เกิน <b>${fmt(cap)} ปี</b> แต่วงแหวนตรงหน้าอายุ <b>${fmt(y)} ปี</b> (เกิน ${Math.round((r-1)*100)}%) เส้นจิตสั่นระริกเหมือนจะขาด`,opts)}
-{const _w=window._svWin;window._svWin=function(t,b,go){const self=this;let y0=null;try{const g=S.sv;y0=g._py!=null?g._py:rollY(t);g._py=null}catch(e){}
- const go2=()=>{try{if(!on())return go();const g=S.sv,i=g.rings.length;if(i>=9)return go();const y=y0==null?rollY(t):y0,cap=capAt(i);if(y<=cap){doGo(go,y,0);return}setTimeout(()=>overCap(t,b,y,cap,go,i),40)}catch(e){console.error('sv2 win',e);go()}};
+{const _w=window._svWin;window._svWin=function(t,b,go){const self=this;let y0=null,fx=0;try{const g=S.sv;fx=g._py!=null;y0=fx?g._py:rollY(t);g._py=null}catch(e){}
+ const go2=()=>{try{if(!on())return go();const g=S.sv,i=g.rings.length;if(i>=9)return go();let y=y0==null?rollY(t):y0;const cap=capAt(i);
+  // ตัวเลือกที่ขึ้นว่า "ปลอดภัย" (ไม่เกินขั้นที่ร่างรับได้) ต้องไม่โดนเดิมพันข้ามขีด — เดิมร้อยปีวงแรกสุ่มได้เกิน 423 ปี ~37% ผู้เล่นแจ้งว่าล่าหลายรอบไม่ได้วงแหวน
+  if(!fx&&y>cap&&t<=SAFE[i]&&TR[t][0]<=cap)y=Math.max(TR[t][0],Math.round(TR[t][0]+Math.random()*(cap-TR[t][0])));
+  if(y<=cap){doGo(go,y,0);return}setTimeout(()=>overCap(t,b,y,cap,go,i),40)}catch(e){console.error('sv2 win',e);go()}};
  return _w?_w.call(self,t,b,go2):go2()}}
 {const _rk=window._svRisk;window._svRisk=(g,t,over)=>{let v=_rk?_rk(g,t,over):0;if(g&&g._ovSafe)v+=.35;return v}}
 // ฝึกขัดเกลาเส้นจิต / ยา
