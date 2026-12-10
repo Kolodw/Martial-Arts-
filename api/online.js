@@ -341,6 +341,7 @@ function clean(s, n) {
 const qOf = r => r._q || (r._q = Object.fromEntries(new URL(r.url || '/', 'http://localhost').searchParams));
 // ฉายาที่มีจริงในเกม (สร้างจากตัวเกม) → เซิร์ฟเวอร์รับเฉพาะชื่อในรายการ และกำหนดสีระดับเอง
 let TITLES = { t: {}, a: {} }; try { TITLES = require('./titles.json') } catch (e) {}
+const PZ = require('./_pz.js'); // ⚔️ ลานรวมพล (ดวลสด · ประลองใหญ่ประจำคืน · สำนักผู้เล่น · ข่าวในแชท) — w/pvp.js
 const rkOk = (tt, h) => { try { const k = String(tt || ''), m = RKT_ALL.get(k); if (!k || !Array.isArray(h)) return null; for (let i = 0; i < h.length; i += 2) { const v = JSON.parse(h[i + 1] || 'null'); if (v && v.t === k && v.exp > Date.now()) return { tt: k, tr: RKT_TR[m ? m.p : String(h[i])[0]] || 7 } } } catch (e) {} return null }; // ฉายาสุ่มใหม่ไม่อยู่ในตาราง → ยืนยันจากที่บันทึกไว้ตอนแจกแทน
 // ฉายาที่ไม่อยู่ในรายชื่อ (เช่น ฉายาที่สุ่มประกอบขึ้นตอนเล่น หรือของระบบใหม่) ยังแสดงได้ แต่สีกรอบสูงสุดแค่ระดับ 2 กันคนตั้งชื่อหรูปลอม
 const ttlOk = (tt, tr) => { const k0 = String(tt || '').slice(0, 40), k = k0.slice(0, 24); if (!k) return { tt: '', tr: 0 }; const has = x => Object.prototype.hasOwnProperty.call(TITLES.t, x); if (has(k0)) return { tt: k0, tr: Math.max(0, Math.min(6, +TITLES.t[k0] || 0)) }; if (has(k)) { const c0 = String(clean(k0, 40) || ''); return { tt: c0 === k0 && /^[\u0E00-\u0E7Fa-zA-Z0-9 ·\-'"()]+$/.test(c0) ? k0 : k, tr: Math.max(0, Math.min(6, +TITLES.t[k] || 0)) } }
@@ -663,6 +664,7 @@ async function uaGhostEnd(id, b, now) {
 }
 const OWP = { r_soulgod: [3500, 'g'], r_abyss: [3000, 'e'], r_prince: [2000, 'g'], r_suit: [1200, 'e'], r_hunterS: [2500, 'g'], r_idol: [1500, 'g'], r_astro: [2000, 'g'], r_cyber: [2500, 'e'], r_galemp: [5000, 'g'], r_dragon: [3000, 'g'], r_moon: [2000, 'e'], r_blood: [3500, 'e'], r_cloud: [1500, 'g'], r_star: [4000, 'g'], r_phoenix: [3000, 'g'], r_heaven: [5000, 'g'], r_asura: [4000, 'e'] }; // 👘 ชุดหายากตามโลก (ต้องตรงกับ BLOCK 106 ใน app.js)
 const SENS_A = new Set(['mkget', 'mkmint', 'mksell', 'mkcancel', 'mkbuy', 'mkdel', 'mkuse', 'mkhist', 'mkgset', 'mkgdel', 'mkghire', 'mkbbuy', 'mkbset', 'mkbdel', 'mknews', 'comp', 'idmerge', 'idreq', 'svlg', 'gdw', 'owbuy', 'owget', 'kbspend', 'kbget', 'lkuse', 'rruse', 'rrtake', 'rrback', 'rrclaim', 'rrearn', 'kbdep', 'kbimp', 'cosclaim', 'cosset', 'vipsay', 'vipttl', 'vipinc', 'vipwall', 'gunlink', 'save', 'profack', 'psput', 'say', 'lifepub', 'lbclaim', 'lawclaim', 'paclaim', 'pabid', 'oneroll', 'mgput', 'sw', 'gpray', 'profile', 'sp', 'nv', 'wtr', 'wpool', 'dcstat', 'dcauth', 'dcunlink']); // ไม่ใส่ life/live: การส่งชีวิตขึ้นทำเนียบต้องไม่พังเพราะรหัสเครื่องไม่ตรง
+PZ.SENS.forEach(x => SENS_A.add(x));
 
 function uaMeta(req, now) {
   const ua = String(req.headers['user-agent'] || '');
@@ -2479,7 +2481,8 @@ const pub = (P, s) => ({ c: P.c, n: P.n, d: P.d, b: P.b, f: P.f, r: P.r, st: P.s
       let ann = null; try { ann = annV ? JSON.parse(annV) : null } catch {}
       ann = await annPoll(ann, id);
       await Promise.race([autoCs(), new Promise(r => setTimeout(r, 2500))]);
-      return res.json({ n: n || 0, lives: +(lives || 0), bd: String(process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7), ann, ...(tg ? { tg } : {}), ...(cl ? { cl } : {}), ...(gq0 ? { gq: jp(gq0) } : {}) });
+      let pzi = null; try { pzi = await withCap(PZ.ping({ id, q: qOf(req), cmd, pipe, clean, jp, okId, now, W, noteTo, withCap, crypto }), 2000); if (pzi && pzi.cap) pzi = null } catch (e) {}
+      return res.json({ n: n || 0, lives: +(lives || 0), bd: String(process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7), ann, ...(tg ? { tg } : {}), ...(cl ? { cl } : {}), ...(gq0 ? { gq: jp(gq0) } : {}), ...(pzi ? { pzi } : {}) });
     }
     if (a === 'who' || a === 'admin' || a === 'bugfix') {
       const AK = ADM_KEY;
@@ -4500,6 +4503,7 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
           if (rl && JSON.stringify(rl).length <= 2600) m.rl = rl;
         } catch (e) {}
       }
+      try { await PZ.deco({ id, cmd, pipe, clean, jp, okId, now, W }, m) } catch (e) {}
       let tagTo = null;
       const admTo = isAdmKey(b.key);
       if (b.to) { const pu0 = String(b.to).replace(/[^a-z0-9]/g, '').slice(0, 12); if (pu0.length === 12 && pu0 !== m.pu) { m.to = pu0; m.ton = noAdm(clean(b.ton, 20)) || ''; m.re = String(b.re || '').replace(/[^a-z0-9]/g, '').slice(0, 20); const rx = clean(b.rx, 60); if (rx) m.rx = rx; tagTo = await cmd('HGET', 'pupid', pu0) } }
@@ -4514,6 +4518,7 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
     }
     // 📊 ช่องทางผู้เล่น (w/hook.js · ไม่ระบุตัวตน): นับรวมรายวัน (เวลาไทย) · ส่งได้ไม่เกิน 30 ครั้ง/เครื่อง/วัน · fnlget = แอดมินดู 14 วัน
     // 🌏 เป้าหมายร่วมทั้งเซิร์ฟ (w/season.js): นับชีวิตที่จบในสัปดาห์ (เวลาไทย เริ่มวันจันทร์) · ส่งได้ไม่เกิน 120 ครั้ง/เครื่อง/สัปดาห์
+    if (PZ.ACTS.has(a)) return await PZ.handle({ a, b, id, req, res, cmd, pipe, clean, jp, okId, now, W, noteTo, withCap, crypto });
     if (a === 'tnget' || a === 'tnbeg' || a === 'tnput') { // 🏆 ทัวร์นาเมนต์มินิเกมรายวัน (w/cal.js) · เกมของวันเลือกจากวันที่ไทย · คนละ 3 รอบ/วัน (พฤหัส 4) · เก็บคะแนนดีสุด
       const dOf = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 10), d = dOf(now), yd = dOf(now - 864e5);
       const TNP = ['rider', 'chain', 'horse', 'swordfly', 'dungeon', 'stampede', 'trap', 'patrol', 'drum', 'forge', 'crit', 'sync', 'board', 'breath', 'incense', 'pour', 'gulp', 'array', 'stars', 'strike', 'combo', 'xCook', 'xPok', 'drTap', 'mxLeaf', 'xpBalloon', 'xpFire', 'xpWeak', 'skAstro', 'xlMeteor'];
@@ -5049,6 +5054,7 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       await pipe(L);
       if (lid.length >= 6) { try { await cmd('SET', 'lsent:' + lid, 1, 'EX', 86400 * 20) } catch {} }
       let rk = null; try { const r0 = await cmd('ZREVRANK', bdKey(mainC, now), mainJ); if (r0 != null) rk = +r0 + 1 } catch {}
+      try { await PZ.life({ id, cmd, pipe, clean, jp, okId, now, W }, { id, rk, nm: e && e.n }) } catch (x) {}
       return res.json({ ok: 1, ...(rk ? { rk } : {}) });
     }
     if (a === 'lifepub') {
@@ -5334,6 +5340,7 @@ try{var sy=+sessionStorage.getItem('adsy')||0;if(sy)window.scrollTo(0,sy);window
       const RU = arRule()[0], pv0 = jp(await cmd('HGET', 'arwal', id)), ins = !w && pv0 && pv0.ins ? 1 : 0; let nemHit = 0; try { const nz = await cmd('ZREVRANGE', 'arnem:' + W + ':' + id, 0, 0); if (w && nz && nz[0] && nz[0] === pm.o) nemHit = 1 } catch {}
       const bot = !!pm.bot || pm.o === '~bot', ra = await arRt(id), rb = bot ? Math.max(900, ra - 30) : await arRt(pm.o), ea = 1 / (1 + Math.pow(10, (rb - ra) / 400)), K = 32 * (au ? .5 : 1) * (bot ? .7 : 1);
       let da0 = pm._void ? 0 : Math.round(K * (w - ea)); if (ins && da0 < 0) da0 = 0; if (RU === 'soft' && da0 < 0) da0 = Math.round(da0 / 2); if (RU === 'under' && w && pm.op > pm.mp && da0 > 0) da0 = Math.round(da0 * 1.5); if (nemHit && da0 > 0) da0 *= 2; const da = bot && da0 > 0 ? Math.max(0, Math.min(da0, 1600 - ra)) : da0, db = -Math.round(da * .5), na = Math.max(0, ra + da), nb = Math.max(0, rb + db), nm = (await cmd('HGET', 'arn', id)) || 'นิรนาม';
+      try { await PZ.arena({ id, cmd, pipe, clean, jp, okId, now, W }, { id, w: bot ? 0 : w, ra, na, nm }) } catch (e) {}
       const L = bot ? [['HSET', 'arr:' + W, id, na], ['EXPIRE', 'arr:' + W, 86400 * 40], ['ZADD', 'ars:' + W, na, id], ['EXPIRE', 'ars:' + W, 86400 * 40]] : [['HSET', 'arr:' + W, id, na, pm.o, nb], ['EXPIRE', 'arr:' + W, 86400 * 40], ['ZADD', 'ars:' + W, na, id, nb, pm.o], ['EXPIRE', 'ars:' + W, 86400 * 40],
         ['LPUSH', 'ardef:' + pm.o, JSON.stringify({ n: nm, w: w ? 0 : 1, d: db, t: now, a: id })], ['LTRIM', 'ardef:' + pm.o, 0, 19], ['EXPIRE', 'ardef:' + pm.o, 86400 * 14], ['HINCRBY', 'ardefn', pm.o, 1]];
       if (!bot) { const nk = w ? 'arnem:' + W + ':' + pm.o : 'arnem:' + W + ':' + id; L.push(['ZINCRBY', nk, 1, w ? id : pm.o], ['EXPIRE', nk, 86400 * 10]) }
