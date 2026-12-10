@@ -246,3 +246,6 @@ html:root body.ink.ink.ink.tuOn #modal .tuRow.tuDrag>.tabb.on:not(.tuHot),html:r
 html:root body.ink.ink.ink.tuOn #modal .tuRow>.tabb.tuHot,html:root body.ink.ink.ink.tuOn #game .tuRow>.fc.tuHot{color:#1B1309!important}
 html:root body.ink.ink.ink.tuOn .tuRow>.tuPill{background:var(--kA)!important;z-index:0!important;box-shadow:0 2px 10px rgba(231,176,74,.35)!important}
 html:root body.ink.ink.ink.tuOn .tuRow>.tabb,html:root body.ink.ink.ink.tuOn .tuRow>.fc{position:relative;z-index:1}
+
+/* ปิดภาพฉาก (เมนู 🖼️ ภาพฉาก) ต้องชนะกฎ display:block!important ด้านบน — body.scOff มาจาก tickScene */
+html:root body.ink.ink.ink.mUI.scOff.scOff #game>#sceneBox,html:root body.ink.ink.ink.mUI.scOff.scOff #game.uxS>#sceneBox,html:root body.ink.ink.ink.mUI.ux2.scOff.scOff #game.uxS>#sceneBox{display:none!important}
