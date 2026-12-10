@@ -92,6 +92,7 @@ function svYear(){const G=svInit();if(!G.aw){if(S.age>=6)G.wa=1;return}if(G.aw==
  if(G.lv>=cap&&cap<100&&S.age>=8&&S.age-G.hy>=1&&!G.retired)G.wh=1}
 setInterval(()=>{try{if(!on()||!free()||(typeof DU!=='undefined'&&DU))return;const G=svInit();if((G.wa||S.age>=6)&&!G.aw){G.wa=0;awaken();return}if(G.wh){G.wh=0;G.hy=S.age;hunt();return}
  // ล่าวงแหวนที่ค้างอยู่ในคิว (ปีนั้นมีเหตุการณ์อื่นเต็มงบ) → ขึ้นทันทีที่ว่าง ไม่รอคิวปีละเรื่อง (ผู้เล่นแจ้ง "หาวงแหวนไม่ได้")
+ {const c=choice._cur;if(window._svHuntU&&c&&choice._min&&!modalOpen&&/ออกล่าวงแหวนวงที่/.test(String(c.title))){window._svHuntU=0;if(Date.now()-0>0)try{openPend()}catch(e){}}}
  const Q=choice._q;if(Q&&Q.length){const i=Q.findIndex(q=>q&&q[3]===S&&/ออกล่าวงแหวนวงที่/.test(String(q[0])));if(i>=0){const q=Q.splice(i,1)[0];choice._fq=1;try{choice(q[0],q[1],q[2])}finally{choice._fq=0}}}}catch(e){}},700);
 // ---------- ล่าวงแหวน ----------
 // 📊 บอกผลที่จะได้ก่อนเลือก (สูตรเดียวกับ absorb) · พลัง/ชื่อเสียง/เลือด + โอกาสพัง
@@ -121,9 +122,15 @@ window.openSoul=function(){if(!S||S.ch!=='soul')return toast('ใช้ได้
  modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>⭕ ดวงจิตของ ${esc(S.name)}</h3>${sp}
  <div class="item"><b>${G.aw?rankOf(G.lv):'—'}</b> · ระดับจิต <b>${G.lv}</b>/100<div style="height:8px;background:#0004;border-radius:4px;margin-top:4px"><div style="height:8px;width:${G.lv}%;background:linear-gradient(90deg,#6fd8ff,#b47bff);border-radius:4px"></div></div>${G.aw&&G.lv>=cap&&cap<100?`<span class="tag2">ถึงคอขวด ต้องหลอมวงแหวนวงที่ ${G.rings.length+1}</span>`:''}</div>
  <h4>วงแหวนวิญญาณ ${G.rings.length}/9</h4>${rg}
- ${G.aw===1&&!G.retired&&G.lv>=cap&&cap<100&&S.age>=8?`<button class="pbtn" style="width:100%;margin-top:8px" onclick="closeM();setTimeout(()=>{if(!choice._cur)window._svHunt()},150)">🏹 ออกล่าวงแหวนตอนนี้</button>`:''}
+ ${G.aw===1&&!G.retired&&G.lv>=cap&&cap<100&&S.age>=8?`<button class="pbtn" style="width:100%;margin-top:8px" onclick="closeM();setTimeout(()=>window._svHunt(1),150)">🏹 ออกล่าวงแหวนตอนนี้</button>`:''}
  <button class="gbtn" style="width:100%;margin-top:6px" onclick="openSoulBook()">📖 สมุดดวงจิต</button>`)};
-window._svHunt=()=>{try{if(on())hunt()}catch(e){}};
+// ปุ่ม 🏹 ออกล่าวงแหวนตอนนี้: เดิมถ้ามีเหตุการณ์ค้าง (ย่อไว้/รอตอบ) กดแล้วเงียบ → ผู้เล่นแจ้ง "กดล่าวงแหวนไม่ได้"
+// ตอนนี้: มีเรื่องค้าง = เอาล่าวงแหวนไปต่อคิวหน้าสุด + เปิดเรื่องที่ค้างให้ตอบก่อน + บอกให้รู้ · ไม่มีอะไรขึ้นเลย = บอกเหตุผล
+window._svHunt=(u)=>{try{if(!on())return;if(u)window._svHuntU=Date.now();const T=/ออกล่าวงแหวนวงที่/,c=choice._cur;
+ if(c&&T.test(String(c.title))){if(choice._min)openPend();return}
+ if(c){hunt();const Q=choice._q||[],i=Q.findIndex(q=>q&&T.test(String(q[0])));if(i>0)Q.unshift(Q.splice(i,1)[0]);
+  if(u)try{toast('🏹 ตอบเรื่องที่ค้างอยู่ก่อน แล้วจะออกล่าวงแหวนทันที')}catch(e){}if(choice._min)try{openPend()}catch(e){}return}
+ hunt();if(u&&!choice._cur)setTimeout(()=>{try{if(!choice._cur||!T.test(String(choice._cur.title)))toast('🏹 ตอนนี้ยังออกล่าไม่ได้ — ลองใหม่เมื่อจบเหตุการณ์ที่เปิดอยู่')}catch(e){}},400)}catch(e){console.error('svHunt',e)}};
 window.openSoulBook=function(){const B=LS.get('murim_svbook',{})||{},RB=LS.get('murim_svring',{})||{};const got=SP.filter(x=>B[x[0]]).length,rgot=BEAST.flat().filter(b=>RB[b[0]]).length;
  modal(`<button class="xbtn" onclick="closeM()">✕</button><h3>📖 สมุดดวงจิต</h3><p class="tag2">ดวงจิตที่เคยปลุก ${got}/${SP.length} · สัตว์ที่เคยหลอมวงแหวน ${rgot}/${BEAST.flat().length}</p>
  ${[3,2,1,0].map(r=>`<h4 style="color:${RAR[r][1]}">${RAR[r][0]}</h4><div style="line-height:1.9">${SP.filter(x=>x[5]===r).map(x=>B[x[0]]?`${x[1]} ${x[2]}`:'<span style="opacity:.45">❔ ???</span>').join(' · ')}</div>`).join('')}
