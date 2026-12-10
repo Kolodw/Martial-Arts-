@@ -4593,6 +4593,8 @@ function meLook(){
  else if(/พ่อค้า/.test(F.n))o={robe:'#b8864a',trim:'#6a4a2a',belt:'#6a4a2a'};
  else if(F.orphan)o={robe:'#7a7a72',trim:null,belt:'#4a4a42',patch:1};
  else if(/ชาวนา/.test(F.n))o={robe:'#8a6a4a',trim:null,belt:'#5a4a2a',hat:S.age>=12?'straw':null};
+ // 🥋 ลูกชาวนา/เด็กกำพร้าที่ไม่มีสำนักหรือตระกูล พอโต (16+) และฝึกจนเข้าขั้นแล้ว → ชุดจอมยุทธ์พเนจรตามขั้น (เดิมใส่ชุดชาวนา+งอบ/ชุดปะไปจนแก่ ผู้เล่นเห็นเป็นชาวนาตลอด)
+ if((F.orphan||/ชาวนา/.test(F.n))&&!F.heirType&&!S.clan&&!F.demon&&S.age>=16&&ri>=1){const W=[[1,'#4a5868','#8a9cb0','#2a2e38'],[3,'#2a4a58','#c8b080','#1e2a30'],[5,'#1e2a48','#d8b860','#d8b860'],[7,'#e6e2d6','#c8a040','#c8a040']];let t=W[0];for(const w of W)if(ri>=w[0])t=w;o={robe:t[1],trim:t[2],belt:t[3]}}
  if(S.look&&S.look.robe)o=Object.assign({},o,{robe:S.look.robe});
  if(S.faction&&OUTFIT[S.faction.n])o=Object.assign({},OUTFIT[S.faction.n]);
  else if(S.faction){const t=S.faction.t;o={robe:t==='ธรรมะ'?'#d8e0ea':t==='อธรรม'?'#5a4a3a':'#5a1a2a',trim:t==='ธรรมะ'?'#5b8def':t==='อธรรม'?'#c9a050':'#111',belt:'#00000066'}}
