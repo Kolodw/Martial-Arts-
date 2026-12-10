@@ -3480,4 +3480,19 @@ const _os=window.openSoul;if(typeof _os==='function'){window.openSoul=function()
  h.insertAdjacentHTML('afterend',`<div class="svTop" style="margin:8px 0 10px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#2a1a4a,#16102a);border:1.5px solid #b47bff;color:#fff;box-shadow:0 0 18px #b47bff44">${html}</div>`)}}catch(e){console.error('svTop',e)}return r}}
 })()}catch(e){console.error('svTop',e)}
 
+// ---- 🌌 แผงภพเทพ (#sgHud) บนมือถือย่อลง (ผู้เล่นแจ้ง: ขึ้นเป็นเทพแล้วช่องบันทึกผลการเลือกโดนปิดมิด) ----
+//  แผงเต็มสูง ~260px วางเหนือฉาก → จอ 360×640 เหลือที่ให้บันทึก 3px · มือถือแสดงแค่หัว+แสงศรัทธา+ผู้ศรัทธา+ปุ่ม 4 ปุ่มแถวเดียว (~135px) · แตะหัวแผงเพื่อกาง/ย่อ · จอคอมเหมือนเดิม
+try{(()=>{
+const st=document.createElement('style');st.textContent=`body:not(.desk) #sgHud{margin:6px 0;padding:8px 10px}
+body:not(.desk) #sgHud .sgR{font-size:15px;margin:0 0 4px;cursor:pointer;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+body:not(.desk) #sgHud .sgR::after{content:'▾ ดูเพิ่ม';margin-left:auto;font-size:11px;font-weight:400;opacity:.7}
+body:not(.desk) #sgHud.op .sgR::after{content:'▴ ย่อ'}
+body:not(.desk) #sgHud:not(.op) :is(.sgT,.sgxL2){display:none}
+body:not(.desk) #sgHud .sgA{margin:2px 0}
+body:not(.desk) #sgHud .sgN{margin:0 0 6px}
+body:not(.desk) #sgHud .fgB{grid-template-columns:repeat(4,1fr);gap:4px}
+body:not(.desk) #sgHud .fgB button{padding:6px 2px;font-size:11.5px;line-height:1.25}`;document.head.appendChild(st);
+document.addEventListener('click',e=>{const r=e.target&&e.target.closest&&e.target.closest('#sgHud .sgR');if(!r||document.body.classList.contains('desk'))return;const h=document.getElementById('sgHud');if(h)h.classList.toggle('op')});
+})()}catch(e){console.error('sgHudM',e)}
+
 wReady('soul');
