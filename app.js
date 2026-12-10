@@ -39961,7 +39961,7 @@ try{(()=>{let tap=0;try{addEventListener('pointerdown',()=>{tap=Date.now()},true
  const MQ=[];let me=null;
  {const _m=modal;modal=function(html,k){try{k=k||'';if(!user()&&!PASS[k]&&k!==curK()&&guarded()&&S&&S.alive){if(MQ.length<10){MQ.push([html,k]);me=S}return}}catch(e){}return _m.apply(this,arguments)}}
  // ตัวเลือกที่เด้งเองตอนมีหน้าต่างอื่นเปิดอยู่ (เมนู ผลลัพธ์ ร้านค้า ฯลฯ) → เข้าคิวตัวเลือกเดิมของเกม
- {const _ch=choice;choice=function(title,text,opts){try{const k=curK();if(!auto&&S&&S.alive&&!choice._cur&&!user()&&((k&&k!=='choice')||busy())){if(!choice._q)choice._q=[];if(!choice._q.some(x=>x[0]===title)&&choice._q.length<40)choice._q.push([title,text,opts,S]);return}}catch(e){}return _ch.apply(this,arguments)};Object.assign(choice,_ch)}
+ {const _ch=choice;choice=function(title,text,opts){try{const k=curK();if(!auto&&S&&S.alive&&!choice._cur&&!user()&&((k&&k!=='choice')||(busy()&&!/ออกล่าวงแหวน/.test(String(title))))){if(!choice._q)choice._q=[];if(!choice._q.some(x=>x[0]===title)&&choice._q.length<40)choice._q.push([title,text,opts,S]);return}}catch(e){}return _ch.apply(this,arguments)};Object.assign(choice,_ch)}
  // ตัวเลือกในคิวรอให้หน้าต่างอื่นปิดก่อน (เดิมเช็คแค่ว่าไม่มีตัวเลือกค้าง)
  {const _dq=chDeq;chDeq=function(){try{const k=curK();if((k&&k!=='choice')||busy())return}catch(e){}return _dq.apply(this,arguments)}}
  // ผู้เล่นปิดหน้าต่างเอง → อย่าให้เหตุการณ์ถัดไปเด้งในเสี้ยววินาทีเดียวกัน
@@ -40132,7 +40132,7 @@ try{(()=>{const KEEP=/ทัณฑ์|ทะลวง|เลื่อนขั�
  try{const _de=duelEnd;duelEnd=function(){const r=_de.apply(this,arguments);mark();return r}}catch(e){}
  try{const _mp=window.mg2Play;if(typeof _mp==='function')window.mg2Play=function(id,o,cb){return _mp.call(this,id,o,typeof cb==='function'?function(){mark();return cb.apply(this,arguments)}:cb)}}catch(e){}
  {const _cm=closeM;closeM=function(){let k='';try{k=$('modal').dataset.k}catch(e){}const r=_cm.apply(this,arguments);if(/^(duel|mg2|mg|chmg|fogmg|skymg|qigame)$/.test(k))mark();return r};for(const k in _cm)try{closeM[k]=_cm[k]}catch(e){}}
- const FREE=/^\s*(🎲|🌌|🍃|🔁|✉️|♾️)|หมุดชะตา|ด้ายที่ถูกแก้|ผู้ตรวจกาล|ทัณฑ์|ทะลวง|เลื่อนขั้น|กัลป์|ประตู|ความมืดกลืนดวงดาว|ห้วงสุญตา/; /* ยืนขอบกัลป์ อายุถูกตรึง: งบเหตุการณ์ต่อปีไม่รีเซ็ต → ประตูข้ามกัลป์เข้าคิวค้าง ต้องเปิดออโต้ถึงจะขึ้น (ผู้เล่นแจ้ง) */
+ const FREE=/^\s*(🎲|🌌|🍃|🔁|✉️|♾️)|หมุดชะตา|ด้ายที่ถูกแก้|ผู้ตรวจกาล|ทัณฑ์|ทะลวง|เลื่อนขั้น|กัลป์|ประตู|ความมืดกลืนดวงดาว|ห้วงสุญตา|ออกล่าวงแหวน/; /* ⭕ ล่าวงแหวน: เคยเข้าคิวค้างหลายปีจนผู้เล่นแจ้ง "หาวงแหวนไม่ได้" */ /* ยืนขอบกัลป์ อายุถูกตรึง: งบเหตุการณ์ต่อปีไม่รีเซ็ต → ประตูข้ามกัลป์เข้าคิวค้าง ต้องเปิดออโต้ถึงจะขึ้น (ผู้เล่นแจ้ง) */
  const _ch=choice;choice=function(title,text,opts){try{if(!auto&&S&&S.alive&&!choice._cur&&!choice._fq&&!inRun&&performance.now()-lastAct>4000&&!(S._xa&&S._xa.run)&&!(S.kalpa&&S.kalpa.pend)&&!FREE.test(strip(title))){const y=yr();if(S._chY!==y){S._chY=y;S._chN=0}
    if(S._chN>=2){if(!choice._q)choice._q=[];if(!choice._q.some(x=>x[0]===title))choice._q.push([title,text,opts,S,y]);return}S._chN++}}catch(e){}return _ch.apply(this,arguments)};for(const k in _ch)try{choice[k]=_ch[k]}catch(e){}
 })()}catch(e){console.error('block218',e)}
