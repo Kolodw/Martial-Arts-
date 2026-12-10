@@ -51,9 +51,11 @@ r = await call('pzpoll', P(B, { n: 'ซูเหยา', r: 1 })); ok(r.j.inv &&
 r = await call('pzac', P(B, { cid: fc, ok: 1, k: KB })); ok(r.j.ok && r.j.d.st === 'play' && r.j.d.ha === 100 && r.j.d.kb.n === 'ซูเหยา', 'รับศึกชะตา เริ่มตาแรก');
 r = await call('pzfp', P(C, { cid: fc, t: 0, act: 'atk', sp: 'art' })); ok(r.j.ok && r.j.d.mine === 1 && r.j.d.his === 0, 'A เลือกท่าแล้ว รออีกฝ่าย');
 r = await call('pzfp', P(B, { cid: fc, t: 0, act: 'trick' })); ok(r.j.ok && r.j.d.ft === 1 && r.j.d.hb < 100 && r.j.d.ha === 100, 'โจมตีชนะลูกเล่น + วิชา: ' + JSON.stringify(r.j.d && r.j.d.fl).slice(0, 120));
-const dmg1 = 100 - r.j.d.hb; ok(dmg1 >= 40 && dmg1 <= 50, 'ดาเมจวิชา ×1.8 + ได้เปรียบ tier ≤ 20% (' + dmg1 + ')');
+const dmg1 = 100 - r.j.d.hb; ok(dmg1 >= 40 && dmg1 <= 54, 'ดาเมจวิชา ×1.8 + ได้เปรียบ tier ≤ 20% + สนาม (' + dmg1 + ')'); ok(['none','trick','atk','def','dark'].includes(r.j.d.ter), 'มีสนามสุ่ม');
+r = await call('pzfv', P(Dd, { cid: fc })); ok(r.j.ok && r.j.d.spec === 1 && r.j.d.an === 'หลินเฟิง' && r.j.d.fl.length === 1, 'คนอื่นดูศึกสดได้');
 r = await call('pzfp', P(C, { cid: fc, t: 1, act: 'atk', sp: 'art' })); ok(r.j.d.fu.a.length === 1, 'วิชาใช้ได้ครั้งเดียว');
-OFF += 27000; r = await call('pzpoll', P(B, { n: 'ซูเหยา', r: 1 })); ok(r.j.d && r.j.d.ft === 2 && r.j.d.fl[1].rb === 1, 'หมดเวลาตา = สุ่มท่าให้');
+r = await call('pzfp', P(B, { cid: fc, t: 1, act: 'def', sp: 'ult' })); ok(r.j.d.fu.b.indexOf('ult') < 0, 'ท่าไม้ตายใช้ได้เฉพาะเลือด ≤30');
+OFF += 27000; r = await call('pzpoll', P(B, { n: 'ซูเหยา', r: 1 })); ok(r.j.d && r.j.d.ft === 3 && r.j.d.fl[2].rb === 1 && r.j.d.fl[2].ra === 1, 'หมดเวลาตา = สุ่มท่าให้');
 for (let t = 2; t < 6; t++) { const d0 = (await call('pzpoll', P(C, { n: 'x' }))).j.d; if (!d0 || d0.st !== 'play') break; await call('pzfp', P(C, { cid: fc, t: d0.ft, act: 'atk' })); await call('pzfp', P(B, { cid: fc, t: d0.ft, act: 'trick' })) }
 r = await call('pzpoll', P(C, { n: 'x' })); ok(r.j.d && r.j.d.st === 'end' && r.j.d.w === 'a', 'ศึกจบ A ชนะ: ' + JSON.stringify(r.j.d || {}).slice(0, 100));
 // 🔎 คิวหาคู่ (ผู้บุกรุก)

@@ -39,25 +39,37 @@ const ruleOf = d => { let k = TRD[new Date(d + 'T12:00:00Z').getUTCDay()]; if (k
 const pick = (seed, n, avoid) => { const out = []; let s = hh(seed); for (let i = 0; out.length < n && i < 200; i++) { s = Math.imul(s ^ (s >>> 15), 2246822507) >>> 0; const g = POOL[s % POOL.length]; if (!out.includes(g) && !(avoid || []).includes(g)) out.push(g) } return out };
 
 // ---- 🩸 ศึกชะตา ----
-const FBEAT = { atk: 'trick', trick: 'def', def: 'atk' }, FACT = ['atk', 'def', 'trick'], FSP = ['art', 'item', 'trait'], FTURN = 25e3, FMAX = 6;
-const kIn = (k, clean) => { k = k && typeof k === 'object' ? k : {}; const c = (v, n, d) => clean(String(v || ''), n) || d; return { n: c(k.n, 20, 'นิรนาม'), w: String(k.w || '').replace(/[^a-z0-9]/g, '').slice(0, 8), age: Math.max(0, Math.min(99999, Math.round(+k.age || 0))), tier: Math.max(0, Math.min(10, Math.round(+k.tier || 0))), r: c(k.r, 24, ''), art: c(k.art, 24, 'หมัดพื้นฐาน'), item: c(k.item, 24, 'ยาฟื้นกำลัง'), trait: c(k.trait, 24, 'ใจเด็ด'), rv: k.rv ? 1 : 0 } };
+const FBEAT = { atk: 'trick', trick: 'def', def: 'atk' }, FACT = ['atk', 'def', 'trick'], FSP = ['art', 'item', 'trait', 'ult'], FTURN = 25e3, FMAX = 6;
+// สนามสุ่มต่อศึก (ชื่อสนามตามโลกอยู่ฝั่งเกม): none · trick/atk/def = ท่านั้นชนะแรงขึ้น 25% · dark = ปะทะเสมอแรงขึ้น (16)
+const FTER = ['none', 'trick', 'atk', 'def', 'dark'];
+const kIn = (k, clean) => { k = k && typeof k === 'object' ? k : {}; const c = (v, n, d) => clean(String(v || ''), n) || d; return { n: c(k.n, 20, 'นิรนาม'), w: String(k.w || '').replace(/[^a-z0-9]/g, '').slice(0, 8), age: Math.max(0, Math.min(99999, Math.round(+k.age || 0))), tier: Math.max(0, Math.min(10, Math.round(+k.tier || 0))), r: c(k.r, 24, ''), art: c(k.art, 24, 'หมัดพื้นฐาน'), item: c(k.item, 24, 'ยาฟื้นกำลัง'), trait: c(k.trait, 24, 'ใจเด็ด'), rv: k.rv ? 1 : 0, ...(lkOk(k.lk) ? { lk: k.lk } : {}) } };
+const lkOk = L => { try { return L && typeof L === 'object' && !Array.isArray(L) && JSON.stringify(L).length < 1600 } catch (e) { return false } };
 const fMul = (a, b) => Math.max(.8, Math.min(1.2, 1 + .04 * ((a.tier + (a.rv ? 1 : 0)) - b.tier)));
+// คำนวณดาเมจหนึ่งตา (ฝั่งเกมมีสำเนาเดียวกันใน w/rally.js fCalc — แก้ต้องแก้คู่กัน)
+//  ชนะทาง 22 · เสมอ 10 (สนามมืด 16) · สนามเข้าทาง ×1.25 · ใช้ท่าเดิมติดกัน 2 ตา "ถูกอ่านทาง" ×0.75 (3 ตา ×0.5)
+//  วิชา: ไม่แพ้ ×1.8 / แพ้โดน +5 · นิสัย: แพ้ โดนครึ่ง + สวน 8 · ท่าไม้ตาย (เลือด ≤30): ไม่แพ้ ×2.4 / แพ้โดน +10 · ได้เปรียบ tier ±20% · ฟาดแรง (crit) ตาที่ชนะทางด้วยท่าไม้ตาย
+function fCalc(x) { const { pa, pb, sa, sb, ka, kb, ter } = x; const r = FBEAT[pa] === pb ? 'a' : FBEAT[pb] === pa ? 'b' : 't', ma = fMul(ka, kb), mb = fMul(kb, ka);
+  const tie = ter === 'dark' ? 16 : 10, tb = (act) => ter === act ? 1.25 : 1, rp = (L, p) => L.length >= 2 && L[0] === p && L[1] === p ? .5 : L.length && L[L.length - 1] === p ? .75 : 1;
+  const ya = rp(x.la, pa), yb = rp(x.lb, pb);
+  let toB = r === 'a' ? 22 * ma * tb(pa) * ya : r === 't' ? tie * ma : 0, toA = r === 'b' ? 22 * mb * tb(pb) * yb : r === 't' ? tie * mb : 0;
+  if (sa === 'art') { if (r !== 'b') toB *= 1.8; else toA += 5 } if (sb === 'art') { if (r !== 'a') toA *= 1.8; else toB += 5 }
+  if (sa === 'ult') { if (r !== 'b') toB *= 2.4; else toA += 10 } if (sb === 'ult') { if (r !== 'a') toA *= 2.4; else toB += 10 }
+  if (sa === 'trait' && r === 'b') { toA *= .5; toB += 8 } if (sb === 'trait' && r === 'a') { toB *= .5; toA += 8 }
+  return { r, da: Math.round(toA), db: Math.round(toB), ya: ya < 1 ? ya : 0, yb: yb < 1 ? yb : 0, cr: (sa === 'ult' && r === 'a') || (sb === 'ult' && r === 'b') ? 1 : 0 } }
 function fTurn(D, now) { const t = D.ft | 0, rnd = () => FACT[Math.floor(Math.random() * 3)];
   const pa = D.fpa || rnd(), pb = D.fpb || rnd(), U = D.fu || (D.fu = { a: [], b: [] });
-  const sa = D.fsa && !U.a.includes(D.fsa) ? D.fsa : '', sb = D.fsb && !U.b.includes(D.fsb) ? D.fsb : ''; if (sa) U.a.push(sa); if (sb) U.b.push(sb);
+  const ok = (s0, u, hp) => s0 && !u.includes(s0) && (s0 !== 'ult' || hp <= 30) ? s0 : '';
+  const sa = ok(D.fsa, U.a, D.ha), sb = ok(D.fsb, U.b, D.hb); if (sa) U.a.push(sa); if (sb) U.b.push(sb);
   if (sa === 'item') D.ha = Math.min(100, D.ha + 20); if (sb === 'item') D.hb = Math.min(100, D.hb + 20);
-  const res = FBEAT[pa] === pb ? 'a' : FBEAT[pb] === pa ? 'b' : 't', ma = fMul(D.ka, D.kb), mb = fMul(D.kb, D.ka);
-  let toB = res === 'a' ? 22 * ma : res === 't' ? 10 * ma : 0, toA = res === 'b' ? 22 * mb : res === 't' ? 10 * mb : 0;
-  if (sa === 'art') { if (res !== 'b') toB *= 1.8; else toA += 5 } if (sb === 'art') { if (res !== 'a') toA *= 1.8; else toB += 5 }
-  if (sa === 'trait' && res === 'b') { toA *= .5; toB += 8 } if (sb === 'trait' && res === 'a') { toB *= .5; toA += 8 }
-  toA = Math.round(toA); toB = Math.round(toB); D.ha = Math.max(0, D.ha - toA); D.hb = Math.max(0, D.hb - toB);
-  (D.fl || (D.fl = [])).push({ pa, pb, sa, sb, r: res, da: toA, db: toB, ha: D.ha, hb: D.hb, ra: !D.fpa ? 1 : 0, rb: !D.fpb ? 1 : 0 });
+  const o = fCalc({ pa, pb, sa, sb, ha: D.ha, hb: D.hb, ka: D.ka, kb: D.kb, ter: FTER[D.ter | 0], la: D.lsa || [], lb: D.lsb || [] });
+  D.ha = Math.max(0, D.ha - o.da); D.hb = Math.max(0, D.hb - o.db); D.lsa = (D.lsa || []).concat([pa]).slice(-2); D.lsb = (D.lsb || []).concat([pb]).slice(-2);
+  (D.fl || (D.fl = [])).push({ pa, pb, sa, sb, r: o.r, da: o.da, db: o.db, ha: D.ha, hb: D.hb, ra: !D.fpa ? 1 : 0, rb: !D.fpb ? 1 : 0, ya: o.ya, yb: o.yb, cr: o.cr });
   D.ft = t + 1; D.fpa = D.fpb = D.fsa = D.fsb = ''; D.fts = now;
   if (D.ha <= 0 || D.hb <= 0 || D.ft >= FMAX) { D.st = 'end'; D.w = D.ha > D.hb ? 'a' : D.hb > D.ha ? 'b' : (hh(D.c) & 1 ? 'a' : 'b'); D['w' + D.w] = 1; return 1 } return 0 }
 function mk(ctx) {
   const { cmd, pipe, clean, jp, okId, now, W } = ctx;
   const pu = id => String(id || '').slice(0, 12);
-  const sys = async (x, key, cd) => { try { if (key && !(await cmd('SET', 'pzac:' + key, 1, 'NX', 'PX', cd || 30000))) return 0; const m = { i: now.toString(36) + Math.random().toString(36).slice(2, 6), t: now, n: '📣 ลานรวมพล', ti: '', k: 'sys', x: String(x).slice(0, 220) }; await pipe([['LPUSH', 'chat', JSON.stringify(m)], ['LTRIM', 'chat', 0, 199]]); return 1 } catch (e) { return 0 } };
+  const sys = async (x, key, cd, ex) => { try { if (key && !(await cmd('SET', 'pzac:' + key, 1, 'NX', 'PX', cd || 30000))) return 0; const m = { i: now.toString(36) + Math.random().toString(36).slice(2, 6), t: now, n: '📣 ลานรวมพล', ti: '', k: 'sys', x: String(x).slice(0, 220), ...(ex || {}) }; await pipe([['LPUSH', 'chat', JSON.stringify(m)], ['LTRIM', 'chat', 0, 199]]); return 1 } catch (e) { return 0 } };
   // ---- 🛡️ กลุ่มผู้เล่นเดิม: แต้มลง gds:<สัปดาห์> + gdp:<กลุ่ม>:<สัปดาห์> แบบเดียวกับตอนจบชีวิต ----
   const pts = async (id, n) => { try { if (!okId(id)) return; const p = String(id).slice(0, 12), gid = await cmd('GET', 'gdu:' + p); if (!gid) return; const wk = chrWk(now), ck = 'pzgwm:' + wk;
     const cur = +(await cmd('HGET', ck, p)) || 0, add = Math.max(0, Math.min(n, GCAP - cur)); if (!add) return;
@@ -127,7 +139,7 @@ const tView = (T, id) => { if (!T) return null; const v = { d: T.d, st: T.st, ru
 // ---------- ดวล ----------
 const dView = (D, id) => { if (!D) return null; const me = D.a === id ? 'a' : 'b', op = me === 'a' ? 'b' : 'a';
   const v = { cid: D.c, st: D.st, m: D.m, me, on: D[op + 'n'], opu: String(D[op] || '').slice(0, 12), i: D.i, wa: D.wa | 0, wb: D.wb | 0, w: D.w || '', r: D.r.map(x => ({ g: x.g, sa: Math.round(x.sa * 100), sb: Math.round(x.sb * 100), w: x.w })), t: D.t };
-  if (D.m === 'life') { v.ka = D.ka; v.kb = D.kb; v.ha = D.ha; v.hb = D.hb; v.ft = D.ft | 0; v.fl = D.fl || []; v.stk = D.stk | 0; v.fu = D.fu || { a: [], b: [] }; v.fdl = (D.fts || D.t) + FTURN; v.mine = D['fp' + me] ? 1 : 0; v.his = D['fp' + op] ? 1 : 0; v.sn = Date.now(); return v }
+  if (D.m === 'life') { v.ka = D.ka; v.kb = D.kb; v.ha = D.ha; v.hb = D.hb; v.ft = D.ft | 0; v.fl = D.fl || []; v.stk = D.stk | 0; v.fu = D.fu || { a: [], b: [] }; v.fdl = (D.fts || D.t) + FTURN; v.ter = FTER[D.ter | 0]; v.mine = D['fp' + me] ? 1 : 0; v.his = D['fp' + op] ? 1 : 0; v.sn = Date.now(); return v }
   if (D.st === 'play') { const g = D.g[D.i]; v.g = D.m === 'hid' && !D['s' + me + D.i] ? '?' : g; v.mine = D['c' + me + D.i] != null ? 1 : 0; v.his = D['c' + op + D.i] != null ? 1 : 0; v.started = D['s' + me + D.i] ? 1 : 0;
     const f = D['f' + op + D.i] || D['f' + me + D.i]; if (f && !(v.mine && v.his)) v.dl = f + 100e3 }
   return v };
@@ -155,7 +167,7 @@ async function dEnd(X, D) { const { cmd, pipe, W, now } = X; const wi = D.w === 
   if (D.m !== 'q') { const sc = D.m === 'b3' ? ` ${D['w' + D.w]}–${D['w' + (D.w === 'a' ? 'b' : 'a')] | 0}` : ''; await X.sys(`⚔️ ${wn} ชนะ ${ln}${sc} ใน${D.m === 'b3' ? 'ดวลสามยก' : 'ดวลเกมลับ'}`, 'duel', 40e3) } }
 
 // ---------- ทางเข้า ----------
-const ACTS = new Set(['pzon', 'pzwho', 'pzpoll', 'pzch', 'pzac', 'pzcancel', 'pzbeg', 'pzsc', 'pztget', 'pztreg', 'pztun', 'pztbeg', 'pztsc', 'pzdtop', 'pzfp', 'pzq', 'pzqx', 'pzhadd', 'pzhget', 'pzhbeg', 'pzhres', 'pzref', 'pzrefget', 'pzrefclaim', 'pzftop']);
+const ACTS = new Set(['pzon', 'pzwho', 'pzpoll', 'pzch', 'pzac', 'pzcancel', 'pzbeg', 'pzsc', 'pztget', 'pztreg', 'pztun', 'pztbeg', 'pztsc', 'pzdtop', 'pzfp', 'pzq', 'pzqx', 'pzhadd', 'pzhget', 'pzhbeg', 'pzhres', 'pzref', 'pzrefget', 'pzrefclaim', 'pzftop', 'pzfv']);
 const SENS = ['pzch', 'pzac', 'pzcancel', 'pzbeg', 'pzsc', 'pztreg', 'pztun', 'pztbeg', 'pztsc', 'pzfp', 'pzq', 'pzqx', 'pzhadd', 'pzhbeg', 'pzhres', 'pzref', 'pzrefclaim'];
 async function presence(X, id, q) { const { cmd, pipe, clean, now } = X; if (!X.okId(id)) return;
   const n = clean(String(q.pzn || q.n || ''), 20); if (!n) return; const w = String(q.pzw || q.w || '').replace(/[^a-z0-9]/g, '').slice(0, 8), r = +(q.pzr != null ? q.pzr : q.r) ? 1 : 0;
@@ -196,8 +208,10 @@ async function handle(ctx) {
     if (!D || D.b !== id || D.st !== 'wait') return res.json({ err: 'gone' }); if (now - D.t > 50e3) { D.st = 'void'; await dSave(X, D, 60); await cmd('DEL', 'pzin:' + id); return res.json({ err: 'late' }) }
     await cmd('DEL', 'pzin:' + id);
     if (!b.ok) { D.st = 'no'; await dSave(X, D, 60); await cmd('SET', 'pzme:' + D.a, D.c, 'EX', 30); return res.json({ ok: 1, d: dView(D, id) }) }
-    if (D.m === 'life') { if (!b.k || !(+b.k.age > 0)) return res.json({ err: 'nolife' }); D.kb = kIn(b.k, clean); D.ha = D.hb = 100; D.ft = 0; D.fts = now; if (b.stk === 0) D.stk = 0 }
-    D.st = 'play'; D.ri = now; await dSave(X, D); await pipe([['SET', 'pzme:' + id, D.c, 'EX', 900], ['SET', 'pzme:' + D.a, D.c, 'EX', 900]]); return res.json({ ok: 1, d: dView(D, id) }) }
+    if (D.m === 'life') { if (!b.k || !(+b.k.age > 0)) return res.json({ err: 'nolife' }); D.kb = kIn(b.k, clean); D.ha = D.hb = 100; D.ft = 0; D.fts = now; D.ter = hh('t' + D.c) % FTER.length; if (b.stk === 0) D.stk = 0 }
+    D.st = 'play'; D.ri = now; await dSave(X, D); await pipe([['SET', 'pzme:' + id, D.c, 'EX', 900], ['SET', 'pzme:' + D.a, D.c, 'EX', 900]]);
+    if (D.m === 'life') await X.sys(`${D.stk ? '🩸 ศึกเดิมพัน' : '⚔️ ศึกชะตา'}: ${D.an} ปะทะ ${D.bn} เริ่มแล้ว! กดดูศึกสดได้`, 'fds', D.stk ? 20e3 : 60e3, { cid: D.c });
+    return res.json({ ok: 1, d: dView(D, id) }) }
   if (a === 'pzcancel') { if (!need()) return; const D = await dLoad(X, String(b.cid || '').replace(/[^a-f0-9]/g, '').slice(0, 12)); if (!D || (D.a !== id && D.b !== id)) return res.json({ err: 'gone' });
     if (D.st === 'wait' && D.a === id) { D.st = 'void'; await dSave(X, D, 60); await pipe([['DEL', 'pzin:' + D.b], ['DEL', 'pzme:' + id]]); return res.json({ ok: 1 }) }
     if (D.st === 'play') { const me = D.a === id ? 'a' : 'b', op = me === 'a' ? 'b' : 'a'; D.st = 'end'; D.w = op; D.ff = me; D['w' + op] = Math.max(D['w' + op] | 0, D.m === 'b3' ? 2 : 1); await dEnd(X, D); await dSave(X, D, 300); return res.json({ ok: 1, d: dView(D, id) }) }
@@ -222,8 +236,8 @@ async function handle(ctx) {
     const n = clean(String(b.n || ''), 20) || 'นิรนาม', k = kIn(b.k, clean); const L = ((await cmd('ZRANGEBYSCORE', 'pzfq', now - 90e3, '+inf')) || []).filter(x => x !== id);
     for (const o of L) { if (!(await cmd('SET', 'pzfql:' + o, 1, 'NX', 'PX', 5000))) continue; const oj = jp(await cmd('HGET', 'pzfqd', o)); await cmd('ZREM', 'pzfq', o); if (!oj) continue;
       const od = await cmd('GET', 'pzme:' + o); if (od) { const D1 = await dLoad(X, od); if (D1 && (D1.st === 'wait' || D1.st === 'play')) continue }
-      const c = ctx.crypto.randomBytes(6).toString('hex'); const D = { c, a: o, an: oj.n, b: id, bn: n, m: 'life', g: [], st: 'play', t: now, ri: now, i: 0, r: [], ka: oj.k, kb: k, ha: 100, hb: 100, ft: 0, fts: now, stk: 0, qm: 1 };
-      await dSave(X, D); await pipe([['SET', 'pzme:' + id, c, 'EX', 900], ['SET', 'pzme:' + o, c, 'EX', 900], ['ZREM', 'pzfq', id]]); return res.json({ ok: 1, d: dView(D, id) }) }
+      const c = ctx.crypto.randomBytes(6).toString('hex'); const D = { c, a: o, an: oj.n, b: id, bn: n, m: 'life', g: [], st: 'play', t: now, ri: now, i: 0, r: [], ka: oj.k, kb: k, ha: 100, hb: 100, ft: 0, fts: now, stk: 0, qm: 1, ter: hh('t' + c) % FTER.length };
+      await dSave(X, D); await pipe([['SET', 'pzme:' + id, c, 'EX', 900], ['SET', 'pzme:' + o, c, 'EX', 900], ['ZREM', 'pzfq', id]]); await X.sys(`👤 ผู้ท้าชิงจากต่างภพ! ${oj.n} ปะทะ ${n} ในศึกชะตา กดดูศึกสดได้`, 'fds', 60e3, { cid: c }); return res.json({ ok: 1, d: dView(D, id) }) }
     await pipe([['ZADD', 'pzfq', now, id], ['HSET', 'pzfqd', id, JSON.stringify({ n, k })]]); return res.json({ ok: 1, q: 1 }) }
   // ---- 🗼 หอวีรชน ----
   if (a === 'pzhadd') { if (!need()) return; const k = kIn(b.k, clean); if (!(k.age > 0)) return res.json({ err: 'k' }); const p = X.pu(id), sc = k.tier * 1000 + Math.min(999, k.age), old = await cmd('ZSCORE', 'pzh', p);
@@ -252,6 +266,8 @@ async function handle(ctx) {
     return res.json({ ok: 1, seed: 10 }) }
   if (a === 'pzrefget' || a === 'pzrefclaim') { if (!need()) return; if (a === 'pzrefclaim') { const L = (await cmd('LRANGE', 'pzrefr:' + id, 0, 29)) || []; await cmd('DEL', 'pzrefr:' + id); return res.json({ ok: 1, n: L.length, seed: Math.min(10, L.length) * 10, l: L.map(jp).filter(Boolean) }) }
     const [c, pl] = await pipe([['GET', 'pzrefc:' + id], ['LLEN', 'pzrefr:' + id]]); return res.json({ ok: 1, code: X.pu(id), total: +c || 0, pend: +pl || 0 }) }
+  if (a === 'pzfv') { const D = await dLoad(X, String(b.cid || '').replace(/[^a-f0-9]/g, '').slice(0, 12)); if (!D || D.m !== 'life') return res.json({ err: 'gone' });
+    const v = dView(D, ''); v.me = 'a'; v.on = D.bn; v.an = D.an; v.bn = D.bn; v.spec = 1; delete v.opu; return res.json({ ok: 1, d: v }) }
   if (a === 'pzftop') { const z = (await cmd('ZREVRANGE', 'pzfw:' + W, 0, 9, 'WITHSCORES')) || [], ps = []; for (let i = 0; i + 1 < z.length; i += 2) ps.push([z[i], +z[i + 1]]); const nm = ps.length ? (await cmd('HMGET', 'pzfn:' + W, ...ps.map(x => x[0]))) || [] : [];
     const qn = ((await cmd('ZRANGEBYSCORE', 'pzfq', now - 90e3, '+inf')) || []).filter(x => x !== id).length; return res.json({ ok: 1, l: ps.map((x, i) => ({ n: nm[i] || 'นิรนาม', w: x[1], me: x[0] === X.pu(id) ? 1 : 0 })), my: okId(id) ? +(await cmd('ZSCORE', 'pzfw:' + W, X.pu(id))) || 0 : 0, qn }) }
   if (a === 'pzdtop') { const z = (await cmd('ZREVRANGE', 'pzdw:' + W, 0, 9, 'WITHSCORES')) || [], ps = []; for (let i = 0; i + 1 < z.length; i += 2) ps.push([z[i], +z[i + 1]]);
