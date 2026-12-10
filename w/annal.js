@@ -45,7 +45,7 @@ function deeds(){const w=WK()||'murim',o=[],a=S.age|0,f=+S.fame||0,k=+S.karma||0
  try{const d=LS.get('murim_thr',null);if(d&&d.fin&&LS.get('murim_anFin','')!==d.fin+(d.fins|0)){o.push(d.fin);LS.set('murim_anFin',d.fin+(d.fins|0))}}catch(e){}
  if(big)o.push('grand');
  try{const t=window._cast&&window._cast.ecTot&&window._cast.ecTot();if(t>=100&&!LS.get('murim_anLeg',0)){o.push('legend');LS.set('murim_anLeg',1)}}catch(e){}
- if(k<=-150)o.push('tyrant');if(k>=250)o.push('saint');
+ if(k<=-150)o.push('tyrant');if(k>=250&&!(window._xaMara&&_xaMara()))o.push('saint');
  if(a>=((w==='xian'||w==='god')?1500:95))o.push('old');
  if(f>=(FAME[w]||6000))o.push('fame');
  if((+S.kids||0)>=5)o.push('clan');if(S.disc)o.push('master');
