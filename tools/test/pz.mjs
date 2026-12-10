@@ -30,7 +30,7 @@ r = await call('pzch', P(A, { to: puOf(A), n: 'x' })); ok(r.j.err === 'to', 'ท
 r = await call('pzch', P(A, { to: puOf(B), m: 'b3', n: 'หลินเฟิง' })); ok(r.j.ok && r.j.d.st === 'wait', 'ท้าดวลสามยกได้'); const cid = r.j.d && r.j.d.cid;
 r = await call('pzch', P(C, { to: puOf(B), m: 'q', n: 'x' })); ok(r.j.err === 'busy' || r.j.err === 'notready', 'คนที่มีคำท้าค้างอยู่ รับซ้อนไม่ได้');
 r = await call('pzpoll', P(B, { n: 'ซูเหยา', r: 1 })); ok(r.j.inv && r.j.inv.cid === cid && r.j.inv.an === 'หลินเฟิง', 'อีกฝ่ายเห็นคำท้า');
-r = await call('ping', null, { id: B, pzn: 'ซูเหยา', pzr: '1' }); ok(r.j && r.j.pzi && r.j.pzi.cid === cid, 'ping เดิมแนบคำท้ามาด้วย');
+r = await call('ping', null, { id: B, pzn: 'ซูเหยา', pzr: '1' }); ok(r.j && r.j.pzi && r.j.pzi.inv && r.j.pzi.inv.cid === cid, 'ping เดิมแนบคำท้ามาด้วย');
 r = await call('pzac', P(B, { cid, ok: 1 })); ok(r.j.ok && r.j.d.st === 'play' && r.j.d.i === 0, 'รับคำท้า เริ่มยกแรก');
 r = await call('pzsc', P(A, { cid, i: 0, s: .9 })); ok(r.j.err === 'start', 'ส่งคะแนนโดยไม่กดเริ่มไม่ได้');
 r = await call('pzbeg', P(A, { cid })); ok(r.j.ok && r.j.g, 'กดเริ่มยกแรก ได้ชื่อเกม');
@@ -41,6 +41,40 @@ await call('pzbeg', P(B, { cid })); OFF += 5000; r = await call('pzsc', P(B, { c
 await call('pzbeg', P(A, { cid })); OFF += 5000; await call('pzsc', P(A, { cid, i: 1, s: .5 })); OFF += 101000;
 r = await call('pzpoll', P(B, { n: 'ซูเหยา', r: 1 })); ok(r.j.d && r.j.d.st === 'end' && r.j.d.w === 'a' && r.j.d.wa === 2, 'หมดเวลา = แพ้ยก · A ชนะ 2–0: ' + JSON.stringify(r.j.d || {}).slice(0, 120));
 r = await call('pzdtop', P(A)); ok(r.j.ok && r.j.my === 1 && r.j.l[0].n === 'หลินเฟิง', 'อันดับนักดวลสัปดาห์นี้ '+JSON.stringify(r).slice(0,200));
+const E = 'pzeeeeeeeeeeee55';
+// 🩸 ศึกชะตา (สดแบบผลัดตา) + เดิมพัน
+const KA = { n: 'หลินเฟิง', w: 'murim', age: 40, tier: 6, art: 'ฝ่ามือพิรุณ', item: 'โอสถ', trait: 'ใจเด็ด' }, KB = { n: 'ซูเหยา', w: 'xian', age: 300, tier: 4, art: 'กระบี่เมฆ', item: 'ยาทิพย์', trait: 'เยือกเย็น' };
+OFF += 20000; await call('pzon', P(C, { n: 'หลินเฟิง', r: 1 })); await call('pzon', P(B, { n: 'ซูเหยา', r: 1 }));
+r = await call('pzch', P(C, { to: puOf(B), m: 'life', n: 'หลินเฟิง' })); ok(r.j.err === 'nolife', 'ศึกชะตาต้องมีตัวละครในชีวิต '+JSON.stringify(r.j));
+r = await call('pzch', P(C, { to: puOf(B), m: 'life', n: 'หลินเฟิง', k: KA, stk: 1 })); ok(r.j.ok, 'ท้าศึกชะตาแบบเดิมพัน: ' + JSON.stringify(r.j).slice(0, 80)); const fc = r.j.d && r.j.d.cid;
+r = await call('pzpoll', P(B, { n: 'ซูเหยา', r: 1 })); ok(r.j.inv && r.j.inv.m === 'life' && r.j.inv.k && r.j.inv.k.art === 'ฝ่ามือพิรุณ' && r.j.inv.stk === 1, 'อีกฝ่ายเห็นตัวละคร/เดิมพันก่อนรับ');
+r = await call('pzac', P(B, { cid: fc, ok: 1, k: KB })); ok(r.j.ok && r.j.d.st === 'play' && r.j.d.ha === 100 && r.j.d.kb.n === 'ซูเหยา', 'รับศึกชะตา เริ่มตาแรก');
+r = await call('pzfp', P(C, { cid: fc, t: 0, act: 'atk', sp: 'art' })); ok(r.j.ok && r.j.d.mine === 1 && r.j.d.his === 0, 'A เลือกท่าแล้ว รออีกฝ่าย');
+r = await call('pzfp', P(B, { cid: fc, t: 0, act: 'trick' })); ok(r.j.ok && r.j.d.ft === 1 && r.j.d.hb < 100 && r.j.d.ha === 100, 'โจมตีชนะลูกเล่น + วิชา: ' + JSON.stringify(r.j.d && r.j.d.fl).slice(0, 120));
+const dmg1 = 100 - r.j.d.hb; ok(dmg1 >= 40 && dmg1 <= 50, 'ดาเมจวิชา ×1.8 + ได้เปรียบ tier ≤ 20% (' + dmg1 + ')');
+r = await call('pzfp', P(C, { cid: fc, t: 1, act: 'atk', sp: 'art' })); ok(r.j.d.fu.a.length === 1, 'วิชาใช้ได้ครั้งเดียว');
+OFF += 27000; r = await call('pzpoll', P(B, { n: 'ซูเหยา', r: 1 })); ok(r.j.d && r.j.d.ft === 2 && r.j.d.fl[1].rb === 1, 'หมดเวลาตา = สุ่มท่าให้');
+for (let t = 2; t < 6; t++) { const d0 = (await call('pzpoll', P(C, { n: 'x' }))).j.d; if (!d0 || d0.st !== 'play') break; await call('pzfp', P(C, { cid: fc, t: d0.ft, act: 'atk' })); await call('pzfp', P(B, { cid: fc, t: d0.ft, act: 'trick' })) }
+r = await call('pzpoll', P(C, { n: 'x' })); ok(r.j.d && r.j.d.st === 'end' && r.j.d.w === 'a', 'ศึกจบ A ชนะ: ' + JSON.stringify(r.j.d || {}).slice(0, 100));
+// 🔎 คิวหาคู่ (ผู้บุกรุก)
+OFF += 100000; r = await call('pzq', P(E, { n: 'เฉิน', k: KA })); ok(r.j.ok && r.j.q === 1, 'เข้าคิวหาคู่');
+r = await call('pzpoll', P(Dd, { n: 'ดี' })); ok(r.j.qn === 1, 'คนอื่นเห็นว่ามีผู้ท้าชิงรออยู่');
+r = await call('pzq', P(Dd, { n: 'ดี', k: KB })); ok(r.j.ok && r.j.d && r.j.d.st === 'play' && r.j.d.ka.n === 'หลินเฟิง', 'มีคนรอ = จับคู่ทันที');
+r = await call('pzpoll', P(E, { n: 'เฉิน' })); ok(r.j.d && r.j.d.st === 'play' && r.j.inq === 0, 'คนในคิวเข้าศึกด้วย');
+// 🗼 หอวีรชน
+r = await call('pzhadd', P(B, { k: KB })); ok(r.j.ok, 'ส่งตำนานเข้าหอ'); await call('pzhadd', P(C, { k: { ...KA, n: 'เฉินตำนาน', tier: 2 } }));
+r = await call('pzhget', P(A, { n: 'หลินเฟิง' })); ok(r.j.ok && r.j.f === 1 && r.j.def && r.j.def.n === 'เฉินตำนาน' && r.j.N === 2, 'ชั้น 1 = ตำนานที่อ่อนสุด: ' + JSON.stringify(r.j).slice(0, 100));
+r = await call('pzhbeg', P(A)); ok(r.j.ok && r.j.tk && r.j.left === 4, 'เริ่มไต่หอ'); let htk = r.j.tk;
+r = await call('pzhres', P(A, { tk: htk, win: 1, n: 'หลินเฟิง' })); ok(r.j.err === 'fast', 'จบเร็วเกินไม่นับ');
+r = await call('pzhbeg', P(A)); htk = r.j.tk; OFF += 7000; r = await call('pzhres', P(A, { tk: htk, win: 1, n: 'หลินเฟิง' })); ok(r.j.ok && r.j.f === 2, 'ชนะ ขึ้นชั้น 2');
+r = await call('pzhget', P(A)); ok(r.j.def && r.j.def.n === 'ซูเหยา' && r.j.top[0].n === 'หลินเฟิง', 'ชั้น 2 เจอตำนานถัดไป + อันดับหอ');
+r = await call('pzhget', P(C)); ok(r.j.my && r.j.my.l === 1, 'เจ้าของตำนานเห็นสถิติตำนานตัวเอง');
+// 🤝 ชวนเพื่อน
+r = await call('pzref', P(Dd, { ref: puOf(Dd) })); ok(r.j.err === 'ref', 'ชวนตัวเองไม่ได้');
+r = await call('pzref', P(Dd, { ref: puOf(A), n: 'ดี' })); ok(r.j.ok && r.j.seed === 10, 'เพื่อนที่ถูกชวนได้รางวัล');
+r = await call('pzref', P(Dd, { ref: puOf(A) })); ok(r.j.err === 'done', 'รับซ้ำไม่ได้');
+r = await call('pzrefget', P(A)); ok(r.j.ok && r.j.pend === 1 && r.j.total === 1 && r.j.code === puOf(A), 'คนชวนเห็นรางวัลรอรับ');
+r = await call('pzrefclaim', P(A)); ok(r.j.ok && r.j.seed === 10, 'คนชวนรับรางวัล');
 // ป้ายในแชท: ยังไม่มีกลุ่ม/ยศ → ไม่มีป้าย แต่ข้อความส่งได้ปกติ
 r = await call('say', P(A, { x: 'ทดสอบป้าย', n: 'หลินเฟิง' })); ok(r.j.ok && r.j.m && !r.j.m.pzg, 'แชทโลกยังส่งได้ปกติ: ' + JSON.stringify(r.j).slice(0, 120));
 r = await call('pzgnew', P(A, { gn: 'x' })); ok(r.st === 404 || r.j.err, 'ระบบสำนักแยกถูกถอดแล้ว (ใช้กลุ่มผู้เล่นเดิม)');
@@ -61,7 +95,7 @@ OFF += 330000; r = await call('pztget', P(A)); ok(r.j.t && r.j.t.st === 'end' &&
 const pls = await Promise.all([A, B, C].map(id => call('pztget', P(id)))); ok(pls.every(x => x.j.t && x.j.t.pl), 'ทุกคนที่ลงได้อันดับ (รับรางวัลได้)');
 ok(pls.filter(x => x.j.t.pl === 'c').length === 1, 'แชมป์มีคนเดียว');
 // แชทโลกได้ข่าว
-r = await call('chat', null, { id: A }); const cx = JSON.stringify(r.j || {}); ok(/แชมป์ประลองใหญ่/.test(cx) && /ดวลสามยก/.test(cx), 'ข่าวอัตโนมัติขึ้นแชทโลก');
+r = await call('chat', null, { id: A }); const cx = JSON.stringify(r.j || {}); ok(/แชมป์ประลองใหญ่/.test(cx) && /ดวลสามยก/.test(cx) && /ศึกชะตาเดิมพัน/.test(cx), 'ข่าวอัตโนมัติขึ้นแชทโลก');
 console.log = _log;
 console.log(fail ? `❌ ทดสอบลานรวมพลไม่ผ่าน ${fail}/${n}` : `✅ ทดสอบลานรวมพล ${n} ข้อผ่าน`);
 srv.close(); process.exit(fail ? 1 : 0);
