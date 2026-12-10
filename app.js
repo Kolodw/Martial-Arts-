@@ -1483,6 +1483,8 @@ function inherit(ci){
  if(S._newClan){delete S._newClan;log(`🏮 ด้วยชื่อเสียงของ${P.name} <b>${S.clan.n}</b> ได้รับการยอมรับเป็นตระกูลยุทธ์แห่งใหม่ในยุทธภพ!`,'myth',true)}
  if(S.clanHead)log(`🏮 สืบทอดตำแหน่งประมุข${S.clan.n}ต่อจาก${P.name}`,'epic');
  if(S._sysInherit){delete S._sysInherit;log(`🟦 ระบบของ${P.name}เลือกคุณเป็นโฮสต์คนต่อไป! (${sysType().n} Lv.${S.sys.lv})`,'myth',true)}
+ // ทายาทได้ระบบต่อแค่ 25% — เดิมถ้าไม่ได้ก็เงียบ ผู้เล่นนึกว่าระบบเก่าหาย/ถูกยกเลิก → บอกให้รู้ (รอให้ตัวห่อ inherit ที่ส่งต่อระบบบางแบบเสมอทำงานก่อน)
+ else if(P.sys){const me=S,pn=P.name,tn=(SYS_TYPES.find(x=>x.id===P.sys.t)||{}).n||'ระบบ';setTimeout(()=>{try{if(S===me&&S.alive&&!S.sys)log(`🟦 <b>${tn}</b> ของ${pn}ไม่ได้เลือกคุณเป็นโฮสต์คนต่อไป (ทายาทได้รับระบบต่อ 1 ใน 4) · ชีวิตนี้ยังมีโอกาสพบระบบใหม่ระหว่างทาง`,'sum')}catch(e){}},400)}
  if(S.ownSect)log(`🏮 สืบทอด${S.ownSect.n}ต่อจาก${P.name} ศิษย์ที่เหลือ ${S.ownSect.dis} คน`,'epic');
  render();
 }
