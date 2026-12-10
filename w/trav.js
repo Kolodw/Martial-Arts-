@@ -92,7 +92,9 @@ function convert(T,how){const f=how==='soul'?.3:.45;
 function gate(manual){if(!S||!S.alive)return;const w=where(),T=TV();T.gw=T.gw||{};T.gw[w]=S.age;
  ask('🚪 ประตูสุดโลก',`${ptxt(w)} — ฟ้าของ${wn(w)}ไม่มีอะไรเหลือให้คุณไต่อีกแล้ว คืนนั้นมีประตูบานหนึ่งเปิดอยู่กลางอากาศ อีกฝั่งเป็นโลกที่คุณไม่เคยไป<br><span class="tag2">🚪 ข้ามโลก = เล่นตัวเดิมต่อ (ความทรงจำ ชื่อ ฉายา บิลด์ข้ามโลก) · เงิน ฐานะ สำนัก ครอบครัวไม่ข้ามไปด้วย · พลังถูกแปลงตามกฎโลกใหม่ · ได้ 🔮 เศษพลัง 1 อย่าง และ 🩸 บาดแผลมิติ 1 อย่าง${T.n?` · ข้ามมาแล้ว ${T.n} ครั้ง`:''}</span>`,[
   O('🚪 เปิดประตู เลือกโลกถัดไป','เล่นตัวเดิมต่อในโลกใหม่',()=>setTimeout(pickDest,300)),
-  O('⏳ ยังไม่ไป','ประตูรออยู่ · เปิดได้จาก ☰ เมนู → 🚪 ประตูสุดโลก',()=>{try{log('🚪 คุณหันหลังให้ประตู มันไม่ปิด แค่รอ <span class="tag2">(เปิดได้จาก ☰ เมนู)</span>','')}catch(e){}})])}
+  O('🏁 จบตำนานที่โลกนี้','จบชีวิตนี้อย่างสง่า · ได้ชื่อเสียงโบนัส + มรดกติดตัวชาติหน้า',()=>setTimeout(()=>{try{window._lgEnd&&_lgEnd()}catch(e){}},300)),
+  O('⏳ ยังไม่ไป','อยู่โลกนี้ต่อ · ประตูรออยู่ เปิดได้จาก ☰ เมนู'+(window._lgOn&&_lgOn()?' · มีเป้าหมาย 🏛️ มรดกแห่งโลกให้ทำต่อ':''),()=>{try{log('🚪 คุณหันหลังให้ประตู มันไม่ปิด แค่รอ <span class="tag2">(เปิดได้จาก ☰ เมนู)</span>','')}catch(e){}}),
+  O('🙅 ไม่ต้องถามอีก','ประตูสุดโลกจะไม่เด้งกลางจออีก (ทุกชีวิตในเครื่องนี้) · ยังเปิดได้จาก ☰ เมนู',()=>{try{LS.set('murim_trvQuiet',1);log('🚪 ประตูจะไม่เรียกคุณอีก — อยากข้ามเมื่อไหร่ เปิดได้จาก ☰ เมนู → 🚪 ประตูสุดโลก','')}catch(e){}})])}
 window.trvGate=()=>{if(!peak())return toast('ประตูสุดโลกยังไม่เปิด — '+ptxt(where()));try{closeM()}catch(e){}gate(1)};
 function pickDest(){const w=where();const L=DEST.filter(d=>d!==w&&!(w==='god'&&d==='xian'));
  const open=L.filter(d=>!lockOf(d)),shut=L.filter(d=>lockOf(d));
@@ -138,7 +140,11 @@ let lastY='';
 function yearly(){const k=S.age+':'+(S._lid||S.name);if(lastY===k)return;lastY=k;const V=S.trv;
  if(V){(V.rel||[]).forEach(x=>{const f=REL[x]&&REL[x][5];if(f)try{f()}catch(e){}});(V.scar||[]).forEach(x=>{const f=SCAR[x]&&SCAR[x][4];if(f)try{f()}catch(e){}});
   if((V.scar||[]).includes('echo')&&Math.random()<.15)try{log('🔊 คุณได้ยินเสียงคนจากโลกเก่าเรียกชื่อเดิมของคุณ หันไปก็ไม่มีใคร','')}catch(e){}}
- if(peak()){const T=TV(),w=where();T.gw=T.gw||{};if(T.gw[w]==null)setTimeout(()=>{if(S&&S.alive&&peak()&&TV().gw[w]==null)gate(0)},1500)}}
+ if(peak()){const T=TV(),w=where();T.gw=T.gw||{};if(T.gw[w]==null){
+  // ผู้เล่นแจ้ง "ไปโหมดอื่นทีไรโดนชวนไปโลกนั้นโลกนี้วนไม่จบ" → กด 🙅 ไม่ต้องถามอีก แล้วเหลือแค่บันทึก 1 บรรทัด + ปุ่มในเมนู
+  let q=0;try{q=!!LS.get('murim_trvQuiet',0)}catch(e){}
+  if(q){T.gw[w]=S.age;try{log(`🚪 ประตูสุดโลกของ${wn(w)}เปิดแล้ว — อยากข้ามเมื่อไหร่ ☰ เมนู → 🚪 ประตูสุดโลก`,'')}catch(e){}}
+  else setTimeout(()=>{if(S&&S.alive&&peak()&&TV().gw[w]==null)gate(0)},1500)}}}
 {const _py=passYear;passYear=function(){const a0=S&&S.age;const r=_py.apply(this,arguments);try{if(S&&S.alive&&S.age!==a0)yearly()}catch(e){console.error('trav',e)}return r}}
 if(typeof mwYear==='function'){const _y=mwYear;mwYear=function(){const a0=S&&S.age;const r=_y.apply(this,arguments);try{if(S&&S.alive&&S.age!==a0)yearly()}catch(e){console.error('trav mw',e)}return r}}
 // mwYear อาจโหลดทีหลัง (ไฟล์ยุคปัจจุบันโหลดเมื่อเข้าโลก)
@@ -169,6 +175,6 @@ const css=document.createElement('style');css.textContent=`
 #trvFx .tx{margin-top:18px;font-size:34px;display:flex;gap:14px;align-items:center}#trvFx .tx b{color:#c9a24a}#trvFx .nm{font-size:20px;font-weight:800;color:#ffe08a;margin-top:4px;text-shadow:0 0 12px #ffb040}#trvFx small{position:absolute;bottom:22px;opacity:.5}
 .trvP .row{background:#00000010;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0;font-size:13px;line-height:1.6}.trvP small{opacity:.75}
 .trvEnd{margin:12px 0;padding:10px 12px;border-radius:14px;border:1.5px solid #c9a24a;background:linear-gradient(135deg,#2a1a3a22,#c9a24a18);line-height:1.6}`;document.head.appendChild(css);
-window._trav={peak,gate,pickDest,go,REL,SCAR,DEST,yearly,TV};
+window._trav={peak,gate,pickDest,go,REL,SCAR,DEST,yearly,TV,where,wn};
 })();
 try{wReady('trav')}catch(e){}
