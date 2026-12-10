@@ -2699,7 +2699,9 @@ const caveCost=()=>Math.round(3000*Math.pow(2.5,S.cave.lv));
 function caveUp(q){const c=S.cave,cost=caveCost();if(c.lv>=4||S.money<cost){if(!q)toast('ไม่พอ');return}S.money-=cost;c.lv++;log(`🏔️ อัปเกรดเป็น<b>${CAVE_N[c.lv]}</b>`,'epic');if(c.lv>=4)S.flags.cave4=1;if(!q){render();openBag()}}
 // ---- 9. ปิดด่านข้ามเวลา ----
 function secOpts(){if(!xFast())return[10,50,100];const a=S.age,nice=v=>{const p=Math.pow(10,Math.floor(Math.log10(v)));return Math.round(v/p)*p};return[nice(Math.max(100,a*.01)),nice(Math.max(500,a*.05)),Math.min(100000,nice(Math.max(1000,a*.2)))]}
-function seclude(n){if(xFast()&&n>100){closeM();n=Math.min(n,Math.max(1,kcap()-S.age-1));S.xseal=n;log(`🧘 คุณผนึกถ้ำแล้วนั่งลงหลับตา ตั้งใจจะไม่ออกมาอีก ${fmt(n)} ปี`,'myth');try{render()}catch(e){}return}closeM();const lm=lifeMax();n=Math.min(n,Math.max(0,Math.floor(lm-S.age-1)));if(n<1){toast('อายุขัยเหลือไม่พอ');return}
+function seclude(n){if(xFast()&&n>100){closeM();n=Math.min(n,Math.max(1,kcap()-S.age-1));S.xseal=n;log(`🧘 คุณผนึกถ้ำแล้วนั่งลงหลับตา ตั้งใจจะไม่ออกมาอีก ${fmt(n)} ปี`,'myth');try{render()}catch(e){}
+ // ผู้เล่นแจ้ง: กด 500/1000 แล้วเวลาไม่เพิ่ม (เดิมรอปีถัดไปของเกม ถ้าหยุดเวลาอยู่/มีเรื่องรอ จะไม่เกิดอะไรเลย) → ข้ามเวลาทันทีแบบเดียวกับ 10–100 ปี
+ setTimeout(()=>{try{if(S&&S.alive&&S.xseal>0&&!choice._cur&&!modalOpen){passYear();render()}}catch(e){console.error(e)}},120);return}closeM();const lm=lifeMax();n=Math.min(n,Math.max(0,Math.floor(lm-S.age-1)));if(n<1){toast('อายุขัยเหลือไม่พอ');return}
  const m=S.talent.m,f0=addFeed;addFeed=()=>{};let q0=S.qi,p0=total();const dead=[];
  for(let i=0;i<n;i++){S.age++;const g=(.6+Math.random()*.8)*m*(S.faction?1.3:1)*sysTM()*daoM()*caveM()*1.25;S.qi+=g*(S._secE||1);S.power+=yrPow0()*.35*daoM()*(S._secE||1);secCapY();
   if(Math.random()<.04)daoGain('ในความสงัดของการปิดด่าน');(S.children||[]).forEach(c=>{if(c.alive)c.age++});(S.parents||[]).forEach(p=>{if(p.alive&&p.age!=null){p.age++;if(p.age>R(70,95)){p.alive=false;dead.push(p.n||'พ่อแม่')}}});
