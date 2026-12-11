@@ -26945,7 +26945,9 @@ try{const _kbE=window.kpBeyond;if(typeof _kbE==='function'){window.kpBeyond=func
  {const _p=passYear;passYear=function(){inPY++;try{return _p.apply(this,arguments)}finally{inPY--}}}
  const _mG=modal;modal=function(html,k=''){try{const cur=$('modal').dataset.k||'';
   if(modalOpen&&cur&&cur!==k&&k!=='choice'&&k!=='duel'&&k!=='bye'&&Date.now()-lastTap>1200&&((cur==='choice'&&choice._cur)||inPY)){if(MQ.length<6&&!(k&&MQ.some(q=>q[1]===k)))MQ.push([html,k]);return}}catch(e){}return _mG.apply(this,arguments)};
- setInterval(()=>{try{if(!MQ.length||modalOpen||choice._cur||(choice._q&&choice._q.length))return;const[h,k]=MQ.shift();_mG(h,k)}catch(e){}},700);
+ // ผู้เล่นแจ้ง: เลือกตัวเลือกแล้วมินิเกม/หน้าต่างที่รอคิวเด้งใส่ทันที (≤0.7 วิ) เหมือนชนกัน ยิ่งพลังสูงเรื่องยิ่งเยอะยิ่งรวน → ปิดหน้าต่างแล้วเว้น 1.6 วิก่อนปล่อยคิว · ปล่อยทีละอันห่างกัน
+ let mqClose=0;try{const mk=$('mask');let was=mk.classList.contains('on');new MutationObserver(()=>{const on=mk.classList.contains('on');if(was&&!on)mqClose=Date.now();was=on}).observe(mk,{attributes:true,attributeFilter:['class']})}catch(e){}
+ setInterval(()=>{try{if(!MQ.length||modalOpen||choice._cur||(choice._q&&choice._q.length))return;if(Date.now()-mqClose<1600)return;const[h,k]=MQ.shift();_mG(h,k)}catch(e){}},400);
  {const _sl=startLife;startLife=function(){MQ.length=0;return _sl.apply(this,arguments)}}})();
 
 try{SYS_GUIDE.push({s:'online',nw:1,ic:'🏆',t:'ฉายาทำเนียบ รายวัน/รายสัปดาห์/รายเดือน อยู่ไหน',go:'openShowPick',d:'ติดอันดับ 1–3 ของทำเนียบ (🌐 ออนไลน์ → ทำเนียบ) แล้วรอรอบตัดสิน · ฉายาจะเข้ามาเองตอนเปิดเกมครั้งถัดไป · ดู/สวมได้ที่ <b>โปรไฟล์ → 🎖️ เลือกฉายาที่จะโชว์ → แท็บ 🏆 อันดับ</b> · เป็นฉายาชั่วคราว ใช้ได้จนกว่ารอบถัดไปจะตัดสิน',te:'Where are daily/weekly rank titles',de:'Place top 3 on a leaderboard; after the round settles the title arrives automatically. Equip it in Profile → Choose title → Rank tab. Temporary until the next round.'})}catch(e){}
