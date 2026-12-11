@@ -55,8 +55,6 @@ function fateIt(c){setTimeout(()=>{try{if(choice._cur!==c)return;const was=auto;
  try{render()}catch(e){}}catch(e){console.error('beat fate',e)}},60)}
 // ตอบตัวเลือกแล้ว = นับเป็นการปิดหน้าต่าง (บางทีหน้าต่างใหม่เปิดก่อนแอนิเมชันปิดจะจบ ตัวเฝ้า #mask เลยไม่เห็น)
 H.on('picked','beat-close',()=>{lastClose=Date.now()});
-// มินิเกมจบ = นับเป็นการปิดหน้าต่าง (ผู้เล่นแจ้ง: เหตุการณ์เด้งทันทีที่มินิเกมจบ ชนกัน ยิ่งพลังสูงเรื่องยิ่งเยอะยิ่งรวน) → เรื่องที่รอไว้ต้องเว้นจังหวะก่อน
-try{const md=$i('modal');if(md){let k0=md.dataset.k;new MutationObserver(()=>{const k=md.dataset.k;if(k0==='mg2'&&k!=='mg2')lastClose=Date.now();k0=k}).observe(md,{attributes:true,attributeFilter:['data-k']})}}catch(e){}
 H.on('picked','beat-fatelog',({title,opt})=>{try{if(!window._btFate)return;const t=strip(title).slice(0,40),o=strip(opt&&opt.t).slice(0,50);LOG.push([S.age|0,t,o]);if(LOG.length>60)LOG.shift();
  addFeed('ev',`🎲 <b>ชะตาเลือกให้</b> · ${t} → ${o}`,'sum pcFate')}catch(e){}});
 // ห่อ choiceShow (ชั้นนอกสุด · ไม่อยู่ในรายการห้าม)

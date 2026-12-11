@@ -3069,10 +3069,17 @@ function choiceShow(){const c=choice._cur;if(!c)return;
  if(auto){const go=()=>{if(choice._cur&&modalOpen&&$('modal').dataset.k==='choice'){if(pendModal){choice._t=setTimeout(go,400);return}fateChoice(true)}};choice._t=setTimeout(go,(speed>=8||speed===0)?450:1300)}
  else if(fs){let left=fs;choice._cd=setInterval(()=>{if(!choice._cur||$('modal').dataset.k!=='choice'){clearInterval(choice._cd);return}if(pendModal||!modalOpen)return;left--;const e=$('chCd');if(e)e.textContent='⏳ ชะตาจะตัดสินใน '+left+' วิ';if(left<=0){clearInterval(choice._cd);fateChoice()}},1000)}
 }
+// มินิเกม/ฉากที่ห้ามมีเหตุการณ์เด้งทับ (ใช้ร่วม: choice() · คิวหน้าต่างระบบ) — มินิเกมเต็มจอใหม่ให้เพิ่ม id ใน MGOV
+const MGK=/^(qigame|fanmg|mhmg|skymg|mg|mg2|fogmg|chmg|c2mg|rlm|duel|pzf)$/,MGOV='#hrtOv,#ghr,#ghJS,#isMg,#mgRdy,#dsOv,#rvCine,#mythCine,#rwOv,#uaS,#uaShat,#dhED,#dhOP,#xaEnd,#xsEnd';
+let mgLastBusy=0;setInterval(()=>{try{if(mgBusyNow())mgLastBusy=Date.now()}catch(e){}},300);
+// สงบแล้ว = ไม่มีมินิเกม/ฉากเต็มจอ และจบมาแล้ว ≥1.6 วิ
+function mgCalm(){return !mgBusyNow()&&Date.now()-mgLastBusy>=1600}
+function mgBusyNow(){try{if(modalOpen&&MGK.test(($('modal').dataset||{}).k||''))return true;for(const e of document.querySelectorAll(MGOV)){if(!e.getClientRects().length)continue;const c=getComputedStyle(e);if(c.display!=='none'&&c.visibility!=='hidden'&&+c.opacity>0.05)return true}}catch(e){}return false}
 function choice(title,text,opts){
  // ห้ามทับมินิเกม/ฉากทะลวงที่เปิดอยู่ (เคยทำให้มินิเกมทัณฑ์หาย ผลทะลวงค้าง จอมืด) → เข้าคิว แล้วค่อยโผล่ตอนหน้าต่างนั้นปิด
- if(!choice._cur&&!auto&&S&&S.alive&&modalOpen&&/^(qigame|fanmg|mhmg|skymg|mg|mg2|fogmg|chmg|c2mg|rlm)$/.test(($('modal').dataset||{}).k||'')){if(!choice._q)choice._q=[];if(!choice._q.some(x=>x[0]===title)&&choice._q.length<40)choice._q.push([title,text,opts,S]);
-  if(!choice._mgW){choice._mgW=setInterval(()=>{try{const k=($('modal').dataset||{}).k||'';if(modalOpen&&/^(qigame|fanmg|mhmg|skymg|mg|mg2|fogmg|chmg|c2mg|rlm)$/.test(k))return;clearInterval(choice._mgW);choice._mgW=0;if(!modalOpen&&typeof chDeq==='function')chDeq()}catch(e){clearInterval(choice._mgW);choice._mgW=0}},400)}return}
+ // ทุกโลกทุกโหมด: มินิเกมในหน้าต่าง (รายชื่อ MGK) + มินิเกม/ฉากเต็มจอที่ทำแยก (MGOV) · จบแล้วเว้น 1.6 วิก่อนปล่อยเรื่องที่รอ (ผู้เล่นแจ้ง: เหตุการณ์เด้งชนมินิเกม)
+ if(!choice._cur&&!auto&&S&&S.alive&&!mgCalm()){if(!choice._q)choice._q=[];if(!choice._q.some(x=>x[0]===title)&&choice._q.length<40){if(choice._fq)choice._q.unshift([title,text,opts,S]);else choice._q.push([title,text,opts,S])}
+  if(!choice._mgW){choice._mgW=setInterval(()=>{try{if(mgBusyNow())return;clearInterval(choice._mgW);choice._mgW=0;if(!modalOpen&&typeof chDeq==='function')chDeq()}catch(e){clearInterval(choice._mgW);choice._mgW=0}},400)}return}
  if(choice._cur){if(!auto&&S&&S.alive){if(!choice._q)choice._q=[];if(choice._cur.title!==title&&!choice._q.some(x=>x[0]===title)&&choice._q.length<40)choice._q.push([title,text,opts,S]);return}const _p=choice._cur;fateChoice();if(choice._cur===_p){if(!choice._q)choice._q=[];if(_p.title!==title&&!choice._q.some(x=>x[0]===title)&&choice._q.length<40)choice._q.push([title,text,opts,S]);return}}
  choice._cur={title,text,opts,fac:S&&S.faction?S.faction.n:null};choice._min=false;
  if(chMinDef()&&!auto){choice._min=true;pendBar();return}
@@ -17444,7 +17451,7 @@ try{SYS_GUIDE.push({s:'world',nw:1,ic:'⚡',t:'ปุ่มทะลวงขั
 function glWatch(){try{if(!S||!S.alive||!S.xian||!S.xt)return;const p=S.pcap==null?-1:S.pcap;if(S._glP==null){S._glP=p;S._glV=godLife();return}if(p!==S._glP){const v=godLife(),d=v-(S._glV||v);S._glP=p;S._glV=v;if(d>0)log(`⏳ ทะลวงขั้นสำเร็จ อายุขัยเพิ่มขึ้น <b>+${fmt(d)} ปี</b> (อายุขัยตามขั้น ${fmt(lifeMax())} ปี)`,'myth')}}catch(e){}}
 setInterval(glWatch,1500);
 {const _chQ=choice,nc=function(title,text,opts){try{if(choice._cur&&!auto&&S&&S.alive){if(choice._cur.title===title)return;if(!choice._q)choice._q=[];if(choice._q.some(x=>x[0]===title))return;if(choice._q.length<40){choice._q.push([title,text,opts,S]);return}}}catch(e){}return _chQ.apply(this,arguments)};for(const k in _chQ)nc[k]=_chQ[k];nc._q=[];choice=nc}
-function chDeq(){try{if(choice._cur||!choice._q||!choice._q.length)return;if(chDeq._w)return;const q=choice._q.shift();if(q[3]!==S||!S||!S.alive){return chDeq()}chDeq._w=1;chDeq._wt=Date.now();setTimeout(()=>{chDeq._w=0;if(choice._cur){choice._q.unshift(q);return}if(q[3]===S&&S&&S.alive){choice._fq=1;try{choice(q[0],q[1],q[2])}finally{choice._fq=0}}},(typeof rdGap==='function'?rdGap():250))}catch(e){}}
+function chDeq(){try{if(choice._cur||!choice._q||!choice._q.length)return;if(chDeq._w)return;if(typeof mgBusyNow==='function'&&mgBusyNow()&&!auto){clearTimeout(chDeq._rt);chDeq._rt=setTimeout(chDeq,500);return}const q=choice._q.shift();if(q[3]!==S||!S||!S.alive){return chDeq()}chDeq._w=1;chDeq._wt=Date.now();setTimeout(()=>{chDeq._w=0;if(choice._cur){choice._q.unshift(q);return}if(typeof mgCalm==='function'&&!mgCalm()&&!auto){choice._q.unshift(q);clearTimeout(chDeq._rt);chDeq._rt=setTimeout(chDeq,400);return}if(q[3]===S&&S&&S.alive){choice._fq=1;try{choice(q[0],q[1],q[2])}finally{choice._fq=0}}},(typeof rdGap==='function'?rdGap():250))}catch(e){}}
 {const _crQ=choiceRun;choiceRun=function(){const r=_crQ.apply(this,arguments);try{chDeq()}catch(e){}return r}}
 // ===================== v17.1c feedback: สำนักรับเชิญ · ตั้งค่าความรัก · รายได้ข้ามเวลา · ชื่ออาวุธ · ขีดอายุมนุษย์ · แชทโชว์วิชาย่อได้ =====================
 // 1) ฝากตัวเรียน: ผูกปุ่มด้วยข้อมูลจริง (ชื่อในโลกเซียนถูกแปลงจึงหาไม่เจอ) + ข้อความตรงสาเหตุ
@@ -26947,7 +26954,7 @@ try{const _kbE=window.kpBeyond;if(typeof _kbE==='function'){window.kpBeyond=func
   if(modalOpen&&cur&&cur!==k&&k!=='choice'&&k!=='duel'&&k!=='bye'&&Date.now()-lastTap>1200&&((cur==='choice'&&choice._cur)||inPY)){if(MQ.length<6&&!(k&&MQ.some(q=>q[1]===k)))MQ.push([html,k]);return}}catch(e){}return _mG.apply(this,arguments)};
  // ผู้เล่นแจ้ง: เลือกตัวเลือกแล้วมินิเกม/หน้าต่างที่รอคิวเด้งใส่ทันที (≤0.7 วิ) เหมือนชนกัน ยิ่งพลังสูงเรื่องยิ่งเยอะยิ่งรวน → ปิดหน้าต่างแล้วเว้น 1.6 วิก่อนปล่อยคิว · ปล่อยทีละอันห่างกัน
  let mqClose=0;try{const mk=$('mask');let was=mk.classList.contains('on');new MutationObserver(()=>{const on=mk.classList.contains('on');if(was&&!on)mqClose=Date.now();was=on}).observe(mk,{attributes:true,attributeFilter:['class']})}catch(e){}
- setInterval(()=>{try{if(!MQ.length||modalOpen||choice._cur||(choice._q&&choice._q.length))return;if(Date.now()-mqClose<1600)return;const[h,k]=MQ.shift();_mG(h,k)}catch(e){}},400);
+ let mqBusy=0;setInterval(()=>{try{if(typeof mgBusyNow==='function'&&mgBusyNow()){mqBusy=Date.now();return}if(!MQ.length||modalOpen||choice._cur||(choice._q&&choice._q.length))return;if(Date.now()-Math.max(mqClose,mqBusy)<1600)return;const[h,k]=MQ.shift();_mG(h,k)}catch(e){}},400);
  {const _sl=startLife;startLife=function(){MQ.length=0;return _sl.apply(this,arguments)}}})();
 
 try{SYS_GUIDE.push({s:'online',nw:1,ic:'🏆',t:'ฉายาทำเนียบ รายวัน/รายสัปดาห์/รายเดือน อยู่ไหน',go:'openShowPick',d:'ติดอันดับ 1–3 ของทำเนียบ (🌐 ออนไลน์ → ทำเนียบ) แล้วรอรอบตัดสิน · ฉายาจะเข้ามาเองตอนเปิดเกมครั้งถัดไป · ดู/สวมได้ที่ <b>โปรไฟล์ → 🎖️ เลือกฉายาที่จะโชว์ → แท็บ 🏆 อันดับ</b> · เป็นฉายาชั่วคราว ใช้ได้จนกว่ารอบถัดไปจะตัดสิน',te:'Where are daily/weekly rank titles',de:'Place top 3 on a leaderboard; after the round settles the title arrives automatically. Equip it in Profile → Choose title → Rank tab. Temporary until the next round.'})}catch(e){}
