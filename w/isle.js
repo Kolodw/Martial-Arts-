@@ -132,6 +132,7 @@ function genMap(seed){
  return {m,start,take,per,inn,far};
 }
 function newGame(seed,daily,opt){
+ openDecision=null;
  const R=rngOf(seed^0x51ED);const scK=['longtail','squid','dive'][Math.floor(R()*3)];let sec=R()<.5?'smug':'turt';if(X)sec=X.secret(R,sec);
  const mm=genMap(seed);const m=mm.m;
  if(sec==='smug'){m[mm.take(mm.per,i=>mm.far(i)>=5)].t='cove'}
@@ -152,6 +153,7 @@ const save=()=>{if(G&&!G.end&&!G.sim&&!G.life)LP('murim_isle_run',Object.assign(
 // ---------- เดินวัน ----------
 // 1 วัน = 1 เหตุการณ์: dawn(อากาศ/ผลตามนัด) → pickDay() เลือกเรื่องของวัน → ผู้เล่นเลือก → done(ผล) → ▶ วันถัดไป → nextDay(ลดค่า/พักฟื้น)
 function nextDay(){
+ openDecision=null;
  if(G.end||G.ev||!G.rd)return;G.rd=null;
  const w=G.wx[G.day-1],nc=G.cp.length;
  add('w',-(w==='hot'?16:w==='rain'||w==='storm'?7:11));add('f',-(8+(nc>1?1:0)));
@@ -214,8 +216,43 @@ function dayThirty(){
 }
 
 // ---------- เครื่องมือเหตุการณ์ ----------
+// Day decisions: compare clamped values at resolution (including late minigame results).
+let openDecision;
+function islandBefore(label){
+ const data={run:G,day:G.day,label:String(label).replace(/<[^>]*>/g,'').trim().slice(0,52),st:{...G.st},trust:{}};
+ for(const c of G.cp)data.trust[c.k]=c.tr||0;
+ return data
+}
+function islandAfter(){
+ const old=openDecision;openDecision=null;
+ if(!old||old.run!==G||old.day!==G.day||G.sim)return '';
+ const parts=[],sign=n=>(n>0?'+':'')+n;
+ for(const [k,n] of Object.entries({w:'น้ำ',f:'อิ่ม',e:'แรง',m:'ใจ'})){
+  const diff=Math.round((G.st[k]-old.st[k])*10)/10;
+  if(diff)parts.push(n+' '+sign(diff))
+ }
+ for(const c of G.cp){
+  if(old.trust[c.k]==null)continue;
+  const diff=(c.tr||0)-old.trust[c.k];if(!diff)continue;
+  parts.push((CP[c.k]?.n||c.k)+' ไว้ใจ '+sign(diff));
+  c.lastTrust={day:G.day,label:old.label}
+ }
+ return parts.join(' · ')
+}
+function islandSupport(){
+ if(G.f.trustHelp||G.day>28||G.day<3||G.st.e>=55)return false;
+ const friend=G.cp.find(c=>c.tr>=2&&c.lastTrust&&c.lastTrust.day<G.day);
+ if(!friend)return false;
+ const name=CP[friend.k]?.n;if(!name)return false;
+ const when=friend.lastTrust;
+ ev('🤝 เวรของวันนี้',name+' จำได้ว่าวันที่ '+when.day+' คุณเลือก “'+when.label+'” ตอนนี้เห็นคุณเหนื่อยจึงอาสาเข้าเวรแทน',[
+  O('รับน้ำใจและพัก',()=>{G.f.trustHelp=1;add('e',16);done(name+' ออกไปดูชายหาดแทน คุณจึงได้พักเต็มที่','g')},false,'ได้พักฟื้นแรง'),
+  O('ออกเวรด้วยกัน',()=>{G.f.trustHelp=1;friend.tr++;add('m',10);add('e',-4);done('คุณสองคนผลัดกันเฝ้าทะเลจนเช้า','g')},false,'ใช้แรง 4 · ได้กำลังใจและความไว้ใจ')
+ ]);
+ return true
+}
 function ev(t,x,opts,cls){G.ev={t,x,o:opts,cls:cls||''};G.rd=null;draw()}
-function done(msg,c){G.ev=null;if(msg)log(msg,c);if(!G.end){G.rd={s:msg||'',c:c||''};save()}draw()}
+function done(msg,c){const delta=islandAfter();G.ev=null;if(msg)log(msg,c);if(!G.end){G.rd={s:msg||'',c:c||'',delta};save()}draw()}
 const O=(t,f,dis,sm)=>[t,f,dis,sm];
 const DIR=(i)=>{const dx=i%6-G.pos%6,dy=((i/6)|0)-((G.pos/6)|0);return Math.abs(dx)>=Math.abs(dy)?(dx>0?'ทางตะวันออก':'ทางตะวันตก'):(dy>0?'ลงใต้':'ขึ้นเหนือ')};
 const HINT={stream:'ได้ยินเสียงน้ำไหลแว่วๆ',palm:'เห็นยอดมะพร้าวโผล่เหนือป่า',cliff:'เนินสูงชันขึ้นไปเรื่อยๆ',wreck:'มีอะไรเป็นเหล็กสะท้อนแดดวาบๆ',cave:'ผาหินมีช่องมืดๆ',cove:'นกนางนวลบินวนเหนือแนวหิน',station:'เห็นหลังคาสังกะสีขึ้นสนิม',tbeach:'หาดทรายขาวทอดยาว',jungle:'ป่าทึบ ยุงหึ่ง',beach:'แนวหาดเลียบไป',rock:'โขดหินระเกะระกะ'};
@@ -327,6 +364,7 @@ function pickDay(){
  if(G.cp.some(c=>c.k==='keng')&&G.day===5&&!G.f.hoard)return hoard();
  if(G.sec==='smug'&&(G.day===10||G.day===20))return smugNight();
  if(X&&X.pre())return;
+ if(islandSupport())return;
  const C=POOL.map(p=>({p,w:(p.once&&G.seen[p.id])||G.last.includes(p.id)?0:Math.max(0,p.w()||0)})).filter(x=>x.w>0);
  let tot=C.reduce((s,x)=>s+x.w,0),r=rr()*tot,pick=C[C.length-1];for(const x of C){r-=x.w;if(r<=0){pick=x;break}}
  if(!pick){return ev('🌊 วันเงียบๆ','ไม่มีอะไรเกิดขึ้น มีแต่คลื่นกับลม',[O('😴 พัก',rest),O('🪵 หาไม้',woodRun)])}
@@ -444,7 +482,7 @@ function reveal(t){const i=G.map.findIndex(x=>x.t===t);if(i>=0)G.map[i].k=1}
 function root(){let s=$$('isS');if(!s){s=document.createElement('div');s.id='isS';s.innerHTML='<div class="iw" id="isMain"></div>';document.body.appendChild(s);s.addEventListener('click',onClick)}return s}
 function onClick(e){const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;
  if(a==='x')return isleClose();
- if(a==='eo'){const o=G&&G.ev&&G.ev.o[+v];if(o&&!o[2]){vb(12);o[1]()}return}
+ if(a==='eo'){const o=G&&G.ev&&G.ev.o[+v];if(o&&!o[2]){vb(12);openDecision=islandBefore(o[0]);o[1]()}return}
  if(a==='next'){vb(15);return nextDay()}
  if(a==='kit'){if(G&&has('kit')){G.inv.kit=0;add('e',22);add('m',5);log('ล้างแผล พันผ้าก๊อซ กินยาแก้ปวด ค่อยยังชั่ว (แรง +22)','g');save();draw()}return}
  if(a==='start')return startRun(v==='r');
@@ -467,7 +505,7 @@ function draw(){
  const lg=G.log.slice(-8,G.rd?-1:undefined).map(l=>`<p class="${l.c}">${E(l.s)}</p>`).join('');
  let body='';
  if(G.ev)body=`<div class="ev ${G.ev.cls||''}"><h3>${G.ev.t}</h3><p>${E(G.ev.x)}</p><div class="acts">${G.ev.o.map((o,i)=>`<button class="ab w" data-a="eo" data-v="${i}" ${o[2]?'disabled':''}>${o[0]}${o[3]?`<small>${E(o[3])}</small>`:''}</button>`).join('')}</div></div>`;
- else if(G.rd)body=`<div class="ev"><p class="${G.rd.c}" style="${G.rd.c==='g'?'color:#9affc8':G.rd.c==='b'?'color:#ff9a9a':G.rd.c==='n'?'color:#ffe08a':''}">${E(G.rd.s)}</p>${X&&!G.nd&&G.day<30?X.nightHtml():`<div class="acts"><button class="ab w hot" data-a="next">${G.day>=30?'⛵ วันสุดท้าย':`▶ วันที่ ${G.day+1}`}</button></div>`}</div>`;
+ else if(G.rd)body=`<div class="ev"><p class="${G.rd.c}" style="${G.rd.c==='g'?'color:#9affc8':G.rd.c==='b'?'color:#ff9a9a':G.rd.c==='n'?'color:#ffe08a':''}">${E(G.rd.s)}</p>${G.rd.delta?'<p style="font-size:14px;color:#ffe2a1;overflow-wrap:anywhere">'+E(G.rd.delta)+'</p>':''}${X&&!G.nd&&G.day<30?X.nightHtml():`<div class="acts"><button class="ab w hot" data-a="next">${G.day>=30?'⛵ วันสุดท้าย':`▶ วันที่ ${G.day+1}`}</button></div>`}</div>`;
  M.innerHTML=`<button class="isX" data-a="x">✕</button>
  <div class="hd"><b>🏝️ วันที่ ${G.day}</b><span class="sub">/30</span>${X?X.hdHtml():''}<span class="wx">${WX[w].ic} ${WX[w].n}</span></div>
  ${X?X.sceneHtml():''}

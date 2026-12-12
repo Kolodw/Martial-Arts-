@@ -20,9 +20,9 @@ const NAMES={murim:['ซ่ง หมิงเย่','ฉิน อวี๋ไ
 // ---------- ผลลัพธ์แบบใช้ได้ทุกโลก ----------
 function eff(e){if(!e||!S)return'';const out=[];const num=k=>typeof S[k]==='number';
  for(const k in e){const v=e[k];if(!v)continue;
-  if(k==='mp'){let o=S;if(!num('money')&&S.mw&&typeof S.mw.money==='number')o=S.mw;if(typeof o.money==='number'){const d=Math.round(Math.max(Math.abs(o.money)*Math.abs(v),v>0?200:0))*(v>0?1:-1);o.money=Math.max(0,o.money+d);out.push(`💰 ${d>0?'+':''}${d.toLocaleString()}`)}}
-  else if(k==='pw'){if(num('power')){const d=Math.round(S.power*v);S.power=Math.max(0,S.power+d);out.push(`⚡ ${v>0?'+':''}${Math.round(v*100)}%`)}}
-  else if(k==='hp'){if(num('hp')){S.hp=Math.max(1,S.hp+v);out.push(`❤️ ${v>0?'+':''}${v}`)}}
+  if(k==='mp'){let o=S;if(!num('money')&&S.mw&&typeof S.mw.money==='number')o=S.mw;if(typeof o.money==='number'){const d=Math.round(Math.max(Math.abs(o.money)*Math.abs(v),v>0?200:0))*(v>0?1:-1);const actual=Math.max(0,o.money+d)-o.money;o.money+=actual;if(actual)out.push('💰 '+signed(actual))}}
+  else if(k==='pw'){if(num('power')){const d=Math.max(-S.power,Math.round(S.power*v));S.power+=d;if(d)out.push('⚡ พลัง '+signed(d))}}
+  else if(k==='hp'){if(num('hp')){const d=Math.max(1,S.hp+v)-S.hp;S.hp+=d;if(d)out.push('❤️ '+signed(d))}}
   else if(num(k)){S[k]+=v;const ic={fame:'⭐ ชื่อเสียง',karma:'☯ กรรม',int:'🧠 ปัญญา',cha:'💬 เสน่ห์'}[k]||k;out.push(`${ic} ${v>0?'+':''}${v}`)}}
  return out.length?` <small style="opacity:.8">(${out.join(' · ')})</small>`:''}
 
@@ -154,33 +154,158 @@ function arcStep(){if(!S||!S.alive||!S._arcs)return;try{if(choice._cur||modalOpe
   if(A.i<a.b.length)b=a.b[A.i];else{b=a.end(A,c);last=true}
   if(b&&b.ma&&(S.age|0)<b.ma){A.nx=b.ma+rnd(0,2);continue}
   const x=typeof b.x==='function'?b.x(A,c):b.x;const tot=a.b.length+1;
-  const opts=(b.o||[{t:'…'}]).map((o,oi)=>({t:o.t,s:o.s,f(){const fx=eff(o.e);const t=o.t;A.p[A.i]=o.k||('e'+oi);A.pt[A.i]=t;A.ag[A.i]=S.age|0;
+  const opts=(b.o||[{t:'…'}]).map((o,oi)=>({t:o.t,s:o.s||hint(o.e),_origin:A.pt[A.i-1]||'',_noEcho:true,f(){const fx=eff(o.e);const t=o.t;A.p[A.i]=o.k||('e'+oi);A.pt[A.i]=t;A.ag[A.i]=S.age|0;
    if(last){A.done=1;log(`🧵 <b>${a.n}</b> · ตอนจบ: ${E(t)}${fx}`,'myth',true)}else{log(`🧵 ${a.n} · ตอน ${A.i+1}/${tot}: ${E(t)}${fx}`,'epic');A.i++;const g=lifeGap();A.nx=(S.age|0)+rnd(Math.max(2,Math.round(g*.6)),Math.round(g*1.4))}}}));
   delete A.age;
   // ตอนเดิมเคยขึ้นแล้วแต่ถูกระบบอื่นปิดไปโดยไม่ได้เลือก → ให้ชะตาเลือกแทน ไม่ขึ้นซ้ำ
   if(A.sh===A.i+(last?100:0)){const oi=Math.floor(Math.random()*opts.length);log(`🎲 ${a.n}: ชะตาเลือกแทนคุณ「${E(opts[oi].t)}」`,'sum');opts[oi].f();return}
   A.sh=A.i+(last?100:0);
-  choice(`🧵 ${b.t}`,`<span class="tag2">เส้นเรื่อง: ${a.n} · ตอน ${Math.min(A.i+1,tot)}/${tot}${last?' · ตอนจบ':''}</span><br>${x.replace(/\{law\}/g,c.law)}`,opts.map(o=>Object.assign(o,{t:String(o.t).replace(/\{law\}/g,c.law)})));
+  choice(`🧵 ${b.t}`,reason({pa:A.ag[A.i-1],prev:A.pt[A.i-1]})+`<span class="tag2">เส้นเรื่อง: ${a.n} · ตอน ${Math.min(A.i+1,tot)}/${tot}${last?' · ตอนจบ':''}</span><br>${x.replace(/\{law\}/g,c.law)}`,opts.map(o=>Object.assign(o,{t:String(o.t).replace(/\{law\}/g,c.law)})));
   A.nx=(S.age|0)+1;return}}
 // =====================================================================
 // 2) เหตุการณ์ซ้ำ → ภาคต่อ · 3) ปิดผลบางเรื่อง + ผลย้อนหลัง
 // =====================================================================
 const NOSEQ=/^🧵|📝|ด่านที่|สำนักต่างๆ เปิดรับศิษย์|ศิษย์พี่จากต่างสำนัก|โอกาสสุดท้ายก่อนเป็นผู้ใหญ่|ภารกิจประจำวัน|สอบ|บทสอน|มินิเกม|ทายผล|^🌌|ก้าวพ้น|ทิ้งอะไรไว้|ข้างกายมาทั้งชีวิต|สร้างมากับมือ|รออยู่หน้าประตู|Before the Gate|Ascendant|Leave Behind|Beside You|Sect You Built|Shadow at the Gate|Steps of Light|^🍃|^🔁|^🎲|^✉️|ช่วงเวลาเงียบ|Quiet Moment|Someone Who Remembers|Debt Not Yet|No One Expects/;
-const ESC=['คราวนี้เดิมพันสูงกว่าครั้งก่อน','มีคนจำได้ว่าคุณเคยตัดสินใจเรื่องนี้มาแล้ว','ข่าวเรื่องครั้งก่อนยังลือกันไม่หาย','ทุกคนรอดูว่าคุณจะทำเหมือนเดิมไหม','สถานการณ์เหมือนเดิม… แต่คุณไม่ใช่คนเดิมแล้ว'];
-H.filter('choice','story-seq',a=>{let {title,text,opts}=a;try{if(S&&Array.isArray(opts)&&opts.length){const key=norm(title).replace(/^[^\wก-๙]+/,'').slice(0,40);S._sq=S._sq||{};const rec=S._sq[key];
+H.filter('choice','story-seq',a=>{let {title,text,opts}=a;try{if(S&&Array.isArray(opts)&&opts.length){const key=scope()+'|'+norm(title).replace(/^[^\wก-๙]+/,'').slice(0,40);S._sq=S._sq||{};const rec=S._sq[key];
   if(!NOSEQ.test(strip(title))){
    if(rec&&rec.a!==(S.age|0)){const n=rec.n+1;title=`${title} <span class="tag2">ครั้งที่ ${n}</span>`;
-    text=`<div class="tag2" style="margin-bottom:6px">🔁 ${(S.age|0)-rec.a} ปีก่อนคุณเคยเจอเรื่องนี้ และเลือก「${E(rec.p||'?')}」 · ${rp(ESC)}</div>`+text;
-    opts=opts.map(o=>{const same=rec.p&&norm(o.t)===norm(rec.p);const of=o.f;return Object.assign({},o,{t:same?`${o.t} <span class="tag2">↩ ครั้งก่อนเลือกทางนี้</span>`:o.t,f(){of.apply(this,arguments);try{if(same){if(Math.random()<.3)log(`🔁 ${rp(['ทำแบบเดิมอีกครั้ง มือคุ้นกว่าคราวก่อน','เลือกทางเดิม… คราวนี้รู้ว่าต้องระวังตรงไหน','ทางเดิมเหมือนเคย แต่ใจนิ่งกว่าเดิม'])}${eff({int:1})}`,'sum')}else{const r=Math.random();if(r<.25)log(`🔀 ${rp(['เปลี่ยนใจจากคราวก่อน แล้วเจอทางที่ไม่เคยเห็น','คราวนี้ลองอีกทาง… ผลออกมาดีเกินคาด','คนที่เคยเห็นคุณครั้งก่อนประหลาดใจที่คุณเปลี่ยนไป'])}${eff(rp([{fame:4},{mp:.1},{int:2},{cha:2}]))}`,'epic');else if(r<.35)log(`🔀 ${rp(['เปลี่ยนใจจากคราวก่อน คนที่เคยเชื่อในคุณผิดหวัง','ทางใหม่ไม่ราบรื่นอย่างที่คิด'])}${eff({cha:-2})}`,'bad')}}catch(e){}}})})}
-   // ปิดผล ~25%
-   if(!rec&&opts.some(o=>o.s)&&Math.random()<.25){text=`<span class="tag2">🤫 เรื่องนี้ไม่มีใครบอกผลล่วงหน้า</span><br>`+text;
-    opts=opts.map(o=>{if(!o.s||/xsGold/.test(o.t||''))return o;const risky=/ตาย|เสี่ยง|บาดเจ็บ|อันตราย/.test(strip(o.s));const of=o.f;return Object.assign({},o,{s:risky?'⚠️ มีความเสี่ยง':'❓ ผลไม่แน่นอน',f(){of.apply(this,arguments);try{if(Math.random()<.35){S._echo=S._echo||[];if(S._echo.length<8)S._echo.push({at:(S.age|0)+rnd(2,9),t:strip(title).slice(0,40),p:strip(o.t).slice(0,40),a:S.age|0})}}catch(e){}}})})}
-   const ti=strip(title);opts=opts.map(o=>{const of=o.f;return Object.assign({},o,{f(){try{const r=S._sq[key]||{n:0};r.n=(r.n||0)+1;r.a=S.age|0;r.p=strip(o.t).replace(/↩ ครั้งก่อนเลือกทางนี้/,'').trim().slice(0,50);S._sq[key]=r;const ks=Object.keys(S._sq);if(ks.length>300)delete S._sq[ks[0]]}catch(e){}return of.apply(this,arguments)}})})}}}catch(e){console.error('story seq',e)}
+    text=`<div class="tag2" style="margin-bottom:6px">🔁 ${(S.age|0)-rec.a} ปีก่อนคุณเคยเจอเรื่องนี้ และเลือก「${E(rec.p||'?')}」</div>`+text;
+    opts=opts.map(o=>norm(o.t)===norm(rec.p)?{...o,t:o.t+' <span class="tag2">↩ ครั้งก่อนเลือกทางนี้</span>'}:o)}
+   opts=opts.map(o=>{const of=o.f;return Object.assign({},o,{f(){try{const r=S._sq[key]||{n:0};r.n=(r.n||0)+1;r.a=S.age|0;r.p=strip(o.t).replace(/↩ ครั้งก่อนเลือกทางนี้/,'').trim().slice(0,50);S._sq[key]=r;const ks=Object.keys(S._sq);if(ks.length>300)delete S._sq[ks[0]]}catch(e){}return of.apply(this,arguments)}})})}}}catch(e){console.error('story seq',e)}
   return {title,text,opts}});
 // ยิ่งเจอบ่อย ยิ่งเว้นห่าง (เฉพาะกองเหตุการณ์สุ่มหลัก)
 if(typeof randomEvent==='function'){const _r=randomEvent;randomEvent=function(){const before=S&&S.evCd?Object.assign({},S.evCd):null;const r=_r.apply(this,arguments);try{if(before&&S&&S.evCd){S._evn=S._evn||{};for(const k in S.evCd){if(S.evCd[k]!==before[k]&&S.evCd[k]===S.age){const n=S._evn[k]=(S._evn[k]||0)+1;if(n>=2)S.evCd[k]=S.age+Math.min(25,4*(n-1))}}}}catch(e){}return r}}
-function echoStep(){if(!S||!S._echo||!S._echo.length)return;const due=S._echo.filter(e=>S.age>=e.at);if(!due.length)return;S._echo=S._echo.filter(e=>S.age<e.at);const e=due[0];
- const good=Math.random()<.55;log(good?`🌒 ${(S.age|0)-e.a} ปีก่อน เรื่อง「${E(e.t)}」ที่คุณเลือก「${E(e.p)}」 วันนี้ผลของมันย้อนกลับมา… ${rp(['มีคนนำของมาตอบแทน','ชื่อคุณถูกพูดถึงในทางดี','ประตูบานหนึ่งเปิดให้คุณ'])}${eff(rp([{mp:.12},{fame:5},{int:3},{karma:3}]))}`:`🌘 ${(S.age|0)-e.a} ปีก่อน เรื่อง「${E(e.t)}」ที่คุณเลือก「${E(e.p)}」 วันนี้ผลของมันย้อนกลับมาเล่นงาน… ${rp(['มีคนทวงหนี้เก่า','ข่าวลือเสียหายแพร่ไป','บาดแผลเก่ากำเริบ'])}${eff(rp([{mp:-.1},{fame:-4},{hp:-8}]))}`,good?'epic':'bad')}
+// Effects and callbacks use the current life only. Store plain data, never DOM or callbacks.
+const traceWorld=()=>{
+ const m=S.mw;
+ if(S.beastMode&&!S.beastMode.human)return 'beast';
+ if(m)return m.fan?'fan':m.fog?'fog':m.sky?'sky':m.isle?'isle':m.mlg?'mlg':'mw';
+ return S.xt?'god':S.ch==='soul'?'soul':S.xian?'xian':'murim'
+};
+function scope(){
+ let sub='';try{if(S.mw&&window._wld?.wOf)sub=window._wld.wOf(S.mw)||''}catch{}
+ return [traceWorld(),S.ch||'normal',S.world?.k||'',sub].join('/')
+}
+const clean=v=>strip(v).replace(/\s+/g,' ').trim().slice(0,90);
+const names={hp:'พลังชีวิต',maxHp:'พลังชีวิตสูงสุด',money:'เงิน',power:'พลัง',int:'ปัญญา',cha:'เสน่ห์',fame:'ชื่อเสียง',karma:'กรรม',happy:'ความสุข',happiness:'ความสุข',luck:'โชค',rep:'ชื่อเสียง',stress:'ความเครียด',qi:'ปราณ',cult:'การบ่มเพาะ',lifespan:'อายุขัย',health:'สุขภาพ',energy:'แรงกาย',hunger:'ความหิว',san:'สติ',mp:'เงิน',pw:'พลัง'};
+function values(){
+ const out={};
+ for(const [prefix,obj] of [['',S],['mw',S.mw],['sv',S.sv],['beast',S.beastMode],['fan',S.mw?.fan],['fog',S.mw?.fog],['sky',S.mw?.sky]]){
+  if(!obj)continue;
+  for(const k of Object.keys(names))if(k!=='mp'&&k!=='pw'&&Number.isFinite(obj[k]))out[prefix+'.'+k]=obj[k]
+ }
+ return out
+}
+const signed=n=>(n>0?'+':'')+n.toLocaleString('th-TH',{maximumFractionDigits:3});
+function changes(b,a){
+ const list=[];
+ for(const key in b){
+  const d=a[key]-b[key],label=names[key.split('.')[1]];
+  if(!Number.isFinite(d)||Math.abs(d)<.0005)continue;
+  const txt=label+' '+signed(d);
+  if(!list.includes(txt))list.push(txt)
+ }
+ return list
+}
+function hint(e){
+ return Object.entries(e||{}).filter(([k,v])=>names[k]&&v&&Number.isFinite(v)&&(Number.isFinite(S[k==='pw'?'power':k==='mp'?'money':k])||k==='mp'&&Number.isFinite(S.mw?.money))).map(([k,v])=>{
+  if(k==='pw'||k==='mp')return names[k]+(v>0?'เพิ่ม':'ลด');
+  if(k==='hp'&&v<0)return 'พลังชีวิตลดไม่เกิน '+Math.abs(v);
+  return names[k]+' '+signed(v)
+ }).join(' · ')
+}
+const traceState=()=>S.choicesV1||(S.choicesV1={past:[],due:[],last:-99});
+function reason(ctx){
+ if(!ctx?.prev||ctx.pa==null)return '';
+ return '<div class="inkCause">จากตอนอายุ '+(ctx.pa|0)+' ปี · '+E(clean(ctx.prev))+'</div>'
+}
+function summary(x){
+ return '<b>'+E(x.pick)+'</b>'+(x.diff.length?'<div>'+E(x.diff.join(' · '))+'</div>':'')+(x.bond?'<div>'+E(x.bond)+'</div>':'')+(x.next?'<div>มีเรื่องต่อเนื่อง · เร็วสุดอายุ '+x.next+' ปี</div>':'')
+}
+function note(c,o,b,before,age,world,life){
+ if(S!==life||!S)return;
+ const diff=changes(b,values()),st=traceState(),q=(S.edq||[]).filter(z=>!before.has(z));
+ const row={a:age,t:clean(c.title),pick:clean(o.t),diff,bond:o._bond||'',next:q.length?Math.min(...q.map(z=>z.at)):0,src:o._origin||'',w:world};
+ if(!row.pick||(!diff.length&&!row.next&&!row.bond&&c.opts.length<2))return;
+ st.past.unshift(row);st.past.length=Math.min(36,st.past.length);
+ const announce=()=>{if(diff.length||row.next||row.bond)addFeed('ev','<div class="inkResult">'+summary(row)+'</div>','decisionReceipt')};
+ if(!S.alive||world!==scope()||row.next||o._noEcho||o._origin||age-st.last<(S.ch==='short'?4:9)||st.due.length>=3||c.opts.length<2)return announce();
+ // Only schedule a consequence supported by a measured change.
+ const now=values(),d=k=>(now['.'+k]-b['.'+k])||0;
+ const key=d('karma')<=-3?'repair':d('karma')>=3?'kind':d('hp')<=-8?'hurt':d('fame')>=6?'renown':'';
+ if(key){row.next=age+(S.ch==='short'?1:3);st.due.push({key,a:age,at:row.next,w:world,t:row.t,p:row.pick});st.last=age}
+ announce()
+}
+// Bind before filters that delay an action. A blocked tap never invokes this callback.
+H.filter('choice','decision-receipt',a=>{
+ if(!a||!Array.isArray(a.opts)||!S||!S.alive)return a;
+ const life=S;
+ const opts=a.opts.map(o=>{
+  if(!o||typeof o.f!=='function'||o._traced)return o;
+  const orig=o.f;
+  return {...o,_traced:true,f(){
+   let b,queue,age,world;
+   try{b=values();queue=new Set(S.edq||[]);age=S.age|0;world=scope()}catch{}
+   const ret=orig.apply(this,arguments);
+   try{if(queue&&world)note(a,o,b,queue,age,world,life)}catch(err){console.warn('choice history',err)}
+   return ret
+  }}
+ });
+ return {...a,opts}
+},{p:-10000});
+const afterLines={
+ kind:['สิ่งที่ให้ไป','เมื่อพบโอกาสช่วยอีกครั้ง คุณจะยอมเสียเวลาให้เรื่องเดิมไหม?', ['แบ่งแรงไปช่วยอีกครั้ง',{hp:-4,karma:3,cha:1}],['เก็บแรงไว้ ทบทวนสิ่งที่ได้เรียนรู้',{int:1}]],
+ repair:['เรื่องที่ยังติดใจ','ผลจากวันนั้นยังค้างอยู่ในใจ คุณจะรับผิดชอบอย่างไร?', ['ยอมเสียหน้าเพื่อแก้ไข',{fame:-3,karma:4}],['รักษาชื่อเสียงตัวเอง',{fame:2,karma:-1}]],
+ hurt:['จำความเจ็บครั้งนั้นได้','เมื่อต้องออกแรงอีกครั้ง คุณนึกถึงวันที่เสียพลังชีวิตไปมาก', ['ใช้เวลาพักฟื้น',{hp:6}],['ฝึกต่อทั้งที่เหนื่อย',{hp:-3,int:2}]],
+ renown:['ชื่อเสียงที่ตามมา','เมื่อมีคนจำคุณได้มากขึ้น การขยับตัวแต่ละครั้งก็มีคนจับตา', ['ใช้ชื่อเสียงเปิดทาง',{cha:2,fame:-2}],['ยอมเหนื่อยเพื่อรักษาชื่อ',{hp:-4,fame:4}]]
+};
+function echoStep(){
+ if(!S||!S.alive||modalOpen||choice._cur||S.edf?.r20_in||S.edq?.some(x=>x.at<=S.age&&(!x.scope||x.scope===scope())))return;
+ // Older saves have no effect snapshot. Recall the past without inventing an outcome.
+ if(Array.isArray(S._echo)){
+  const i=S._echo.findIndex(x=>x&&x.at<=S.age);
+  if(i>=0){const old=S._echo.splice(i,1)[0];addFeed('ev',reason({prev:old.p,pa:old.a})+E(clean(old.t)),'sum')}
+ }
+ const st=S.choicesV1,q=st?.due;if(!q)return;
+ const x=q.find(r=>r.w===scope()&&r.at<=S.age);
+ if(!x||!afterLines[x.key]||x.seen===S.age)return;
+ const [t,body,...options]=afterLines[x.key];
+ const usable=options.filter(([,e])=>Object.keys(e).every(k=>Number.isFinite(S[k]))&&(!e.hp||e.hp>0||S.hp>-e.hp));
+ if(usable.length<2)return;
+ x.seen=S.age;
+ const life=S;
+ choice(t,reason({prev:x.p,pa:x.a})+'<b>'+E(x.t)+'</b><br>'+body,usable.map(([label,e])=>{
+  if(e.hp>0&&Number.isFinite(S.maxHp))e={...e,hp:Math.max(0,Math.min(e.hp,S.maxHp-S.hp))};
+  if(!e.hp&&x.key==='hurt')e={int:1};
+  return {t:label,s:hint(e),_noEcho:true,_origin:x.p,f(){
+   const i=q.indexOf(x);if(i<0||S!==life||scope()!==x.w)return;
+   q.splice(i,1);log(E(label)+eff(e),'sum')
+  }}
+ }))
+}
+const impactStyle=document.createElement('style');
+impactStyle.textContent=`
+.inkCause,.inkResult,.inkPast{overflow-wrap:anywhere;white-space:normal;line-height:1.55;text-align:left}
+.inkCause,.inkResult{padding:5px 10px;border-inline-start:3px solid #bf9246;background:rgba(185,144,71,.10);font-size:.91em;margin:4px 0}
+.inkPast{font-size:14px;border:1px solid #ac915464;border-radius:10px;margin:10px 0;padding:0 12px;color:inherit}
+.inkPast summary{cursor:pointer;padding:12px 0;font-weight:700}
+.inkPast article{padding:9px 0;border-top:1px solid #9b907a52}
+.inkPast small{opacity:.85;display:block}
+.inkPast>div{max-height:40svh;overflow-y:auto;overscroll-behavior:contain}
+`;document.head.append(impactStyle);
+const journal=document.getElementById('modal');
+function historyPanel(){
+ if(!S||!journal||journal.dataset.k!=='me'||journal.querySelector('.inkPast'))return;
+ const anchor=journal.querySelector('.meHero');if(!anchor)return;
+ const rows=S.choicesV1?.past||[];
+ const d=document.createElement('details');d.className='inkPast';
+ d.innerHTML='<summary>รอยการตัดสินใจ'+(rows.length?' · '+rows.length:'')+'</summary><div>'+(rows.length?rows.map(x=>'<article><small>อายุ '+(x.a|0)+' ปี · '+E(x.t)+'</small>'+(x.src?'<small>ต่อจาก '+E(x.src)+'</small>':'')+summary(x)+'</article>').join(''):'เรื่องที่เลือกและผลที่เกิดขึ้นจะบันทึกไว้ที่นี่')+'</div>';
+ anchor.after(d)
+}
+if(journal)new MutationObserver(historyPanel).observe(journal,{childList:true,subtree:true});
+window._storyImpact={scope,reason,hint,values,echoStep};
+
+
 // =====================================================================
 // 5) บรรทัดกิจวัตรซ้ำทุกปี → ไม่ขึ้นซ้ำ (แสดงใหม่ทุก ~4 ปี)
 // =====================================================================
