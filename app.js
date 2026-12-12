@@ -5047,7 +5047,7 @@ updateHints();
 $('feed').addEventListener('click',()=>{if(revealQ.length)flushReveal()});
 renderLegends();
 /* ui3 ปิดไว้ก่อน (บอส 12 ธ.ค.: ใส่แล้วหน้าเล่นเกมไม่เข้าชุด) · เปิดดูเฉพาะเครื่องด้วย ?ui3=1 (ปิด ?ui3=0) */
-window._ui3On=(()=>{try{const q=new URLSearchParams(location.search).get('ui3');if(q!=null)localStorage.setItem('murim_ui3On',q==='1'?'1':'0');return localStorage.getItem('murim_ui3On')==='1'}catch(e){return false}})();
+window._ui3On=(()=>{try{if(new URLSearchParams(location.search).get('reader')==='1')return true;const q=new URLSearchParams(location.search).get('ui3');if(q!=null)localStorage.setItem('murim_ui3On',q==='1'?'1':'0');return localStorage.getItem('murim_ui3On')!=='0'}catch(e){return true}})();
 if(LS.get('murim_seen','')!==VERSION){if(window._ui3On)document.body.classList.add('u3Upd');else setTimeout(openUpdate,400)} /* ui3: บันทึกอัปเดตไม่เด้งเอง → จุดแดงที่ปุ่มเมนู (บรีฟบอส 12 ธ.ค.) */
 
 // ============ v5.2 · ฉากพิกเซลละเอียดขึ้น · ชีวิตชีวา · อนิเมชันตามเหตุการณ์ ============
