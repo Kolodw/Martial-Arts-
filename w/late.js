@@ -5233,9 +5233,12 @@ Object.assign(G,{
  svBone:{n:'หลอมกระดูกวิญญาณ',ic:'🦴',mt:'ร่างไม่เคยปฏิเสธกระดูก',how:'ดูว่าเป็นกระดูกส่วนไหน แล้วแตะช่องร่างกายให้ถูกก่อนพลังจะกระจาย',t:18,rw:x=>svLv(x*1.5),init:(B,api)=>{
   const SL=[['head','กะโหลก','🧠'],['body','ลำตัว','🫀'],['la','แขนซ้าย','💪'],['ra','แขนขวา','🦾'],['ll','ขาซ้าย','🦵'],['rl','ขาขวา','🦿']];let n=0,ok=0,cur=null,tm;
   const W=box(B,`<div class="msg" id="sbM">ชิ้นที่ 1/6</div><div class="big" id="sbI" style="font-size:20px"></div><div class="grid3">${SL.map((s,i)=>`<button class="opt" data-i="${i}" style="font-size:22px;padding:10px 0">${s[2]}<small style="display:block;font-size:11px">${s[1]}</small></button>`).join('')}</div>`);
-  const nx=()=>{if(n>=6){api.end(ok/6);return}cur=RP(0,5);$('sbM').textContent=`ชิ้นที่ ${n+1}/6`;$('sbI').textContent='🦴 กระดูก'+SL[cur][1]+pk(['หมาป่าเงา','งูหลาม','หมีหิน','อินทรีเพลิง','เสือขาว']);clearTimeout(tm);tm=setTimeout(()=>{n++;try{vib(60)}catch(_){}nx()},Math.round(2300*api.ez))};
-  W.querySelectorAll('.grid3 button').forEach(b=>b.onclick=()=>{if(!api.live()||cur==null)return;clearTimeout(tm);if(+b.dataset.i===cur){ok++;try{sfx('hit')}catch(_){}}else try{vib(60)}catch(_){}n++;nx()});nx();
-  return{sc:()=>ok/6,stop:()=>clearTimeout(tm)}}},
+  const msg=W.querySelector('#sbM'),item=W.querySelector('#sbI');
+  let stopped=false;
+  const attached=()=>!stopped&&W.isConnected&&W.contains(msg)&&W.contains(item);
+  const nx=()=>{if(!attached())return;if(n>=6){api.end(ok/6);return}cur=RP(0,5);msg.textContent=`ชิ้นที่ ${n+1}/6`;item.textContent='🦴 กระดูก'+SL[cur][1]+pk(['หมาป่าเงา','งูหลาม','หมีหิน','อินทรีเพลิง','เสือขาว']);clearTimeout(tm);tm=setTimeout(()=>{if(!attached()||!api.live())return;n++;try{vib(60)}catch(_){}nx()},Math.round(2300*api.ez))};
+  W.querySelectorAll('.grid3 button').forEach(b=>b.onclick=()=>{if(!attached()||!api.live()||cur==null)return;clearTimeout(tm);if(+b.dataset.i===cur){ok++;try{sfx('hit')}catch(_){}}else try{vib(60)}catch(_){}n++;nx()});nx();
+  return{sc:()=>ok/6,stop:()=>{stopped=true;clearTimeout(tm)}}}},
  skAstro:{n:'ขับยานหลบอุกกาบาต',ic:'🚀',mt:'นักบินทะเลดาว',how:'ปัดซ้ายขวาหลบ ☄️ และเก็บแร่ 💎 · ชน 3 ครั้งยานพัง',t:14,rw:x=>skXp(x),init:(B,api)=>{
   let lane=1,life=3,gem=0,gemT=0,obs=[],raf,last=performance.now(),spawn=0;const W=box(B,`<div class="lane" id="saL"><i id="saMe" style="left:50%;top:88%">🚀</i></div><div class="msg" id="saH">❤️❤️❤️ · 💎 0</div><div class="row"><button class="opt" id="saA" style="font-size:22px">◀</button><button class="opt" id="saB" style="font-size:22px">▶</button></div>`);
   const L=$('saL'),me=$('saMe'),X=l=>(17+l*33)+'%';const mv=d=>{lane=cl(lane+d,0,2);me.style.left=X(lane)};W.querySelector('#saA').onpointerdown=e=>{e.preventDefault();mv(-1)};W.querySelector('#saB').onpointerdown=e=>{e.preventDefault();mv(1)};
