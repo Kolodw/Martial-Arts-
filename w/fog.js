@@ -267,7 +267,7 @@ function fogYear(){const K=FG();ensure(K);try{if(auto)autoFocus()}catch(e){}S.ag
  // พิธีข้ามธรณี
  if(ready(K)&&(auto||rnd()<.25)&&!QU.length)queue(()=>riteAsk(K));
  // คดีค้าง (โหลดเซฟ/ปิดกระดาน) → ทำต่อ
- if(K.cur&&K.cur.v2&&(!K.cur.bz||Date.now()-K.cur.bz>8000)&&!choice._cur&&!MG&&!QU.length)queue(()=>{if(K.cur)K.cur.rd>3?board(K):(K.cur.rd=Math.max(0,K.cur.rd-1),round(K))});
+ if(K.cur&&K.cur.v2&&(!K.cur.bz||Date.now()-K.cur.bz>8000)&&!(K.cur.bzY&&age()<K.cur.bzY)&&!choice._cur&&!MG&&!QU.length)queue(()=>{if(K.cur)K.cur.rd>3?board(K):(K.cur.rd=Math.max(0,K.cur.rd-1),round(K))});
  // คดี
  const pCase=age()<14?0:(K.f.invY===S.age?.65:.28)+(K.tier?.07:0);
  if(!QU.length&&!K.cur&&rnd()<pCase)queue(()=>caseStart(K));
@@ -1964,7 +1964,7 @@ window.fogTal=function(){const K=FG();if(!K)return;const L=(K.tl||[]).map(n=>{co
 `;document.head.appendChild(st)}
 
 EVS.push([K=>has(K,'mirror')&&K.tier>=2&&rnd()<.25,K=>mirrorCity(K)],[K=>K.path==='mist'&&K.tier>=4&&rnd()<.25,K=>mirrorCity(K)]);
-{const _cm=closeM;closeM=function(){const k=$('modal').dataset.k;const r=_cm.apply(this,arguments);try{if(k==='fogmg'&&MG){const m=MG;MG=null;clearInterval(m.t);clearTimeout(m.t2);setTimeout(()=>{try{m.cb(.15)}catch(e){}},60)}if(k==='fogboard'&&BD){BD=null;try{toast('📓 แฟ้มคดียังค้างอยู่ เปิดได้จากสมุดคดี')}catch(e){}}}catch(e){}return r}}
+{const _cm=closeM;closeM=function(){const k=$('modal').dataset.k;const r=_cm.apply(this,arguments);try{if(k==='fogmg'&&MG){const m=MG;MG=null;clearInterval(m.t);clearTimeout(m.t2);setTimeout(()=>{try{m.cb(.15)}catch(e){}},60)}if(k==='fogboard'&&BD){try{const c=BD.K&&BD.K.cur;if(c)c.bzY=age()+3}catch(e){}BD=null;try{toast('📓 แฟ้มคดียังค้างอยู่ เปิดได้จากสมุดคดี')}catch(e){}}}catch(e){}return r}}
 window._fog={FRK,mgPath,PATH,FAC,ART,CASE,LORE,FG,caseStart:()=>caseStart(FG()),evAwake:()=>evAwake(FG()),riteAsk:()=>riteAsk(FG())};
 window._fog.p4={X4,mgRitual,mgVault,mgWit,mgBall,mgDiv,mgHarvest,mgDW,loopEv,nightEv,ballEv,trialEv,plStart,plAsk,schInit,schMove,sinkEv,futEv,famEv,godEv,vowEv,harvestEv,ashEv,beastEv,jourEv,mentorEv,ptHumanEv,holyEv,kidTick,loveEv,nameLearn,vaultOffer,genCase};
 // ---------- ✍️ สร้างเอง / 🎨 ออกแบบหน้าตา ในหน้าสุ่มกำเนิด (ใช้ ccPick / ccLook จาก BLOCK 211 ใน app.js) ----------

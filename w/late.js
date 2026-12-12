@@ -5372,9 +5372,10 @@ function festTry(w){const t=bkk(),F=FEST.find(f=>f[2](t)&&f[3].test(w));if(!F)re
 // ---------- ภารกิจประจำวันของแต่ละโลก ----------
 const WGM={'mw:normal':['rushHour','live'],'mw:hunter':['huGate','lootAuc'],'mw:hunterhi':['huGate','lootAuc'],'mw:zombie':['nightWatch','zbLoot'],'mw:ghost':['ghMirror','ghChant'],'mw:under':['ugHaggle','ugDeal'],'mw:loop':['lpTick','loopspot'],soul:['svDuel','svBone'],sky:['skHack','skAstro']};
 function dailyTry(w){const L=(WGM[w]||[]).filter(k=>G[k]);if(!L.length)return false;const t=bkk();let D={};try{D=LS.get('murim_wdaily',{})||{}}catch(e){}if(D[w]===t.k)return false;
+ if(S._wdLater&&S.age<S._wdLater)return false; // กด ⏭️ ไว้ก่อน → ไม่ถามซ้ำ 5 ปี (บอตไล่ทุกช่วงอายุ: เด้งทุกปีเพราะไว้ก่อนล้างวันทิ้ง)
  if(w==='sky'){try{if(window._skyScene.era(S.mw.sky)<3)L.splice(L.indexOf('skAstro'),1)}catch(e){}}
  if(w==='soul'&&S.sv.aw!==1)return false;D[w]=t.k;LS.set('murim_wdaily',D);const id=pk(L);
- C('🎯 ภารกิจประจำวันของโลกนี้',`วันนี้มีภารกิจพิเศษ <b>${G[id].ic} ${G[id].n}</b> รางวัล ×2 · มาใหม่ทุกวัน (แยกแต่ละโลก)`,[{t:'▶ เล่นเลย',f(){mg(id,{mx:2,noChain:1,tag:'🎯 ภารกิจประจำวัน รางวัล ×2',tagL:'🎯 ภารกิจประจำวัน'})}},{t:'⏭️ ไว้ก่อน',f(){D[w]='';LS.set('murim_wdaily',D)}}]);return true}
+ C('🎯 ภารกิจประจำวันของโลกนี้',`วันนี้มีภารกิจพิเศษ <b>${G[id].ic} ${G[id].n}</b> รางวัล ×2 · มาใหม่ทุกวัน (แยกแต่ละโลก)`,[{t:'▶ เล่นเลย',f(){mg(id,{mx:2,noChain:1,tag:'🎯 ภารกิจประจำวัน รางวัล ×2',tagL:'🎯 ภารกิจประจำวัน'})}},{t:'⏭️ ไว้ก่อน',s:'ถามอีกครั้งใน 5 ปี',f(){D[w]='';LS.set('murim_wdaily',D);S._wdLater=S.age+5}}]);return true}
 // ---------- มินิเกมรายปี: เพิ่มเกมใหม่เข้าโลกนั้น ----------
 if(typeof window.mg2Pick==='function'){const _p=window.mg2Pick;window.mg2Pick=function(){try{const w=wid();if(w&&S.age>=12&&Math.random()<.45){let L=null;if(w==='mw:normal')L=['rushHour'];else if(/^mw:hunter/.test(w))L=['lootAuc'];else if(w==='mw:zombie')L=['nightWatch'];else if(w==='mw:ghost')L=['ghMirror'];else if(w==='mw:under')L=['ugHaggle'];else if(w==='mw:loop')L=['lpTick'];else if(w==='soul'&&S.sv.aw===1)L=['svDuel','svBone'];else if(w==='sky'){L=['skHack'];try{if(window._skyScene.era(S.mw.sky)>=3)L.push('skAstro')}catch(e){}}
   if(L&&!(S.mw&&S.mw.kid)){const id=pk(L);if(id!==S.mgLast){S.mgLast=id;S.mgA=S.age;return window._mg2Y(id)}}}}catch(e){}return _p.apply(this,arguments)}}
