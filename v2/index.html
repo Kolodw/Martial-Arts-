@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141526">
+<title>1 ใน นวนิยาย — เวอร์ชันใหม่ (ทดลอง)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Itim&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#141526;--deep:#0E0F1C;--card:#1E2036;--line:#34375A;--line2:#23253F;--tx:#F1EBDD;--tx2:#D9D3C6;--mut:#A9A6B8;--gold:#E8B54A;--acc:#D2553F;--hp:#E06A7A;
+  --tx-s:120ms;--tx-m:200ms;--tx-ez:cubic-bezier(.2,.8,.2,1);--hd:Itim,Sarabun,sans-serif;--bd:Sarabun,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--deep);color:var(--tx);font:400 15px/1.6 var(--bd);-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit}
+.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+#app{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:var(--ink);position:relative;overflow:hidden}
+.scr{display:none;flex:1;min-height:0;flex-direction:column}.scr.on{display:flex}
+/* แถบบน */
+.top{flex:none;display:flex;align-items:center;gap:12px;padding:12px 16px 8px}
+.ava{width:44px;height:44px;border-radius:10px;background:var(--card);border:2px solid var(--acc);display:flex;align-items:center;justify-content:center;color:var(--acc);flex:none}
+.who{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.who h1{margin:0;font:400 19px/1.2 var(--hd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .row{display:flex;align-items:baseline;gap:8px}
+.mut{color:var(--mut);font-weight:600;font-size:12.5px}
+.rk{color:var(--acc);font-weight:600;font-size:12.5px}
+.bars{display:flex;gap:10px}
+.bar{flex:1;display:flex;align-items:center;gap:6px;min-width:0}
+.bar i{flex:1;height:6px;border-radius:3px;background:#2E3150;overflow:hidden}
+.bar b{display:block;height:100%;border-radius:3px;transition:width var(--tx-m) var(--tx-ez)}
+/* ฉาก */
+.scene{margin:0 16px;border-radius:12px;overflow:hidden;background:#15112E;position:relative;display:flex;justify-content:center;flex:none}
+.place{position:absolute;left:8px;bottom:8px;padding:3px 10px;border-radius:999px;background:#0E0F1CCC;font-size:12px;font-weight:600}
+.goal{flex:none;padding:8px 16px 0;font-size:12.5px;font-weight:600;color:var(--mut)}.goal span{color:var(--tx2)}
+/* บันทึกชีวิต */
+#feed{flex:1;min-height:0;overflow-y:auto;padding:10px 20px 12px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.yr{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--mut)}.yr::after{content:'';flex:1;height:1px;background:#2E3150}
+.ln{margin:0;color:#E6E0D2}.ln.small{color:var(--tx2)}.ln.pick{color:var(--acc);font-weight:600;font-size:13.5px}.ln.eff{color:var(--mut);font-size:12.5px;font-weight:600;margin-top:-8px}
+/* การ์ดเหตุการณ์ */
+#dock{padding:0 12px 10px;flex:none}
+.card{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 -12px 30px var(--deep);animation:up var(--tx-m) var(--tx-ez) both}
+.card.big{border-color:var(--gold)}
+.card .meta{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--mut)}
+.card .meta i{width:8px;height:8px;background:var(--acc)}.card.big .meta{color:var(--gold)}.card.big .meta i{background:var(--gold)}
+.card h2{margin:0;font:400 20px/1.25 var(--hd)}
+.card p{margin:0;font-size:14.5px;color:var(--tx2)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:52px;padding:9px 14px;border-radius:10px;background:#242640;border:1px solid var(--line);transition:transform var(--tx-s) var(--tx-ez),background var(--tx-s)}
+.opt:hover{background:#2A2D4A}.opt:active{transform:scale(.98)}
+.opt b{font-weight:600;font-size:15px;line-height:1.35;color:var(--tx)}.opt small{font-size:12.5px;line-height:1.35;color:var(--mut)}
+.res .tag{padding:3px 10px;border-radius:999px;background:var(--acc);color:var(--ink);font-weight:700;font-size:12px}
+.res .tag.ok{background:var(--gold)}.res .tag.bad{background:var(--hp)}
+.effs{font-size:12.5px;font-weight:600;color:var(--mut)}
+.go{all:unset;box-sizing:border-box;cursor:pointer;align-self:flex-start;min-height:44px;padding:0 18px;display:flex;align-items:center;border-radius:10px;background:var(--gold);color:var(--ink);font-weight:700;font-size:14px}
+.go.ghost{background:#242640;color:var(--tx);border:1px solid var(--line)}
+/* แถบล่าง */
+nav{display:flex;justify-content:space-around;align-items:center;padding:8px 8px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line2);background:var(--ink);flex:none}
+.nb{all:unset;box-sizing:border-box;cursor:pointer;min-width:56px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#C9C4D6;font-size:11px;font-weight:600}
+.nb.main{width:64px;height:52px;margin-top:-14px;border-radius:14px;background:var(--gold);color:var(--ink);box-shadow:0 0 0 4px var(--ink)}
+/* แผงล่าง (ตัวละคร เรื่องของฉัน เมนู) */
+#panel{position:absolute;inset:0;background:#0E0F1CB3;display:none;align-items:flex-end;z-index:5}
+#panel.on{display:flex}
+#panel .sheet{width:100%;max-height:80%;overflow-y:auto;background:var(--card);border-radius:18px 18px 0 0;border-top:1px solid var(--line);padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;animation:up var(--tx-m) var(--tx-ez) both}
+#panel h2{margin:0;font:400 22px/1.2 var(--hd)}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kv div{padding:10px 12px;border-radius:10px;background:#242640;display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.kv span{color:var(--mut);font-size:13px}
+/* หน้าเกิด / จบ */
+.pad{flex:1;min-height:0;overflow-y:auto;padding:24px 20px;display:flex;flex-direction:column;gap:14px}
+.hero{font:400 30px/1.2 var(--hd);margin:0}
+.roll{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.roll .lb{font-size:12px;font-weight:700;color:var(--mut)}
+.roll .it b{font-weight:700}.roll .it small{display:block;color:var(--mut);font-size:13px}.roll .it.bad b{color:var(--hp)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--mut)}
+.note a{color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@keyframes up{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media (min-width:700px){#app{border-left:1px solid var(--line2);border-right:1px solid var(--line2)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- หน้าเกิด -->
+  <section class="scr" id="sBirth" aria-label="กำเนิด">
+    <div class="pad">
+      <p class="mut" style="margin:0">ยุทธภพ · เวอร์ชันใหม่ (ทดลอง)</p>
+      <h1 class="hero" id="bName"></h1>
+      <div id="bRolls" style="display:flex;flex-direction:column;gap:10px"></div>
+      <div class="btns">
+        <button class="go" id="bGo" type="button">เกิด</button>
+        <button class="go ghost" id="bRe" type="button">สุ่มกำเนิดใหม่</button>
+      </div>
+      <p class="note">โลกอื่นยังเล่นได้ใน<a href="/">เวอร์ชันคลาสสิก</a> · เซฟของสองเวอร์ชันแยกกัน</p>
+    </div>
+  </section>
+  <!-- หน้าเล่น -->
+  <section class="scr" id="sGame" aria-label="ชีวิต">
+    <header class="top">
+      <div class="ava" id="ava"></div>
+      <div class="who">
+        <div class="row"><h1 id="gName"></h1><span class="mut" id="gAge"></span></div>
+        <div class="rk" id="gRank"></div>
+        <div class="bars">
+          <div class="bar" title="ชีวิต"><span id="icHp" style="color:var(--hp)"></span><i><b id="hpB" style="background:var(--hp)"></b></i></div>
+          <div class="bar" title="ความคืบหน้าสู่ขั้นถัดไป"><span id="icPr" style="color:var(--gold)"></span><i><b id="prB" style="background:var(--gold)"></b></i></div>
+        </div>
+      </div>
+    </header>
+    <div class="scene" id="scene"><span class="place" id="place"></span></div>
+    <div class="goal">เป้าหมาย · <span id="goal"></span></div>
+    <div id="feed" aria-live="polite"></div>
+    <div id="dock"></div>
+  </section>
+  <!-- หน้าจบชีวิต -->
+  <section class="scr" id="sEnd" aria-label="สรุปชีวิต">
+    <div class="pad" id="endBody"></div>
+  </section>
+  <nav aria-label="เมนูหลัก" id="nav">
+    <button class="nb" type="button" data-p="char"><span data-i="person"></span>ตัวละคร</button>
+    <button class="nb" type="button" data-p="story"><span data-i="book"></span>เรื่องของฉัน</button>
+    <button class="nb main" type="button" id="play" aria-label="หยุดเวลา"><span data-i="pause"></span><span id="playT">หยุด</span></button>
+    <button class="nb" type="button" data-p="goal"><span data-i="star"></span>เป้าหมาย</button>
+    <button class="nb" type="button" data-p="menu"><span data-i="menu"></span>เมนู</button>
+  </nav>
+  <div id="panel" role="dialog" aria-modal="true"><div class="sheet" id="panelBody"></div></div>
+</div>
+<script type="module" src="./core/main.js"></script>
+</body>
+</html>
