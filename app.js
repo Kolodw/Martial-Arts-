@@ -5046,7 +5046,9 @@ applyFs();
 updateHints();
 $('feed').addEventListener('click',()=>{if(revealQ.length)flushReveal()});
 renderLegends();
-if(LS.get('murim_seen','')!==VERSION)document.body.classList.add('u3Upd'); /* ui3: บันทึกอัปเดตไม่เด้งเอง → จุดแดงที่ปุ่มเมนู (บรีฟบอส 12 ธ.ค.) */
+/* ui3 ปิดไว้ก่อน (บอส 12 ธ.ค.: ใส่แล้วหน้าเล่นเกมไม่เข้าชุด) · เปิดดูเฉพาะเครื่องด้วย ?ui3=1 (ปิด ?ui3=0) */
+window._ui3On=(()=>{try{const q=new URLSearchParams(location.search).get('ui3');if(q!=null)localStorage.setItem('murim_ui3On',q==='1'?'1':'0');return localStorage.getItem('murim_ui3On')==='1'}catch(e){return false}})();
+if(LS.get('murim_seen','')!==VERSION){if(window._ui3On)document.body.classList.add('u3Upd');else setTimeout(openUpdate,400)} /* ui3: บันทึกอัปเดตไม่เด้งเอง → จุดแดงที่ปุ่มเมนู (บรีฟบอส 12 ธ.ค.) */
 
 // ============ v5.2 · ฉากพิกเซลละเอียดขึ้น · ชีวิตชีวา · อนิเมชันตามเหตุการณ์ ============
 function mixC(a,b,t){const pa=parseInt(a.slice(1,7),16),pb=parseInt(b.slice(1,7),16);const r=Math.round(((pa>>16)&255)*(1-t)+((pb>>16)&255)*t),g0=Math.round(((pa>>8)&255)*(1-t)+((pb>>8)&255)*t),bl=Math.round((pa&255)*(1-t)+(pb&255)*t);return'#'+((1<<24)|(r<<16)|(g0<<8)|bl).toString(16).slice(1)}
@@ -42968,7 +42970,7 @@ try{setTimeout(()=>{try{wLoad('idle').catch(()=>setTimeout(()=>wLoad('idle').cat
 // ============================================================
 // 🌱 เครื่องใหม่ที่ยังไม่เคยเกิด: หน้าแรกเหลือปุ่ม "เกิดเลย" (w/newu.js) · ใส่คลาส+ซ่อนทันทีกันหน้าเต็มโผล่ก่อนไฟล์โหลด
 try{const c=LS.get('murim_coh',null),st=LS.get('murim_stats',{})||{};if((!c&&!(st.lives>0)&&!(LS.get('murim_graves',[])||[]).length)||(c&&c.d!=='old'&&!(c.n>0))){document.body.classList.add('nuNew');const st2=document.createElement('style');st2.id='nuEarly';st2.textContent='body.nuNew #title>:not(canvas):not(.big):not(#nuBox):not(#frTopR):not(#frTint){display:none!important}';document.head.appendChild(st2);setTimeout(()=>{if(!document.getElementById('nuBox'))document.body.classList.remove('nuNew')},4500)}}catch(e){}
-try{wLoad('ui3').catch(()=>{})}catch(e){}
+try{if(window._ui3On)wLoad('ui3').catch(()=>{})}catch(e){}
 try{setTimeout(()=>{try{wLoad('grow').then(()=>wLoad('newu')).catch(()=>setTimeout(()=>wLoad('grow').then(()=>wLoad('newu')).catch(()=>{}),5000))}catch(e){}},700)}catch(e){console.error('block340',e)}
 // ============================================================
 // BLOCK 341: 💤 พักแอนิเมชันตกแต่งหน้าแรกเมื่อไม่แตะจอ 10 วิ (w/calm.js) — ทางเข้าเท่านั้น
