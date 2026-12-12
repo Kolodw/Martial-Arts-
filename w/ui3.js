@@ -29,11 +29,12 @@ html body:not(.u3No) #modal#modal{background-color:#161b28;border-color:#374157;
 html body:not(.u3No) #modal .opt{border-width:1px;border-radius:7px;box-shadow:none;background-color:#202738}
 html body:not(.u3No) #modal .opt:hover{background-color:#303b50;border-color:#374157}
 html body:not(.u3No) :focus-visible{outline:3px solid #83c6b3;outline-offset:2px}
-/* ---- ออกจากหน้าต่าง: ค้างไว้ 200ms ให้เห็นการเคลื่อนไหว (display แบบ allow-discrete · เบราว์เซอร์เก่าปิดทันทีเหมือนเดิม) ---- */
-html body #mask.mask{transition:opacity 160ms ${OUT},display 160ms allow-discrete}
-html body #mask.mask:not(.on){opacity:0;pointer-events:none}
-html body #mask.mask:not(.on) #modal#modal{transform:translateY(8px) scale(.98);transition:transform 160ms ${OUT}}
-html body.mUI #mask.mask.mSh:not(.on) #modal#modal{transform:translateY(105%)!important;transition:transform 160ms ${OUT}!important}
+/* ---- ออกจากหน้าต่าง: ใช้ JS (ดู out() ข้างล่าง) ค้าง #mask ไว้ด้วย .u3Out 200ms แล้วเลื่อน/จางออก · CSS transition เดิมกระโดดเพราะแอนิเมชันเข้าถูกถอดพร้อมกัน ---- */
+html body #mask#mask.u3Out{display:flex!important;pointer-events:none!important}
+html body #mask#mask.u3Out #modal#modal{animation:none!important}
+html body #mask#mask.u3Out.u3Dr{align-items:stretch!important;justify-content:flex-end!important}
+html body.mUI #mask#mask.u3Out.u3Sh{align-items:flex-end!important}
+
 /* ---- แผงล่าง (มือถือ) เข้าแบบร่าง: 200ms นุ่ม ไม่เด้ง ---- */
 html body.mUI #mask#mask.mSh.on:not(.u3Dr) #modal#modal{animation:u3ShUp 200ms ${IN} both!important}
 @keyframes u3ShUp{from{transform:translateY(100%)}to{transform:none}}
@@ -44,7 +45,7 @@ html body:not(.mUI) #mask#mask.on:not(.u3Dr) #modal#modal:not([data-k="choice"])
 html body #mask#mask.u3Dr{align-items:stretch!important;justify-content:flex-end!important;padding:0!important}
 html body #mask#mask.u3Dr #modal#modal{width:min(380px,92vw)!important;max-width:none!important;height:100%!important;max-height:none!important;min-height:0!important;margin:0!important;border-radius:16px 0 0 16px!important;border-right:0!important;padding-top:max(18px,env(safe-area-inset-top))!important;padding-bottom:max(18px,env(safe-area-inset-bottom))!important;overflow-y:auto!important;overscroll-behavior:contain}
 html body #mask#mask.u3Dr.on #modal#modal{animation:u3DrIn 200ms ${IN} both!important}
-html body #mask#mask.u3Dr:not(.on) #modal#modal{transform:translateX(104%)!important;transition:transform 160ms ${OUT}!important}
+
 html body #mask#mask.u3Dr #modal#modal>.mGrab{display:none!important}
 html body:not(.mUI) #modal#modal>.mGrab{display:none!important}
 @keyframes u3DrIn{from{transform:translateX(100%)}to{transform:none}}
@@ -140,8 +141,20 @@ function syncDr(){const on=mk.classList.contains('on'),k=md.dataset.k||'';
  const wide=md.classList.contains('mnu2D'); // เมนูคอมแบบ 2 ช่อง (1120px) คงเป็นหน้าต่างกลางจอ
  if(on&&DK.test(k)&&!wide){clearTimeout(drT);if(!mk.classList.contains('u3Dr'))mk.classList.add('u3Dr');return}
  if(on&&k&&(!DK.test(k)||wide)){if(mk.classList.contains('u3Dr'))mk.classList.remove('u3Dr');return}
- if(!on&&mk.classList.contains('u3Dr')){clearTimeout(drT);drT=setTimeout(()=>{if(!mk.classList.contains('on')&&mk.classList.contains('u3Dr'))mk.classList.remove('u3Dr')},190)}}
-if(mk&&md){const ob=new MutationObserver(syncDr);ob.observe(md,{attributes:true,attributeFilter:['data-k','class']});ob.observe(mk,{attributes:true,attributeFilter:['class']})}
+ if(!on&&mk.classList.contains('u3Dr')&&!mk.classList.contains('u3Out')){clearTimeout(drT);drT=setTimeout(()=>{if(!mk.classList.contains('on')&&mk.classList.contains('u3Dr'))mk.classList.remove('u3Dr')},190)}}
+// ---------- ปิดหน้าต่างแบบนุ่ม: เมนูเลื่อนกลับไปทางขวา · แผงล่างเลื่อนลง · หน้าต่างกลางจอจางออก (200ms) ----------
+let wasOn=false,oT=0,oA=[],dragT=0; // dragT: late.js ลากแผงลงจนปิดเอง (ใส่ .mOut) → ไม่เล่นซ้ำ
+function outStop(){clearTimeout(oT);oA.forEach(a=>{try{a.cancel()}catch(e){}});oA=[];mk.classList.remove('u3Out','u3Sh')}
+function out(){const on=mk.classList.contains('on');if(md.classList.contains('mOut'))dragT=Date.now();
+ if(on){if(mk.classList.contains('u3Out'))outStop();wasOn=true;return}
+ if(!wasOn)return;wasOn=false;if(Date.now()-dragT<400||RM()||D.body.classList.contains('u3No'))return;
+ const dr=mk.classList.contains('u3Dr'),sh=!dr&&mk.classList.contains('mSh')&&D.body.classList.contains('mUI');
+ outStop();mk.classList.add('u3Out');if(sh)mk.classList.add('u3Sh');if(dr){clearTimeout(drT)}
+ const to=dr?'translateX(104%)':sh?'translateY(105%)':'translateY(8px) scale(.98)';
+ try{oA.push(md.animate([{transform:'none',opacity:1},{transform:to,opacity:dr||sh?1:0}],{duration:200,easing:OUT,fill:'forwards'}));
+  oA.push(mk.animate([{opacity:1},{opacity:0}],{duration:200,easing:OUT,fill:'forwards'}))}catch(e){}
+ oT=setTimeout(()=>{outStop();if(!mk.classList.contains('on'))mk.classList.remove('u3Dr')},210)}
+if(mk&&md){const ob=new MutationObserver(()=>{out();syncDr()});ob.observe(md,{attributes:true,attributeFilter:['data-k','class']});ob.observe(mk,{attributes:true,attributeFilter:['class']})}
 
 // ---------- หน้าแรกตามร่าง (featured.js + ui.js home ของร่าง) ----------
 const S3=[
