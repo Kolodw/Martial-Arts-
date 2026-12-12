@@ -726,8 +726,10 @@ function closeM(){_mSeq++;pendModal=false;$('mask').classList.remove('on');modal
 // ============ COMBAT ============
 function talOk(){return !!(S&&bagHas('tal')&&(S.talU|0)<2)}
 function talUse(){if(!talOk()||!bagUse('tal'))return false;S.talU=(S.talU|0)+1;return true}
+// พลังต่อสู้ไม่รวมดวง (ใช้คำนวณโอกาสชนะให้ผู้เล่นเห็นก่อนเลือก · w/evd.js)
+function fightPow(){try{return total()*eqM('fight')*compM()*bufM('fight')*beastM()*(has('plasma')?1.6:1)*profFightM()*petM()*(has('murimSword')?1.2:1)*(S.flags.regress?1.1:1)*(S.sys&&S.sys.ringBody?1.15:1)*(S.sys&&S.sys.prot&&S.sys.prot.friend?1.08:1)*fb('fight')*cb('fight')*smb('fight')}catch(e){try{return total()}catch(x){return 1}}}
 function fight(name,ep){
- let my=total()*(.7+Math.random()*.6)*eqM('fight')*compM()*bufM('fight')*beastM()*(has('plasma')?1.6:1)*profFightM()*petM()*(has('murimSword')?1.2:1)*(S.flags.regress?1.1:1)*(S.sys&&S.sys.ringBody?1.15:1)*(S.sys&&S.sys.prot&&S.sys.prot.friend?1.08:1)*fb('fight')*cb('fight')*smb('fight');const en=ep*(.7+Math.random()*.6)*(chOn('hell')?1.25:1);
+ let my=fightPow()*(.7+Math.random()*.6);const en=ep*(.7+Math.random()*.6)*(chOn('hell')?1.25:1);
  if(my<en){const g=S.items.find(i=>i.id==='gun'&&i.left>0);if(g){g.left--;S.flags.gun=1;log(`จวนตัว! คุณชักปืนออกมา <b>ปัง!</b> ${name}ล้มลงด้วยความงุนงง (เหลือ ${g.left} นัด)`,'epic');my=en+1}}
  if(my<en){const fr=peers.find(p=>p.alive&&p.rel==='friend');if(fr&&Math.random()<.3){log(`${fr.name} พี่น้องร่วมสาบานโผล่มาช่วยไว้ได้ทันเวลา!`,'good');return true}}
  setScene('fight');
