@@ -405,6 +405,49 @@ body.novelUI.mLand:not(.u3No) #game.on>.box.top{align-items:flex-start!important
 body.novelUI.mLand:not(.u3No) #game.on>.box.top>.info{align-self:start!important;min-height:0!important}
 body.novelUI.mLand:not(.u3No) #game.on>#detail{max-height:32dvh}
 body.novelUI:not(.u3No) #mask #modal .meRare{background:linear-gradient(120deg,#33333a,#242b39)!important;border-color:#986f3d!important;box-shadow:none!important}
+#u3Home .u3Quick{display:none}
+@media(max-width:899px){
+ html body.novelUI.u3H #title.on{padding:64px 0 calc(165px + env(safe-area-inset-bottom))!important;background:#101725!important;box-sizing:border-box}
+ html body.novelUI.u3H #title#title#title.on>#u3Home{display:block!important;width:100%!important;max-width:680px!important;margin:0 auto!important;padding:10px 14px 0!important}
+ html body.novelUI.u3H #title.on>#nuBox,html body.novelUI.u3H #title#title#title.on>#tHero,html body.novelUI.u3H #title.on #uxGo .uxBorn{display:none!important}
+ html body.novelUI.u3H #title#title#title#title.on>.box.opts{display:block!important;width:calc(100% - 28px)!important;max-width:652px!important;margin:0 auto 14px!important}
+ html body.novelUI.u3H #title.on>#frCont:not([style*="hidden"]){position:relative!important;order:-100!important;width:calc(100% - 28px)!important;margin:0 auto!important}
+ html body.novelUI.u3H.ttl #tDock{display:block!important}
+ html body.u3H #u3Home .u3Hero{min-height:clamp(250px,36svh,340px);border-radius:19px}
+ html body.u3H #u3Home .u3In{padding:16px}
+ html body.u3H #u3Home .u3Ac{display:grid;grid-template-columns:1.35fr 1fr}
+ html body.u3H #u3Home .u3Ac button{min-width:0;padding:8px 4px;font-size:14px;min-height:46px}
+ html body.u3H #u3Home .u3Ct{margin:2px 0;flex-wrap:wrap}
+ html body.u3H #u3Home .u3Ct button{min-width:30px}
+ html body.u3H #u3Home .u3Quick{display:block;width:100%;border:1px solid #ac8955;border-radius:13px;background:#232939;color:#ffe1a8;font:600 16px U3Thai,sans-serif;min-height:46px}
+ html body.u3H #u3Home .u3Ch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+}
+@media(max-width:899px) and (min-width:540px) and (max-height:500px){
+ html body.novelUI.u3H.ttl #tDock#tDock{display:flex!important;align-items:center;gap:6px;padding:4px!important}
+ html body.novelUI.u3H #tDock#tDock .row{width:29%!important;margin:0!important}
+ html body.novelUI.u3H #tDock#tDock .nav{position:static!important;transform:none!important;flex:1;margin:0!important}
+ html body.novelUI.u3H #tDock#tDock #tGo{min-height:46px!important;padding:2px!important;font-size:16px!important}
+ html body.novelUI.u3H #u3Home .u3In{padding:7px 12px;gap:3px}
+ html body.novelUI.u3H #u3Home .u3Tt{font-size:21px}
+ html body.novelUI.u3H #u3Home .u3Ds{display:none}
+ html body.novelUI.u3H #u3Home .u3Hero{min-height:clamp(144px,47svh,205px)!important}
+}
+@media(max-width:899px){
+ body.novelUI:not(.u3No) .screen.on{scroll-padding-block:14px calc(22px + env(safe-area-inset-bottom))}
+ body.novelUI:not(.u3No) .screen.on>.box{min-width:0;box-sizing:border-box;max-width:100%;overflow-wrap:anywhere}
+ body.novelUI:not(.u3No) .screen.on .brow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding-bottom:env(safe-area-inset-bottom)}
+ body.novelUI:not(.u3No) .screen.on .brow button{width:100%;min-width:0;min-height:48px;white-space:normal;line-height:1.4;border-radius:14px;padding-inline:6px}
+ body.novelUI:not(.u3No) #create #crBody{min-width:0;overflow-wrap:anywhere;scroll-padding-block:16px}
+ body.novelUI:not(.u3No) #birth #goalOpts{gap:8px;flex-wrap:wrap}
+ body.novelUI:not(.u3No) #end.on .box{line-height:1.65;border-radius:17px}
+ body.novelUI:not(.u3No) #game.on #feed{padding-inline:10px;overscroll-behavior-y:contain}
+ body.novelUI:not(.u3No) #game.on #feed .bub{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+ body.novelUI:not(.u3No) #mask:not(.u3Dr) #modal.modal{box-sizing:border-box;max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 22px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;overscroll-behavior:contain;scroll-padding-block:56px 24px;overflow-wrap:anywhere}
+ body.novelUI:not(.u3No) #mask #modal .meGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))!important}
+ body.novelUI:not(.u3No) #mask #modal .stTabs{display:flex;overflow-x:auto;scroll-padding-inline:10px}
+ body.novelUI:not(.u3No) #mask #modal .stTabs button{flex:none;min-height:44px}
+ body.novelUI:not(.u3No) #mask #modal input[type=text]{max-width:100%;box-sizing:border-box;font-size:16px}
+}
 @media (prefers-reduced-motion:reduce){
  html body #mask.mask,html body #mask.mask #modal#modal,#u3Home *{transition-duration:1ms!important;animation-duration:1ms!important}
  html body.mUI #mask#mask.mSh.on #modal#modal,html body #mask#mask.u3Dr.on #modal#modal,html body:not(.mUI) #mask#mask.on #modal#modal{animation:none!important}}
@@ -465,6 +508,7 @@ function build(){const T=$$('title');if(!T||$$('u3Home'))return;
  <div class="u3Cp" aria-live="polite"><div class="u3Tg"></div><h1 class="u3Tt"></h1><p class="u3Ds"></p></div>
  <div class="u3Ac"><button type="button" class="u3P u3Go"></button><button type="button" class="u3S"></button></div></div></div>
  <div class="u3Ct"><div><button type="button" class="u3Ar" aria-label="ภาพก่อนหน้า">‹</button>${S3.map((s,i)=>`<button type="button" class="u3Dt" aria-label="${s.l}"><i></i></button>`).join('')}<button type="button" class="u3Ar" aria-label="ภาพถัดไป">›</button></div><button type="button" class="u3Cy" aria-pressed="false"></button></div>
+ <button class="u3Quick" type="button" data-f="worlds">เลือกโลกทั้งหมด ↓</button>
  <div class="u3Se"><h2>เรื่องที่น่าลอง</h2></div>
  <div class="u3Gr">${tile('rewind','ผู้ย้อนกาล','กลับไปอายุ 15 พร้อมความทรงจำเดิม','อ่านเรื่องนี้','loop')}${tile('story','ชะตาประจำวัน','ลองเริ่มจากโจทย์เดียวกับคนอื่น','ดูโจทย์วันนี้','daily')}${tile('magic','โลกของผู้เล่น','เล่นโลกคนอื่น หรือเขียนกฎของคุณเอง','เปิดโลกชุมชน','pv')}</div>
  <div class="u3Ch"><button type="button" data-f="book">สมุดตำนาน</button><button type="button" data-f="wb">ทำเนียบ</button><button type="button" data-f="guild">กลุ่มผู้เล่น</button><button type="button" data-f="board">กระดาน</button></div>
