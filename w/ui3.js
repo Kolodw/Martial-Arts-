@@ -411,7 +411,8 @@ body.novelUI:not(.u3No) #mask #modal .meRare{background:linear-gradient(120deg,#
  html body.novelUI.u3H #title#title#title.on>#u3Home{display:block!important;width:100%!important;max-width:680px!important;margin:0 auto!important;padding:10px 14px 0!important}
  html body.novelUI.u3H #title.on>#nuBox,html body.novelUI.u3H #title#title#title.on>#tHero,html body.novelUI.u3H #title.on #uxGo .uxBorn{display:none!important}
  html body.novelUI.u3H #title#title#title#title.on>.box.opts{display:block!important;width:calc(100% - 28px)!important;max-width:652px!important;margin:0 auto 14px!important}
- html body.novelUI.u3H #title.on>#frCont:not([style*="hidden"]){position:relative!important;order:-100!important;width:calc(100% - 28px)!important;margin:0 auto!important}
+ html body.novelUI.u3H #title#title.on>#frCont,html body.novelUI.u3H #title#title#title.on>.frAct,html body.novelUI.u3H #title#title.on>#tbcYr,html body.novelUI.u3H #title#title.on>#tbcW{display:none!important}
+ html body.novelUI.u3H #title#title#title#title.on>.box.opts.wpOn{background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
  html body.novelUI.u3H.ttl #tDock{display:block!important}
  html body.u3H #u3Home .u3Hero{min-height:clamp(250px,36svh,340px);border-radius:19px}
  html body.u3H #u3Home .u3In{padding:16px}
@@ -448,6 +449,7 @@ body.novelUI:not(.u3No) #mask #modal .meRare{background:linear-gradient(120deg,#
  body.novelUI:not(.u3No) #mask #modal .stTabs button{flex:none;min-height:44px}
  body.novelUI:not(.u3No) #mask #modal input[type=text]{max-width:100%;box-sizing:border-box;font-size:16px}
 }
+@media(max-width:899px){html body.novelUI #mask#mask.on.u3Swap #modal#modal,html body.novelUI #mask#mask.on #modal#modal.mDrag{animation:none!important}html body.novelUI #mask#mask.u3Out #modal#modal *{pointer-events:none!important}}
 @media (prefers-reduced-motion:reduce){
  html body #mask.mask,html body #mask.mask #modal#modal,#u3Home *{transition-duration:1ms!important;animation-duration:1ms!important}
  html body.mUI #mask#mask.mSh.on #modal#modal,html body #mask#mask.u3Dr.on #modal#modal,html body:not(.mUI) #mask#mask.on #modal#modal{animation:none!important}}
@@ -459,7 +461,7 @@ const mk=$$('mask'),md=$$('modal'),DK=/^t?menu$/;let drT=0; // menu = ในเ�
 function syncDr(){const on=mk.classList.contains('on'),k=md.dataset.k||'';
  const wide=md.classList.contains('mnu2D'); // เมนูคอมแบบ 2 ช่อง (1120px) คงเป็นหน้าต่างกลางจอ
  if(on&&DK.test(k)&&!wide){clearTimeout(drT);if(!mk.classList.contains('u3Dr'))mk.classList.add('u3Dr');return}
- if(on&&k&&(!DK.test(k)||wide)){if(mk.classList.contains('u3Dr'))mk.classList.remove('u3Dr');return}
+ if(on&&(!DK.test(k)||wide)){if(mk.classList.contains('u3Dr'))mk.classList.remove('u3Dr');return}
  if(!on&&mk.classList.contains('u3Dr')&&!mk.classList.contains('u3Out')){clearTimeout(drT);drT=setTimeout(()=>{if(!mk.classList.contains('on')&&mk.classList.contains('u3Dr'))mk.classList.remove('u3Dr')},190)}}
 // ---------- ปิดหน้าต่างแบบนุ่ม: เมนูเลื่อนกลับไปทางขวา · แผงล่างเลื่อนลง · หน้าต่างกลางจอจางออก (200ms) ----------
 let wasOn=false,oT=0,oA=[],dragT=0; // dragT: late.js ลากแผงลงจนปิดเอง (ใส่ .mOut) → ไม่เล่นซ้ำ
@@ -473,7 +475,22 @@ function out(){const on=mk.classList.contains('on');if(md.classList.contains('mO
  try{oA.push(md.animate([{transform:'none',opacity:1},{transform:to,opacity:dr||sh?1:0}],{duration:200,easing:OUT,fill:'forwards'}));
   oA.push(mk.animate([{opacity:1},{opacity:0}],{duration:200,easing:OUT,fill:'forwards'}))}catch(e){}
  oT=setTimeout(()=>{outStop();if(!mk.classList.contains('on'))mk.classList.remove('u3Dr')},210)}
-if(mk&&md){const ob=new MutationObserver(()=>{out();syncDr()});ob.observe(md,{attributes:true,attributeFilter:['data-k','class']});ob.observe(mk,{attributes:true,attributeFilter:['class']})}
+// Ignore late book/guide loads after another screen or dialog has won.
+let panelRequest=0;
+for(const name of ['openBook','openGuide','openCodex']){
+ const open=window[name];
+ if(typeof open!=='function'||typeof window.wLoad!=='function')continue;
+ window[name]=function(...args){
+  if(!matchMedia('(max-width:899px)').matches||D.body.classList.contains('u3No'))return open.apply(this,args);
+  const id=++panelRequest,seq=window._mSeq,page=D.querySelector('.screen.on');
+  const current=()=>id===panelRequest&&seq===window._mSeq&&page===D.querySelector('.screen.on');
+  const wait=setTimeout(()=>{if(current())window.toast?.('กำลังโหลดข้อมูล…')},450);
+  return Promise.all(['sky','soul','mw'].map(n=>window.wLoad(n))).then(()=>{
+   clearTimeout(wait);if(current())return open.apply(this,args)
+  },()=>{clearTimeout(wait);if(current())window.toast?.('โหลดไม่สำเร็จ ลองเปิดอีกครั้ง')})
+ }
+}
+if(mk&&md){let lastKey=null;const ob=new MutationObserver(()=>{const active=mk.classList.contains("on"),key=md.dataset.k||"";if(!active){if(mk.classList.contains("u3Swap"))mk.classList.remove("u3Swap")}else if((lastKey!==null&&key!==lastKey)||mk.classList.contains("u3Out"))mk.classList.add("u3Swap");lastKey=active?key:null;out();syncDr()});ob.observe(md,{attributes:true,attributeFilter:['data-k','class']});ob.observe(mk,{attributes:true,attributeFilter:['class']})}
 
 // ---------- หน้าแรกตามร่าง (featured.js + ui.js home ของร่าง) ----------
 const S3=[
@@ -484,10 +501,11 @@ const ART=n=>`url('/art/ui3/${n}.webp')`;
 let cur=0,auto=false,aT=0;
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const call=(f,...a)=>{try{if(typeof window[f]==='function'){window[f](...a);return true}}catch(e){console.error('ui3',f,e)}return false};
-const hasSave=()=>!!D.querySelector('#contBox [onclick^="loadGame"]');
+function resumeMobile(){const b=D.getElementById("tCont");return matchMedia("(max-width:899px)").matches&&b&&b.style.display!=="none"&&b.onclick?b:null}
+const hasSave=()=>!!resumeMobile()||!!D.querySelector('#contBox [onclick^="loadGame"]');
 function pickWorld(k){if(k==='pv'){if(window._pv&&_pv.home)_pv.home();else toast('โลกของผู้เล่นยังโหลดไม่เสร็จ ลองอีกครั้ง');return}call('wpSel',k)}
 function toWorlds(){const x=D.querySelector('#title>.box.opts');if(x)x.scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})}
-function birth(){const c=D.querySelector('#contBox [onclick^="loadGame"]');if(c){c.click();return}const s=S3[cur];if(s.k!=='pv')call('wpSel',s.k);const g=$$('tGo');if(g)setTimeout(()=>g.click(),40)}
+function birth(){const c=resumeMobile()||D.querySelector('#contBox [onclick^="loadGame"]');if(c){c.click();return}const s=S3[cur];if(s.k!=='pv')call('wpSel',s.k);const g=$$('tGo');if(g)setTimeout(()=>g.click(),40)}
 function paint(animate){const r=$$('u3Home');if(!r)return;const s=S3[cur];const bk=r.querySelector('.u3Bk'),nx=ART(s.img);
  if(bk.style.backgroundImage!==nx){bk.style.backgroundImage=nx;if(animate&&!RM())bk.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'})}
  const set=(q,t)=>{const e=r.querySelector(q);if(e&&e.textContent!==t)e.textContent=t};
@@ -532,7 +550,7 @@ function buildNav(){ /* แถบล่างมือถือ: บอสขอ
 function ordFix(){const r=$$('u3Home'),x=D.querySelector('#title>.box.opts');if(r&&r.style.getPropertyValue('order')!=='-50')r.style.setProperty('order','-50','important');if(x&&x.style.getPropertyValue('order')!=='-40')x.style.setProperty('order','-40','important')}
 function tick(){const T=$$('title'),on=!!(T&&T.classList.contains('on'))&&!D.body.classList.contains('u3No');
  if(D.body.classList.contains('u3H')!==on)D.body.classList.toggle('u3H',on);
- if(on){build();buildNav();ordFix();const g0=$$('tGo'),cs=$$('u3Cta')&&$$('u3Cta').firstChild;if(g0&&cs){const t='โลกที่เลือก: '+g0.textContent.replace(/^\W*เกิด(ใน)?\s*/,'').trim();if(cs.textContent!==t)cs.textContent=t}const r=$$('u3Home');if(r){const g=r.querySelector('.u3Go'),t=hasSave()?'เล่นต่อ':null;if(t&&g.textContent!==t)g.textContent=t}}}
+ if(on){build();buildNav();ordFix();const g0=$$('tGo'),cs=$$('u3Cta')&&$$('u3Cta').firstChild;if(g0&&cs){const t='โลกที่เลือก: '+g0.textContent.replace(/^\W*เกิด(ใน)?\s*/,'').trim();if(cs.textContent!==t)cs.textContent=t}const r=$$('u3Home');if(r){const g=r.querySelector('.u3Go'),t=hasSave()?'เล่นต่อ':null;if(t&&g.textContent!==t)g.textContent=t;else if(!t&&g.textContent==="เล่นต่อ")paint(false)}}}
 setInterval(()=>{try{tick()}catch(e){console.error('ui3 tick',e)}},500);try{tick()}catch(e){}
 
 window._ui3={go,build,tick,S3};
