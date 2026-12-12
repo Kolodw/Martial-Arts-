@@ -34,6 +34,10 @@ with sync_playwright() as p:
         # หน้าตั้งค่าก่อนเกิดของบางโลก (ทะลุฟ้า/หมอก/แฟนตาซี) → กดปุ่มหลักไปเรื่อยๆ เหมือนคนรีบเริ่ม
         pg.evaluate(r"""()=>{try{const vis=b=>b&&b.getClientRects().length&&!b.disabled;const all=[...document.querySelectorAll('button,.opt')].filter(vis).filter(b=>!b.closest('#game .ctrl,#tDock .nav,#frTopR'));
           const mk=document.getElementById('modal');if(modalOpen&&mk&&mk.dataset.k==='lgin'){closeM();return}const p=all.find(b=>/🐣\s*เกิด|ใช้ชีวิต/.test(b.textContent||'')&&(b.closest('#modal')||!document.getElementById('title').classList.contains('on')))||all.find(b=>b.matches('#modal .opt'))||all.find(b=>b.closest('#modal')&&/เกิด|ใช้ชีวิต|เริ่ม|ตกลง|ถัดไป|ยืนยัน|ไปต่อ|เข้าใจ|ข้าม/.test(b.textContent||''))||all.find(b=>/ใช้ชีวิต|เริ่ม|ตกลง|ถัดไป|ยืนยัน|ไปต่อ|เข้าใจ|ข้าม/.test(b.textContent||''));if(p)p.click()}catch(e){}}""")
+    if os.environ.get('JUMP'):  # ⏩ ข้ามไปกลางเกมก่อนวัด (tools/bot/jump.py)
+        sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from jump import jump
+        res['jump']=jump(pg,int(os.environ['JUMP']))
+        if not res['jump']['ok']:res['err'].append('JUMP '+json.dumps(res['jump'],ensure_ascii=False)[:160])
     pg.evaluate("()=>{try{closeM()}catch(e){};choice._cur=null;choice._q=[];if(paused)togglePause();speed=1;auto=false}")
     if os.environ.get('SHOT'):pg.screenshot(path=os.environ['SHOT'])
     a0=pg.evaluate("()=>S?S.age:-1");pg.evaluate(PROBE);t0=time.time()
@@ -60,5 +64,5 @@ rep=_c.Counter(k+'|'+ct for _,k,ct in res['popk'] if ct and not re.match(r'^(lgi
 bad=[x for x in (res.get('cl') or [])+res['popk'] if re.search(r'undefined|NaN|\[object',str(x))];res['bad']=bad
 res['ok']=(not bad) and (not fast) and res['per_min']<=10 and not res['err'] and not res['loop']
 json.dump(res,open(OUT,'w'),ensure_ascii=False)
-print(('✅' if res['ok'] else '❌'),f"{W:6} {res['yrs']} ปี · ตัวเลือก {res['n']} ครั้ง · {res['per_min']}/นาที · หน้าต่างอื่น {res['pops_min']}/นาที · เด้งต่อกันเร็วเกิน {len(fast)} ครั้ง"+(f" {fast[:3]}" if fast else '')+(f" · error {len(res['err'])}" if res['err'] else '')+(f" · หน้าต่างวนเด้งซ้ำ {res['loop']}" if res['loop'] else '')+(f" · หัวเรื่องพัง (undefined/NaN) {bad[:3]}" if bad else ''))
+print(('✅' if res['ok'] else '❌'),f"{W:6}{(' อายุ'+str(res['jump']['age'])) if res.get('jump') else ''} {res['yrs']} ปี · ตัวเลือก {res['n']} ครั้ง · {res['per_min']}/นาที · หน้าต่างอื่น {res['pops_min']}/นาที · เด้งต่อกันเร็วเกิน {len(fast)} ครั้ง"+(f" {fast[:3]}" if fast else '')+(f" · error {len(res['err'])}" if res['err'] else '')+(f" · หน้าต่างวนเด้งซ้ำ {res['loop']}" if res['loop'] else '')+(f" · หัวเรื่องพัง (undefined/NaN) {bad[:3]}" if bad else ''))
 sys.exit(0 if res['ok'] else 1)

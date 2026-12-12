@@ -18,7 +18,8 @@ const REPEAT=/ครั้งที่\s?\d/;
 const STACK_KEEP=/\/w\/(story|dir|hrt|wdstory|godx3|ghr|mgx|mg2|fanb|skyb|fogb|mhw)\.js/;
 // ทัณฑ์สวรรค์/ทะลวง/เหาะ ฯลฯ และตอนต่อจากสิ่งที่ผู้เล่นเพิ่งเลือก ไม่นับโควตาเสมอ
 // (ผู้เล่นแจ้ง: ระลอกที่ 2–4 อยู่ปีเดียวกับเรื่องอื่น เกินโควตา "ปีละ 2–3 เรื่อง" → ระลอกถัดไปถูกทิ้งเงียบๆ ผ่านระลอก 3 แล้วไม่ได้ขึ้นโลกเทพ)
-const BIG=/ทัณฑ์|ระลอก|ทะลวง|เหาะ|ขึ้นสู่โลก|ก้าวข้ามสามภพ|ออกล่าวงแหวน/; // ⭕ ล่าวงแหวน = คอขวดของโลก เคยถูกทิ้งเงียบทุกปีที่เหตุการณ์ครบโควตา (ผู้เล่นแจ้ง "หาวงแหวนไม่ได้")const CHAIN=/choiceRun|ascendWave|fateChoice/;
+const BIG=/ทัณฑ์|ระลอก|ทะลวง|เหาะ|ขึ้นสู่โลก|ก้าวข้ามสามภพ|ออกล่าวงแหวน/; // ⭕ ล่าวงแหวน = คอขวดของโลก เคยถูกทิ้งเงียบทุกปีที่เหตุการณ์ครบโควตา (ผู้เล่นแจ้ง "หาวงแหวนไม่ได้")
+const CHAIN=/choiceRun|ascendWave|fateChoice/;
 const isKeep=(a)=>{try{const t=strip(a.title);if(BIG.test(t))return true;if(CHAIN.test(String(new Error().stack||'')))return true;if(REPEAT.test(t))return false;if(window._evdChain)return true;if(KEEP.test(t))return true;if(Array.isArray(a.opts)&&a.opts.some(o=>o&&(o._l7||o._l6||o._keep)))return true;const st=String(new Error().stack||'');return STACK_KEEP.test(st)}catch(e){return true}};
 const Y={a:-1,n:0,skip:0,seen:{}};let told=+LSg('murim_paceT',0);const LOG=[];
 function reg(){if(!window.H||!window._wg)return setTimeout(reg,600);

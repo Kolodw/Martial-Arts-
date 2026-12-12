@@ -3,6 +3,7 @@
 # ใช้:  bash tools/gate.sh              (ค่าเริ่มต้น 6 โลก โลกละ 60 วิ · พร้อมกัน 2 โลก ≈ 5 นาที + มินิเกมพร้อมกันทุกโลก ≈ 4 นาที)
 #       MG=0 bash tools/gate.sh       (ข้ามเช็คมินิเกม · ใช้ตอนไม่ได้แตะมินิเกม)
 #       BEAT=0 bash tools/gate.sh     (ข้ามตัววัดความรัวที่ ×1 · tools/bot/beat.py)
+#       MID=60 bash tools/gate.sh     (วัดความรัวกลางเกมที่อายุ 60 · ค่าเริ่ม 40 · MID=0 ข้าม)
 #       BEATW="murim xian soul loop beast sky mw fog fan hell short junk" bash tools/gate.sh  (วัดความรัวครบทุกโลก/โหมด)
 #       SEC=30 WORLDS="murim sky" PAR=2 bash tools/gate.sh
 # ผ่าน = ไม่มีข้อผิดพลาด JS · ไม่มีปีค้าง (ยกเว้นค้างในมินิเกมที่บอตเล่นไม่เป็น) · โค้ดผ่าน tools/check.mjs
@@ -33,5 +34,12 @@ if [ "${BEAT:-1}" != "0" ]; then
   bn=0;for w in ${BEATW:-murim mw sky beast}; do ( BOT_URL="http://localhost:$PORT/index.html" timeout 200 python3 tools/bot/beat.py "$w" "${BEATSEC:-60}" "/tmp/beat_$w.json" > "/tmp/gate_beat_$w.txt" 2>&1 || echo "FAIL" >> "/tmp/gate_beat_$w.txt" ) & bn=$((bn+1)); if [ $((bn % 2)) -eq 0 ]; then wait; fi; done
   wait
   for w in ${BEATW:-murim mw sky beast}; do grep -v agent-proxy "/tmp/gate_beat_$w.txt" | grep -v "^FAIL$" | tail -1; grep -q "FAIL\|Traceback" "/tmp/gate_beat_$w.txt" && BEATFAIL=1; done
+fi
+# ⏩ กลางเกม: ข้ามปีเร็วไปอายุ ${MID:-40} (tools/bot/jump.py · ใช้ admSkip แบบปุ่มแอดมิน) แล้ววัดความรัวต่อ · ต้นเกมผ่านแต่กลางเกมเคยเด้ง 12 ครั้ง/นาที · MID=0 ข้าม
+if [ "${MID:-40}" != "0" ] && [ "${BEAT:-1}" != "0" ]; then
+  echo "== กลางเกม (ข้ามไปอายุ ${MID:-40} แล้ววัดความรัว)"
+  bn=0;for w in ${MIDW:-murim mw sky beast}; do ( JUMP=${MID:-40} BOT_URL="http://localhost:$PORT/index.html" timeout 300 python3 tools/bot/beat.py "$w" "${BEATSEC:-60}" "/tmp/beatm_$w.json" > "/tmp/gate_beatm_$w.txt" 2>&1 || echo "FAIL" >> "/tmp/gate_beatm_$w.txt" ) & bn=$((bn+1)); if [ $((bn % 2)) -eq 0 ]; then wait; fi; done
+  wait
+  for w in ${MIDW:-murim mw sky beast}; do grep -v agent-proxy "/tmp/gate_beatm_$w.txt" | grep -v "^FAIL$" | tail -1; grep -q "FAIL\|Traceback" "/tmp/gate_beatm_$w.txt" && BEATFAIL=1; done
 fi
 node tools/gate-sum.mjs /tmp/gate_*.json && [ -z "${MGFAIL:-}" ] && [ -z "${BEATFAIL:-}" ] && [ -z "${BOTMISS:-}" ]

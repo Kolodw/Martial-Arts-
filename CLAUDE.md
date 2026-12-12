@@ -97,6 +97,7 @@ H.on('menu','ชื่อระบบ',m=>{ ... })             // เปิด�
 - เทสต์อัตโนมัติ (check.mjs เรียกให้): `node tools/test/ev.mjs -v` ตรวจเหตุการณ์ข้อมูลทุกชุด · `node tools/test/mk.mjs` ทดสอบ api ตลาด/error ด้วย redis ปลอม (`tools/test/fakeredis.mjs`) — เพิ่มเทสต์ api ใหม่ในไฟล์แบบเดียวกันได้
 - gate เร็วขึ้น: มินิเกมเช็คพร้อมกันทุกโลก · `MG=0 bash tools/gate.sh` ข้ามมินิเกมเมื่อไม่ได้แตะ
 - ความรัวที่ ×1 (ผู้เล่นเคยเลิกเล่นเพราะตัวเลือกเด้งรัว): gate วัดด้วย `tools/bot/beat.py` (murim mw sky beast · ทุกโลกใช้ `BEATW="murim xian soul loop beast sky mw fog fan hell short junk"`) ต้อง ≤10 หน้าต่าง/นาที ไม่เด้งต่อกันภายใน 1 วิ และไม่มีหน้าต่างหัวเรื่องเดิมเด้งวนซ้ำ ≥3 ครั้ง · เพิ่มเหตุการณ์แล้วไม่ผ่าน = ใส่ให้เป็นเรื่องจร (ไม่ใช่ทำให้ทุกเรื่องเป็นเรื่องสำคัญ) · จังหวะอยู่ที่ w/beat.js + w/pace.js + w/pace2.js
+- ⏩ ทดสอบกลางเกม ไม่ต้องเล่นเรียงปี (บอส): `JUMP=40 python3 tools/bot/beat.py <โลก> 60` · ข้ามเดี่ยว `python3 tools/bot/jump.py <โลก> <อายุ>` (ใช้ admSkip แบบปุ่มแอดมิน) · gate วัดกลางเกมให้แล้ว (`MID=อายุ` · `MID=0` ข้าม)
 - มินิเกมปุ่มถูกทับ/หลุดจอ: `python3 tools/bot/mgcheck.py murim sky` · CSS ชนข้ามโลก: `python3 tools/cssclash.py` (check.mjs เรียกให้แล้ว)
 - CSS ของโลก/มินิเกมใหม่: ขึ้นต้นด้วยตัวจับของตัวเอง (`#modal[data-k="..."]`, `.skyW` ฯลฯ) อย่าใช้ `.class` เปล่าๆ
 - ลดตัวห่อลงได้แล้ว → `node tools/check.mjs --baseline` เพื่อล็อกเพดานใหม่ (ห้ามใช้เพื่อ "เพิ่ม" เพดาน)
