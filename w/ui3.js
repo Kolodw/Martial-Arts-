@@ -145,11 +145,11 @@ body.u3H #u3Home .u3Hero{border-radius:22px;border:1px solid #f2cb805c;box-shado
 #u3Home .u3Ti button{margin-top:auto;align-self:flex-start;min-height:44px;border-radius:12px}
 body.u3H #title #wPick{background:linear-gradient(140deg,#192438,#101625)!important;border-color:#efcf923d!important}
 body.u3H #title #wPick .wc.on{box-shadow:0 0 0 2px #f4cd88,0 5px 15px #06091355!important;border-color:#f4cd88!important}
-body.u3Upd #game #sceneBox{border-radius:16px;overflow:hidden}
-body.u3Upd #game #feed .bub{line-height:1.72;border-radius:15px}
-body.u3Upd #game #feed{scroll-padding-block:14px}
-body.u3Upd #mask.on{background-color:#050919ad}
-body.u3Upd #mask.on:not(.u3Dr):not(.mSh) #modal{border-radius:20px;box-shadow:0 18px 62px #03071275}
+body.novelUI #game #sceneBox{border-radius:16px;overflow:hidden}
+body.novelUI #game #feed .bub{line-height:1.72;border-radius:15px}
+body.novelUI #game #feed{scroll-padding-block:14px}
+body.novelUI #mask.on{background-color:#050919ad}
+body.novelUI #mask.on:not(.u3Dr):not(.mSh) #modal{border-radius:20px;box-shadow:0 18px 62px #03071275}
 body.u3H :is(#u3Home,#u3Rail,#tDock) button:focus-visible{outline:3px solid #ffda92;outline-offset:-3px}
 @media(min-width:900px){
  body.u3H #u3Rail{background:linear-gradient(#101725 55%,#101725aa,#09101e),url('/art/ui3/story.webp') center bottom/auto 42% no-repeat;overflow-y:auto;padding:22px 15px}
@@ -181,234 +181,234 @@ body.u3H :is(#u3Home,#u3Rail,#tDock) button:focus-visible{outline:3px solid #ffd
 }
 
 /* Midnight book — shared surfaces, keep semantic colours and world artwork. */
-body.u3Upd:not(.u3No){
+body.novelUI:not(.u3No){
  --nv-page:#101725;--nv-panel:linear-gradient(155deg,#1c293e,#121b2c 72%);--nv-tile:linear-gradient(135deg,#24334a,#192438);
  --nv-line:#394b64;--nv-text:#f7f1e6;--nv-sub:#bfccdd;--nv-gold:#f5cf91;--nv-action:linear-gradient(115deg,#ffe6ad,#e7b76c);
 }
-body.u3Upd:not(.u3No) #mask #modal#modal.modal{background:radial-gradient(ellipse at 15% 0,#23334d,transparent 340px),var(--nv-page)!important;border-color:var(--nv-line)!important;color:var(--nv-text)!important;scroll-padding-block:60px 32px}
-body.u3Upd:not(.u3No) #mask #modal .stWrap,
-body.u3Upd:not(.u3No) #mask #modal .stBody .sh2,
-body.u3Upd:not(.u3No) #mask #modal .pfhero,
-body.u3Upd:not(.u3No) #mask #modal .chatbox,
-body.u3Upd:not(.u3No) #mask #modal .mnSide,
-body.u3Upd:not(.u3No) #mask #modal .onSeg,
-body.u3Upd:not(.u3No) #mask #modal .sdBox,
-body.u3Upd:not(.u3No) #mask #modal .mnSearch,
-body.u3Upd:not(.u3No) #mask #modal .pfpane input:not([type]),
-body.u3Upd:not(.u3No) #mask #modal .chatin textarea{background:var(--nv-panel)!important;border-color:var(--nv-line)!important;color:var(--nv-text)!important;box-shadow:none!important}
-body.u3Upd:not(.u3No) #mask #modal .stCard:not(.hot),
-body.u3Upd:not(.u3No) #mask #modal .stBal>.stChip,
-body.u3Upd:not(.u3No) #mask #modal .pfq button,
-body.u3Upd:not(.u3No) #mask #modal .stTabs button:not(.on),
-body.u3Upd:not(.u3No) #mask #modal .pftabs button:not(.on),
-body.u3Upd:not(.u3No) #mask #modal .onNav .tabb:not(.on),
-body.u3Upd:not(.u3No) #mask #modal .mnHero button,
-body.u3Upd:not(.u3No) #mask #modal .tmgrid .cb:not(.on),
-body.u3Upd:not(.u3No) #mask #modal .mgrid .opt:not(.sel),
-body.u3Upd:not(.u3No) #mask #modal .sh2 .pk button:not(.on):not(.best1){
+body.novelUI:not(.u3No) #mask #modal#modal.modal{background:radial-gradient(ellipse at 15% 0,#23334d,transparent 340px),var(--nv-page)!important;border-color:var(--nv-line)!important;color:var(--nv-text)!important;scroll-padding-block:60px 32px}
+body.novelUI:not(.u3No) #mask #modal .stWrap,
+body.novelUI:not(.u3No) #mask #modal .stBody .sh2,
+body.novelUI:not(.u3No) #mask #modal .pfhero,
+body.novelUI:not(.u3No) #mask #modal .chatbox,
+body.novelUI:not(.u3No) #mask #modal .mnSide,
+body.novelUI:not(.u3No) #mask #modal .onSeg,
+body.novelUI:not(.u3No) #mask #modal .sdBox,
+body.novelUI:not(.u3No) #mask #modal .mnSearch,
+body.novelUI:not(.u3No) #mask #modal .pfpane input:not([type]),
+body.novelUI:not(.u3No) #mask #modal .chatin textarea{background:var(--nv-panel)!important;border-color:var(--nv-line)!important;color:var(--nv-text)!important;box-shadow:none!important}
+body.novelUI:not(.u3No) #mask #modal .stCard:not(.hot),
+body.novelUI:not(.u3No) #mask #modal .stBal>.stChip,
+body.novelUI:not(.u3No) #mask #modal .pfq button,
+body.novelUI:not(.u3No) #mask #modal .stTabs button:not(.on),
+body.novelUI:not(.u3No) #mask #modal .pftabs button:not(.on),
+body.novelUI:not(.u3No) #mask #modal .onNav .tabb:not(.on),
+body.novelUI:not(.u3No) #mask #modal .mnHero button,
+body.novelUI:not(.u3No) #mask #modal .tmgrid .cb:not(.on),
+body.novelUI:not(.u3No) #mask #modal .mgrid .opt:not(.sel),
+body.novelUI:not(.u3No) #mask #modal .sh2 .pk button:not(.on):not(.best1){
  background:var(--nv-tile)!important;color:var(--nv-text)!important;border:1px solid var(--nv-line)!important;border-radius:13px!important;box-shadow:inset 0 1px #ffffff08!important;text-shadow:none!important}
-body.u3Upd:not(.u3No) #mask #modal .mnH,
-body.u3Upd:not(.u3No) #mask #modal .mnFavH,
-body.u3Upd:not(.u3No) #mask #modal .stSec,
-body.u3Upd:not(.u3No) #mask #modal .sdBox h4,
-body.u3Upd:not(.u3No) #mask #modal .stCard b,
-body.u3Upd:not(.u3No) #mask #modal .pfsec h4,
-body.u3Upd:not(.u3No) #mask #modal .tmsec h4,
-body.u3Upd:not(.u3No) #mask #modal .stChip b,
-body.u3Upd:not(.u3No) #mask #modal .stHd h3{color:var(--nv-gold)!important}
-body.u3Upd:not(.u3No) #mask #modal .pfhero .tag2,
-body.u3Upd:not(.u3No) #mask #modal .stCard small,
-body.u3Upd:not(.u3No) #mask #modal .stChip small,
-body.u3Upd:not(.u3No) #mask #modal .stWrap .tag2,
-body.u3Upd:not(.u3No) #mask #modal .stTx small,
-body.u3Upd:not(.u3No) #mask #modal .stNote,
-body.u3Upd:not(.u3No) #mask #modal .opt small,
-body.u3Upd:not(.u3No) #mask #modal .item p{color:var(--nv-sub)!important}
-body.u3Upd:not(.u3No) #mask #modal .stCard.hot,
-body.u3Upd:not(.u3No) #mask #modal .gdTip,
-body.u3Upd:not(.u3No) #mask #modal .opt.sel,
-body.u3Upd:not(.u3No) #mask #modal .sh2 .pk button.best1,
-body.u3Upd:not(.u3No) #mask #modal .sh2 .pk button.on{background:linear-gradient(125deg,#343339,#1e2739)!important;border-color:#bb955e!important;color:var(--nv-text)!important;box-shadow:none!important}
-body.u3Upd:not(.u3No) #mask #modal .pfhero{background:radial-gradient(ellipse at top,#324964,#182438 75%)!important;border:1px solid #ad8d5c!important}
-body.u3Upd:not(.u3No) #mask #modal .mnSearch:not(.has) .mnX{visibility:hidden}
-body.u3Upd:not(.u3No) #mask #modal .mnSearch:focus-within{border-color:var(--nv-gold)!important}
-body.u3Upd:not(.u3No) #mask #modal .mnSearch input{min-width:0;color:var(--nv-text)!important}
-body.u3Upd:not(.u3No) #mask #modal .tmgrid>*,
-body.u3Upd:not(.u3No) #mask #modal .mgrid>*,
-body.u3Upd:not(.u3No) #mask #modal .stBal>*,
-body.u3Upd:not(.u3No) #mask #modal .pfq>*{min-width:0;overflow-wrap:anywhere}
-body.u3Upd:not(.u3No) #mask #modal .tmgrid .cb{height:auto!important;min-height:58px;line-height:1.4;white-space:normal!important}
-body.u3Upd:not(.u3No) #mask #modal .pftabs,
-body.u3Upd:not(.u3No) #mask #modal .tabs.onNav{background:var(--nv-page)!important;border-color:var(--nv-line)!important}
-body.u3Upd:not(.u3No) #mask #modal .stTabs button.on,
-body.u3Upd:not(.u3No) #mask #modal .pftabs button.on,
-body.u3Upd:not(.u3No) #mask #modal .tabs .tabb.on,
-body.u3Upd:not(.u3No) #mask #modal .onSeg .tabb.on,
-body.u3Upd:not(.u3No) #mask #modal .pfpane .pbtn,
-body.u3Upd:not(.u3No) #mask #modal .chatin .pbtn,
-body.u3Upd:not(.u3No) #mask #modal .sh2 .stBuyBar button:not(:disabled),
-body.u3Upd:not(.u3No) #mask #modal .sh2 .sh2-buy button:not(:disabled),
-body.u3Upd:not(.u3No) #birth .pbtn:not(:disabled),
-body.u3Upd:not(.u3No) #birth .euTabs button.on,
-body.u3Upd:not(.u3No) #birth .euBig,
-body.u3Upd:not(.u3No) #create .pbtn:not(:disabled),
-body.u3Upd:not(.u3No) #create .euTabs button.on,
-body.u3Upd:not(.u3No) #create .euBig,
-body.u3Upd:not(.u3No) #end .pbtn:not(:disabled),
-body.u3Upd:not(.u3No) #end .euTabs button.on,
-body.u3Upd:not(.u3No) #end .euBig{
+body.novelUI:not(.u3No) #mask #modal .mnH,
+body.novelUI:not(.u3No) #mask #modal .mnFavH,
+body.novelUI:not(.u3No) #mask #modal .stSec,
+body.novelUI:not(.u3No) #mask #modal .sdBox h4,
+body.novelUI:not(.u3No) #mask #modal .stCard b,
+body.novelUI:not(.u3No) #mask #modal .pfsec h4,
+body.novelUI:not(.u3No) #mask #modal .tmsec h4,
+body.novelUI:not(.u3No) #mask #modal .stChip b,
+body.novelUI:not(.u3No) #mask #modal .stHd h3{color:var(--nv-gold)!important}
+body.novelUI:not(.u3No) #mask #modal .pfhero .tag2,
+body.novelUI:not(.u3No) #mask #modal .stCard small,
+body.novelUI:not(.u3No) #mask #modal .stChip small,
+body.novelUI:not(.u3No) #mask #modal .stWrap .tag2,
+body.novelUI:not(.u3No) #mask #modal .stTx small,
+body.novelUI:not(.u3No) #mask #modal .stNote,
+body.novelUI:not(.u3No) #mask #modal .opt small,
+body.novelUI:not(.u3No) #mask #modal .item p{color:var(--nv-sub)!important}
+body.novelUI:not(.u3No) #mask #modal .stCard.hot,
+body.novelUI:not(.u3No) #mask #modal .gdTip,
+body.novelUI:not(.u3No) #mask #modal .opt.sel,
+body.novelUI:not(.u3No) #mask #modal .sh2 .pk button.best1,
+body.novelUI:not(.u3No) #mask #modal .sh2 .pk button.on{background:linear-gradient(125deg,#343339,#1e2739)!important;border-color:#bb955e!important;color:var(--nv-text)!important;box-shadow:none!important}
+body.novelUI:not(.u3No) #mask #modal .pfhero{background:radial-gradient(ellipse at top,#324964,#182438 75%)!important;border:1px solid #ad8d5c!important}
+body.novelUI:not(.u3No) #mask #modal .mnSearch:not(.has) .mnX{visibility:hidden}
+body.novelUI:not(.u3No) #mask #modal .mnSearch:focus-within{border-color:var(--nv-gold)!important}
+body.novelUI:not(.u3No) #mask #modal .mnSearch input{min-width:0;color:var(--nv-text)!important}
+body.novelUI:not(.u3No) #mask #modal .tmgrid>*,
+body.novelUI:not(.u3No) #mask #modal .mgrid>*,
+body.novelUI:not(.u3No) #mask #modal .stBal>*,
+body.novelUI:not(.u3No) #mask #modal .pfq>*{min-width:0;overflow-wrap:anywhere}
+body.novelUI:not(.u3No) #mask #modal .tmgrid .cb{height:auto!important;min-height:58px;line-height:1.4;white-space:normal!important}
+body.novelUI:not(.u3No) #mask #modal .pftabs,
+body.novelUI:not(.u3No) #mask #modal .tabs.onNav{background:var(--nv-page)!important;border-color:var(--nv-line)!important}
+body.novelUI:not(.u3No) #mask #modal .stTabs button.on,
+body.novelUI:not(.u3No) #mask #modal .pftabs button.on,
+body.novelUI:not(.u3No) #mask #modal .tabs .tabb.on,
+body.novelUI:not(.u3No) #mask #modal .onSeg .tabb.on,
+body.novelUI:not(.u3No) #mask #modal .pfpane .pbtn,
+body.novelUI:not(.u3No) #mask #modal .chatin .pbtn,
+body.novelUI:not(.u3No) #mask #modal .sh2 .stBuyBar button:not(:disabled),
+body.novelUI:not(.u3No) #mask #modal .sh2 .sh2-buy button:not(:disabled),
+body.novelUI:not(.u3No) #birth .pbtn:not(:disabled),
+body.novelUI:not(.u3No) #birth .euTabs button.on,
+body.novelUI:not(.u3No) #birth .euBig,
+body.novelUI:not(.u3No) #create .pbtn:not(:disabled),
+body.novelUI:not(.u3No) #create .euTabs button.on,
+body.novelUI:not(.u3No) #create .euBig,
+body.novelUI:not(.u3No) #end .pbtn:not(:disabled),
+body.novelUI:not(.u3No) #end .euTabs button.on,
+body.novelUI:not(.u3No) #end .euBig{
  background:var(--nv-action)!important;color:#30200d!important;border-color:#edc886!important;text-shadow:none!important;box-shadow:none!important;border-radius:13px!important}
-body.u3Upd:not(.u3No) #mask #modal .stWrap .sh2{--b1:#192438;--b2:#22324a;--t2:#bfccdd}
-body.u3Upd:not(.u3No) #mask #modal .stWrap:not(.stD) .sh2 .stBuyBar,
-body.u3Upd:not(.u3No) #mask #modal .stWrap:not(.stD) .sh2 .sh2-buy{position:static!important;background:none!important}
-body.u3Upd:not(.u3No) #mask #modal .stTabs button.on small{color:#594024!important}
-body.u3Upd:not(.u3No) #mask #modal .stWrap .stTabs button.on .stTx{color:#30200d!important}
-body.u3Upd:not(.u3No) #birth .hcard,
-body.u3Upd:not(.u3No) #birth .crhead,
-body.u3Upd:not(.u3No) #birth .crbox,
-body.u3Upd:not(.u3No) #birth .euHero,
-body.u3Upd:not(.u3No) #birth .euBx,
-body.u3Upd:not(.u3No) #birth .box.top,
-body.u3Upd:not(.u3No) #birth #goalBox,
-body.u3Upd:not(.u3No) #create .hcard,
-body.u3Upd:not(.u3No) #create .crhead,
-body.u3Upd:not(.u3No) #create .crbox,
-body.u3Upd:not(.u3No) #create .euHero,
-body.u3Upd:not(.u3No) #create .euBx,
-body.u3Upd:not(.u3No) #create .box.top,
-body.u3Upd:not(.u3No) #create #goalBox,
-body.u3Upd:not(.u3No) #end .hcard,
-body.u3Upd:not(.u3No) #end .crhead,
-body.u3Upd:not(.u3No) #end .crbox,
-body.u3Upd:not(.u3No) #end .euHero,
-body.u3Upd:not(.u3No) #end .euBx,
-body.u3Upd:not(.u3No) #end .box.top,
-body.u3Upd:not(.u3No) #end #goalBox,
-body.u3Upd:not(.u3No) #game .hcard,
-body.u3Upd:not(.u3No) #game .crhead,
-body.u3Upd:not(.u3No) #game .crbox,
-body.u3Upd:not(.u3No) #game .euHero,
-body.u3Upd:not(.u3No) #game .euBx,
-body.u3Upd:not(.u3No) #game .box.top,
-body.u3Upd:not(.u3No) #game #goalBox,
-body.u3Upd:not(.u3No) #title #contBox .slotrow .cont{background:var(--nv-panel)!important;border:1px solid var(--nv-line)!important;border-radius:16px!important;color:var(--nv-text)!important;box-shadow:none!important}
-body.u3Upd:not(.u3No) #birth h2,
-body.u3Upd:not(.u3No) #birth h3,
-body.u3Upd:not(.u3No) #birth .ep,
-body.u3Upd:not(.u3No) #birth .crpts,
-body.u3Upd:not(.u3No) #create h2,
-body.u3Upd:not(.u3No) #create h3,
-body.u3Upd:not(.u3No) #create .ep,
-body.u3Upd:not(.u3No) #create .crpts,
-body.u3Upd:not(.u3No) #end h2,
-body.u3Upd:not(.u3No) #end h3,
-body.u3Upd:not(.u3No) #end .ep,
-body.u3Upd:not(.u3No) #end .crpts,
-body.u3Upd:not(.u3No) #game #gName,
-body.u3Upd:not(.u3No) #game .t2K,
-body.u3Upd:not(.u3No) #game #feed .yr{color:var(--nv-gold)!important}
-body.u3Upd:not(.u3No) #birth .gbtn,
-body.u3Upd:not(.u3No) #birth .euTabs button:not(.on),
-body.u3Upd:not(.u3No) #create .gbtn,
-body.u3Upd:not(.u3No) #create .euTabs button:not(.on),
-body.u3Upd:not(.u3No) #end .gbtn,
-body.u3Upd:not(.u3No) #end .euTabs button:not(.on),
-body.u3Upd:not(.u3No) #game .ctrl .crow>.cb:not(.on):not(#pauseBtn):not(:disabled){background:var(--nv-tile)!important;border-color:var(--nv-line)!important;color:var(--nv-text)!important;box-shadow:none!important}
-body.u3Upd:not(.u3No) #game .ctrl{background:var(--nv-page)!important;border-color:var(--nv-line)!important}
-body.u3Upd:not(.u3No) #game #feed .bub:not(.world):not(.sys):not(.sum){overflow-wrap:anywhere}
-body.u3Upd:not(.u3No) #mask #modal .item,
-body.u3Upd:not(.u3No) #mask #modal .opt,
-body.u3Upd:not(.u3No) #mask #modal .chatbox,
-body.u3Upd:not(.u3No) #mask #modal .pfsec,
-body.u3Upd:not(.u3No) #mask #modal .stCard{overflow-wrap:anywhere;min-width:0}
-body.u3Upd:not(.u3No) #mask #modal .xbtn,
-body.u3Upd:not(.u3No) #mask #modal .qbtn{background:#202e43!important;color:var(--nv-text)!important;border:1px solid #53647b!important;border-radius:50%!important}
-body.u3Upd:not(.u3No) #mask #modal :is(button,input,textarea,select):focus-visible{outline:2px solid var(--nv-gold)!important;outline-offset:-2px}
+body.novelUI:not(.u3No) #mask #modal .stWrap .sh2{--b1:#192438;--b2:#22324a;--t2:#bfccdd}
+body.novelUI:not(.u3No) #mask #modal .stWrap:not(.stD) .sh2 .stBuyBar,
+body.novelUI:not(.u3No) #mask #modal .stWrap:not(.stD) .sh2 .sh2-buy{position:static!important;background:none!important}
+body.novelUI:not(.u3No) #mask #modal .stTabs button.on small{color:#594024!important}
+body.novelUI:not(.u3No) #mask #modal .stWrap .stTabs button.on .stTx{color:#30200d!important}
+body.novelUI:not(.u3No) #birth .hcard,
+body.novelUI:not(.u3No) #birth .crhead,
+body.novelUI:not(.u3No) #birth .crbox,
+body.novelUI:not(.u3No) #birth .euHero,
+body.novelUI:not(.u3No) #birth .euBx,
+body.novelUI:not(.u3No) #birth .box.top,
+body.novelUI:not(.u3No) #birth #goalBox,
+body.novelUI:not(.u3No) #create .hcard,
+body.novelUI:not(.u3No) #create .crhead,
+body.novelUI:not(.u3No) #create .crbox,
+body.novelUI:not(.u3No) #create .euHero,
+body.novelUI:not(.u3No) #create .euBx,
+body.novelUI:not(.u3No) #create .box.top,
+body.novelUI:not(.u3No) #create #goalBox,
+body.novelUI:not(.u3No) #end .hcard,
+body.novelUI:not(.u3No) #end .crhead,
+body.novelUI:not(.u3No) #end .crbox,
+body.novelUI:not(.u3No) #end .euHero,
+body.novelUI:not(.u3No) #end .euBx,
+body.novelUI:not(.u3No) #end .box.top,
+body.novelUI:not(.u3No) #end #goalBox,
+body.novelUI:not(.u3No) #game .hcard,
+body.novelUI:not(.u3No) #game .crhead,
+body.novelUI:not(.u3No) #game .crbox,
+body.novelUI:not(.u3No) #game .euHero,
+body.novelUI:not(.u3No) #game .euBx,
+body.novelUI:not(.u3No) #game .box.top,
+body.novelUI:not(.u3No) #game #goalBox,
+body.novelUI:not(.u3No) #title #contBox .slotrow .cont{background:var(--nv-panel)!important;border:1px solid var(--nv-line)!important;border-radius:16px!important;color:var(--nv-text)!important;box-shadow:none!important}
+body.novelUI:not(.u3No) #birth h2,
+body.novelUI:not(.u3No) #birth h3,
+body.novelUI:not(.u3No) #birth .ep,
+body.novelUI:not(.u3No) #birth .crpts,
+body.novelUI:not(.u3No) #create h2,
+body.novelUI:not(.u3No) #create h3,
+body.novelUI:not(.u3No) #create .ep,
+body.novelUI:not(.u3No) #create .crpts,
+body.novelUI:not(.u3No) #end h2,
+body.novelUI:not(.u3No) #end h3,
+body.novelUI:not(.u3No) #end .ep,
+body.novelUI:not(.u3No) #end .crpts,
+body.novelUI:not(.u3No) #game #gName,
+body.novelUI:not(.u3No) #game .t2K,
+body.novelUI:not(.u3No) #game #feed .yr{color:var(--nv-gold)!important}
+body.novelUI:not(.u3No) #birth .gbtn,
+body.novelUI:not(.u3No) #birth .euTabs button:not(.on),
+body.novelUI:not(.u3No) #create .gbtn,
+body.novelUI:not(.u3No) #create .euTabs button:not(.on),
+body.novelUI:not(.u3No) #end .gbtn,
+body.novelUI:not(.u3No) #end .euTabs button:not(.on),
+body.novelUI:not(.u3No) #game .ctrl .crow>.cb:not(.on):not(#pauseBtn):not(:disabled){background:var(--nv-tile)!important;border-color:var(--nv-line)!important;color:var(--nv-text)!important;box-shadow:none!important}
+body.novelUI:not(.u3No) #game .ctrl{background:var(--nv-page)!important;border-color:var(--nv-line)!important}
+body.novelUI:not(.u3No) #game #feed .bub:not(.world):not(.sys):not(.sum){overflow-wrap:anywhere}
+body.novelUI:not(.u3No) #mask #modal .item,
+body.novelUI:not(.u3No) #mask #modal .opt,
+body.novelUI:not(.u3No) #mask #modal .chatbox,
+body.novelUI:not(.u3No) #mask #modal .pfsec,
+body.novelUI:not(.u3No) #mask #modal .stCard{overflow-wrap:anywhere;min-width:0}
+body.novelUI:not(.u3No) #mask #modal .xbtn,
+body.novelUI:not(.u3No) #mask #modal .qbtn{background:#202e43!important;color:var(--nv-text)!important;border:1px solid #53647b!important;border-radius:50%!important}
+body.novelUI:not(.u3No) #mask #modal :is(button,input,textarea,select):focus-visible{outline:2px solid var(--nv-gold)!important;outline-offset:-2px}
 @media(max-width:480px){
- body.u3Upd:not(.u3No) #mask #modal .tmsec .tmgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
- body.u3Upd:not(.u3No) #mask #modal .stTabs,
- body.u3Upd:not(.u3No) #mask #modal .pftabs,
- body.u3Upd:not(.u3No) #mask #modal .tabs.onNav{scroll-padding-inline:8px;overscroll-behavior-x:contain}
- body.u3Upd:not(.u3No) #mask #modal .stWrap:not(.stD) .stTabs button{min-height:42px;white-space:nowrap}
- body.u3Upd:not(.u3No) #mask #modal .pftabs button{min-height:40px;min-width:0;white-space:normal;overflow-wrap:anywhere}
+ body.novelUI:not(.u3No) #mask #modal .tmsec .tmgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+ body.novelUI:not(.u3No) #mask #modal .stTabs,
+ body.novelUI:not(.u3No) #mask #modal .pftabs,
+ body.novelUI:not(.u3No) #mask #modal .tabs.onNav{scroll-padding-inline:8px;overscroll-behavior-x:contain}
+ body.novelUI:not(.u3No) #mask #modal .stWrap:not(.stD) .stTabs button{min-height:42px;white-space:nowrap}
+ body.novelUI:not(.u3No) #mask #modal .pftabs button{min-height:40px;min-width:0;white-space:normal;overflow-wrap:anywhere}
 }
 @media(max-width:359px){
- body.u3Upd:not(.u3No) #mask #modal .stWrap:not(.stD) .stBal{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.novelUI:not(.u3No) #mask #modal .stWrap:not(.stD) .stBal{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 @media(prefers-reduced-motion:no-preference){
- body.u3Upd:not(.u3No) #modal .tmgrid .cb,
- body.u3Upd:not(.u3No) #modal .stCard,
- body.u3Upd:not(.u3No) #modal .pftabs button,
- body.u3Upd:not(.u3No) #modal .pfq button,
- body.u3Upd:not(.u3No) #modal .mgrid .opt{transition:transform .16s ease,border-color .16s ease}
- body.u3Upd:not(.u3No) #modal .tmgrid .cb:active,
- body.u3Upd:not(.u3No) #modal .stCard:active,
- body.u3Upd:not(.u3No) #modal .pftabs button:active,
- body.u3Upd:not(.u3No) #modal .pfq button:active,
- body.u3Upd:not(.u3No) #modal .mgrid .opt:active{transform:scale(.975)}
- body.u3Upd:not(.u3No) #create.on .crhead,
- body.u3Upd:not(.u3No) #create.on .hcard,
- body.u3Upd:not(.u3No) #birth.on .crhead,
- body.u3Upd:not(.u3No) #birth.on .hcard{animation:novelReveal .24s ease-out}
+ body.novelUI:not(.u3No) #modal .tmgrid .cb,
+ body.novelUI:not(.u3No) #modal .stCard,
+ body.novelUI:not(.u3No) #modal .pftabs button,
+ body.novelUI:not(.u3No) #modal .pfq button,
+ body.novelUI:not(.u3No) #modal .mgrid .opt{transition:transform .16s ease,border-color .16s ease}
+ body.novelUI:not(.u3No) #modal .tmgrid .cb:active,
+ body.novelUI:not(.u3No) #modal .stCard:active,
+ body.novelUI:not(.u3No) #modal .pftabs button:active,
+ body.novelUI:not(.u3No) #modal .pfq button:active,
+ body.novelUI:not(.u3No) #modal .mgrid .opt:active{transform:scale(.975)}
+ body.novelUI:not(.u3No) #create.on .crhead,
+ body.novelUI:not(.u3No) #create.on .hcard,
+ body.novelUI:not(.u3No) #birth.on .crhead,
+ body.novelUI:not(.u3No) #birth.on .hcard{animation:novelReveal .24s ease-out}
 }
 
 /* Character and world status: style the shared render targets, never replace their values. */
-body.u3Upd:not(.u3No) #game #dkChar,
-body.u3Upd:not(.u3No) #game #dkFn,
-body.u3Upd:not(.u3No) #game .dk-more,
-body.u3Upd:not(.u3No) #game #hudW,
-body.u3Upd:not(.u3No) #game #mwHud:not(:empty),
-body.u3Upd:not(.u3No) #mask #modal .meHero{background:var(--nv-panel)!important;border:1px solid var(--nv-line)!important;border-radius:16px!important;color:var(--nv-text)!important;box-shadow:none!important}
-body.u3Upd:not(.u3No) #game .dk-name,
-body.u3Upd:not(.u3No) #game .dk-sec,
-body.u3Upd:not(.u3No) #game .dk-panel h5,
-body.u3Upd:not(.u3No) #game .dk-realm,
-body.u3Upd:not(.u3No) #game .hwN,
-body.u3Upd:not(.u3No) #mask #modal .meSec,
-body.u3Upd:not(.u3No) #mask #modal .meId .nm,
-body.u3Upd:not(.u3No) #mask #modal .meHead h3{color:var(--nv-gold)!important;overflow-wrap:anywhere}
-body.u3Upd:not(.u3No) #game #stats .st,
-body.u3Upd:not(.u3No) #game .dkt,
-body.u3Upd:not(.u3No) #game #peers .peer,
-body.u3Upd:not(.u3No) #mask #modal .meRow{background:var(--nv-tile)!important;border:1px solid var(--nv-line)!important;border-radius:11px!important;min-width:0;color:var(--nv-text)!important;box-shadow:none!important}
-body.u3Upd:not(.u3No) #game #stats .st b,
-body.u3Upd:not(.u3No) #game .dkt-v,
-body.u3Upd:not(.u3No) #game .dk-name,
-body.u3Upd:not(.u3No) #game #arcs,
-body.u3Upd:not(.u3No) #mask #modal .meRow .v,
-body.u3Upd:not(.u3No) #mask #modal .meId .ln,
-body.u3Upd:not(.u3No) #mask #modal .meNav button{overflow-wrap:anywhere!important;white-space:normal!important;line-height:1.5;font-variant-numeric:tabular-nums}
-body.u3Upd:not(.u3No) #game #stats .st{padding:6px 3px;font-size:12px;line-height:1.45}
-body.u3Upd:not(.u3No) #game #stats .st b{color:var(--nv-gold);text-overflow:clip}
-body.u3Upd:not(.u3No) #game #peers>.peer{min-width:94px;padding:6px;scroll-snap-align:start}
-body.u3Upd:not(.u3No) #game #peers{scroll-snap-type:x proximity}
-body.u3Upd:not(.u3No) #game #detail>.dtX{background:#21334a;color:var(--nv-gold);border-color:#8d7857;min-height:42px}
-body.u3Upd:not(.u3No) #mask #modal .meHead{background:var(--nv-page)!important;margin-inline:-12px!important;padding-inline:12px 54px!important}
-body.u3Upd:not(.u3No) #mask #modal .meHero{padding:12px;align-items:center}
-body.u3Upd:not(.u3No) #mask #modal .meGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:8px}
-body.u3Upd:not(.u3No) #mask #modal .meRow{padding:10px;line-height:1.55;gap:8px}
-body.u3Upd:not(.u3No) #mask #modal .meRow .k,
-body.u3Upd:not(.u3No) #mask #modal .meRow .v small,
-body.u3Upd:not(.u3No) #mask #modal .meFig small{color:var(--nv-sub);opacity:1;font-size:12px}
-body.u3Upd:not(.u3No) #mask #modal .meRow .k{flex-basis:28%;max-width:86px;overflow-wrap:anywhere}
-body.u3Upd:not(.u3No) #mask #modal .meNav button{min-width:0;min-height:44px}
+body.novelUI:not(.u3No) #game #dkChar,
+body.novelUI:not(.u3No) #game #dkFn,
+body.novelUI:not(.u3No) #game .dk-more,
+body.novelUI:not(.u3No) #game #hudW,
+body.novelUI:not(.u3No) #game #mwHud:not(:empty),
+body.novelUI:not(.u3No) #mask #modal .meHero{background:var(--nv-panel)!important;border:1px solid var(--nv-line)!important;border-radius:16px!important;color:var(--nv-text)!important;box-shadow:none!important}
+body.novelUI:not(.u3No) #game .dk-name,
+body.novelUI:not(.u3No) #game .dk-sec,
+body.novelUI:not(.u3No) #game .dk-panel h5,
+body.novelUI:not(.u3No) #game .dk-realm,
+body.novelUI:not(.u3No) #game .hwN,
+body.novelUI:not(.u3No) #mask #modal .meSec,
+body.novelUI:not(.u3No) #mask #modal .meId .nm,
+body.novelUI:not(.u3No) #mask #modal .meHead h3{color:var(--nv-gold)!important;overflow-wrap:anywhere}
+body.novelUI:not(.u3No) #game #stats .st,
+body.novelUI:not(.u3No) #game .dkt,
+body.novelUI:not(.u3No) #game #peers .peer,
+body.novelUI:not(.u3No) #mask #modal .meRow{background:var(--nv-tile)!important;border:1px solid var(--nv-line)!important;border-radius:11px!important;min-width:0;color:var(--nv-text)!important;box-shadow:none!important}
+body.novelUI:not(.u3No) #game #stats .st b,
+body.novelUI:not(.u3No) #game .dkt-v,
+body.novelUI:not(.u3No) #game .dk-name,
+body.novelUI:not(.u3No) #game #arcs,
+body.novelUI:not(.u3No) #mask #modal .meRow .v,
+body.novelUI:not(.u3No) #mask #modal .meId .ln,
+body.novelUI:not(.u3No) #mask #modal .meNav button{overflow-wrap:anywhere!important;white-space:normal!important;line-height:1.5;font-variant-numeric:tabular-nums}
+body.novelUI:not(.u3No) #game #stats .st{padding:6px 3px;font-size:12px;line-height:1.45}
+body.novelUI:not(.u3No) #game #stats .st b{color:var(--nv-gold);text-overflow:clip}
+body.novelUI:not(.u3No) #game #peers>.peer{min-width:94px;padding:6px;scroll-snap-align:start}
+body.novelUI:not(.u3No) #game #peers{scroll-snap-type:x proximity}
+body.novelUI:not(.u3No) #game #detail>.dtX{background:#21334a;color:var(--nv-gold);border-color:#8d7857;min-height:42px}
+body.novelUI:not(.u3No) #mask #modal .meHead{background:var(--nv-page)!important;margin-inline:-12px!important;padding-inline:12px 54px!important}
+body.novelUI:not(.u3No) #mask #modal .meHero{padding:12px;align-items:center}
+body.novelUI:not(.u3No) #mask #modal .meGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:8px}
+body.novelUI:not(.u3No) #mask #modal .meRow{padding:10px;line-height:1.55;gap:8px}
+body.novelUI:not(.u3No) #mask #modal .meRow .k,
+body.novelUI:not(.u3No) #mask #modal .meRow .v small,
+body.novelUI:not(.u3No) #mask #modal .meFig small{color:var(--nv-sub);opacity:1;font-size:12px}
+body.novelUI:not(.u3No) #mask #modal .meRow .k{flex-basis:28%;max-width:86px;overflow-wrap:anywhere}
+body.novelUI:not(.u3No) #mask #modal .meNav button{min-width:0;min-height:44px}
 @media(max-width:899px){
- body.u3Upd:not(.desk):not(.u3No) #game #detail{min-height:0;max-height:42vh;max-height:min(42dvh,max(145px,100dvh - 412px));overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:8px;padding:4px 3px 8px}
- body.u3Upd:not(.desk):not(.u3No) #game #stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,82px),1fr));gap:6px}
+ body.novelUI:not(.desk):not(.u3No) #game #detail{min-height:0;max-height:42vh;max-height:min(42dvh,max(145px,100dvh - 412px));overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:8px;padding:4px 3px 8px}
+ body.novelUI:not(.desk):not(.u3No) #game #stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,82px),1fr));gap:6px}
 }
 @media(max-width:359px){
- body.u3Upd:not(.u3No) #mask #modal .meHero{gap:8px;padding:8px}
- body.u3Upd:not(.u3No) #mask #modal .meFig canvas{width:72px;height:auto}
+ body.novelUI:not(.u3No) #mask #modal .meHero{gap:8px;padding:8px}
+ body.novelUI:not(.u3No) #mask #modal .meFig canvas{width:72px;height:auto}
 }
-body.u3Upd:not(.u3No) #game.on{background-color:var(--nv-page)}
-body.u3Upd.mLand:not(.u3No) #game.on>.box.top{align-items:flex-start!important;overflow-y:auto!important;min-height:0!important}
-body.u3Upd.mLand:not(.u3No) #game.on>.box.top>.info{align-self:start!important;min-height:0!important}
-body.u3Upd.mLand:not(.u3No) #game.on>#detail{max-height:32dvh}
-body.u3Upd:not(.u3No) #mask #modal .meRare{background:linear-gradient(120deg,#33333a,#242b39)!important;border-color:#986f3d!important;box-shadow:none!important}
+body.novelUI:not(.u3No) #game.on{background-color:var(--nv-page)}
+body.novelUI.mLand:not(.u3No) #game.on>.box.top{align-items:flex-start!important;overflow-y:auto!important;min-height:0!important}
+body.novelUI.mLand:not(.u3No) #game.on>.box.top>.info{align-self:start!important;min-height:0!important}
+body.novelUI.mLand:not(.u3No) #game.on>#detail{max-height:32dvh}
+body.novelUI:not(.u3No) #mask #modal .meRare{background:linear-gradient(120deg,#33333a,#242b39)!important;border-color:#986f3d!important;box-shadow:none!important}
 @media (prefers-reduced-motion:reduce){
  html body #mask.mask,html body #mask.mask #modal#modal,#u3Home *{transition-duration:1ms!important;animation-duration:1ms!important}
  html body.mUI #mask#mask.mSh.on #modal#modal,html body #mask#mask.u3Dr.on #modal#modal,html body:not(.mUI) #mask#mask.on #modal#modal{animation:none!important}}
-`;D.head.appendChild(st);
+`;D.head.appendChild(st);D.body.classList.add('novelUI');
 
 // ---------- เมนู ☰ เป็นแผงจากขวา: ดู data-k ของ #modal ----------
 try{if(localStorage.getItem('murim_ui3Off')==='1')D.body.classList.add('u3No')}catch(e){}
