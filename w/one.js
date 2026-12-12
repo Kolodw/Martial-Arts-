@@ -30,7 +30,7 @@ html body.cln #mwHud.sky.sky .skT::after{content:'▾ ค่าทั้งห�
 html body.cln #mwHud.sky.sky:not(.oneC) .skT::after{content:'▴ พับ'}
 html body.cln.mdl #isl,html body.cln.hs-mask #isl{opacity:0!important;pointer-events:none!important}
 html body.cln.evbOn #pendBar{display:none!important}
-html body.cln.islBig #evBack{opacity:0!important;pointer-events:none!important}
+/* เดิมซ่อน #evBack ตอนเกาะเป็นการ์ดใหญ่ — แต่เกาะหดเหลือสูง 0 ได้ทั้งที่ยังติดคลาส on big → ปุ่มกลับไปตอบหายถาวร + #pendBar ถูกซ่อนด้วย = มือถือแนวตั้งไม่มีทางกลับไปเลือกเหตุการณ์ (ผู้เล่นแจ้ง "ปุ่มการกระทำไม่ขึ้น ต้องเล่นแนวนอน") · เกาะ z-index สูงกว่า บังเองชั่วคราวตอนแสดงจริง */
 html body.cln.mdl #rdChip,html body.cln.mdl #evBack,html body.cln.hs-mask #rdChip,html body.cln.hs-mask #evBack{display:none!important}
 `;D.head.appendChild(st);
 let open=false;
