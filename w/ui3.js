@@ -456,6 +456,33 @@ body.novelUI:not(.u3No) #mask #modal .meRare{background:linear-gradient(120deg,#
  html body.novelUI:not(.u3No) #mask.mSh #modal:has(>.maGrab)>.mGrab{display:none!important}
  html body.novelUI:not(.u3No) #mask #modal>.xbtn{z-index:5!important}
 }
+@media(max-width:899px){
+ html body.novelUI:not(.u3No){--nv-page:#101725;--nv-panel:#162135;--nv-tile:#1c293d;--nv-line:#304057;--nv-action:#edc586}
+ body.novelUI.u3H #u3Home .u3Hero{border:0;box-shadow:none;border-radius:14px}
+ #u3Home .u3Sh{background:linear-gradient(0deg,#091120 0%,#091120ce 32%,#09112012 83%),linear-gradient(135deg,#09112099,transparent 45%)}
+ #u3Home .u3Ov{border:0;background:none;padding:0;font:700 19px U3Book,serif;text-shadow:0 1px 6px #000}
+ #u3Home .u3Tg{letter-spacing:0;color:#f2cc92}
+ #u3Home .u3Se h2:before{content:none}
+ #u3Home .u3Se h2{font-size:22px}
+ #u3Home .u3Se:has(+ .u3Gr)::after{content:'ปัดดูเพิ่มเติม';color:#aebed2;font-size:12px}
+ #u3Home .u3Ti{border:0;background:#172236;box-shadow:none;border-radius:12px}
+ #u3Home .u3Ti button{border:0;background:none;padding:0;color:#f2cc92}
+ #u3Home .u3Ti button:after{content:'  ›'}
+ html body.u3H #u3Home .u3Quick{background:#18253a;border:1px solid #35455b;color:#eee9df;border-radius:10px}
+ html body.u3H #u3Home .u3Ac .u3Go,html body.u3H #tDock#tDock #tGo{background:#edc586!important;box-shadow:none!important;border:0!important;border-radius:10px!important}
+ html body.novelUI.u3H.ttl #tDock#tDock{background:#101725!important;border:1px solid #304057!important;box-shadow:0 4px 20px #060b1580!important}
+ html body.novelUI.u3H #tDock#tDock .nav{background:none!important;border:0!important;box-shadow:none!important}
+ html body.novelUI.u3H.u3Read #tDock#tDock .row{display:none!important}
+ html body.novelUI #mask #modal#modal.modal{background:#101725!important}
+ html body.novelUI #mask #modal .m2r{--card:#162135;--w:#1c293d;--line:#304057}
+}
+@media(max-width:899px) and (prefers-reduced-motion:no-preference){
+ html body.novelUI #mask#mask.on #modal#modal{animation-duration:180ms!important}
+ html body.novelUI #mask#mask.on #modal#modal.maIn>*{animation-delay:0ms!important;animation-duration:150ms!important}
+ html body.u3H:not(.u3Read) #tDock .row{animation:u3DockRise .18s ease-out}
+ @keyframes u3DockRise{from{opacity:0;transform:translateY(6px)}}
+ #u3Home button:active{transform:scale(.985)}
+}
 @media (prefers-reduced-motion:reduce){
  html body #mask.mask,html body #mask.mask #modal#modal,#u3Home *{transition-duration:1ms!important;animation-duration:1ms!important}
  html body.mUI #mask#mask.mSh.on #modal#modal,html body #mask#mask.u3Dr.on #modal#modal,html body:not(.mUI) #mask#mask.on #modal#modal{animation:none!important}}
@@ -511,16 +538,25 @@ function resumeMobile(){const b=D.getElementById("tCont");return matchMedia("(ma
 const hasSave=()=>!!resumeMobile()||!!D.querySelector('#contBox [onclick^="loadGame"]');
 function pickWorld(k){if(k==='pv'){if(window._pv&&_pv.home)_pv.home();else toast('โลกของผู้เล่นยังโหลดไม่เสร็จ ลองอีกครั้ง');return}call('wpSel',k)}
 function toWorlds(){const x=D.querySelector('#title>.box.opts');if(x)x.scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})}
-function birth(){const c=resumeMobile()||D.querySelector('#contBox [onclick^="loadGame"]');if(c){c.click();return}const s=S3[cur];if(s.k!=='pv')call('wpSel',s.k);const g=$$('tGo');if(g)setTimeout(()=>g.click(),40)}
+function birth(){const c=resumeMobile()||D.querySelector('#contBox [onclick^="loadGame"]');if(c){c.click();return}const s=S3[cur];if(s.k==='pv'){pickWorld(s.k);return}call('wpSel',s.k);const g=$$('tGo');if(g)setTimeout(()=>g.click(),40)}
 function paint(animate){const r=$$('u3Home');if(!r)return;const s=S3[cur];const bk=r.querySelector('.u3Bk'),nx=ART(s.img);
- if(bk.style.backgroundImage!==nx){bk.style.backgroundImage=nx;if(animate&&!RM())bk.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'})}
+ if(bk.dataset.art!==s.img){
+ bk.dataset.art=s.img;const old=bk.style.backgroundImage;
+ bk.style.backgroundImage=nx;
+ if(animate&&!RM()&&old){
+  r.querySelector('.u3Fade')?.remove();
+  const layer=D.createElement('div');layer.className='u3Bk u3Fade';layer.style.backgroundImage=old;bk.after(layer);
+  const fade=layer.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out'});
+  fade.onfinish=()=>layer.remove()
+ }
+}
  const set=(q,t)=>{const e=r.querySelector(q);if(e&&e.textContent!==t)e.textContent=t};
  set('.u3Tg',s.tag+' · '+s.l);set('.u3Tt',s.h);set('.u3Ds',s.d);
- set('.u3P.u3Go',hasSave()?'เล่นต่อ':(s.k==='pv'?'เริ่มชีวิตใหม่':'เริ่มชีวิตใน'+s.l));set('.u3S',s.k==='pv'?'ดูโลกชุมชน':'ดูโลกนี้');
+ set('.u3P.u3Go',hasSave()?'เล่นต่อ':(s.k==='pv'?'เปิดโลกชุมชน':'เริ่มชีวิตใน'+s.l));set('.u3S',s.k==='pv'?(hasSave()?'ดูโลกชุมชน':'เลือกโลกอื่น'):'ดูโลกนี้');
  r.querySelectorAll('.u3Dt').forEach((n,i)=>{const v=i===cur?'true':'false';if(n.getAttribute('aria-pressed')!==v)n.setAttribute('aria-pressed',v)});
  const cy=r.querySelector('.u3Cy');set('.u3Cy',auto?'หยุดภาพอัตโนมัติ':'เล่นภาพอัตโนมัติ');cy.setAttribute('aria-pressed',auto?'true':'false');
- if(animate&&!RM()){const c=r.querySelector('.u3Cp');c.animate([{opacity:.45,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'})}}
-function sched(){clearTimeout(aT);if(!auto||D.hidden)return;aT=setTimeout(()=>{if(D.body.classList.contains('u3H')){cur=(cur+1)%S3.length;paint(true)}sched()},7000)}
+ if(animate&&!RM()){const c=r.querySelector('.u3Cp');c.getAnimations().forEach(a=>a.cancel());c.animate([{opacity:.45,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'})}}
+function sched(){clearTimeout(aT);if(!auto||D.hidden)return;aT=setTimeout(()=>{if(D.body.classList.contains('u3H')&&!mk?.classList.contains('on')&&D.querySelector('.u3Hero')?.getBoundingClientRect().bottom>0){cur=(cur+1)%S3.length;paint(true)}sched()},7000)}
 function go(i){cur=(i+S3.length)%S3.length;paint(true);sched()}
 const tile=(img,h,p,b,f)=>`<div class="u3Ti"><div class="u3Im" style="background-image:${ART(img)}"></div><h3>${h}</h3><p>${p}</p><button type="button" data-f="${f}">${b}</button></div>`;
 const ACT={loop:()=>{call('wpSel','loop');toWorlds()},daily:()=>call('goDaily'),pv:()=>pickWorld('pv'),book:()=>call('openBook'),online:()=>call('openOnline'),wb:()=>call('wbOpen'),guild:()=>{if(!call('openGuild'))toast('กำลังโหลด ลองอีกครั้ง')},
@@ -540,7 +576,7 @@ function build(){const T=$$('title');if(!T||$$('u3Home'))return;
  T.insertAdjacentElement('afterbegin',r);
  const ar=r.querySelectorAll('.u3Ar');ar[0].onclick=()=>go(cur-1);ar[1].onclick=()=>go(cur+1);r.querySelectorAll('.u3Dt').forEach((x,i)=>x.onclick=()=>go(i));
  r.querySelector('.u3Cy').onclick=()=>{auto=!auto;paint(false);sched()};
- r.querySelector('.u3Go').onclick=birth;r.querySelector('.u3S').onclick=()=>{const s=S3[cur];pickWorld(s.k);if(s.k!=='pv')toWorlds()};
+ r.querySelector('.u3Go').onclick=birth;r.querySelector('.u3S').onclick=()=>{const s=S3[cur];if(s.k==='pv'&&hasSave()){pickWorld('pv');return}if(s.k!=='pv')pickWorld(s.k);toWorlds()};
  r.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b&&ACT[b.dataset.f])ACT[b.dataset.f]()});
  const h=r.querySelector('.u3Hero');let x0=null,y0=0;h.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
  h.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3)go(cur+(dx<0?1:-1))},{passive:true});
@@ -553,11 +589,22 @@ function buildNav(){ /* แถบล่างมือถือ: บอสขอ
  const td=null;if(td&&!$$('u3Dock')){const n=D.createElement('nav');n.id='u3Dock';n.setAttribute('aria-label','เมนูหลัก');n.innerHTML=NAV.map(a=>navBtn(a,'home')).join('');n.onclick=e=>{const b=e.target.closest('[data-f]');if(b)ACT[b.dataset.f]()};td.appendChild(n)}
  if(!$$('u3Rail')){const n=D.createElement('nav');n.id='u3Rail';n.setAttribute('aria-label','เมนูหลัก');n.innerHTML='<b>1 ใน นวนิยาย</b>'+RAIL.map(a=>navBtn(a,'home')).join('');n.onclick=e=>{const b=e.target.closest('[data-f]');if(b)ACT[b.dataset.f]()};D.body.appendChild(n)}}
 // #title เป็น flex ที่ระบบอื่นตั้ง order ให้ลูก (บางตัว !important) → ตั้งแบบ inline important ให้หน้าแรกตามร่างอยู่บนสุด ตามด้วยกล่องเลือกโลก
-function ordFix(){const r=$$('u3Home'),x=D.querySelector('#title>.box.opts');if(r&&r.style.getPropertyValue('order')!=='-50')r.style.setProperty('order','-50','important');if(x&&x.style.getPropertyValue('order')!=='-40')x.style.setProperty('order','-40','important')}
+let picker=null;
+const watchPicker=window.IntersectionObserver&&new IntersectionObserver(entries=>{
+ for(const e of entries)if(e.target===picker)D.body.classList.toggle('u3Read',!e.isIntersecting&&e.boundingClientRect.top>0)
+});
+function trackPicker(){if(picker?.isConnected)return;
+ const next=D.querySelector('#title>.box.opts');
+ if(!watchPicker||next===picker)return;
+ watchPicker.disconnect();picker=next;
+ if(next)watchPicker.observe(next);else D.body.classList.remove('u3Read')
+}
+D.addEventListener('visibilitychange',sched);
+function ordFix(){trackPicker();const r=$$('u3Home'),x=D.querySelector('#title>.box.opts');if(r&&r.style.getPropertyValue('order')!=='-50')r.style.setProperty('order','-50','important');if(x&&x.style.getPropertyValue('order')!=='-40')x.style.setProperty('order','-40','important')}
 function tick(){const T=$$('title'),on=!!(T&&T.classList.contains('on'))&&!D.body.classList.contains('u3No');
  if(D.body.classList.contains('u3H')!==on)D.body.classList.toggle('u3H',on);
- if(on){build();buildNav();ordFix();const g0=$$('tGo'),cs=$$('u3Cta')&&$$('u3Cta').firstChild;if(g0&&cs){const t='โลกที่เลือก: '+g0.textContent.replace(/^\W*เกิด(ใน)?\s*/,'').trim();if(cs.textContent!==t)cs.textContent=t}const r=$$('u3Home');if(r){const g=r.querySelector('.u3Go'),t=hasSave()?'เล่นต่อ':null;if(t&&g.textContent!==t)g.textContent=t;else if(!t&&g.textContent==="เล่นต่อ")paint(false)}}}
-setInterval(()=>{try{tick()}catch(e){console.error('ui3 tick',e)}},500);try{tick()}catch(e){}
+ if(on){build();buildNav();ordFix();const g0=$$('tGo'),cs=$$('u3Cta')&&$$('u3Cta').firstChild;if(g0&&cs){const t='โลกที่เลือก: '+g0.textContent.replace(/^\W*เกิด(ใน)?\s*/,'').trim();if(cs.textContent!==t)cs.textContent=t}const r=$$('u3Home');if(r){const g=r.querySelector('.u3Go'),t=hasSave()?'เล่นต่อ':null;if(t&&g.textContent!==t)paint(false);else if(!t&&g.textContent==="เล่นต่อ")paint(false)}}}
+setInterval(()=>{if(D.hidden)return;try{tick()}catch(e){console.error('ui3 tick',e)}},500);try{tick()}catch(e){}
 
 window._ui3={go,build,tick,S3};
 })()}catch(e){console.error('ui3',e)}
