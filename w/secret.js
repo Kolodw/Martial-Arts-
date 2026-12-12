@@ -330,7 +330,7 @@ setInterval(()=>{try{const O=window._scrOpen;if(!O)return;const k=modalOpen&&$$(
 
 // ───────── ตัวเลือกลับ ─────────
 function wrapChoice(){const o=window.choice;if(typeof o!=='function'||o._scr)return;
- const w=function(title,text,opts){try{if(alive()&&Array.isArray(opts)&&opts.length&&opts.length<7&&!opts._scr&&!opts.some(x=>x&&x._scr)&&!autoOn()){opts._scr=1;const s=ctx(),cx=strip(title)+' '+strip(text);
+ const w=function(title,text,opts){try{if(alive()&&Array.isArray(opts)&&opts.length&&opts.length<7&&!/ทัณฑ์สวรรค์/.test(strip(title))&&!opts._scr&&!opts.some(x=>x&&x._scr)&&!autoOn()){opts._scr=1;const s=ctx(),cx=strip(title)+' '+strip(text);
    const cand=T.filter(e=>e[2]==='c'&&okW(e,s)&&!got(e[0])&&e[8].re.test(cx)&&(()=>{try{return e[5](s)}catch(x){return false}})());
    if(cand.length){const e=cand[Math.floor(Math.random()*cand.length)];const base=opts.find(x=>x&&typeof x.f==='function'&&!/เสี่ยง|บุก|ฆ่า|สังหาร/.test(strip(x.t)+' '+strip(x.s||'')))||opts.find(x=>x&&typeof x.f==='function');
     if(base){const bf=base.f;const keep=opts._lf;opts=opts.concat([{t:e[8].lab,s:'🔮 ทางลับ · เปิดได้เพราะชีวิตที่ผ่านมาของคุณ',_scr:e[0],f(){mark(e[0]);let r;busy=1;try{const rw=give(e[7]);log(`🔮 <b>${E(e[3])}</b> · ${E(e[6])}${rw?` <span class="tag2">(${E(rw)})</span>`:''}`,'epic');discover(e)}catch(x){}busy=0;try{r=bf.apply(base,arguments)}catch(x){}return r}}]);opts._scr=1;if(keep)opts._lf=keep}}}}catch(x){console.error('scrChoice',x)}

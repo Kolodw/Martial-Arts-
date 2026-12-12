@@ -40134,7 +40134,7 @@ try{(()=>{const KEEP=/ทัณฑ์|ทะลวง|เลื่อนขั�
   while(Q.length>5){const i=Q.findIndex(q=>!KEEP.test(strip(q[0])));Q.splice(i<0?0:i,1)}};
  const _dq=chDeq;chDeq=function(){try{if(choice._cur||!choice._q||!choice._q.length)return;prune();if(!choice._q.length)return;
    // ปีละ 1 เรื่อง · คิวยาว ≥3 ปล่อยได้ 2 (เดิม 1 เสมอ → คิวล้นแล้วถูกตัดทิ้ง)
-   if(S&&S._qrY===yr()&&!auto&&((S._qrN|0)>=2||choice._q.length<3))return; // ปีนี้ปล่อยครบแล้ว รอปีหน้า
+   if(S&&S._qrY===yr()&&!auto&&!/ทัณฑ์สวรรค์/.test(strip((choice._q[0]||[])[0]))&&((S._qrN|0)>=2||choice._q.length<3))return; // ⚡ ระลอกถัดไปของทัณฑ์ห้ามรอปีหน้า (ผู้เล่นแจ้ง: ผ่านครบแล้วไม่ไปต่อ กดปุ่มใหม่วนกลับระลอก 1 ซ้ำ 16 รอบ) // ปีนี้ปล่อยครบแล้ว รอปีหน้า
    if(S){if(S._qrY!==yr())S._qrN=0;S._qrY=yr();S._qrN=(S._qrN|0)+1}}catch(e){}return _dq.apply(this,arguments)};
  const _py=passYear;passYear=function(){let held=null;try{if(!auto&&S&&S.alive&&!choice._cur&&choice._q&&choice._q.length){prune();if(S._qrY===yr()&&!(S.kalpa&&S.kalpa.pend)){held=choice._q;choice._q=[]}}}catch(e){}
   let r;try{r=_py.apply(this,arguments)}finally{if(held){const nw=choice._q||[];choice._q=held.concat(nw.filter(x=>!held.some(h=>h[0]===x[0])))}}
@@ -43235,4 +43235,14 @@ try{setTimeout(()=>wLoad('rally').catch(()=>setTimeout(()=>wLoad('rally').catch(
 try{(()=>{const TR=/^⚡ ทัณฑ์สวรรค์/;const shown=()=>{try{return modalOpen&&$('modal').dataset.k==='choice'}catch(e){return false}};
  H.filter('choice','tribQ',a=>{try{const title=a&&a.title;if(TR.test(String(title))&&S&&S.alive){const c=choice._cur;if(c&&c.title!==title&&!TR.test(String(c.title))&&!shown()){if(!choice._q)choice._q=[];if(!choice._q.some(x=>x[0]===c.title))choice._q.unshift([c.title,c.text,c.opts,S]);choice._cur=null;choice._min=false;try{pendBar()}catch(e){}}}}catch(e){}return a},{p:98});
  const _dq=chDeq;chDeq=function(){try{const q=choice._q;if(q&&q.length>1){const i=q.findIndex(x=>x&&TR.test(String(x[0])));if(i>0)q.unshift(q.splice(i,1)[0])}}catch(e){}return _dq.apply(this,arguments)};
+ // ผู้เล่นแจ้ง (หยางไค v24.8): ผ่านมินิเกมทัณฑ์ครบแต่ "ระลอกถัดไป" ไปต่อท้ายคิวแล้วรอปีหน้า → กดปุ่ม ⚡ ใหม่ = เริ่มระลอก 1 ซ้ำ วน 16 รอบ
+ // ① ปุ่ม ⚡ ถ้ามีระลอกค้างในคิว = ไปต่อจากระลอกนั้น (ไม่เริ่มใหม่) · ระหว่างมินิเกมทัณฑ์กดซ้ำไม่ได้
+ const WV=/^⚡ ทัณฑ์สวรรค์ระลอกที่/;
+ try{const _aa=ascAsk;ascAsk=function(){try{if(ascendWave._m2||(typeof mgBusyNow==='function'&&mgBusyNow()))return toast('กำลังฝ่าทัณฑ์อยู่');
+   const q=choice._q||[],i=q.findIndex(x=>x&&WV.test(String(x[0])));
+   if(i>=0){if(choice._cur)return toast('ตัดสินใจเรื่องตรงหน้าก่อน');const it=q.splice(i,1)[0];choice(it[0],it[1],it[2]);return}
+   if(choice._cur&&WV.test(String(choice._cur.title))){choiceShow();return}}catch(e){}return _aa.apply(this,arguments)}}catch(e){}
+ // ② ระลอกที่ 4 ไม่มีจริง = ผ่านครบ 3 ระลอกแล้ว
+ H.filter('choice','tribDone',a=>{try{if(a&&/^⚡ ทัณฑ์สวรรค์ระลอกที่ 4/.test(String(a.title))&&Array.isArray(a.opts)){const up=S.xt?'ก้าวข้ามสามภพ':S.xian?'ขึ้นสู่โลกเทพ':'เหาะขึ้นสู่โลกเซียน';
+   return Object.assign({},a,{title:'⚡ ทัณฑ์สวรรค์ผ่านครบ 3 ระลอก',opts:a.opts.map((o,i)=>i===0&&o?Object.assign({},o,{t:'☁️ '+up}):o)})}}catch(e){}return a},{p:97});
 })()}catch(e){console.error('tribQ',e)}

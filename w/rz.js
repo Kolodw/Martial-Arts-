@@ -101,7 +101,7 @@ const SK={med:/รักษา|หมอ|ยา|สมุนไพร|ทำแ�
 const kindOf=t=>{t=strip(t);for(const k of['cruel','kind','risk','safe'])if(RX[k].test(t))return k;return''};
 const OPP={risk:'safe',safe:'risk',kind:'cruel',cruel:'kind'};
 const TRN={risk:['บ้าบิ่น','Reckless'],safe:['ระวังตัว','Cautious'],kind:['ใจบุญ','Kind-hearted'],cruel:['ใจดำ','Cold-blooded']};
-const SKIP=/ร้าน|เมนู|ตั้งค่า|กระเป๋า|สมุด|มินิเกม|ตลาด|เลือกโลก|เลือกเส้นทาง|ชะตา\s*\d|ถอดวิญญาณ|Menu|Shop|Settings/i;
+const SKIP=/ทัณฑ์|ร้าน|เมนู|ตั้งค่า|กระเป๋า|สมุด|มินิเกม|ตลาด|เลือกโลก|เลือกเส้นทาง|ชะตา\s*\d|ถอดวิญญาณ|Menu|Shop|Settings/i;
 const mine=a=>a&&a.opts&&(a.opts._rz||a.opts.some(o=>o&&o._rzx));
 
 // =================================================================== 📝 จดตัวเลือก (เสียงสะท้อน + นิสัย + สิ่งที่ฝึกมา)
