@@ -450,6 +450,12 @@ body.novelUI:not(.u3No) #mask #modal .meRare{background:linear-gradient(120deg,#
  body.novelUI:not(.u3No) #mask #modal input[type=text]{max-width:100%;box-sizing:border-box;font-size:16px}
 }
 @media(max-width:899px){html body.novelUI #mask#mask.on.u3Swap #modal#modal,html body.novelUI #mask#mask.on #modal#modal.mDrag{animation:none!important}html body.novelUI #mask#mask.u3Out #modal#modal *{pointer-events:none!important}}
+@media(max-width:899px){
+ html body.novelUI:not(.u3No) #mask #modal>.maGrab{width:72px!important;max-width:32%!important;margin-inline:auto!important}
+ html body.novelUI:not(.u3No) #mask.mSh #modal>.maGrab{pointer-events:none!important;touch-action:auto!important}
+ html body.novelUI:not(.u3No) #mask.mSh #modal:has(>.maGrab)>.mGrab{display:none!important}
+ html body.novelUI:not(.u3No) #mask #modal>.xbtn{z-index:5!important}
+}
 @media (prefers-reduced-motion:reduce){
  html body #mask.mask,html body #mask.mask #modal#modal,#u3Home *{transition-duration:1ms!important;animation-duration:1ms!important}
  html body.mUI #mask#mask.mSh.on #modal#modal,html body #mask#mask.u3Dr.on #modal#modal,html body:not(.mUI) #mask#mask.on #modal#modal{animation:none!important}}
