@@ -483,6 +483,17 @@ body.novelUI:not(.u3No) #mask #modal .meRare{background:linear-gradient(120deg,#
  @keyframes u3DockRise{from{opacity:0;transform:translateY(6px)}}
  #u3Home button:active{transform:scale(.985)}
 }
+body.novelUI #mask #modal .jInfo{padding:10px 12px;background:#162236;border:1px solid #354963;border-radius:12px;margin:8px 0;font-size:14px;overflow-wrap:anywhere}
+body.novelUI #mask #modal .jInfo summary{cursor:pointer;color:#ffda94;font-weight:700;padding:8px 0}
+body.novelUI #mask #modal .jInfo i{display:block;height:4px;background:#82a8bf;margin:4px 0 8px}
+body.novelUI #mask #modal .jInfo div:first-of-type i{background:#ffda94}
+body.novelUI #mask #modal .jInfo label{display:flex;gap:8px;align-items:center;min-height:40px}
+body.novelUI #mask #modal .jInfo input{width:20px;height:20px;accent-color:#ffda94}
+body.novelUI #mask #modal .jInfo small{display:block;color:#bccbdc;line-height:1.5}
+body.novelUI #mask #modal .jLook{display:block;background:none;padding:0;border:0}
+body.novelUI #mask #modal .jLook canvas[hidden]{display:none!important}
+body.novelUI #mask #modal .jLook canvas{width:96px;height:auto}
+body.novelUI #mask #modal .jScene{padding:18px 12px;min-height:64px;box-sizing:border-box;background-size:cover;background-position:center 40%;border-radius:12px;color:#fff4db!important;text-shadow:0 1px 4px #000;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){
  html body #mask.mask,html body #mask.mask #modal#modal,#u3Home *{transition-duration:1ms!important;animation-duration:1ms!important}
  html body.mUI #mask#mask.mSh.on #modal#modal,html body #mask#mask.u3Dr.on #modal#modal,html body:not(.mUI) #mask#mask.on #modal#modal{animation:none!important}}
@@ -606,6 +617,68 @@ function tick(){const T=$$('title'),on=!!(T&&T.classList.contains('on'))&&!D.bod
  if(on){build();buildNav();ordFix();const g0=$$('tGo'),cs=$$('u3Cta')&&$$('u3Cta').firstChild;if(g0&&cs){const t='โลกที่เลือก: '+g0.textContent.replace(/^\W*เกิด(ใน)?\s*/,'').trim();if(cs.textContent!==t)cs.textContent=t}const r=$$('u3Home');if(r){const g=r.querySelector('.u3Go'),t=hasSave()?'เล่นต่อ':null;if(t&&g.textContent!==t)paint(false);else if(!t&&g.textContent==="เล่นต่อ")paint(false)}}}
 setInterval(()=>{if(D.hidden)return;try{tick()}catch(e){console.error('ui3 tick',e)}},500);try{tick()}catch(e){}
 
+
+// UI3 character journal
+function journal(){
+ if(!mk.classList.contains('on')||!S)return;
+ const k=md.dataset.k;
+ if(k==='choice'){
+  const h=md.querySelector('h3');
+  if(!h||h.classList.contains('jScene'))return;
+  const t=h.textContent;
+  const art=/ป่า|เขา|สำนัก|ดาบ|ยุทธ์/.test(t)?'wuxia':/คืน|ฝน|ตาย|เงา/.test(t)?'rewind':S.mw?'story':S.xian?'magic':'wuxia';
+  h.classList.add('jScene');
+  h.style.backgroundImage='linear-gradient(90deg,#081426ef,#08142699 65%,#08142622),'+ART(art);
+  return
+ }
+ if(k!=='me'||md.querySelector('.jInfo'))return;
+ const hero=md.querySelector('.meHero');if(!hero)return;
+ const box=D.createElement('section');box.className='jInfo';hero.after(box);
+ const list=peers.filter(p=>p.alive&&Number.isFinite(peerPow(p))).map(p=>[p.name,Math.round(peerPow(p))]).sort((a,b)=>b[1]-a[1]);
+ const power=Math.round(myPow()),f=n=>n.toLocaleString('th-TH'),best=Math.max(power,list[0]?.[1]||0,1);
+ if(!S.mw&&!S.beastMode&&list.length&&Number.isFinite(power)){
+  const a=D.createElement('details');box.append(a);
+  const title=D.createElement('summary');a.append(title);
+  title.textContent='พลังต่อสู้ '+f(power)+' · อันดับ '+(1+list.filter(x=>x[1]>power).length)+' จาก '+(list.length+1);
+  for(const [name,v] of [['คุณ',power],...list]){
+   const row=D.createElement('div');row.textContent=name+'  ·  '+f(v);a.append(row);
+   const bar=D.createElement('i');bar.style.width=(100*v/best)+'%';row.append(bar)
+  }
+  const note=D.createElement('small');note.textContent='เทียบกับคนรุ่นเดียวกันที่ยังมีชีวิต พลังพื้นฐานก่อนสุ่มผลและโบนัสเฉพาะการต่อสู้';a.append(note)
+ }
+ const label=D.createElement('label'),check=D.createElement('input');check.type='checkbox';check.checked=!LS.get('murim_mgyOff',0);
+ check.onchange=()=>LS.set('murim_mgyOff',check.checked?0:1);
+ label.append(check,' มินิเกมสุ่มประจำปี');box.append(label);
+ const tip=D.createElement('small');tip.textContent='ปิดได้ ยังเล่นมินิเกมที่เลือกเองได้ตามปกติ';box.append(tip);
+ const orig=$('meCv'),o=meLook();
+ if(!orig||o.beast||o.age<12||o.old||o.hat||o.arm||S.mw||S.beastMode)return;
+ const cv=D.createElement('canvas');cv.width=48;cv.height=60;
+ const g=cv.getContext('2d'),r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ const ink='#101322',gold='#ffda87',hair=o.hair,skin=o.skin,cloth=o.robe,trim=o.trim||gold;
+ r(0,0,48,60,'#263653');r(0,20,48,20,'#586988');r(0,29,48,14,'#c28b79');
+ for(let y=-7;y<=7;y++){const w=Math.floor(Math.sqrt(49-y*y));r(37-w,14+y,w*2,1,'#ffe1a1')}
+ for(let x=0;x<48;x++){r(x,Math.floor(31+6*Math.sin(x*.21)),1,30,'#313956');r(x,Math.floor(39+4*Math.sin(x*.35)),1,24,'#172135')}
+ r(11,56,26,2,'#0b1122');
+ for(const x of [17,25]){r(x,43,6,13,ink);r(x+1,45,4,8,'#384056');r(x,52,6,1,trim);r(x-1,55,8,2,ink)}
+ r(14,12,20,24,ink);r(15,11,18,21,hair);
+ if(o.g==='หญิง'||o.hs%2){r(12,18,4,21,hair);r(32,18,4,21,hair)}
+ r(19,22,10,6,skin);
+ for(let y=0;y<22;y++){
+  const x=16-Math.floor(y/6);r(x-1,25+y,50-2*x,1,ink);r(x,25+y,48-2*x,1,cloth);r(x,25+y,3,1,'#10132966');r(46-x,25+y,2,1,trim)
+ }
+ for(let i=0;i<9;i++){r(17+i,25+i,3,1,'#eee1c2');r(28-i,25+i,3,1,trim)}
+ for(const x of [10,31]){r(x,29,7,13,ink);r(x+1,28,5,12,cloth);r(x+1,38,5,2,trim);r(x+2,41,3,3,skin)}
+ r(15,34,18,4,ink);r(15,35,18,1,gold);r(22,34,4,4,gold);r(23,35,2,2,'#388a87');r(26,38,2,9,trim);r(27,45,2,3,gold);
+ r(14,9,20,11,ink);r(16,8,16,15,hair);r(18,6,12,3,hair);r(20,3,7,4,hair);r(19,6,10,1,gold);
+ r(16,15,16,7,skin);r(18,21,12,3,skin);r(20,24,8,1,skin);
+ r(16,15,2,6,'#9d514844');r(15,13,3,6,hair);r(30,13,3,6,hair);
+ for(let j=0;j<4;j++){r(18+3*j,13,2,1+(o.hs+j*3)%5,hair);r(17+3*j,10,2,1,'#ffffff44')}
+ for(const x of [19,26]){r(x,17,3,1,ink);r(x,18,2,3,ink);r(x,18,1,1,'#fff');r(x,20,2,1,'#596887')}
+ r(23,22,2,1,'#9c5751');if(o.beard)r(21,24,6,2,hair);
+ const b=D.createElement('button');b.type='button';b.className='jLook';b.setAttribute('aria-label','สลับภาพเดิมและภาพพิกเซล');orig.before(b);b.append(cv,orig);orig.hidden=true;
+ b.onclick=()=>{orig.hidden=!orig.hidden;cv.hidden=!orig.hidden}
+}
+if(md)new MutationObserver(()=>{try{journal()}catch(e){console.error('journal',e)}}).observe(md,{childList:true,attributes:true,attributeFilter:['data-k']});
 window._ui3={go,build,tick,S3};
 })()}catch(e){console.error('ui3',e)}
 try{wReady('ui3')}catch(e){}
