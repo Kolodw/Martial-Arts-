@@ -396,21 +396,24 @@ details.item summary{cursor:pointer}
 <body class="hs-title">
 <!-- ⏳ จอโหลดอยู่บนสุดของ body + พื้นทึบ: กันเห็นหน้าแรกแบบเก่า (HTML ดิบก่อนสคริปต์จัดหน้า) แวบขึ้นมาตอนเปิดเว็บ -->
 <style>
-#bootL{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#0f0d16;color:#f6ecd6;font-family:Itim,Sarabun,system-ui,sans-serif;transition:opacity .35s}
-#bootL.out{opacity:0;pointer-events:none}
+#bootL{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#141526;color:#F1EBDD;font-family:Itim,Sarabun,system-ui,sans-serif;transition:opacity .2s cubic-bezier(.35,.05,.8,.6),transform .2s cubic-bezier(.35,.05,.8,.6)}
+#bootL.out{opacity:0;transform:scale(1.02);pointer-events:none}
 #bootL .bl-in{width:min(300px,80vw);text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
-#bootL .bl-ic{font-size:44px;animation:blB 1.6s ease-in-out infinite}#bootL b{font-size:22px;letter-spacing:.5px;color:#ffd76a}
-#bootL .bl-bar{width:100%;height:10px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;border:1px solid rgba(255,215,106,.35)}
-#bootL .bl-bar i{display:block;height:100%;width:3%;border-radius:9px;background:linear-gradient(90deg,#ffb340,#ffd76a,#fff2b8);transition:width .25s}
-#bootL small{font-size:14px;opacity:.9}#bootL .bl-sub{font-size:12px;opacity:.6;min-height:1em}
+#bootL .bl-ic{width:96px;height:96px;margin-bottom:6px;animation:blSeal .2s cubic-bezier(.22,.77,.24,1) .05s both}#bootL .bl-ic svg{display:block;width:100%;height:100%}#bootL b{font-size:30px;font-weight:400;letter-spacing:.5px;color:#F1EBDD;animation:blUp .2s cubic-bezier(.22,.77,.24,1) .2s both}
+#bootL .bl-bar{width:min(180px,60%);height:4px;margin-top:10px;border-radius:999px;background:#34375A;overflow:hidden;animation:blUp .2s cubic-bezier(.22,.77,.24,1) .3s both}
+#bootL .bl-bar i{display:block;height:100%;width:3%;border-radius:999px;background:#E8B54A;transition:width .2s}
+#bootL small{font-family:Sarabun,Itim,system-ui,sans-serif;font-size:14px;color:#A9A6B8}#bootL .bl-sub{font-size:12px;opacity:.6;min-height:1em}
 #bootG{width:min(360px,92vw);margin-top:6px;display:flex;flex-direction:column;align-items:center;gap:6px}#bootG[hidden]{display:none}
 #bootC{width:100%;height:auto;aspect-ratio:36/17;border-radius:14px;border:1px solid rgba(255,215,106,.45);box-shadow:0 6px 24px rgba(0,0,0,.5),0 0 18px rgba(255,170,80,.15);background:#141026;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer}
 #bootGH{font-size:13px;opacity:.85;min-height:1.2em}
 #bootGo{padding:10px 18px;border-radius:12px;border:2px solid #7fe08a;background:#12301a;color:#a8ffb2;font:inherit;font-weight:700;cursor:pointer;animation:blB 1.2s ease-in-out infinite}#bootGo[hidden]{display:none}
 #bootR{display:none;margin-top:6px;padding:8px 16px;border-radius:12px;border:2px solid #ffd76a;background:#2a2210;color:#ffd76a;font:inherit;cursor:pointer}
 @keyframes blB{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes blSeal{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+@keyframes blUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#bootL,#bootL *{animation:none!important;transition:none!important}}
 </style>
-<div id="bootL" aria-live="polite"><div class="bl-in"><div class="bl-ic">📖</div><b>1 ใน นวนิยาย</b><div class="bl-bar"><i id="bootB"></i></div><small id="bootT">กำลังเปิดเกม…</small><small class="bl-sub" id="bootS"></small><button id="bootR" onclick="location.reload()">🔄 ลองใหม่</button><div id="bootG" hidden><canvas id="bootC" width="720" height="340"></canvas><div id="bootGH">👆 แตะเพื่อวิ่งระหว่างรอ</div><button id="bootGo" hidden>✅ พร้อมแล้ว · แตะเพื่อเข้าโลก</button></div></div></div>
+<div id="bootL" aria-live="polite"><div class="bl-in"><div class="bl-ic" role="img" aria-label="ตราประทับ ๑"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="6" y="6" width="84" height="84" rx="14" fill="#1E2036" stroke="#E8B54A" stroke-width="3"/><rect x="14" y="14" width="68" height="68" rx="10" fill="none" stroke="#E8B54A" stroke-opacity=".35" stroke-width="1.5"/><text x="48" y="70" text-anchor="middle" font-family="Itim,Sarabun,serif" font-size="64" fill="#E8B54A">๑</text></svg></div><b>1 ใน นวนิยาย</b><div class="bl-bar"><i id="bootB"></i></div><small id="bootT">กำลังเปิดเกม…</small><small class="bl-sub" id="bootS"></small><button id="bootR" onclick="location.reload()">🔄 ลองใหม่</button><div id="bootG" hidden><canvas id="bootC" width="720" height="340"></canvas><div id="bootGH">👆 แตะเพื่อวิ่งระหว่างรอ</div><button id="bootGo" hidden>✅ พร้อมแล้ว · แตะเพื่อเข้าโลก</button></div></div></div>
 <noscript><div style="max-width:640px;margin:24px auto;padding:0 16px;font-family:sans-serif;line-height:1.7"><h1>1 ใน นวนิยาย — เกมจำลองชีวิตหลายโลก</h1>
 <p>เกมจำลองชีวิตบนเว็บ ทุกชีวิตคือนิยายเรื่องใหม่ เกิด เติบโต ตัดสินใจ และตายในโลกที่เลือกเอง แล้วเกิดใหม่ได้ทุกชาติ</p>
 <h2>โลกที่เลือกเกิดได้</h2><ul><li>ตะวันออก: ยุทธภพ · โลกเทพเซียน · ทวีปวิญญาณยุทธ์ · ผู้ย้อนกาล · เกิดเป็นสัตว์อสูร</li><li>ยุคปัจจุบัน: ชีวิตคนธรรมดาในเมืองไทย และโลกย่อยอย่างฮันเตอร์ ซอมบี้ ผีไทย ติดเกาะ</li><li>อนาคตและลึกลับ: นครม่านหมอก (นักสืบ) · ทะลุฟ้าดารา (อวกาศ)</li><li>แฟนตาซี: ต่างโลก ผู้กล้า และดันเจี้ยน</li><li>สร้างโลกของตัวเอง แล้วแชร์ให้คนอื่นเล่น</li></ul>

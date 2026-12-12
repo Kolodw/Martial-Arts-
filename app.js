@@ -204,6 +204,7 @@ const CHANGELOG=[
  /* รุ่นเก่ากว่านี้อยู่ที่ /w/upd.js */];
 CHANGELOG.forEach(c=>{if(!c.l&&c.it)c.l=c.it.map(x=>`${x.i||''} <b>${x.t}</b> — ${x.s||''}`)});
 function openUpdate(){
+ try{LS.set('murim_seen',VERSION);document.body.classList.remove('u3Upd')}catch(e){}
  if(window._upd2)return _upd2.open();
  modal(`<button class="xbtn" onclick="closeUpdate()">✕</button><h3>📜 บันทึกอัปเดต</h3><div class="ulog">`+CHANGELOG.map((c,i)=>`<h4>v${c.v}${i===0?'<span class="new">ใหม่</span>':''} <span>${c.d}</span></h4><ul>${c.l.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')+`</div><br><button class="pbtn" style="width:100%;font-size:16px;padding:10px" onclick="closeUpdate()">เข้าใจแล้ว</button>`,'update');
 }
@@ -5045,7 +5046,7 @@ applyFs();
 updateHints();
 $('feed').addEventListener('click',()=>{if(revealQ.length)flushReveal()});
 renderLegends();
-if(LS.get('murim_seen','')!==VERSION)setTimeout(openUpdate,400);
+if(LS.get('murim_seen','')!==VERSION)document.body.classList.add('u3Upd'); /* ui3: บันทึกอัปเดตไม่เด้งเอง → จุดแดงที่ปุ่มเมนู (บรีฟบอส 12 ธ.ค.) */
 
 // ============ v5.2 · ฉากพิกเซลละเอียดขึ้น · ชีวิตชีวา · อนิเมชันตามเหตุการณ์ ============
 function mixC(a,b,t){const pa=parseInt(a.slice(1,7),16),pb=parseInt(b.slice(1,7),16);const r=Math.round(((pa>>16)&255)*(1-t)+((pb>>16)&255)*t),g0=Math.round(((pa>>8)&255)*(1-t)+((pb>>8)&255)*t),bl=Math.round((pa&255)*(1-t)+(pb&255)*t);return'#'+((1<<24)|(r<<16)|(g0<<8)|bl).toString(16).slice(1)}
@@ -42967,6 +42968,7 @@ try{setTimeout(()=>{try{wLoad('idle').catch(()=>setTimeout(()=>wLoad('idle').cat
 // ============================================================
 // 🌱 เครื่องใหม่ที่ยังไม่เคยเกิด: หน้าแรกเหลือปุ่ม "เกิดเลย" (w/newu.js) · ใส่คลาส+ซ่อนทันทีกันหน้าเต็มโผล่ก่อนไฟล์โหลด
 try{const c=LS.get('murim_coh',null),st=LS.get('murim_stats',{})||{};if((!c&&!(st.lives>0)&&!(LS.get('murim_graves',[])||[]).length)||(c&&c.d!=='old'&&!(c.n>0))){document.body.classList.add('nuNew');const st2=document.createElement('style');st2.id='nuEarly';st2.textContent='body.nuNew #title>:not(canvas):not(.big):not(#nuBox):not(#frTopR):not(#frTint){display:none!important}';document.head.appendChild(st2);setTimeout(()=>{if(!document.getElementById('nuBox'))document.body.classList.remove('nuNew')},4500)}}catch(e){}
+try{wLoad('ui3').catch(()=>{})}catch(e){}
 try{setTimeout(()=>{try{wLoad('grow').then(()=>wLoad('newu')).catch(()=>setTimeout(()=>wLoad('grow').then(()=>wLoad('newu')).catch(()=>{}),5000))}catch(e){}},700)}catch(e){console.error('block340',e)}
 // ============================================================
 // BLOCK 341: 💤 พักแอนิเมชันตกแต่งหน้าแรกเมื่อไม่แตะจอ 10 วิ (w/calm.js) — ทางเข้าเท่านั้น
