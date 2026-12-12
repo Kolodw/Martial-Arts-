@@ -146,7 +146,7 @@ window.aOpen=aOpen;window.aSet=(k,v)=>{if(k==='stop'){LSS('murim_fa',v?0:1);retu
 // ข) มีเหตุการณ์ค้างคิวแต่ปีไม่เดิน (เช่น ยืนอยู่ขอบกัลป์ อายุถูกตรึง งบเหตุการณ์ต่อปีเต็ม) นานเกิน 8 วิ → เปิดเหตุการณ์นั้นเลย
 {let pz=0,qz=0;setInterval(()=>{try{if(!alive()||document.hidden)return;const idle=!choice._cur&&!modalOpen&&!(typeof DU!=='undefined'&&DU)&&!(window._mgBusy&&_mgBusy());
  if(typeof auto!=='undefined'&&auto&&paused&&idle&&!window._uLock){if(++pz>=2){pz=0;_pzRes('ตัวกันค้าง (ออโต้)');try{render()}catch(e){}}}else pz=0;
- if(!paused&&idle&&choice._q&&choice._q.length){if(++qz>=4){qz=0;const q=choice._q.shift();if(q&&q[3]===S){S._chN=0;choice(q[0],q[1],q[2])}}}else qz=0}catch(e){}},2000)}
+ if(!paused&&idle&&choice._q&&choice._q.length){if(++qz>=4){qz=0;const q=CQ.take();if(q&&q[3]===S){S._chN=0;choice(q[0],q[1],q[2])}}}else qz=0}catch(e){}},2000)}
 // ค) หน้าต่างที่หยุดเวลาไว้ (แนะนำโหมด ฉากพิเศษ ฯลฯ) ถูกปิดทางอื่น/ถูกหน้าต่างอื่นทับ → เดิมเกมหยุดค้างไม่มีปุ่มให้กด
 //    จับเฉพาะการหยุดที่เกิดขึ้นตอนมีหน้าต่างเปิด (ไม่ยุ่งกับ ⏸ ที่ผู้เล่นกดเอง หรือ "เล่น N ปีแล้วหยุด")
 {let pv=false,mp=false,uz=false,n=0;{const _tp=togglePause;togglePause=function(){const r=_tp.apply(this,arguments);uz=!!paused;mp=false;return r}}

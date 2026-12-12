@@ -1,10 +1,10 @@
 {
- "date": "2026-12-05",
- "total": 2878,
+ "date": "2026-12-12",
+ "total": 2908,
  "core": {
-  "passYear": 253,
+  "passYear": 252,
   "render": 135,
-  "openMenu": 152,
+  "openMenu": 151,
   "startLife": 60,
   "endGame": 57,
   "choice": 45,
@@ -17,8 +17,8 @@
   "mwYear": 56,
   "randomEvent": 5,
   "loadGame": 17,
-  "saveGame": 15
+  "saveGame": 14
  },
- "appBytes": 9989936,
- "maxBlock": 338
+ "appBytes": 10112417,
+ "maxBlock": 406
 }

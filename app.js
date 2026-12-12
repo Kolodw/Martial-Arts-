@@ -3070,6 +3070,20 @@ function choiceShow(){const c=choice._cur;if(!c)return;
  else if(fs){let left=fs;choice._cd=setInterval(()=>{if(!choice._cur||$('modal').dataset.k!=='choice'){clearInterval(choice._cd);return}if(pendModal||!modalOpen)return;left--;const e=$('chCd');if(e)e.textContent='⏳ ชะตาจะตัดสินใน '+left+' วิ';if(left<=0){clearInterval(choice._cd);fateChoice()}},1000)}
 }
 // มินิเกม/ฉากที่ห้ามมีเหตุการณ์เด้งทับ (ใช้ร่วม: choice() · คิวหน้าต่างระบบ) — มินิเกมเต็มจอใหม่ให้เพิ่ม id ใน MGOV
+// ===== 🚦 คิวเหตุการณ์กลาง CQ (ทุกที่ที่ใส่/หยิบเรื่องในคิว choice._q ต้องผ่านตรงนี้ · v2/SPEC.md ข้อ 2) =====
+// ลำดับ: 0 ภาคต่อทันที (ทัณฑ์ระลอกถัดไป) · 1 เรื่องสำคัญ (ไม่ถูกตัดทิ้งเด็ดขาด) · 2 เรื่องทั่วไป · ไม่รับหัวเรื่องซ้ำ · เกิน 40 ตัดเรื่องทั่วไปที่เก่าสุดเท่านั้น
+const CQ=window.CQ={
+ BIG:/ทัณฑ์|ทะลวง|เลื่อนขั้น|แต่งงาน|ขอแต่ง|คลอด|ตาย|สืบทอด|เชิญเข้าสำนัก|ระบบ|ประตู|กัลป์|🌌|📖|🧵|🏹|วงแหวน|ล้มลงตรงหน้า|ร่างกายรับไม่ไหว|Tribulation|Breakthrough|ทางแยก|\(\d+\/\d+\)|เหลือ \d+ ปี|ภารกิจ|ครั้งที่ \d/i,
+ CHAIN:/^⚡ ทัณฑ์สวรรค์/,
+ rank(t){t=String(t||'').replace(/<[^>]*>/g,'');return CQ.CHAIN.test(t)?0:CQ.BIG.test(t)?1:2},
+ q(){return choice._q||(choice._q=[])},
+ has(t){return !!((choice._cur&&choice._cur.title===t)||CQ.q().some(x=>x&&x[0]===t))},
+ add(t,x,o,opt){try{if(!S||!S.alive||CQ.has(t))return false;const Q=CQ.q(),f=opt&&opt.front,r=CQ.rank(t),it=[t,x,o,S,opt&&opt.y!=null?opt.y:Math.floor(S.age||0)];
+  let i=Q.findIndex(e=>{const k=CQ.rank(e[0]);return k>r||(f&&k===r)});if(i<0)Q.push(it);else Q.splice(i,0,it);
+  while(Q.length>40){const j=Q.findIndex(e=>CQ.rank(e[0])===2);if(j<0)break;Q.splice(j,1)}return true}catch(e){return false}},
+ take(){const Q=CQ.q();for(let i=Q.length-1;i>=0;i--)if(!Q[i]||Q[i][3]!==S)Q.splice(i,1);return Q.shift()||null},
+ putBack(it){if(it)CQ.q().unshift(it)}
+};
 const MGK=/^(qigame|fanmg|mhmg|skymg|mg|mg2|fogmg|chmg|c2mg|rlm|duel|pzf)$/,MGOV='#hrtOv,#ghr,#ghJS,#isMg,#mgRdy,#dsOv,#rvCine,#mythCine,#rwOv,#uaS,#uaShat,#dhED,#dhOP,#xaEnd,#xsEnd';
 let mgLastBusy=0;setInterval(()=>{try{if(mgBusyNow())mgLastBusy=Date.now()}catch(e){}},300);
 // สงบแล้ว = ไม่มีมินิเกม/ฉากเต็มจอ และจบมาแล้ว ≥1.6 วิ
@@ -3078,9 +3092,9 @@ function mgBusyNow(){try{if(modalOpen&&MGK.test(($('modal').dataset||{}).k||''))
 function choice(title,text,opts){
  // ห้ามทับมินิเกม/ฉากทะลวงที่เปิดอยู่ (เคยทำให้มินิเกมทัณฑ์หาย ผลทะลวงค้าง จอมืด) → เข้าคิว แล้วค่อยโผล่ตอนหน้าต่างนั้นปิด
  // ทุกโลกทุกโหมด: มินิเกมในหน้าต่าง (รายชื่อ MGK) + มินิเกม/ฉากเต็มจอที่ทำแยก (MGOV) · จบแล้วเว้น 1.6 วิก่อนปล่อยเรื่องที่รอ (ผู้เล่นแจ้ง: เหตุการณ์เด้งชนมินิเกม)
- if(!choice._cur&&!auto&&S&&S.alive&&!mgCalm()){if(!choice._q)choice._q=[];if(!choice._q.some(x=>x[0]===title)&&choice._q.length<40){if(choice._fq)choice._q.unshift([title,text,opts,S]);else choice._q.push([title,text,opts,S])}
+ if(!choice._cur&&!auto&&S&&S.alive&&!mgCalm()){CQ.add(title,text,opts,{front:!!choice._fq});
   if(!choice._mgW){choice._mgW=setInterval(()=>{try{if(mgBusyNow())return;clearInterval(choice._mgW);choice._mgW=0;if(!modalOpen&&typeof chDeq==='function')chDeq()}catch(e){clearInterval(choice._mgW);choice._mgW=0}},400)}return}
- if(choice._cur){if(!auto&&S&&S.alive){if(!choice._q)choice._q=[];if(choice._cur.title!==title&&!choice._q.some(x=>x[0]===title)&&choice._q.length<40)choice._q.push([title,text,opts,S]);return}const _p=choice._cur;fateChoice();if(choice._cur===_p){if(!choice._q)choice._q=[];if(_p.title!==title&&!choice._q.some(x=>x[0]===title)&&choice._q.length<40)choice._q.push([title,text,opts,S]);return}}
+ if(choice._cur){if(!auto&&S&&S.alive){CQ.add(title,text,opts);return}const _p=choice._cur;fateChoice();if(choice._cur===_p){CQ.add(title,text,opts);return}}
  choice._cur={title,text,opts,fac:S&&S.faction?S.faction.n:null};choice._min=false;
  if(chMinDef()&&!auto){choice._min=true;pendBar();return}
  choiceShow();
@@ -17450,8 +17464,8 @@ try{SYS_GUIDE.push({s:'world',nw:1,ic:'⚡',t:'ปุ่มทะลวงขั
 {const _gL=godLife;godLife=function(){try{if(S&&realmIdx()>=7){const L=postLv();if(L>=9)return 1e6+(L-8)*150000+(L>=RS_MAX?500000:0)}}catch(e){}return _gL.apply(this,arguments)}}
 function glWatch(){try{if(!S||!S.alive||!S.xian||!S.xt)return;const p=S.pcap==null?-1:S.pcap;if(S._glP==null){S._glP=p;S._glV=godLife();return}if(p!==S._glP){const v=godLife(),d=v-(S._glV||v);S._glP=p;S._glV=v;if(d>0)log(`⏳ ทะลวงขั้นสำเร็จ อายุขัยเพิ่มขึ้น <b>+${fmt(d)} ปี</b> (อายุขัยตามขั้น ${fmt(lifeMax())} ปี)`,'myth')}}catch(e){}}
 setInterval(glWatch,1500);
-{const _chQ=choice,nc=function(title,text,opts){try{if(choice._cur&&!auto&&S&&S.alive){if(choice._cur.title===title)return;if(!choice._q)choice._q=[];if(choice._q.some(x=>x[0]===title))return;if(choice._q.length<40){choice._q.push([title,text,opts,S]);return}}}catch(e){}return _chQ.apply(this,arguments)};for(const k in _chQ)nc[k]=_chQ[k];nc._q=[];choice=nc}
-function chDeq(){try{if(choice._cur||!choice._q||!choice._q.length)return;if(chDeq._w)return;if(typeof mgBusyNow==='function'&&mgBusyNow()&&!auto){clearTimeout(chDeq._rt);chDeq._rt=setTimeout(chDeq,500);return}const q=choice._q.shift();if(q[3]!==S||!S||!S.alive){return chDeq()}chDeq._w=1;chDeq._wt=Date.now();setTimeout(()=>{chDeq._w=0;if(choice._cur){choice._q.unshift(q);return}if(typeof mgCalm==='function'&&!mgCalm()&&!auto){choice._q.unshift(q);clearTimeout(chDeq._rt);chDeq._rt=setTimeout(chDeq,400);return}if(q[3]===S&&S&&S.alive){choice._fq=1;try{choice(q[0],q[1],q[2])}finally{choice._fq=0}}},(typeof rdGap==='function'?rdGap():250))}catch(e){}}
+{const _chQ=choice,nc=function(title,text,opts){try{if(choice._cur&&!auto&&S&&S.alive){CQ.add(title,text,opts);return}}catch(e){}return _chQ.apply(this,arguments)};for(const k in _chQ)nc[k]=_chQ[k];nc._q=[];choice=nc}
+function chDeq(){try{if(choice._cur||!choice._q||!choice._q.length)return;if(chDeq._w)return;if(typeof mgBusyNow==='function'&&mgBusyNow()&&!auto){clearTimeout(chDeq._rt);chDeq._rt=setTimeout(chDeq,500);return}const q=CQ.take();if(!q||!S||!S.alive)return;chDeq._w=1;chDeq._wt=Date.now();setTimeout(()=>{chDeq._w=0;if(choice._cur){CQ.putBack(q);return}if(typeof mgCalm==='function'&&!mgCalm()&&!auto){CQ.putBack(q);clearTimeout(chDeq._rt);chDeq._rt=setTimeout(chDeq,400);return}if(q[3]===S&&S&&S.alive){choice._fq=1;try{choice(q[0],q[1],q[2])}finally{choice._fq=0}}},(typeof rdGap==='function'?rdGap():250))}catch(e){}}
 {const _crQ=choiceRun;choiceRun=function(){const r=_crQ.apply(this,arguments);try{chDeq()}catch(e){}return r}}
 // ===================== v17.1c feedback: สำนักรับเชิญ · ตั้งค่าความรัก · รายได้ข้ามเวลา · ชื่ออาวุธ · ขีดอายุมนุษย์ · แชทโชว์วิชาย่อได้ =====================
 // 1) ฝากตัวเรียน: ผูกปุ่มด้วยข้อมูลจริง (ชื่อในโลกเซียนถูกแปลงจึงหาไม่เจอ) + ข้อความตรงสาเหตุ
@@ -17963,7 +17977,7 @@ function openRegress(){if(!S||!S.rg)return;const G=S.rg,sv=G.comp.filter(c=>c.sa
 {const _omR=openMenu;openMenu=function(){const r=_omR.apply(this,arguments);try{if(S&&S.rg){const g0=document.querySelector('#modal .mgrid');if(g0&&!g0.querySelector('.rgOpt'))g0.insertAdjacentHTML('afterbegin',`<button class="opt rgOpt" onclick="openRegress()">🔁 วงจรย้อนกาล<small>รอบที่ ${S.rg.loop} · รอด ${S.rg.comp.filter(c=>c.saved).length}/6</small></button>`)}}catch(e){}return r}}
 {const _ldR=lifeDetail;lifeDetail=function(){const o=_ldR.apply(this,arguments);try{if(o&&S&&S.rg)o.rg={loop:S.rg.loop,free:S.flags.rgFree?1:0,broken:S.flags.rgBroken?1:0}}catch(e){}return o}}
 try{SYS_GUIDE.push({s:'life',nw:1,ic:'🔁',t:'โหมดผู้ย้อนกาล',go:'openRegress',d:'เลือกที่หน้าเกิด → โหมดการเล่น → 🔁 ผู้ย้อนกาล · เกิดมาพรสวรรค์ต่ำสุด อายุ 15 ความทรงจำโลกเดิมตื่นขึ้น พร้อมเพื่อนร่วมชะตาอีก 6 คนที่มีพรสวรรค์ · <b>ตายเมื่อไหร่ย้อนกลับไปอายุ 15</b> (ฟื้นสภาพตอนนั้นทั้งหมด) · ติดตัวข้ามรอบ: วิชาที่ดีที่สุด 1–3 วิชา (ลดขั้น 1) ปัญญาบางส่วน พลังกายจำได้ 5% ของพลังสูงสุดที่เคยมี · <b>เหตุการณ์สายหลัก 7 เรื่องเกิดซ้ำทุกรอบที่อายุเดิม</b> เจอครั้งแรกเพื่อนมักตาย แต่จะจดลงสมุดความทรงจำ รอบต่อไปมีตัวเลือก 🔮 ใช้ความรู้ล่วงหน้า · ช่วยเพื่อนครบ 6 คนในรอบเดียวและถึงขั้น '+REALMS[5].n+' ก่อนอายุ 50 → ประตูนอกวงจร · จิตเหนื่อยล้า +6–11 ต่อรอบ ลดลงเมื่อมีความสุข ถึง 100 วงจรจบ'})}catch(e){}
-{const _pyQ=passYear;passYear=function(){try{if(!choice._cur&&chDeq._w&&Date.now()-(chDeq._wt||0)<6000)return;if(!choice._cur&&choice._q&&choice._q.length){const q=choice._q.shift();if(q[3]===S&&S&&S.alive){choice._fq=1;try{choice(q[0],q[1],q[2])}finally{choice._fq=0}if(choice._cur)return}}}catch(e){}return _pyQ.apply(this,arguments)}}
+{const _pyQ=passYear;passYear=function(){try{if(!choice._cur&&chDeq._w&&Date.now()-(chDeq._wt||0)<6000)return;if(!choice._cur&&choice._q&&choice._q.length){const q=CQ.take();if(q&&S&&S.alive){choice._fq=1;try{choice(q[0],q[1],q[2])}finally{choice._fq=0}if(choice._cur)return}}}catch(e){}return _pyQ.apply(this,arguments)}}
 // ---------- ผู้ย้อนกาล: เหตุการณ์ทั่วไปเกิดซ้ำทุกรอบ (ล็อกค่าสุ่มรายปีตามรอบ) · ป้ายทำเนียบ ----------
 try{CHB.regress=['🔁','ผู้ย้อนกาล','#8ad0ff']}catch(e){}
 function rgRng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -21558,7 +21572,7 @@ const afTxt=o=>String((o&&o.t)||'')+' '+String((o&&o.s)||'');
 function afBig(c){try{if(!c)return false;if(c.keep||(/^🔁/.test(String(c.title||''))&&S&&S.ch==='regress'))return true;if(c.opts&&c.opts.length&&!c.opts.some(o=>o&&!o.noFate&&!o.skip))return true;/* เดิม: มีตัวเลือก noFate แม้ข้อเดียว = เรื่องใหญ่ ออโต้หยุดบ่อยมาก · ตอนนี้หยุดเฉพาะเมื่อไม่มีตัวเลือกที่ชะตาเลือกแทนได้ */return AF_BIG.test(String(c.title||'').replace(/<[^>]+>/g,''))}catch(e){return false}}
 function afSafe(c){const O=c.opts||[];const sk=O.findIndex(o=>o&&o.skip);if(sk>=0)return sk;let best=0,bs=1e9;O.forEach((o,i)=>{if(!o||o.noFate)return;const t=afTxt(o);let r=0;if(AF_RISK.test(t))r+=3;const m=t.match(/(\d{1,3})\s*%/);if(m&&+m[1]<60)r+=2;if(/[−-]\s*\d|เสีย|ลดลง|หัก/.test(o.s||''))r+=1;if(r<bs){bs=r;best=i}});return best}
 // 1) ตัวเลือกใหม่ต่อคิวเสมอ (รวมโหมดอัตโนมัติ) — ไม่สุ่มตอบอันเก่าทิ้ง
-{const _chA=choice;const nc=function(title,text,opts){try{if(choice._cur&&S&&S.alive){if(choice._cur.title===title)return;if(!choice._q)choice._q=[];if(choice._q.length>=12)choice._q.splice(choice._q.findIndex(q=>!afBig({title:q[0],opts:q[2]}))>>>0,1);choice._q.push([title,text,opts,S]);return}}catch(e){}return _chA.apply(this,arguments)};for(const k in _chA)nc[k]=_chA[k];choice=nc}
+/* ตัวห่อคิวซ้ำ (เคยตัดเรื่องทิ้งตอนคิวถึง 12) ย้ายไป CQ แล้ว */
 // 2) ชะตาตัดสินแทน: เรื่องใหญ่ไม่เลือกให้ · เรื่องเล็กเลือกข้อที่ปลอดภัยที่สุด · บอกทุกครั้ง
 {const _fcA=fateChoice;fateChoice=function(silent){const c=choice._cur;if(!c)return;try{
  if(typeof aiOn==='function'&&aiOn()&&S.ai&&S.ai.on&&!afBig(c))return _fcA.apply(this,arguments);
@@ -29000,7 +29014,7 @@ window.supJoin=async function(off){const n=($('shlN')||{}).value||'',dmE=documen
  try{const r=await fetch('/api/pay?a=supjoin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:pid,off:off?1:0,n,sa,dm,cb,look})});const j=await r.json();if(j&&j.ok){toast(off?'กลับเป็นนิรนามแล้ว':'ขึ้นชื่อบนหอผู้สนับสนุนแล้ว 💛');supHall(supHall._s)}else toast(j&&j.err==='name'?'ใส่ชื่อก่อน':'ทำไม่สำเร็จ')}catch(e){toast('ทำไม่สำเร็จ')}};
 
 // 🔁 ผู้ย้อนกาล: เควสช่วยเพื่อนร่วมชะตาห้ามถูกข้าม — (1) โหมดออโต้หยุดรอ และดวลจริงไม่ถูกตัดสินอัตโนมัติ (2) ถ้ามีเหตุการณ์อื่นเด้งซ้อน ให้ต่อคิวรอ ไม่ให้ชะตาเลือกแทนตัวเลือกที่ค้างอยู่
-{const _chK=choice;choice=function(t,x,o){try{const cur=choice._cur;if(cur&&cur.keep){(choice._q=choice._q||[]).push([t,x,o,S]);return}}catch(e){}const r=_chK.apply(this,arguments);try{if(choice._cur&&/^🔁/.test(String(t))&&S&&S.ch==='regress')choice._cur.keep=1}catch(e){}return r}}
+{const _chK=choice;choice=function(t,x,o){try{const cur=choice._cur;if(cur&&cur.keep){CQ.add(t,x,o);return}}catch(e){}const r=_chK.apply(this,arguments);try{if(choice._cur&&/^🔁/.test(String(t))&&S&&S.ch==='regress')choice._cur.keep=1}catch(e){}return r}}
 {const _crK=choiceRun;choiceRun=function(i){let rg=false;try{const c=choice._cur;rg=!!(c&&c.keep)}catch(e){}if(rg&&auto){auto=false;try{render()}catch(e){}try{toast('โหมดอัตโนมัติหยุดรอ เรื่องของเพื่อนร่วมชะตา')}catch(e){}}const r=_crK.apply(this,arguments);try{if(!choice._cur&&choice._q&&choice._q.length)chDeq()}catch(e){}return r}}
 
 // 🏯💛 หมวดผู้ก่อตั้ง: แท็บสลับ หอผู้ก่อตั้ง / หอผู้สนับสนุน ในหน้าเดียวกัน
@@ -39974,7 +39988,7 @@ try{(()=>{let tap=0;try{addEventListener('pointerdown',()=>{tap=Date.now()},true
  const MQ=[];let me=null;
  {const _m=modal;modal=function(html,k){try{k=k||'';if(!user()&&!PASS[k]&&k!==curK()&&guarded()&&S&&S.alive){if(MQ.length<10){MQ.push([html,k]);me=S}return}}catch(e){}return _m.apply(this,arguments)}}
  // ตัวเลือกที่เด้งเองตอนมีหน้าต่างอื่นเปิดอยู่ (เมนู ผลลัพธ์ ร้านค้า ฯลฯ) → เข้าคิวตัวเลือกเดิมของเกม
- {const _ch=choice;choice=function(title,text,opts){try{const k=curK();if(!auto&&S&&S.alive&&!choice._cur&&!user()&&((k&&k!=='choice')||(busy()&&!/ออกล่าวงแหวน/.test(String(title))))){if(!choice._q)choice._q=[];if(!choice._q.some(x=>x[0]===title)&&choice._q.length<40)choice._q.push([title,text,opts,S]);return}}catch(e){}return _ch.apply(this,arguments)};Object.assign(choice,_ch)}
+ {const _ch=choice;choice=function(title,text,opts){try{const k=curK();if(!auto&&S&&S.alive&&!choice._cur&&!user()&&((k&&k!=='choice')||(busy()&&!/ออกล่าวงแหวน/.test(String(title))))){CQ.add(title,text,opts);return}}catch(e){}return _ch.apply(this,arguments)};Object.assign(choice,_ch)}
  // ตัวเลือกในคิวรอให้หน้าต่างอื่นปิดก่อน (เดิมเช็คแค่ว่าไม่มีตัวเลือกค้าง)
  {const _dq=chDeq;chDeq=function(){try{const k=curK();if((k&&k!=='choice')||busy())return}catch(e){}return _dq.apply(this,arguments)}}
  // ผู้เล่นปิดหน้าต่างเอง → อย่าให้เหตุการณ์ถัดไปเด้งในเสี้ยววินาทีเดียวกัน
@@ -40131,13 +40145,13 @@ try{(()=>{const KEEP=/ทัณฑ์|ทะลวง|เลื่อนขั�
  const strip=t=>String(t||'').replace(/<[^>]*>/g,'');const yr=()=>S?Math.floor(S.age||0):0;
  const prune=()=>{const Q=choice._q;if(!Q||!Q.length)return;for(const q of Q)if(q[4]==null)q[4]=yr();
   for(let i=Q.length-1;i>=0;i--){const q=Q[i];if(q[3]!==S||yr()-q[4]>4&&!KEEP.test(strip(q[0])))Q.splice(i,1)}
-  while(Q.length>5){const i=Q.findIndex(q=>!KEEP.test(strip(q[0])));Q.splice(i<0?0:i,1)}};
+  while(Q.length>5){const i=Q.findIndex(q=>!KEEP.test(strip(q[0])));if(i<0)break;Q.splice(i,1)}};
  const _dq=chDeq;chDeq=function(){try{if(choice._cur||!choice._q||!choice._q.length)return;prune();if(!choice._q.length)return;
    // ปีละ 1 เรื่อง · คิวยาว ≥3 ปล่อยได้ 2 (เดิม 1 เสมอ → คิวล้นแล้วถูกตัดทิ้ง)
    if(S&&S._qrY===yr()&&!auto&&!/ทัณฑ์สวรรค์/.test(strip((choice._q[0]||[])[0]))&&((S._qrN|0)>=2||choice._q.length<3))return; // ⚡ ระลอกถัดไปของทัณฑ์ห้ามรอปีหน้า (ผู้เล่นแจ้ง: ผ่านครบแล้วไม่ไปต่อ กดปุ่มใหม่วนกลับระลอก 1 ซ้ำ 16 รอบ) // ปีนี้ปล่อยครบแล้ว รอปีหน้า
    if(S){if(S._qrY!==yr())S._qrN=0;S._qrY=yr();S._qrN=(S._qrN|0)+1}}catch(e){}return _dq.apply(this,arguments)};
  const _py=passYear;passYear=function(){let held=null;try{if(!auto&&S&&S.alive&&!choice._cur&&choice._q&&choice._q.length){prune();if(S._qrY===yr()&&!(S.kalpa&&S.kalpa.pend)){held=choice._q;choice._q=[]}}}catch(e){}
-  let r;try{r=_py.apply(this,arguments)}finally{if(held){const nw=choice._q||[];choice._q=held.concat(nw.filter(x=>!held.some(h=>h[0]===x[0])))}}
+  let r;try{r=_py.apply(this,arguments)}finally{if(held){const nw=choice._q||[];choice._q=held;for(const x of nw)if(x)CQ.add(x[0],x[1],x[2],{y:x[4]})}}
   try{if(S&&S.alive&&!choice._cur&&choice._q&&choice._q.length&&(S._qrY!==yr()||(S.kalpa&&S.kalpa.pend)))setTimeout(()=>{try{chDeq()}catch(e){}},(typeof rdGap==='function'?rdGap():400))}catch(e){}return r};
  // งบเหตุการณ์ที่เด้งเองต่อปี: เกิน 2 เรื่องอิสระในปีเดียว → เก็บเข้าคิวไว้ปีหน้า (เหตุการณ์ต่อเนื่องที่เปิดจากตัวเลือกเดิมไม่นับ)
  let inRun=0,lastAct=0;const mark=()=>{lastAct=performance.now()};{const _cr=choiceRun;choiceRun=function(){inRun++;try{return _cr.apply(this,arguments)}finally{inRun--;mark()}}}
@@ -40147,7 +40161,7 @@ try{(()=>{const KEEP=/ทัณฑ์|ทะลวง|เลื่อนขั�
  {const _cm=closeM;closeM=function(){let k='';try{k=$('modal').dataset.k}catch(e){}const r=_cm.apply(this,arguments);if(/^(duel|mg2|mg|chmg|fogmg|skymg|qigame)$/.test(k))mark();return r};for(const k in _cm)try{closeM[k]=_cm[k]}catch(e){}}
  const FREE=/^\s*(🎲|🌌|🍃|🔁|✉️|♾️)|หมุดชะตา|ด้ายที่ถูกแก้|ผู้ตรวจกาล|ทัณฑ์|ทะลวง|เลื่อนขั้น|กัลป์|ประตู|ความมืดกลืนดวงดาว|ห้วงสุญตา|ออกล่าวงแหวน/; /* ⭕ ล่าวงแหวน: เคยเข้าคิวค้างหลายปีจนผู้เล่นแจ้ง "หาวงแหวนไม่ได้" */ /* ยืนขอบกัลป์ อายุถูกตรึง: งบเหตุการณ์ต่อปีไม่รีเซ็ต → ประตูข้ามกัลป์เข้าคิวค้าง ต้องเปิดออโต้ถึงจะขึ้น (ผู้เล่นแจ้ง) */
  const _ch=choice;choice=function(title,text,opts){try{if(!auto&&S&&S.alive&&!choice._cur&&!choice._fq&&!inRun&&performance.now()-lastAct>4000&&!(S._xa&&S._xa.run)&&!(S.kalpa&&S.kalpa.pend)&&!FREE.test(strip(title))){const y=yr();if(S._chY!==y){S._chY=y;S._chN=0}
-   if(S._chN>=2){if(!choice._q)choice._q=[];if(!choice._q.some(x=>x[0]===title))choice._q.push([title,text,opts,S,y]);return}S._chN++}}catch(e){}return _ch.apply(this,arguments)};for(const k in _ch)try{choice[k]=_ch[k]}catch(e){}
+   if(S._chN>=2){CQ.add(title,text,opts,{y});return}S._chN++}}catch(e){}return _ch.apply(this,arguments)};for(const k in _ch)try{choice[k]=_ch[k]}catch(e){}
 })()}catch(e){console.error('block218',e)}
 // BLOCK 211: ✍️ สร้างเอง / 🎨 ออกแบบหน้าตา ทุกโลก — ตัวเลือกกลาง ccPick (เลือกทุกช่องเอง) · ccLook (ออกแบบหน้าตา ที่เหลือลิขิต)
 //  ชีวิตที่ "สร้างเอง" ตั้ง S.custom + S.ccOwn → ไม่ส่งขึ้นทำเนียบ (ห่อ sendLife) · ตั้งผ่าน window._ccOwnPending ก่อน startLife ของแต่ละโลก
@@ -43233,8 +43247,8 @@ try{setTimeout(()=>wLoad('rally').catch(()=>setTimeout(()=>wLoad('rally').catch(
 // ผู้เล่นแจ้ง (คลิป): ผ่านระลอกที่ 3 แล้วไม่มีอะไรเกิดขึ้น ขึ้นโลกเทพไม่ได้ — เรื่องจรที่ค้างคิวถูกดึงขึ้นมาระหว่างมินิเกมทัณฑ์
 // แล้วถูกพักไว้ตอนหยุดเวลา (มองไม่เห็น) ทำให้ "ระลอกถัดไป/ขึ้นสู่โลกเทพ" ไปต่อท้ายคิว → ทัณฑ์แซงเรื่องจรที่ยังไม่ได้แสดงเสมอ
 try{(()=>{const TR=/^⚡ ทัณฑ์สวรรค์/;const shown=()=>{try{return modalOpen&&$('modal').dataset.k==='choice'}catch(e){return false}};
- H.filter('choice','tribQ',a=>{try{const title=a&&a.title;if(TR.test(String(title))&&S&&S.alive){const c=choice._cur;if(c&&c.title!==title&&!TR.test(String(c.title))&&!shown()){if(!choice._q)choice._q=[];if(!choice._q.some(x=>x[0]===c.title))choice._q.unshift([c.title,c.text,c.opts,S]);choice._cur=null;choice._min=false;try{pendBar()}catch(e){}}}}catch(e){}return a},{p:98});
- const _dq=chDeq;chDeq=function(){try{const q=choice._q;if(q&&q.length>1){const i=q.findIndex(x=>x&&TR.test(String(x[0])));if(i>0)q.unshift(q.splice(i,1)[0])}}catch(e){}return _dq.apply(this,arguments)};
+ H.filter('choice','tribQ',a=>{try{const title=a&&a.title;if(TR.test(String(title))&&S&&S.alive){const c=choice._cur;if(c&&c.title!==title&&!TR.test(String(c.title))&&!shown()){choice._cur=null;choice._min=false;CQ.add(c.title,c.text,c.opts,{front:true});try{pendBar()}catch(e){}}}}catch(e){}return a},{p:98});
+ // ทัณฑ์ระลอกถัดไปขึ้นหน้าคิวเอง (CQ ลำดับ 0)
  // ผู้เล่นแจ้ง (หยางไค v24.8): ผ่านมินิเกมทัณฑ์ครบแต่ "ระลอกถัดไป" ไปต่อท้ายคิวแล้วรอปีหน้า → กดปุ่ม ⚡ ใหม่ = เริ่มระลอก 1 ซ้ำ วน 16 รอบ
  // ① ปุ่ม ⚡ ถ้ามีระลอกค้างในคิว = ไปต่อจากระลอกนั้น (ไม่เริ่มใหม่) · ระหว่างมินิเกมทัณฑ์กดซ้ำไม่ได้
  const WV=/^⚡ ทัณฑ์สวรรค์ระลอกที่/;

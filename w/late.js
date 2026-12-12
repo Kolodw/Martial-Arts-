@@ -3283,7 +3283,7 @@ window.rgInsLive=insLive;
  }}catch(e){console.error('b42b',e)}return r}}
 {const _sl=rgStartLoop;rgStartLoop=function(){const r=_sl.apply(this,arguments);try{const G=S.rg;if(G&&G.v===2){G.rvRt=0;G.hold={};(G.comp||[]).forEach(c=>{c.rt=0})}}catch(e){}return r}}
 // ตอนดวลอยู่ ห้ามเหตุการณ์อื่นเด้งทับหน้าดวล
-{const _c=choice;const nc=function(t,x,o){try{if(typeof DU!=='undefined'&&DU&&!auto&&S&&S.alive){if(!choice._q)choice._q=[];choice._q.push([t,x,o,S]);return}}catch(e){}return _c.apply(this,arguments)};for(const k in _c)nc[k]=_c[k];choice=nc}
+{const _c=choice;const nc=function(t,x,o){try{if(typeof DU!=='undefined'&&DU&&!auto&&S&&S.alive){CQ.add(t,x,o);return}}catch(e){}return _c.apply(this,arguments)};for(const k in _c)nc[k]=_c[k];choice=nc}
 {const _de=duelEnd;duelEnd=function(){const r=_de.apply(this,arguments);try{setTimeout(()=>{try{if(!(typeof DU!=='undefined'&&DU)&&!choice._cur&&typeof chDeq==='function')chDeq()}catch(e){}},900)}catch(e){}return r}}
 // หน้าวงจร: บอกว่ายังขาดอะไร
 {const _or=openRegress;openRegress=function(){try{if(S&&S.rg&&S.rg.v===2&&!S.rg.free)insLive(S.rg)}catch(e){}const r=_or.apply(this,arguments);try{const G=S.rg,m=$('modal');if(!m||m.dataset.k!=='regress'||!G||G.v!==2||G.free)return r;const box=m.querySelector('.rgRoad');if(!box||box.querySelector('.rgMiss'))return r;
