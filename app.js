@@ -20071,8 +20071,10 @@ const wxW=()=>S.xt?'g':S.xian?'x':'w';
 const wxGen=()=>S.gender==='หญิง'?'ชาย':'หญิง';
 const wxSur=()=>ch(['ซ่ง','หลิว','มู่','เยี่ยน','ไป๋','ฉิน','หลัว','ซู','หาน','เว่ย','ตงฟาง','ซือหม่า']);
 // ---------- 2) บัญชีแค้น ----------
-function grudges(){if(S.grudge!=null&&!Array.isArray(S.grudge)){S.jgrd=(S.jgrd||0)+(+S.grudge||0);S.grudge=[]}return S.grudge=S.grudge||[]}
-function grudgeAdd(n,why,pw,src){try{if(!wxOk()||!n)return;const L=grudges();const o=L.find(x=>x.n===n&&!x.done);if(o){o.why=why;o.pw=Math.max(o.pw,pw);return}if(L.filter(x=>!x.done).length>=12)return;
+function grudges(){if(S.grudge!=null&&!Array.isArray(S.grudge)){S.jgrd=(S.jgrd||0)+(+S.grudge||0);S.grudge=[]}const list=S.grudge=S.grudge||[];
+ for(const g of list)if(g&&!Number.isFinite(g.pw))g.pw=10;
+ return list}
+function grudgeAdd(n,why,pw,src){try{if(!wxOk()||!n||!Number.isFinite(pw))return;const L=grudges();const o=L.find(x=>x.n===n&&!x.done);if(o){o.why=why;o.pw=Math.max(o.pw,pw);return}if(L.filter(x=>!x.done).length>=12)return;
  L.push({n:String(n).slice(0,30),why:String(why).slice(0,80),pw:Math.max(10,Math.round(pw)),y:S.age,src:src||'',done:0});log(`📕 จดชื่อ <b>${esc(n)}</b> ลงบัญชีแค้น — ${esc(why)}`,'')}catch(e){}}
 {const _fgW=fight;fight=function(name,ep){const sp=wsp();if(sp&&wxOk())ep=ep/(1+.035*sp.lv);if(S&&S.body&&S.body.lv)ep=ep/(1+.02*S.body.lv);const w=_fgW.call(this,name,ep);
  try{if(!w&&wxOk()&&name&&!/สัตว์|อสูร|หมาป่า|เสือ|งู|หมี|อินทรี|แมงป่อง|ฝูง|มังกร|ผี|วิญญาณ|ภูต|มาร\b|ทัณฑ์|เงา|ผู้คุม|นรก|หุ่น/.test(name)&&Math.random()<.35)grudgeAdd(name,'เคยเอาชนะคุณจนต้องคลานกลับบ้าน',ep*1.1,'fight')}catch(e){}return w}}
