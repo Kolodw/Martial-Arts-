@@ -646,7 +646,7 @@ function journal(){
   }
   const note=D.createElement('small');note.textContent='เทียบกับคนรุ่นเดียวกันที่ยังมีชีวิต พลังพื้นฐานก่อนสุ่มผลและโบนัสเฉพาะการต่อสู้';a.append(note)
  }
- const label=D.createElement('label'),check=D.createElement('input');check.type='checkbox';check.checked=!LS.get('murim_mgyOff',0);
+ const label=D.createElement('label'),check=D.createElement('input');check.type='checkbox';check.checked=!LS.get('murim_mgyOff',1);
  check.onchange=()=>LS.set('murim_mgyOff',check.checked?0:1);
  label.append(check,' มินิเกมสุ่มประจำปี');box.append(label);
  const tip=D.createElement('small');tip.textContent='ปิดได้ ยังเล่นมินิเกมที่เลือกเองได้ตามปกติ';box.append(tip);

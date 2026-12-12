@@ -125,3 +125,4 @@ setBtns();
 window._wg={key,sub,ev,why,parentDead,noKid,hasKid,noSp,hasSp,jobless,fixJob,log:L,get manual(){return MAN},runN:n=>{try{runN(n)}catch(e){}}};
 })()}catch(e){console.error('wgate',e)}
 try{wReady('wgate')}catch(e){}
+try{wLoad('wlock').catch(()=>{});wLoad('mgauto').catch(()=>{})}catch(e){} // 🔒 อยู่โลกเดียว (w/wlock.js) · 🎮 ระบบเล่นมินิเกมให้ (w/mgauto.js)

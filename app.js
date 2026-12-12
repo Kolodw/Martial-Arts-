@@ -37915,7 +37915,7 @@ setInterval(()=>{try{const o=document.getElementById('coach');if(!o){lastSig='';
 
 // BLOCK 146: 🎮 มินิเกมสุ่มประจำปี (ที่เด้งขึ้นเองโดยไม่ได้เลือก) — บอกให้ชัดว่าเป็นมินิเกมสุ่มประจำปี ข้ามได้ไม่เสียอะไร + สวิตช์ปิดใน ☰ เมนู
 try{(()=>{
-const off=()=>{try{return !!LS.get('murim_mgyOff',0)}catch(e){return false}};
+const off=()=>{try{return !!LS.get('murim_mgyOff',1)}catch(e){return true}}; // ค่าเริ่มต้นปิด (ฟีดแบ็กผู้เล่น 12 ธ.ค.: มินิเกมกดข้ามตลอด) · เปิดคืนได้ที่ ☰
 const note=()=>setTimeout(()=>{try{const m=document.getElementById('modal');if(m&&m.dataset.k==='mg2'&&!m.querySelector('.mgyN')){m.insertAdjacentHTML('beforeend','<div class="mgyN tag2" style="text-align:center;margin-top:8px">🎲 มินิเกมสุ่มประจำปี (ขึ้นเองตามดวง) · ไม่อยากเล่นกด “ข้ามเกมนี้” ได้เลย ไม่เสียอะไร · ปิดถาวรได้ที่ ☰ เมนู</div>')}}catch(e){}},60);
 let inPick=0;
 {const _p=window.mg2Pick;if(typeof _p==='function')window.mg2Pick=function(){if(off())return true;inPick=1;try{const r=_p.apply(this,arguments);if(r)note();return r}finally{inPick=0}}}
