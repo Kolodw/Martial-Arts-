@@ -37252,7 +37252,9 @@ window.wReady=n=>{R[n]=1;try{(P[n]&&P[n].ok)&&P[n].ok()}catch(e){}};window.wStat
 window.wIs=n=>!!R[n];
 const DEP={sky:['mw'],mw:['mwb','mwx'],ghr:['mw'],wld2:['hrt'],wld3:['hrt'],wld4:['hrt'],soul2:['soul']};
 // ⚡ เน็ตช้า: ไฟล์ที่โหลดเบื้องหลังเข้าคิวทีละ 2 ไฟล์ · ไฟล์ที่ผู้เล่นรออยู่ (wNeed) แซงคิวทันที
-const U={},Q=[];let act=0,tap=0;try{addEventListener('pointerdown',()=>{tap=Date.now()},true);addEventListener('keydown',()=>{tap=Date.now()},true)}catch(e){}const pump=()=>{while(act<2&&Q.length){const g=Q.shift();if(!g.st){g.st=1;act++;g()}}};
+const U={},Q=[];let act=0,tap=0;try{addEventListener('pointerdown',()=>{tap=Date.now()},true);addEventListener('keydown',()=>{tap=Date.now()},true)}catch(e){}// เน็ตเร็ว (4g ไม่เปิดประหยัดเน็ต) โหลดพร้อมกัน 6 ไฟล์ · ไฟล์เล็ก 189 ไฟล์ ถ้าทีละ 2 จะติดค่าหน่วงเน็ตเป็นสิบวินาที
+const WMAX=(()=>{try{const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return 2;if(c&&c.effectiveType==='3g')return 4}catch(e){}return 6})();
+const pump=()=>{while(act<WMAX&&Q.length){const g=Q.shift();if(!g.st){g.st=1;act++;g()}}};
 window.wLoad=function(n){n=String(n).replace(/[^a-z0-9_-]/g,'');if(R[n])return Promise.resolve();if(Date.now()-tap<900)U[n]=1;if(P[n]){if(U[n]&&P[n].go&&!P[n].go.st){P[n].go.st=1;act++;P[n].go()}return P[n].p}if(DEP[n]&&DEP[n].some(d=>!R[d])){if(U[n])DEP[n].forEach(d=>U[d]=1);const o={};o.p=Promise.all(DEP[n].map(d=>wLoad(d))).then(()=>{delete P[n];return wLoad(n)});P[n]=o;return o.p}
  const o={};o.p=new Promise((ok,no)=>{o.ok=ok;let tries=0,mine=0;const go=()=>{mine=1;const s=document.createElement('script');s.src='/w/'+n+'.js';s.charset='utf-8';s.async=true;
   s.onload=()=>{R[n]=1;if(mine){mine=0;act--;pump()}ok()};s.onerror=()=>{s.remove();if(++tries<3)setTimeout(go,800*tries);else{if(mine){mine=0;act--;pump()}delete P[n];no(new Error('wload:'+n))}};document.head.appendChild(s)};
