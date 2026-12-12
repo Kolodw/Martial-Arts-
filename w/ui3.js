@@ -683,7 +683,7 @@ window._ui3={go,build,tick,S3};
 })()}catch(e){console.error('ui3',e)}
 try{wReady('ui3')}catch(e){}
 
-;if(new URLSearchParams(location.search).get('reader')==='1'){
+;if(new URLSearchParams(location.search).get('reader')!=='0'){
 // Optional reading layout. Existing screens and game actions keep ownership of their state.
 (()=>{
  const D=document,root=D.documentElement,$=id=>D.getElementById(id);
@@ -700,10 +700,10 @@ try{wReady('ui3')}catch(e){}
  html.reader :is(#tTop,#tTop button,#frTopR button,#tDock,#tDock .nav,#game .ctrl,#game .box.top,#game .dk-panel,#game .dkFn,#game .dkChar,#birth .hcard,#birth .brow,#modal,#modal .meHero,#modal .jInfo,#modal .inkPast,#end .box,#end .rec,#wPick,#modal .box,#modal .opt,#modal .meHead,#mwB .mbT,#fnB .fgBar,#isS .box){background:var(--pad)!important;color:var(--type)!important;border:1px solid var(--rule)!important;border-radius:14px!important;box-shadow:none!important;border-image:none!important}
  html.reader :is(#title,#modal,#game,#birth,#end,#mwB,#fnB,#isS) :is(.gbtn,.cb,.tab,.tag2,.pbtn,.opt,.box){box-shadow:none!important;text-shadow:none!important}
  html.reader :is(#title,#modal,#game,#birth,#end,#mwB,#fnB,#isS) :is(.gbtn,.cb,.tab,.opt,.pbtn){border-radius:10px!important}
- html.reader :is(#title,#birth,#end,#modal,#game,#mwB,#fnB,#isS) :is(h2,h3,h4,.meSec,#gName,.dk-name){color:var(--type)!important;text-shadow:none!important;letter-spacing:0!important}
+ html.reader :is(#title,#birth,#end,#modal,#game,#mwB,#fnB,#isS) :is(h2,h3,h4,#modal .meSec,#gName,.dk-name){color:var(--type)!important;text-shadow:none!important;letter-spacing:0!important}
  html.reader :is(#title,#birth,#end,#modal,#game,#mwB,#fnB,#isS) :is(.gbtn:not(.on,.bad,.red,.danger),.tab:not(.on)){background:var(--pad)!important;border:1px solid var(--rule)!important;color:var(--dim)!important}
  html.reader :is(#u3Home .u3Go,#tGo,#tCont,#startBtn,#pauseBtn,#end .pbtn,#game .dkTabs .on,#modal .tab.on,#modal .gbtn.on,#mwB .mbStB button.on,#fnB .fgBar .pbtn){background:var(--sun)!important;color:var(--paper)!important;box-shadow:none!important;border:0!important;text-shadow:none!important;border-radius:10px!important}
- html.reader :is(#tGo,#tCont,#pauseBtn,#startBtn) :is(small,.cbL,.uxPb){color:var(--paper)!important;opacity:1!important}
+ html.reader :is(#tGo,#tCont,#pauseBtn,#startBtn) :is(small,.cbL,#pauseBtn .uxPb){color:var(--paper)!important;opacity:1!important}
  html.reader #tTop{border:none!important;background:none!important}
  html.reader #title>#u3Home{padding:12px 16px 0!important}
  html.reader #u3Home .u3Hero{border:1px solid var(--rule)!important;border-radius:14px!important;box-shadow:none!important;min-height:320px!important}
@@ -722,9 +722,9 @@ try{wReady('ui3')}catch(e){}
  html.reader #tDock .nav{border:none!important;border-radius:12px!important}
  html.reader #title>.opts{scroll-margin-top:72px!important}
  html.reader #wPick{padding:14px!important;box-sizing:border-box!important}
- html.reader #wPick :is(.wcT,.wpC){gap:8px!important;display:flex!important;flex-wrap:wrap!important;overflow:visible!important;width:100%!important;margin:8px 0!important;padding:0!important;box-sizing:border-box!important;height:auto!important;max-height:none!important}
- html.reader #wPick :is(.wcT,.wpC) button{border:1px solid var(--rule)!important;background:var(--paper)!important;color:var(--dim)!important;min-width:0!important;white-space:normal!important;min-height:44px!important;height:auto!important;box-shadow:none!important;border-radius:10px!important;font:600 14px/1.4 U3Thai,sans-serif!important;padding:8px 6px!important;text-shadow:none!important;flex:1 1 100px!important}
- html.reader #wPick :is(.wcT,.wpC) button.on{border-color:var(--sun)!important;color:var(--sun)!important}
+ html.reader #wPick :is(.wcT,#wPick .wpC){gap:8px!important;display:flex!important;flex-wrap:wrap!important;overflow:visible!important;width:100%!important;margin:8px 0!important;padding:0!important;box-sizing:border-box!important;height:auto!important;max-height:none!important}
+ html.reader #wPick :is(.wcT,#wPick .wpC) button{border:1px solid var(--rule)!important;background:var(--paper)!important;color:var(--dim)!important;min-width:0!important;white-space:normal!important;min-height:44px!important;height:auto!important;box-shadow:none!important;border-radius:10px!important;font:600 14px/1.4 U3Thai,sans-serif!important;padding:8px 6px!important;text-shadow:none!important;flex:1 1 100px!important}
+ html.reader #wPick :is(.wcT,#wPick .wpC) button.on{border-color:var(--sun)!important;color:var(--sun)!important}
  html.reader #wPick .wpS{gap:12px!important;padding:4px 0 8px!important;margin:0!important;width:100%!important;box-sizing:border-box!important}
  html.reader #wPick .wc{border-radius:12px!important;box-shadow:none!important;transform:none!important;border:2px solid var(--rule)!important;opacity:1!important}
  html.reader #wPick .wc.on{border-color:var(--sun)!important;outline:none!important}
@@ -820,7 +820,7 @@ try{wReady('ui3')}catch(e){}
  html.reader #u3Home .u3In{padding:12px!important}
  html.reader #u3Home .u3Ac{gap:6px!important}
  html.reader #u3Home .u3Ac button{font-size:14px!important;padding-inline:6px!important}
- html.reader #wPick :is(.wpC,.wcT) button{font-size:13px!important}
+ html.reader #wPick :is(.wpC,#wPick .wcT) button{font-size:13px!important}
  html.reader #tDock .nav button{font-size:11px!important}
  }
  @media(prefers-reduced-motion:no-preference){
