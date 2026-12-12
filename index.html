@@ -82,7 +82,7 @@ window.setInterval=function(f,t){if(typeof f==='function'&&OK.test(f.name||'')){
 </script>
 
 <meta charset="UTF-8">
-<style>html.bootBg,html.bootBg body{background:#0f0d16!important}</style>
+<style>html.bootBg,html.bootBg body{background:#0b0f19!important}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>1 ใน นวนิยาย — เกมจำลองชีวิตหลายโลก เกิดใหม่ได้ทุกชาติ</title>
 <meta name="description" content="เกมจำลองชีวิตบนเว็บ เลือกเกิดได้หลายโลก: ยุทธภพ เทพเซียน ยุคปัจจุบัน นครม่านหมอก ทะลุฟ้าดารา วิญญาณยุทธ์ ผู้ย้อนกาล เกิดเป็นสัตว์ แฟนตาซี หรือสร้างโลกของตัวเอง ทุกชีวิตคือนิยายเรื่องใหม่ เล่นฟรี ไม่ต้องโหลดแอป">
@@ -396,24 +396,62 @@ details.item summary{cursor:pointer}
 <body class="hs-title">
 <!-- ⏳ จอโหลดอยู่บนสุดของ body + พื้นทึบ: กันเห็นหน้าแรกแบบเก่า (HTML ดิบก่อนสคริปต์จัดหน้า) แวบขึ้นมาตอนเปิดเว็บ -->
 <style>
-#bootL{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#141526;color:#F1EBDD;font-family:Itim,Sarabun,system-ui,sans-serif;transition:opacity .2s cubic-bezier(.35,.05,.8,.6),transform .2s cubic-bezier(.35,.05,.8,.6)}
-#bootL.out{opacity:0;transform:scale(1.02);pointer-events:none}
-#bootL .bl-in{width:min(300px,80vw);text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
-#bootL .bl-ic{width:96px;height:96px;margin-bottom:6px;animation:blSeal .2s cubic-bezier(.22,.77,.24,1) .05s both}#bootL .bl-ic svg{display:block;width:100%;height:100%}#bootL b{font-size:30px;font-weight:400;letter-spacing:.5px;color:#F1EBDD;animation:blUp .2s cubic-bezier(.22,.77,.24,1) .2s both}
-#bootL .bl-bar{width:min(180px,60%);height:4px;margin-top:10px;border-radius:999px;background:#34375A;overflow:hidden;animation:blUp .2s cubic-bezier(.22,.77,.24,1) .3s both}
-#bootL .bl-bar i{display:block;height:100%;width:3%;border-radius:999px;background:#E8B54A;transition:width .2s}
-#bootL small{font-family:Sarabun,Itim,system-ui,sans-serif;font-size:14px;color:#A9A6B8}#bootL .bl-sub{font-size:12px;opacity:.6;min-height:1em}
+/* หน้าโหลด = ร่าง "1inanovel-loading-demo" ของบอส (12 ธ.ค.) · แถบเดินตามไฟล์ที่โหลดจริง ไม่จำลองเวลา */
+@font-face{font-family:IntroSerif;src:url(/art/ui3/intro.ttf) format('truetype');font-display:swap}
+#bootL{--gold:#edc783;position:fixed;inset:0;z-index:2147483000;overflow:auto;color:#f4e8d2;font:16px system-ui,sans-serif;background:radial-gradient(ellipse at 50% 44%,#293046 0%,#151c2b 34%,#0b0f19 77%);padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:grid;box-sizing:border-box;animation:intro-appear .24s ease-out both;transition:opacity .32s cubic-bezier(.4,0,.2,1)}
+#bootL.out{opacity:0;pointer-events:none}
+@keyframes intro-appear{from{opacity:.65}to{opacity:1}}
+#bootL .intro-layout{position:relative;isolation:isolate;display:grid;grid-template-rows:auto 1fr auto;min-height:100%;border:1px solid #d6ab6550;padding:clamp(16px,3vh,36px) clamp(12px,4vw,52px);text-align:center;box-sizing:border-box;max-width:1500px;width:100%;margin:auto}
+#bootL .intro-layout::before,#bootL .intro-layout::after{position:absolute;content:"";pointer-events:none;inset:5px;border:1px solid #d6ab651e}
+#bootL .intro-layout::after{inset:-1px;border:0;background:linear-gradient(var(--gold),var(--gold)) top left/25px 1px,linear-gradient(var(--gold),var(--gold)) top left/1px 25px,linear-gradient(var(--gold),var(--gold)) top right/25px 1px,linear-gradient(var(--gold),var(--gold)) top right/1px 25px,linear-gradient(var(--gold),var(--gold)) bottom left/25px 1px,linear-gradient(var(--gold),var(--gold)) bottom left/1px 25px,linear-gradient(var(--gold),var(--gold)) bottom right/25px 1px,linear-gradient(var(--gold),var(--gold)) bottom right/1px 25px;background-repeat:no-repeat;opacity:.75}
+#bootL .intro-mast{margin:0;color:#d8b276;font-size:.88rem;line-height:1.65;justify-self:center;display:flex;align-items:center;gap:12px}
+#bootL .intro-mast::before,#bootL .intro-mast::after{content:"";width:24px;height:1px;background:#bd9a66}
+#bootL .intro-main{align-self:center;display:grid;justify-items:center;padding:8px 0 4px}
+#bootL .intro-illustration{width:min(82vw,440px);height:clamp(107px,31vh,284px);display:block;overflow:visible}
+#bootL h1{font-family:IntroSerif,Georgia,serif;font-weight:600;line-height:1.22;font-size:clamp(2rem,7.4vw,4.5rem);color:#f3cc87;margin:0 0 7px;text-shadow:0 3px #624432}
+#bootL .intro-copy{margin:0;color:#e0d3bc;font-size:clamp(.94rem,2.4vw,1.14rem)}
+#bootL .intro-progress{width:min(245px,68%);margin:clamp(17px,3.3vh,36px) auto 7px;height:7px;border:1px solid #b9996d80;padding:1px;background:#0a0f19;position:relative;box-sizing:border-box}
+#bootL .intro-progress::before,#bootL .intro-progress::after{content:"";width:5px;height:5px;background:#ab875b;transform:rotate(45deg);position:absolute;top:0;left:-12px}
+#bootL .intro-progress::after{left:auto;right:-12px}
+#bootL .intro-progress i{display:block;width:3%;height:100%;background:linear-gradient(90deg,#ab783f,#ffe1a1);transition:width .2s linear}
+#bootL .intro-status{color:#d8b276;font-size:.91rem;min-height:1.6em;margin:0}
+#bootL .bl-sub{color:#a9a6aa;font-size:.81rem;min-height:1em;margin:2px 0 0}
+#bootL .intro-footer{display:grid;justify-items:center;gap:0}
+#bootL .intro-page-turn{transform-box:view-box;transform-origin:110px center;animation:intro-turn 2.7s .22s ease-in-out infinite}
+#bootL .intro-sparks{animation:intro-rise 3.5s ease-in-out infinite}
+@keyframes intro-turn{0%,22%{transform:scaleX(1);opacity:0}32%{opacity:.92}65%{transform:scaleX(-.93);opacity:.95}76%,100%{transform:scaleX(-1);opacity:0}}
+@keyframes intro-rise{50%{transform:translateY(-5px);opacity:.52}}
+@media(max-height:550px){#bootL .intro-layout{padding-block:8px}#bootL h1{font-size:clamp(1.85rem,6vw,3.4rem)}#bootL .intro-illustration{height:clamp(80px,27vh,155px)}#bootL .intro-progress{margin-top:13px}}
+#bootR{display:none;min-height:44px;margin-top:8px;padding:0 16px;border-radius:10px;border:1px solid #937548;background:#121a28;color:#f0d29c;font:inherit;cursor:pointer}
+#bootR:focus-visible{outline:2px solid #f0d29c;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#bootL,#bootL *{animation:none!important;transition:none!important}#bootL .intro-page-turn{display:none}}
 #bootG{width:min(360px,92vw);margin-top:6px;display:flex;flex-direction:column;align-items:center;gap:6px}#bootG[hidden]{display:none}
 #bootC{width:100%;height:auto;aspect-ratio:36/17;border-radius:14px;border:1px solid rgba(255,215,106,.45);box-shadow:0 6px 24px rgba(0,0,0,.5),0 0 18px rgba(255,170,80,.15);background:#141026;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer}
 #bootGH{font-size:13px;opacity:.85;min-height:1.2em}
 #bootGo{padding:10px 18px;border-radius:12px;border:2px solid #7fe08a;background:#12301a;color:#a8ffb2;font:inherit;font-weight:700;cursor:pointer;animation:blB 1.2s ease-in-out infinite}#bootGo[hidden]{display:none}
-#bootR{display:none;margin-top:6px;padding:8px 16px;border-radius:12px;border:2px solid #ffd76a;background:#2a2210;color:#ffd76a;font:inherit;cursor:pointer}
 @keyframes blB{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@keyframes blSeal{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
-@keyframes blUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#bootL,#bootL *{animation:none!important;transition:none!important}}
 </style>
-<div id="bootL" aria-live="polite"><div class="bl-in"><div class="bl-ic" role="img" aria-label="ตราประทับ ๑"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="6" y="6" width="84" height="84" rx="14" fill="#1E2036" stroke="#E8B54A" stroke-width="3"/><rect x="14" y="14" width="68" height="68" rx="10" fill="none" stroke="#E8B54A" stroke-opacity=".35" stroke-width="1.5"/><text x="48" y="70" text-anchor="middle" font-family="Itim,Sarabun,serif" font-size="64" fill="#E8B54A">๑</text></svg></div><b>1 ใน นวนิยาย</b><div class="bl-bar"><i id="bootB"></i></div><small id="bootT">กำลังเปิดเกม…</small><small class="bl-sub" id="bootS"></small><button id="bootR" onclick="location.reload()">🔄 ลองใหม่</button><div id="bootG" hidden><canvas id="bootC" width="720" height="340"></canvas><div id="bootGH">👆 แตะเพื่อวิ่งระหว่างรอ</div><button id="bootGo" hidden>✅ พร้อมแล้ว · แตะเพื่อเข้าโลก</button></div></div></div>
+<div id="bootL" aria-live="polite"><div class="intro-layout"><p class="intro-mast">ปฐมบท</p><div class="intro-main"><svg class="intro-illustration" viewBox="0 0 220 139" aria-hidden="true" focusable="false">
+    <defs>
+     <radialGradient id="ink-halo"><stop stop-color="#d99754" stop-opacity=".35"/><stop offset="1" stop-color="#c48645" stop-opacity="0"/></radialGradient>
+     <linearGradient id="vellum" x2="0" y2="1"><stop stop-color="#fff0c1"/><stop offset="1" stop-color="#c79b61"/></linearGradient>
+    </defs>
+    <ellipse cx="110" cy="86" rx="92" ry="51" fill="url(#ink-halo)"/>
+    <g fill="none" stroke="#cca474" opacity=".36">
+     <path d="M110 13 164 67 110 121 56 67z"/><path d="M110 22 155 67 110 112 65 67z" stroke-dasharray="1 4"/>
+     <path d="M21 78h34m110 0h34M36 82h19m110 0h19M87 129h46M101 133h18"/>
+    </g>
+    <g class="intro-sparks" fill="#f6d495" shape-rendering="crispEdges">
+      <path d="M109 26h2v5h4v2h-4v5h-2v-5h-4v-2h4zM74 43h2v3h3v2h-3v3h-2v-3h-3v-2h3zM143 36h2v4h3v2h-3v4h-2v-4h-3v-2h3zM97 52h2v2h-2zM123 45h2v2h-2zM49 59h2v2h-2zM164 60h2v2h-2zM184 52h2v2h-2zM38 95h2v2h-2zM177 98h2v2h-2z"/>
+    </g>
+    <path d="M40 103 50 72l13-7h27l20 8 20-8h27l13 7 10 31-10 6h-33l-22 9h-10l-22-9H50z" fill="#423044" stroke="#dbb679" stroke-width="2"/>
+    <path d="M45 102l12-33 31-3 22 9 22-9 31 3 12 33h-35l-25 10h-10l-25-10z" fill="#aa7852"/>
+    <path d="M49 98 59 67l15-5 19 1 17 9 17-9 19-1 15 5 10 31-28-1-16 4-17 8-17-8-16-4z" fill="url(#vellum)" stroke="#f9dca5" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M110 73v33M49 99l28-2 16 4 15 7m63-9-28-2-16 4-15 7" fill="none" stroke="#8c5e43" stroke-width="1.5"/>
+    <g stroke="#946e51" opacity=".76" stroke-width="1.1" fill="none"><path d="m62 74 13-3 16 2 12 5m-44 3 16-3 16 2 12 5m-46 4 18-4 16 2 10 4m15-13 13-5 16-2 13 3m-42 11 13-5 16-2 16 3m-43 10 10-4 16-2 18 4"/></g>
+    <path d="M110 72l15-14 19-6 16 6 7 34-24-3-16 6-17 12z" class="intro-page-turn" fill="#ffe6a8" stroke="#e2b671"/>
+    <path d="m103 110 7 4 7-4v17l-7-5-7 5z" fill="#aa6357" stroke="#e0a47c" stroke-width=".7"/>
+   </svg><h1 id="bootH">1 ใน นวนิยาย</h1><p class="intro-copy">ทุกชีวิตคือนิยายเรื่องใหม่</p><div class="intro-progress" aria-hidden="true"><i id="bootB"></i></div><p class="intro-status" id="bootT" role="status">กำลังเปิดหน้ากระดาษ…</p><p class="bl-sub" id="bootS"></p><button id="bootR" onclick="location.reload()">ลองใหม่</button><div id="bootG" hidden><canvas id="bootC" width="720" height="340"></canvas><div id="bootGH">👆 แตะเพื่อวิ่งระหว่างรอ</div><button id="bootGo" hidden>✅ พร้อมแล้ว · แตะเพื่อเข้าโลก</button></div></div><div class="intro-footer"></div></div></div>
 <noscript><div style="max-width:640px;margin:24px auto;padding:0 16px;font-family:sans-serif;line-height:1.7"><h1>1 ใน นวนิยาย — เกมจำลองชีวิตหลายโลก</h1>
 <p>เกมจำลองชีวิตบนเว็บ ทุกชีวิตคือนิยายเรื่องใหม่ เกิด เติบโต ตัดสินใจ และตายในโลกที่เลือกเอง แล้วเกิดใหม่ได้ทุกชาติ</p>
 <h2>โลกที่เลือกเกิดได้</h2><ul><li>ตะวันออก: ยุทธภพ · โลกเทพเซียน · ทวีปวิญญาณยุทธ์ · ผู้ย้อนกาล · เกิดเป็นสัตว์อสูร</li><li>ยุคปัจจุบัน: ชีวิตคนธรรมดาในเมืองไทย และโลกย่อยอย่างฮันเตอร์ ซอมบี้ ผีไทย ติดเกาะ</li><li>อนาคตและลึกลับ: นครม่านหมอก (นักสืบ) · ทะลุฟ้าดารา (อวกาศ)</li><li>แฟนตาซี: ต่างโลก ผู้กล้า และดันเจี้ยน</li><li>สร้างโลกของตัวเอง แล้วแชร์ให้คนอื่นเล่น</li></ul>
@@ -582,13 +620,13 @@ window.__bootRun={hold:function(){if(on&&touched)return true;on=0;fin=1;try{canc
 <script>
 // โหลดเกมแบบเห็นความคืบหน้า: ดึง app.js ผ่าน fetch (นับไบต์) แล้วค่อยใส่ <script src> ซึ่งได้ไฟล์จากแคชทันที
 (function(){var L=document.getElementById('bootL'),B=document.getElementById('bootB'),T=document.getElementById('bootT'),S=document.getElementById('bootS'),t0=Date.now(),ts=t0,tot0=10400000,gone=0,SZ=10400000,tries=0;
-function set(f,n){f=Math.max(.03,Math.min(.99,f));B.style.width=(f*100).toFixed(1)+'%';T.textContent='กำลังโหลดเกม '+Math.round(f*100)+'%';if(n&&Date.now()-t0>1500){var el=(Date.now()-ts)/1000,sp=el>1?(n/el):0,eta=sp>0?Math.max(0,(tot0-n)/sp):0;S.textContent=(n/1048576).toFixed(1)+' MB'+(eta>4&&f<.97?' · อีกประมาณ '+(eta>=90?Math.round(eta/60)+' นาที':Math.round(eta)+' วินาที'):'')+' · ครั้งต่อไปจะเปิดเร็วขึ้น'}}
+function set(f,n){f=Math.max(.03,Math.min(.99,f));B.style.width=(f*100).toFixed(1)+'%';T.textContent=f<.3?'กำลังเปิดหน้ากระดาษ…':f<.68?'กำลังเตรียมโลกของคุณ…':'บทแรกพร้อมแล้ว';if(n&&Date.now()-t0>1500){var el=(Date.now()-ts)/1000,sp=el>1?(n/el):0,eta=sp>0?Math.max(0,(tot0-n)/sp):0;S.textContent=(n/1048576).toFixed(1)+' MB'+(eta>4&&f<.97?' · อีกประมาณ '+(eta>=90?Math.round(eta/60)+' นาที':Math.round(eta)+' วินาที'):'')+' · ครั้งต่อไปจะเปิดเร็วขึ้น'}}
 // ⏳ อย่าเปิดม่านจนกว่าไฟล์ที่จัดหน้าตา (หน้าแรก/แถบหัว/แถบล่าง) โหลดเสร็จ — เดิมเปิดทันทีที่ app.js เสร็จ ผู้เล่นเลยเห็นหน้าแบบเก่าแวบ ~1 วิ ก่อนเปลี่ยนเป็นแบบใหม่ (รอนานสุด 3.5 วิ)
 var UIM=['front','home2','tmob','top2','newu','one','late','clean','bar2','uifix','uitone','tx','smooth'];
 function uiWait(cb){var t1=Date.now();(function chk(){var el=Date.now()-t1,ok=el>3500;if(!ok){if(!window.wState)ok=el>1500;else{ok=true;for(var k=0;k<UIM.length;k++){var st=wState(UIM[k]);if(st===1||(st===0&&el<900)){ok=false;break}}}}if(ok){requestAnimationFrame(function(){requestAnimationFrame(cb)})}else setTimeout(chk,80)})()}
 function done(){if(gone)return;gone=1;B.style.width='100%';var fin0=function(){try{document.documentElement.classList.remove('bootBg')}catch(e){}L.classList.add('out');setTimeout(function(){try{L.remove()}catch(e){}},400)},fin=function(){T.textContent='กำลังจัดหน้า…';window.__bootUIWait=1;uiWait(fin0)};try{var R=window.__bootRun;if(R&&R.hold()){T.textContent='โหลดเสร็จแล้ว';S.textContent='';return R.ready(fin)}}catch(e){}fin()}
-function fail(){T.textContent='โหลดไม่สำเร็จ — เน็ตอาจหลุด';S.textContent='';document.getElementById('bootR').style.display='inline-block'}
-var ran=0;function go(){if(ran)return;ran=1;try{setTimeout(function(){typeof pre==='function'&&pre()},0)}catch(e){}T.textContent='กำลังเตรียมโลก…';var s=document.createElement('script');s.src='/app.js';s.charset='utf-8';s.async=false;s.onload=function(){setTimeout(done,60)};s.onerror=fail;document.body.appendChild(s)}
+function fail(){T.textContent='โหลดไม่สำเร็จ เน็ตอาจหลุด';S.textContent='';document.getElementById('bootR').style.display='inline-block'}
+var ran=0;function go(){if(ran)return;ran=1;try{setTimeout(function(){typeof pre==='function'&&pre()},0)}catch(e){}T.textContent='กำลังเปิดหน้ากระดาษ…';var s=document.createElement('script');s.src='/app.js';s.charset='utf-8';s.async=false;s.onload=function(){setTimeout(done,60)};s.onerror=fail;document.body.appendChild(s)}
 // เก็บไฟล์เกมไว้ในเครื่อง (service worker) + บอกเมื่อมีเวอร์ชันใหม่พร้อมใช้
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){setTimeout(function(){navigator.serviceWorker.register('/sw.js').catch(function(){})},4000);
  navigator.serviceWorker.addEventListener('message',function(e){try{if(!e.data||!e.data.upd||document.getElementById('updPill'))return;var b=document.createElement('button');b.id='updPill';b.textContent='🆕 มีอัปเดตใหม่ · แตะเพื่อโหลด';b.style.cssText='position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483001;padding:9px 16px;border-radius:999px;border:2px solid #ffd76a;background:#2a2210;color:#ffd76a;font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer';b.onclick=function(){try{window.saveGame&&saveGame()}catch(x){}location.reload()};document.body.appendChild(b);setTimeout(function(){try{b.remove()}catch(x){}},20000)}catch(x){}})}}catch(e){}
