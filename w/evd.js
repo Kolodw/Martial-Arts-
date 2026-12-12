@@ -30,7 +30,7 @@ const W=()=>{try{return X.W?X.W():'murim'}catch(e){return'murim'}};
 const P={},ALL=[],BYID={};
 const EVD=window.EVD={pack(name,list){P[name]=list;for(const e of list){if(!e||!e.id||BYID[e.id])continue;BYID[e.id]=e;ALL.push(e)}},list:()=>ALL.map(e=>e.id),get:id=>BYID[id],run:(id,ctx)=>fire(BYID[id],true,ctx)};
 // ชุดที่โหลดตามโลก (ชื่อไฟล์ w/evp-<ชื่อ>.js) · '*' = ทุกโลก
-const FILES={'*':['evp-mode2','evp-echo-all','evp-echo-multi','evp-owfit','evp-wear','evp-any','evp-nx','evp-fate','evp-late','evp-mth','evp-x4','evp-r20','evp-r20b','evp-rz','evp-mgf','evp-r20c','evp-era6'],beast:['evp-bst4','evp-beast','evp-wx','evp-w3','evp-bst2','evp-w5','evp-bst3'],xian:['evp-xi3','evp-mu3','evp-god','evp-god2','evp-xian','evp-zx','evp-slap','evp-pv','evp-pv2','evp-echo-mx'],murim:['evp-mu3','evp-zx','evp-slap','evp-pv','evp-pv2','evp-echo-mx'],mw:['evp-mw4','evp-mlg','evp-zx','evp-wx','evp-w2','evp-isle','evp-fog2','evp-fan2','evp-w3','evp-w5','evp-echo-mw'],sky:['evp-sky3','evp-wx','evp-w2','evp-w3','evp-w5'],soul:['evp-soul3','evp-soul2','evp-wx','evp-w2','evp-w3','evp-w5']};
+const FILES={'*':['evp-mode2','evp-echo-all','evp-echo-multi','evp-owfit','evp-wear','evp-any','evp-nx','evp-fate','evp-late','evp-mth','evp-x4','evp-r20','evp-r20b','evp-rz','evp-mgf','evp-r20c','evp-era6'],beast:['evp-bst4','evp-beast','evp-wx','evp-w3','evp-bst2','evp-w5','evp-bst3'],xian:['evp-xi3','evp-mu3','evp-god','evp-god2','evp-xian','evp-zx','evp-slap','evp-pv','evp-pv2','evp-echo-mx','evp-xm'],murim:['evp-mu3','evp-zx','evp-slap','evp-pv','evp-pv2','evp-echo-mx'],mw:['evp-mw4','evp-mlg','evp-zx','evp-wx','evp-w2','evp-isle','evp-fog2','evp-fan2','evp-w3','evp-w5','evp-echo-mw'],sky:['evp-sky3','evp-wx','evp-w2','evp-w3','evp-w5'],soul:['evp-soul3','evp-soul2','evp-wx','evp-w2','evp-w3','evp-w5']};
 const loaded=new Set();function need(){const w=W();for(const f of(FILES['*']||[]).concat(FILES[w]||[])){if(loaded.has(f))continue;loaded.add(f);try{wLoad(f).catch(()=>loaded.delete(f))}catch(e){loaded.delete(f)}}}
 // ---------- ข้อความ ----------
 // แฟนตาซี/หมอก ถูกนับเป็น 'mw' → ใช้คำเฉพาะโลกจากธง wk_fan/wk_fog (ตั้งโดย will.js)
@@ -147,11 +147,19 @@ chapter('ink_debt','ดอกเบี้ยที่เลื่อนไว้
 EVD.pack('ink-life',roots);
 
 const UI=()=>window._storyImpact;
+// ⚔️ พลังศัตรู: p:[ฐาน,ต่ออายุ] หรือ r:0.9 = เทียบกับพลังรวมของผู้เล่น (ยากเท่ากันทุกสาย)
+function fEp(F){try{if(F.r){const T=typeof total==='function'?+total()||0:0;return Math.max(10,Math.round(T*F.r))}}catch(x){}const P=F.p||[50,10];return P[0]+(S.age|0)*(P[1]||0)}
+// โอกาสชนะโดยประมาณจากสูตร fight() ของ app.js: my=T·U(.7,1.3) เทียบ en=ep·U(.7,1.3) (ไม่นับตัวคูณของ/ผู้ช่วย → ค่าจริงมักดีกว่า)
+function fOdds(ep){let T=0;try{T=+total()||0}catch(x){}if(!(T>0)||!(ep>0))return null;let w=0;const n=24;for(let i=0;i<n;i++){const a=T*(.7+.6*(i+.5)/n);for(let j=0;j<n;j++)if(a>=ep*(.7+.6*(j+.5)/n))w++}return{my:T,en:ep,p:Math.round(w*100/(n*n))}}
+const kfmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'k':String(Math.round(n));
+function fightHint(o,ctx){const d=fOdds(fEp(o.fight));if(!d)return 'ผลขึ้นอยู่กับการต่อสู้';return `⚔️ คุณ ${kfmt(d.my)} · ${tx(o.fight.n,ctx)} ${kfmt(d.en)} · ชนะราว ${d.p}%`}
+EVD.odds=o=>{try{return fOdds(fEp(o))}catch(x){return null}};
 function optionHint(o,ctx){
  const original=gdTag(o,o.s?tx(o.s,ctx):undefined);
+ if(o.fight){const f=fightHint(o,ctx);return original?original+" · "+f:f}
  if(original)return original;
  if(o.pay)return 'จ่าย '+Number(o.pay).toLocaleString('th-TH');
- if(o.fight)return 'ผลขึ้นอยู่กับการต่อสู้';
+ if(o.fight)return fightHint(o,ctx);
  if(o.chance)return 'มีโอกาสสำเร็จและพลาด';
  if(o.fx)return '';
  return UI()?.hint(o.e)||''
@@ -168,7 +176,7 @@ function fire(e,force,ctx){if(!e||!S||!S.alive)return false;try{if(!force&&(choi
  });
  const opts=source.filter(o=>cond(o.if)&&(!o.pay||(+S.money||0)>=o.pay)).map(o=>({t:tx(o.t,ctx),s:optionHint(o,ctx),_origin:ctx.prev||'',_noEcho:!!(o.fx||o.fight||o.chance||String(e.id).startsWith('ink_')),_bond:o.bond?tx(o.bond,ctx):'',sc:o.sc,_pc:o.chance?o.chance[0]:null,f(){let fxT='',lg=o.log;if(o.sc){try{window._pxe&&window._pxe.cue(o.sc,9000)}catch(x){}}
    if(o.pay)S.money=(+S.money||0)-o.pay;
-   if(o.fight){ctx.chosen=strip(tx(o.t,ctx)).slice(0,60);let won=false;try{const P=o.fight.p||[50,10];won=!!fight(tx(o.fight.n,ctx),P[0]+(S.age|0)*(P[1]||0))}catch(x){won=Math.random()<.5}ctx.ok=won?1:0;if(o.e)fxT=eff(o.e);if(o.log)log(`${tx(o.log,ctx)}${fxT}`,'sum');branch(won?o.win:o.lose,ctx,e);if(o.set){const f=fx();String(o.set).split(',').forEach(k=>f[k.trim()]=1)}return}
+   if(o.fight){ctx.chosen=strip(tx(o.t,ctx)).slice(0,60);let won=false;try{won=!!fight(tx(o.fight.n,ctx),fEp(o.fight))}catch(x){won=Math.random()<.5}ctx.ok=won?1:0;if(o.e)fxT=eff(o.e);if(o.log)log(`${tx(o.log,ctx)}${fxT}`,'sum');branch(won?o.win:o.lose,ctx,e);if(o.set){const f=fx();String(o.set).split(',').forEach(k=>f[k.trim()]=1)}return}
    if(o.chance){let pc=o.chance[0];if(o.grow){try{const r0=ctx.r0!=null?ctx.r0:realmIdx();pc=Math.max(.12,Math.min(.95,pc+(realmIdx()-r0)*.22+(X.grow?X.grow():0)))}catch(x){}}const okk=Math.random()<pc;fxT=eff(okk?o.chance[1]:o.chance[2]);fxT+=` <small style="opacity:.6">🎲 ${typeof LANG!=='undefined'&&LANG==='en'?'odds':'โอกาส'} ${Math.round(pc*100)}%</small>`;lg=(okk?o.chance[3]:o.chance[4])||lg;ctx.ok=okk?1:0}else fxT=eff(o.e);
    if(o.set){const f=fx();String(o.set).split(',').forEach(k=>f[k.trim()]=1)}
    if(o.fx&&window._evfx&&typeof window._evfx[o.fx]==='function'){try{window._evfx[o.fx](ctx,o,e)}catch(x){console.error('evfx',x)}}
