@@ -682,3 +682,214 @@ if(md)new MutationObserver(()=>{try{journal()}catch(e){console.error('journal',e
 window._ui3={go,build,tick,S3};
 })()}catch(e){console.error('ui3',e)}
 try{wReady('ui3')}catch(e){}
+
+;if(new URLSearchParams(location.search).get('reader')==='1'){
+// Optional reading layout. Existing screens and game actions keep ownership of their state.
+(()=>{
+ const D=document,root=D.documentElement,$=id=>D.getElementById(id);
+ if($('readerSkin'))return;
+ const skin=D.createElement('style');skin.id='readerSkin';
+ skin.textContent=`
+ @layer novelReader {
+ html.reader{--paper:#141526;--pad:#1e2036;--rule:#34375a;--type:#f1ebdd;--dim:#d9d3c6;--quiet:#a9a6b8;--sun:#e8b54a;color-scheme:dark}
+ html.reader body,html.reader :is(#title,#birth,#game,#end).on{background:var(--paper)!important;color:var(--type)!important}
+ html.reader :is(#u3Home,#birth,#game,#modal,#end,#wPick,#tDock,#mwB,#fnB){font-family:U3Thai,sans-serif!important}
+ html.reader button:focus-visible{outline:2px solid var(--sun)!important;outline-offset:2px}
+ #readerSwitch{font:600 13px U3Thai,sans-serif!important;display:flex;align-items:center;justify-content:center;gap:6px;color:#e8b54a!important;background:#141526!important;border:1px solid #34375a!important;min-height:44px;border-radius:10px!important;white-space:nowrap;padding:4px 10px!important;box-shadow:none!important;cursor:pointer}
+ #readerSwitch svg{height:16px;width:16px;fill:currentColor}
+ html.reader :is(#tTop,#tTop button,#frTopR button,#tDock,#tDock .nav,#game .ctrl,#game .box.top,#game .dk-panel,#game .dkFn,#game .dkChar,#birth .hcard,#birth .brow,#modal,#modal .meHero,#modal .jInfo,#modal .inkPast,#end .box,#end .rec,#wPick,#modal .box,#modal .opt,#modal .meHead,#mwB .mbT,#fnB .fgBar,#isS .box){background:var(--pad)!important;color:var(--type)!important;border:1px solid var(--rule)!important;border-radius:14px!important;box-shadow:none!important;border-image:none!important}
+ html.reader :is(#title,#modal,#game,#birth,#end,#mwB,#fnB,#isS) :is(.gbtn,.cb,.tab,.tag2,.pbtn,.opt,.box){box-shadow:none!important;text-shadow:none!important}
+ html.reader :is(#title,#modal,#game,#birth,#end,#mwB,#fnB,#isS) :is(.gbtn,.cb,.tab,.opt,.pbtn){border-radius:10px!important}
+ html.reader :is(#title,#birth,#end,#modal,#game,#mwB,#fnB,#isS) :is(h2,h3,h4,.meSec,#gName,.dk-name){color:var(--type)!important;text-shadow:none!important;letter-spacing:0!important}
+ html.reader :is(#title,#birth,#end,#modal,#game,#mwB,#fnB,#isS) :is(.gbtn:not(.on,.bad,.red,.danger),.tab:not(.on)){background:var(--pad)!important;border:1px solid var(--rule)!important;color:var(--dim)!important}
+ html.reader :is(#u3Home .u3Go,#tGo,#tCont,#startBtn,#pauseBtn,#end .pbtn,#game .dkTabs .on,#modal .tab.on,#modal .gbtn.on,#mwB .mbStB button.on,#fnB .fgBar .pbtn){background:var(--sun)!important;color:var(--paper)!important;box-shadow:none!important;border:0!important;text-shadow:none!important;border-radius:10px!important}
+ html.reader :is(#tGo,#tCont,#pauseBtn,#startBtn) :is(small,.cbL,.uxPb){color:var(--paper)!important;opacity:1!important}
+ html.reader #tTop{border:none!important;background:none!important}
+ html.reader #title>#u3Home{padding:12px 16px 0!important}
+ html.reader #u3Home .u3Hero{border:1px solid var(--rule)!important;border-radius:14px!important;box-shadow:none!important;min-height:320px!important}
+ html.reader #u3Home .u3Tt{font:700 clamp(24px,3.3vw,40px)/1.32 U3Book,U3Thai,serif!important;text-wrap:balance;color:var(--type)!important}
+ html.reader #u3Home .u3Ds{max-width:39ch;line-height:1.6!important;color:var(--type)!important}
+ html.reader #u3Home .u3Ov{font:700 20px U3Book,U3Thai,serif!important;color:var(--type)!important}
+ html.reader #u3Home .u3Tg,html.reader #u3Home .u3Ti button{color:var(--sun)!important}
+ html.reader #u3Home .u3S,html.reader #u3Home .u3Quick,html.reader #u3Home .u3Ch button{background:var(--pad)!important;color:var(--type)!important;border:1px solid var(--rule)!important;min-height:44px;border-radius:10px!important}
+ html.reader #u3Home .u3Se{margin:24px 0 10px!important}
+ html.reader #u3Home .u3Se h2{font-size:21px!important}
+ html.reader #u3Home .u3Se h2:before,html.reader #modal .meSec:before{content:'◆';color:var(--sun);font-size:11px;vertical-align:middle;margin-right:9px}
+ html.reader #u3Home .u3Ti{background:var(--pad)!important;border:1px solid var(--rule)!important;border-radius:14px!important;box-shadow:none!important;overflow:hidden!important}
+ html.reader #u3Home .u3Ti h3{font-size:18px!important}
+ html.reader #u3Home .u3Ti p{color:var(--dim)!important;font-size:14px!important}
+ html.reader #u3Home .u3Ti button:after{content:'  →'}
+ html.reader #tDock .nav{border:none!important;border-radius:12px!important}
+ html.reader #title>.opts{scroll-margin-top:72px!important}
+ html.reader #wPick{padding:14px!important;box-sizing:border-box!important}
+ html.reader #wPick :is(.wcT,.wpC){gap:8px!important;display:flex!important;flex-wrap:wrap!important;overflow:visible!important;width:100%!important;margin:8px 0!important;padding:0!important;box-sizing:border-box!important;height:auto!important;max-height:none!important}
+ html.reader #wPick :is(.wcT,.wpC) button{border:1px solid var(--rule)!important;background:var(--paper)!important;color:var(--dim)!important;min-width:0!important;white-space:normal!important;min-height:44px!important;height:auto!important;box-shadow:none!important;border-radius:10px!important;font:600 14px/1.4 U3Thai,sans-serif!important;padding:8px 6px!important;text-shadow:none!important;flex:1 1 100px!important}
+ html.reader #wPick :is(.wcT,.wpC) button.on{border-color:var(--sun)!important;color:var(--sun)!important}
+ html.reader #wPick .wpS{gap:12px!important;padding:4px 0 8px!important;margin:0!important;width:100%!important;box-sizing:border-box!important}
+ html.reader #wPick .wc{border-radius:12px!important;box-shadow:none!important;transform:none!important;border:2px solid var(--rule)!important;opacity:1!important}
+ html.reader #wPick .wc.on{border-color:var(--sun)!important;outline:none!important}
+ html.reader #wPick .uxTick{background:var(--sun)!important;color:var(--paper)!important;border:none!important;box-shadow:none!important}
+ html.reader #wPick .hcRow{background:var(--paper)!important;border:1px solid var(--rule)!important;margin-top:10px!important;border-radius:10px!important}
+ html.reader #wPick .uxGo{height:auto!important;flex-wrap:wrap!important;gap:8px!important}
+ html.reader #wPick .uxGo button{min-height:44px!important}
+ html.reader #birth .hcard{padding:16px!important}
+ html.reader #birth>.brow{padding:10px!important;gap:8px!important}
+ html.reader #birth>.brow button{min-width:0!important;min-height:48px!important;height:auto!important;white-space:normal!important}
+ html.reader #birth .hcard>.row1{gap:16px!important;align-items:center!important}
+ html.reader #game #feed{background:var(--paper)!important;border:none!important;box-shadow:none!important;scroll-padding-block:16px;overscroll-behavior:contain}
+ html.reader #game #feed>.bub{font:400 16px/1.7 U3Thai,sans-serif!important;letter-spacing:0!important;padding:6px 10px!important;margin:2px 0!important;box-sizing:border-box!important;border:0!important;box-shadow:none!important;max-width:100%!important;overflow-wrap:anywhere!important;text-shadow:none!important}
+ html.reader #feed>.bub:not(.bad,.epic,.myth,.good,.rare){color:var(--dim)!important;background:transparent!important}
+ html.reader #game #feed>.yr{font:700 18px/1.55 U3Book,U3Thai,serif!important;color:var(--sun)!important;text-shadow:none!important}
+ html.reader #game #sceneBox{border-radius:12px!important;overflow:hidden!important;box-shadow:none!important}
+ html.reader #game .ctrl{box-sizing:border-box!important}
+ html.reader #game .ctrl .cb:not(#pauseBtn,.on){background:transparent!important;color:var(--dim)!important;border:0!important}
+ html.reader #modal{box-sizing:border-box!important;overscroll-behavior:contain;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
+ html.reader #modal :is(.meHero,.inkPast,.jInfo,.box,.opt){background:var(--paper)!important;border-radius:10px!important;overflow-wrap:anywhere}
+ html.reader #modal .opt{padding:13px 16px!important;min-height:48px!important;text-align:start!important}
+ html.reader #modal .opt small{font:400 14px/1.55 U3Thai,sans-serif!important;color:var(--dim)!important}
+ html.reader #modal .meHead{border:0!important;border-bottom:1px solid var(--rule)!important;border-radius:0!important}
+ html.reader #modal .meGrid{gap:0!important;background:var(--paper)!important;border-radius:10px!important;padding:4px 12px!important}
+ html.reader #modal .meRow{padding:10px 0!important;gap:12px!important;background:none!important;border-radius:0!important;border:0!important;border-bottom:1px solid var(--rule)!important}
+ html.reader #modal .meRow:last-child{border:none!important}
+ html.reader #modal .meSec{font-size:16px!important;margin:18px 0 8px!important}
+ html.reader #modal .meRow .v{color:var(--type)!important}
+ html.reader #modal .meRow .k{color:var(--quiet)!important}
+ html.reader #modal .xbtn{background:var(--paper)!important;color:var(--type)!important;border:1px solid var(--rule)!important;box-shadow:none!important}
+ html.reader #modal .m2r{background:var(--pad)!important}
+ html.reader #modal .gdTip{background:var(--paper)!important;border:1px solid var(--rule)!important;color:var(--dim)!important}
+ html.reader #end{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+ html.reader #end .rec{padding:16px!important}
+ @media(hover:hover){html.reader :is(#modal .opt,#u3Home .u3Ti,#wPick .wc,#game .cb):hover{border-color:var(--sun)!important}}
+ @media(min-width:961px){
+ html.reader.readerHero #u3Cta{display:none!important}
+ html.reader #u3Home .u3Hero{height:clamp(350px,43vh,460px)!important}
+ html.reader #u3Home .u3In{padding:32px!important}
+ html.reader #u3Home .u3Gr{gap:16px!important}
+ html.reader #u3Home .u3Im{height:clamp(110px,15vh,170px)!important}
+ html.reader #game .dk-panel{padding:14px!important}
+ html.reader #deskC #feed{padding-inline:clamp(8px,2vw,42px)!important}
+ html.reader #deskC #sceneBox{height:clamp(150px,25vh,280px)!important;max-height:28vh!important}
+ html.reader #deskC #feed .bub{font-size:17px!important;line-height:1.8!important}
+ html.reader #modal[data-k=me]{width:min(760px,90vw)!important;max-width:760px!important}
+ html.reader #modal .meGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:20px!important}
+ }
+ @media(max-width:960px){
+ html.reader #u3Home .u3Gr{display:grid!important;grid-template-columns:1fr!important;overflow:visible!important;padding:0!important;margin:0!important;gap:10px!important;width:100%!important}
+ html.reader #u3Home .u3Se:after{content:none!important}
+ html.reader #u3Home .u3Ti{display:grid!important;grid-template-columns:30% 1fr!important;grid-template-rows:auto auto auto!important;gap:2px 12px!important;min-height:112px!important;width:100%!important;min-width:0!important;padding:0!important;box-sizing:border-box!important}
+ html.reader #u3Home .u3Ti .u3Im{grid-area:1/1/4/2!important;height:100%!important;width:100%!important;min-height:100%!important;margin:0!important;border-radius:0!important;background-position:center!important}
+ html.reader #u3Home .u3Ti :is(h3,p,button){text-align:left!important;margin:0!important;padding:0 10px 0 0!important;min-height:0!important;line-height:1.45!important}
+ html.reader #u3Home .u3Ti h3{padding-top:12px!important}
+ html.reader #u3Home .u3Ti button{min-height:40px!important;justify-self:stretch!important}
+ html.reader #u3Home .u3Quick{display:block!important}
+ html.reader #title>.box.opts{width:calc(100% - 24px)!important;margin:0 auto!important}
+ html.reader #wPick{padding:10px!important}
+ html.reader #wPick .wcT button{flex:1 1 43%!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important}
+ html.reader #wPick .wcT button small{display:none!important}
+ html.reader #wPick .wpC button{flex:1 1 28%!important}
+ html.reader #wPick .wpS{display:flex!important;overflow-x:auto!important;scroll-snap-type:x mandatory!important;scroll-padding-inline:0!important;gap:10px!important}
+ html.reader #wPick .wpS .wc{min-width:100%!important;width:100%!important;flex:0 0 100%!important;box-sizing:border-box!important;scroll-snap-align:start!important;height:auto!important;min-height:166px!important}
+ html.reader #wPick .wDots{display:flex!important;justify-content:center;gap:6px}
+ html.reader #tDock{bottom:calc(8px + env(safe-area-inset-bottom))!important;left:10px!important;right:10px!important;width:auto!important;max-width:none!important;padding:6px!important;transform:none!important}
+ html.reader #tDock .nav{padding:0!important}
+ html.reader #tDock .row{margin:0 0 6px!important}
+ html.reader #tDock .nav button{min-width:0!important;padding:0!important}
+ html.reader #birth{padding-bottom:calc(198px + env(safe-area-inset-bottom))!important}
+ html.reader #birth>.brow{bottom:env(safe-area-inset-bottom)!important}
+ html.reader #game:has(#q5W .gq) #uxGoal{display:none!important}
+ html.reader #game>.top:has(#uxRw.on){padding-bottom:36px!important;height:auto!important;max-height:none!important}
+ html.reader #game #uxRw.on{display:inline-flex!important;align-items:center!important;color:var(--sun)!important;position:absolute!important;inset:auto 10px 5px auto!important;width:auto!important;max-width:46%!important;background:var(--paper)!important;line-height:22px!important;font-size:12px!important}
+ html.reader #game #feed{padding:6px 0 12px!important}
+ html.reader #game .ctrl .crow{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:center!important;gap:4px!important;height:auto!important;min-height:60px!important;padding:4px!important}
+ html.reader #game .ctrl .crow>.cb{grid-area:auto!important;width:100%!important;min-width:0!important;margin:0!important;height:54px!important;max-width:none!important;position:relative!important;inset:auto!important;transform:none!important;flex:none!important;order:1!important}
+ html.reader #game .ctrl .crow .cbL{font-size:12px!important;line-height:1.35!important;max-width:none!important}
+ html.reader #game .ctrl .crow>#pauseBtn{order:3!important}
+ html.reader #game .ctrl .crow>#menuBtn{order:5!important}
+ html.reader #game .ctrl .crow>#readerMore{order:4!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:3px!important;font:500 13px U3Thai,sans-serif!important}
+ html.reader #game .ctrl .crow>#readerMore b{font-size:18px;line-height:1;color:var(--sun)}
+ html.reader #game .ctrl .crow>.cb:not(#bagBtn,#mFoc,#pauseBtn,#menuBtn,#readerMore){order:0!important}
+ html.reader #game .ctrl:not(.readerOpen) .crow>.cb:not(#bagBtn,#mFoc,#pauseBtn,#menuBtn,#readerMore){display:none!important}
+ html.reader #game .ctrl .crow>:is(#bagBtn,#mFoc,#pauseBtn,#menuBtn){display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important}
+ html.reader #game .ctrl.readerOpen{flex-shrink:0!important;height:auto!important;max-height:48dvh!important;overflow-y:auto!important}
+ html.reader #game .ctrl.readerOpen .crow>#bagBtn{grid-column-start:1!important}
+ html.reader #game .ctrl.readerOpen .crow>#mFoc{order:2!important}
+ html.reader #modal:not([data-k=menu]){max-width:100%!important}
+ }
+ @media(max-width:370px){
+ html.reader #u3Home .u3Tt{font-size:22px!important}
+ html.reader #u3Home .u3In{padding:12px!important}
+ html.reader #u3Home .u3Ac{gap:6px!important}
+ html.reader #u3Home .u3Ac button{font-size:14px!important;padding-inline:6px!important}
+ html.reader #wPick :is(.wpC,.wcT) button{font-size:13px!important}
+ html.reader #tDock .nav button{font-size:11px!important}
+ }
+ @media(prefers-reduced-motion:no-preference){
+ html.reader :is(#u3Home .u3Ti,#wPick .wc,#modal .opt){transition:border-color .16s ease!important}
+ html.reader .readerOpen .crow{animation:openReader .18s ease-out}
+ @keyframes openReader{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:none}}
+ }
+ html.reader #wPick .wpC>span:first-child{display:none!important}
+ html.reader #wPick .wpC:before{content:'เลือกโหมด';flex-basis:100%;font:600 15px U3Thai,sans-serif;color:var(--type);text-align:left}
+ html.reader #u3Rail button i{font-family:system-ui,sans-serif!important}
+ #readerMore{display:none!important}
+ @media(max-width:960px){
+ #frTopR #readerSwitch{width:60px!important;padding:0!important}
+ #readerSwitch svg{display:none!important}
+ html.reader #wPick .wpH>b{font-size:0!important}
+ html.reader #wPick .wpH>b:before{content:'ปัดเพื่อดูโลกอื่น';font:500 14px U3Thai,sans-serif;color:var(--dim)}
+ html.reader #wPick .wpH>b small{display:none!important}
+ html.reader #title:has(.opts.wpOn){padding-bottom:calc(185px + env(safe-area-inset-bottom))!important}
+ html.reader body.hzWPick:not(.u3Read) #tDock .nav{display:none!important}
+ html.reader #wPick .wc[onclick*="murim"]{background:linear-gradient(0deg,#090d1df5,#090d1d44),url('/art/ui3/wuxia.webp') center/cover!important}
+ }
+ @media(max-width:350px){#frTopR{gap:4px!important;right:7px!important}#frTopR button{width:42px!important}#tTop{max-width:calc(100% - 174px)!important}}
+ }
+ `;
+ D.head.append(skin);
+ const toggle=D.createElement('button');toggle.id='readerSwitch';toggle.type='button';
+ const key='novelReaderLayout';
+ function mode(on){
+  root.classList.toggle('reader',on);
+  toggle.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2h5v1h4V2h5v11h-5v1H6v-1H1zm2 2v7h3v1h1V5H6V4zm10 0h-3v1H9v7h1v-1h3z"/></svg>'+(on?'UI เดิม':'UI ใหม่');
+  toggle.setAttribute('aria-label',on?'สลับกลับ UI เดิม':'ทดลอง UI ใหม่');
+  try{localStorage.setItem(key,on?'1':'0')}catch{}
+  expand(false);install();
+  window.dispatchEvent(new Event('resize'));
+ }
+ toggle.onclick=()=>mode(!root.classList.contains('reader'));
+ const more=D.createElement('button');more.type='button';more.id='readerMore';more.className='cb';
+ function expand(on){
+  more.closest('.ctrl')?.classList.toggle('readerOpen',on);
+  more.setAttribute('aria-expanded',String(on));
+  more.innerHTML='<b aria-hidden="true">'+(on?'−':'•••')+'</b>'+(on?'ย่อ':'เพิ่มเติม');
+ }
+ more.onclick=()=>expand(more.getAttribute('aria-expanded')!=='true');
+ expand(false);
+ function install(){
+  if(root.classList.contains('reader')&&$('nuAll')?.onclick)$('nuAll').click();
+  const bar=$('frTopR'),row=D.querySelector('#game .ctrl .crow');
+  if(bar&&!bar.contains(toggle))bar.prepend(toggle);
+  if(row&&!row.contains(more))row.append(more);
+ }
+ install();
+ const bagSeen=new WeakSet();
+ const bagWatch=new MutationObserver(()=>{
+  const b=$('bagBuyB');
+  if(root.classList.contains('reader')&&b&&!bagSeen.has(b)){
+   bagSeen.add(b);b.open=false;
+  }
+ });
+ if($('modal'))bagWatch.observe($('modal'),{childList:true,subtree:true});
+ if('IntersectionObserver' in window){
+  const heroWatch=new IntersectionObserver(es=>root.classList.toggle('readerHero',es[0].isIntersecting));
+  const home=D.querySelector('#u3Home .u3Hero');
+  if(home)heroWatch.observe(home);
+ }
+ const monitor=new MutationObserver(install);
+ for(const x of [$('title'),$('frTopR'),D.querySelector('#game .ctrl'),$('deskC'),$('game')])if(x)monitor.observe(x,{childList:true,subtree:true});
+ D.addEventListener('click',e=>{if(more.getAttribute('aria-expanded')==='true'&&!more.contains(e.target))expand(false)},true);
+ D.addEventListener('keydown',e=>{if(e.key==='Escape'&&more.getAttribute('aria-expanded')==='true'){expand(false);more.focus()}});
+ let on=true;try{on=localStorage.getItem(key)!=='0'}catch{}mode(on)
+})();
+
+}
