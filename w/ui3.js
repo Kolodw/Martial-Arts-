@@ -129,6 +129,56 @@ body.u3H #frTopR button,body.u3H #tTop{background:#161b28!important;border:1px s
  #u3Home .u3Ct{margin-bottom:16px}
  #u3Home .u3Ct button{min-width:44px}
 }
+
+/* Novel V2 — keep the existing game actions, world colours and modal lifecycle. */
+body.u3H #u3Home .u3Hero{border-radius:22px;border:1px solid #f2cb805c;box-shadow:0 12px 32px #03081238}
+#u3Home .u3Sh{background:linear-gradient(0deg,#08101ffa,transparent 86%),linear-gradient(90deg,#081223a6,transparent 80%)}
+#u3Home .u3In{padding:clamp(16px,3vw,34px);gap:13px;min-width:0}
+#u3Home .u3Cp{max-width:660px;min-width:0}
+#u3Home .u3Tt{line-height:1.32;text-wrap:balance;text-shadow:0 2px 14px #0009}
+#u3Home .u3Ds{line-height:1.6;color:#ede9df}
+#u3Home button.u3P,body.u3H #u3Cta button,html body.u3H #tDock #tGo{background:linear-gradient(115deg,#ffe6ad,#e7b76c)!important;color:#35210f!important;border:1px solid #ffda92!important;box-shadow:0 4px 16px #03091438!important;border-radius:14px!important}
+#u3Home .u3Se h2:before{content:'✦';font-size:.65em;color:#efc681;margin-right:10px}
+#u3Home .u3Ti{display:flex;flex-direction:column;border-radius:17px;overflow:hidden;background:linear-gradient(145deg,#222d43,#151e30);border-color:#ffffff21;padding:0 15px 15px}
+#u3Home .u3Im{margin:0 -15px 13px;height:clamp(120px,12vw,164px);border-radius:0}
+#u3Home .u3Ti p{margin-bottom:14px;line-height:1.6}
+#u3Home .u3Ti button{margin-top:auto;align-self:flex-start;min-height:44px;border-radius:12px}
+body.u3H #title #wPick{background:linear-gradient(140deg,#192438,#101625)!important;border-color:#efcf923d!important}
+body.u3H #title #wPick .wc.on{box-shadow:0 0 0 2px #f4cd88,0 5px 15px #06091355!important;border-color:#f4cd88!important}
+body.u3Upd #game #sceneBox{border-radius:16px;overflow:hidden}
+body.u3Upd #game #feed .bub{line-height:1.72;border-radius:15px}
+body.u3Upd #game #feed{scroll-padding-block:14px}
+body.u3Upd #mask.on{background-color:#050919ad}
+body.u3Upd #mask.on:not(.u3Dr):not(.mSh) #modal{border-radius:20px;box-shadow:0 18px 62px #03071275}
+body.u3H :is(#u3Home,#u3Rail,#tDock) button:focus-visible{outline:3px solid #ffda92;outline-offset:-3px}
+@media(min-width:900px){
+ body.u3H #u3Rail{background:linear-gradient(#101725 55%,#101725aa,#09101e),url('/art/ui3/story.webp') center bottom/auto 42% no-repeat;overflow-y:auto;padding:22px 15px}
+ #u3Rail b{text-align:center;font-size:24px;padding-bottom:28px}
+ #u3Rail button{min-height:46px;border-radius:12px}
+ #u3Rail button[aria-current=page]{background:linear-gradient(100deg,#dca14d30,#e8bc6808);box-shadow:inset 3px 0 #edc683;border-color:transparent}
+ #u3Home .u3Hero{min-height:clamp(340px,46vh,490px)}
+ #u3Home .u3Tt{font-size:clamp(34px,3.5vw,48px)}
+ #u3Home .u3Gr{gap:16px}
+}
+@media(max-width:899px){
+ #u3Home .u3Hero{min-height:clamp(320px,43svh,405px)}
+ #u3Home .u3Tt{font-size:clamp(25px,7vw,34px);min-height:0}
+ #u3Home .u3Se:has(+ .u3Gr)::after{content:'ปัดดูเพิ่ม ↔';font:13px U3Thai,sans-serif;color:#eacb96;white-space:nowrap}
+ #u3Home .u3Se:has(+ .u3Gr) h2{font-size:clamp(19px,5.6vw,24px)}
+ #u3Home .u3Gr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#edca8859 transparent;padding:4px 0 10px;gap:12px}
+ #u3Home .u3Ti{flex:0 0 min(79%,310px);scroll-snap-align:start}
+ body.u3H #tDock .nav button{min-height:48px;border-radius:12px}
+ body.u3H #tDock .nav button.frOn{background:#f4cb831a!important;color:#ffda92!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ #u3Home .u3Ti,#u3Home button,#u3Rail button{transition:transform .2s ease,border-color .2s,background-color .2s}
+ #u3Home button:active,#u3Rail button:active{transform:scale(.965)}
+ #u3Home .u3In{animation:novelReveal .32s cubic-bezier(.22,.77,.24,1)}
+ @keyframes novelReveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #u3Home .u3Ti:hover{transform:translateY(-3px);border-color:#e8bc708c}
+}
 @media (prefers-reduced-motion:reduce){
  html body #mask.mask,html body #mask.mask #modal#modal,#u3Home *{transition-duration:1ms!important;animation-duration:1ms!important}
  html body.mUI #mask#mask.mSh.on #modal#modal,html body #mask#mask.u3Dr.on #modal#modal,html body:not(.mUI) #mask#mask.on #modal#modal{animation:none!important}}
